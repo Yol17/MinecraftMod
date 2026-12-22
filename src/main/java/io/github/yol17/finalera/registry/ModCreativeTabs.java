@@ -15,7 +15,8 @@ public final class ModCreativeTabs {
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.finalera"))
                     .icon(() -> ModItems.AMBER.get().getDefaultInstance())
-                    .displayItems((parameters, output) -> output.accept(ModItems.AMBER.get()))
+                    .displayItems((parameters, output) -> 
+                            ModItems.ITEMS.getEntries().forEach(item -> output.accept(item.get())))
                     .build());
 
     private ModCreativeTabs() {

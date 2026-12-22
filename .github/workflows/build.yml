@@ -11,6 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -18,7 +19,25 @@ jobs:
           java-version: '21'
           distribution: temurin
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew build
+      - name: Compilar
+        shell: bash
+        run: ./gradlew build 2>&1 | tee salida.log
+      - name: Probar dentro del juego
+        shell: bash
+        run: ./gradlew runGameTestServer 2>&1 | tee salida.log
+      - name: Resumir el error
+        if: failure()
+        shell: bash
+        run: |
+          m=$(grep -nE 'error:|ERROR|Exception|Caused by|failed|FAILED|passed|symbol:|location:' salida.log | tail -60 | cut -c1-400 || true)
+          m="${m//'%'/%25}"; m="${m//$'\r'/}"; m="${m//$'\n'/%0A}"
+          echo "::error title=Resumen::$m"
+      - name: Resumir las pruebas
+        shell: bash
+        run: |
+          m=$(grep -E 'required tests|GAME TESTS|tests are now' salida.log | tail -5 | cut -c1-300 || true)
+          m="${m//$'\n'/%0A}"
+          echo "::notice title=Pruebas::$m"
       - uses: actions/upload-artifact@v4
         with:
           name: finalera

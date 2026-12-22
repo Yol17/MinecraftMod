@@ -1,4 +1,12 @@
 {
   "itemGroup.finalera": "Final Era",
-  "item.finalera.amber": "Amber"
+  "item.finalera.amber": "Amber",
+  "block.finalera.sediment": "Sediment",
+  "block.finalera.fossil_sediment": "Fossil-Bearing Sediment",
+  "item.finalera.bone_fragment": "Broken Fossil",
+  "item.finalera.gasparinisaura_skull": "Gasparinisaura Skull",
+  "item.finalera.gasparinisaura_spine": "Gasparinisaura Spine",
+  "item.finalera.gasparinisaura_ribs": "Gasparinisaura Ribs",
+  "item.finalera.gasparinisaura_leg": "Gasparinisaura Leg",
+  "item.finalera.gasparinisaura_tail": "Gasparinisaura Tail"
 }

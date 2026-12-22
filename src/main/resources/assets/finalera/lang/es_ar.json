@@ -1,4 +1,12 @@
 {
   "itemGroup.finalera": "Final Era",
-  "item.finalera.amber": "Ámbar"
+  "item.finalera.amber": "Ámbar",
+  "block.finalera.sediment": "Sedimento",
+  "block.finalera.fossil_sediment": "Sedimento con fósil",
+  "item.finalera.bone_fragment": "Fósil roto",
+  "item.finalera.gasparinisaura_skull": "Cráneo de Gasparinisaura",
+  "item.finalera.gasparinisaura_spine": "Columna de Gasparinisaura",
+  "item.finalera.gasparinisaura_ribs": "Costillas de Gasparinisaura",
+  "item.finalera.gasparinisaura_leg": "Pata de Gasparinisaura",
+  "item.finalera.gasparinisaura_tail": "Cola de Gasparinisaura"
 }

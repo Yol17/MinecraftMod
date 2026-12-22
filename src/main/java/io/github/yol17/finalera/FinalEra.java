@@ -1,6 +1,7 @@
 package io.github.yol17.finalera;
 
 import com.mojang.logging.LogUtils;
+import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModCreativeTabs;
 import io.github.yol17.finalera.registry.ModItems;
 import net.neoforged.bus.api.IEventBus;
@@ -14,8 +15,10 @@ public class FinalEra {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public FinalEra(IEventBus modBus) {
+        ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
+        modBus.addListener(ModBlocks::addBrushable);
         LOGGER.info("Final Era cargado");
     }
 }

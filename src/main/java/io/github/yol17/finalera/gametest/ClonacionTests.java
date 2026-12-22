@@ -88,7 +88,7 @@ public class ClonacionTests {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         clone.becomeClone(100);
         clone.imprint(player);
-        helper.assertTrue(clone.isOwnedBy(player), "No reconoció al jugador");
+        helper.assertTrue(player.getUUID().equals(clone.getOwnerUUID()), "No reconoció al jugador");
         for (int i = 0; i < 10; i++) {
             clone.setFood(10);
             clone.feed(player, new ItemStack(Items.APPLE));
@@ -99,7 +99,7 @@ public class ClonacionTests {
         Gasparinisaura copy = ModEntities.GASPARINISAURA.get().create(helper.getLevel());
         copy.readAdditionalSaveData(tag);
         helper.assertTrue(copy.isClone() && copy.getTrust() == clone.getTrust() && copy.getGenome() == 100
-                && copy.isOwnedBy(player), "Se perdieron datos al guardar");
+                && player.getUUID().equals(copy.getOwnerUUID()), "Se perdieron datos al guardar");
         helper.succeed();
     }
 

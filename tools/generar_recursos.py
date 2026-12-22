@@ -23,8 +23,26 @@ def save(img, name):
 # ---------- objetos ----------
 PAL = {".": (0, 0, 0, 0), "d": (92, 72, 50, 255), "m": (166, 139, 98, 255),
        "b": (212, 190, 148, 255), "w": (238, 224, 190, 255), "k": (48, 36, 26, 255),
-       "g": (122, 146, 74, 255), "G": (196, 220, 120, 255)}
+       "1": (122, 58, 10, 255), "2": (201, 108, 20, 255),
+       "3": (240, 160, 40, 255), "4": (255, 228, 150, 255), "5": (74, 36, 14, 255), "g": (122, 146, 74, 255), "G": (196, 220, 120, 255)}
 ITEMS = {
+"amber": """
+................
+......1111......
+....11222211....
+...1223333221...
+...1233443321...
+..122344333221..
+..123333333321..
+..123333533321..
+..123335553321..
+..123333533221..
+..122333333221..
+...1223333221...
+...1122222211...
+....1112211.....
+......111.......
+................""",
 "gasparinisaura_skull": """
 ................
 ................
@@ -323,27 +341,26 @@ def capa(nombre, alto):
                       {f: {"texture": "#t", **({} if f == "up" and alto < 16 else {"cullface": f})} for f in CARAS}}]})
 
 
-for i in range(1, 5): capa(f"sediment_{i}", i * 4)
-ALTOS = [2, 5, 9, 13, 16]
+capa("sediment", 16)
+ALTOS = [2, 3.1, 4.1]
 for i, alto in enumerate(ALTOS): capa(f"fossil/cover_{i}", alto)
 for e in ("wet", "dry"):
     js(ASSETS / f"models/block/fossil/plaster_{e}.json",
        {"parent": "minecraft:block/block", "textures": {"y": f"{MOD}:block/plaster_{e}", "particle": f"{MOD}:block/plaster_{e}"},
         "elements": [caja((0, 1, 3), (16, 7, 13), "y"), caja((1, 2, 1), (15, 5, 15), "y"), caja((2, 7, 5), (14, 8.5, 11), "y")]})
-js(ASSETS / "blockstates/sediment.json",
-   {"variants": {f"height={i}": {"model": f"{MOD}:block/sediment_{i}"} for i in range(1, 5)}})
-partes = [{"when": {"cover": str(i)}, "apply": {"model": f"{MOD}:block/fossil/cover_{i}"}} for i in range(5)]
+js(ASSETS / "blockstates/sediment.json", {"variants": {"": {"model": f"{MOD}:block/sediment"}}})
+partes = [{"when": {"cover": str(i)}, "apply": {"model": f"{MOD}:block/fossil/cover_{i}"}} for i in range(len(ALTOS))]
 for f, giro in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
     ap = lambda m: {"model": f"{MOD}:block/fossil/{m}", **({"y": giro} if giro else {})}
     for n in PIEZAS:
         for est, suf in (("intact", ""), ("cracked", "_cracked")):
-            partes.append({"when": {"facing": f, "bone": n, "condition": est, "plaster": "none", "cover": "0|1|2"},
+            partes.append({"when": {"facing": f, "bone": n, "condition": est, "plaster": "none"},
                            "apply": ap(f"gasparinisaura_{n}{suf}")})
-    partes.append({"when": {"facing": f, "condition": "broken", "plaster": "none", "cover": "0|1|2"}, "apply": ap("broken")})
+    partes.append({"when": {"facing": f, "condition": "broken", "plaster": "none"}, "apply": ap("broken")})
     for e in ("wet", "dry"):
         partes.append({"when": {"facing": f, "plaster": e}, "apply": ap(f"plaster_{e}")})
 js(ASSETS / "blockstates/gasparinisaura_fossil.json", {"multipart": partes})
-js(ASSETS / "models/item/sediment.json", {"parent": f"{MOD}:block/sediment_4"})
+js(ASSETS / "models/item/sediment.json", {"parent": f"{MOD}:block/sediment"})
 js(ASSETS / "models/block/preparation_table.json",
    {"parent": "minecraft:block/block",
     "textures": {"l": f"{MOD}:block/preparation_table_side", "a": f"{MOD}:block/preparation_table_top",
@@ -356,20 +373,108 @@ js(ASSETS / "models/item/preparation_table.json", {"parent": f"{MOD}:block/prepa
 js(ASSETS / "blockstates/preparation_table.json", {"variants": {"": {"model": f"{MOD}:block/preparation_table"}}})
 
 # ---------- laboratorio ----------
-textura("machine_metal", [(112, 116, 118), (124, 128, 130), (136, 140, 142), (148, 152, 154)], 61, .3)
-textura("machine_amber", [(176, 92, 22), (206, 120, 30), (232, 150, 44), (250, 186, 84)], 71, .3)
 textura("machine_dim", [(88, 62, 40), (100, 72, 46), (112, 82, 54)], 71, .3)
 textura("clay_basin", [(150, 86, 58), (162, 95, 65), (174, 104, 72)], 81, .4)
 textura("straw", [(176, 140, 58), (198, 162, 74), (216, 182, 94), (230, 200, 116)], 91, .9)
 textura("dino_egg", [(196, 182, 136), (222, 210, 170), (236, 226, 192), (142, 158, 96)], 95, .7)
-for suf, luz in (("", "machine_dim"), ("_on", "machine_amber")):
+def animada(nombre, cuadros, ticks):
+    """Textura con movimiento: los cuadros van uno debajo del otro."""
+    img = Image.new("RGBA", (16, 16 * len(cuadros)))
+    for i, c in enumerate(cuadros): img.paste(c, (0, 16 * i))
+    save(img, f"block/{nombre}")
+    js(ASSETS / f"textures/block/{nombre}.png.mcmeta", {"animation": {"frametime": ticks, "interpolate": False}})
+
+
+def pantalla(fase, prendida):
+    fondo = (14, 38, 30) if prendida else (20, 26, 26)
+    a, b, puente = ((120, 250, 150), (90, 200, 250), (46, 110, 84)) if prendida else ((44, 74, 58), (40, 64, 76), (30, 44, 40))
+    img = Image.new("RGBA", (16, 16), (60, 66, 70, 255))
+    for y in range(3, 13):
+        for x in range(1, 15): img.putpixel((x, y), fondo + (255,))
+    for x in range(1, 15):
+        s = math.sin((x + fase) * math.pi / 4)
+        y1, y2 = round(7.5 + 3.4 * s), round(7.5 - 3.4 * s)
+        if x % 2 == 0:
+            for y in range(min(y1, y2) + 1, max(y1, y2)): img.putpixel((x, y), puente + (255,))
+        img.putpixel((x, y1), a + (255,)); img.putpixel((x, y2), b + (255,))
+    return img
+
+
+def liquido(fase):
+    img = Image.new("RGBA", (16, 16)); pal = [(196, 108, 24), (222, 136, 36), (240, 164, 54)]
+    r = random.Random(12); grano = [[r.uniform(.6, 1) for _ in range(16)] for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            v = .5 + .5 * math.sin(x * math.pi / 4 + (y + fase * 2) * math.pi / 8)
+            img.putpixel((x, y), pal[min(2, int(3 * v * grano[y][x]))] + (255,))
+    for _ in range(9): img.putpixel((r.randrange(16), (r.randrange(16) - fase * 2) % 16), (255, 232, 160, 255))
+    return img
+
+
+def chapa(nombre, base, remaches=True):
+    r = random.Random(63); img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            k = 1 + (r.random() - .5) * .07 + (.12 if 0 in (x, y) else -.16 if 15 in (x, y) else 0)
+            img.putpixel((x, y), tuple(int(min(255, v * k)) for v in base) + (255,))
+    if remaches:
+        for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+            img.putpixel((x, y), tuple(int(v * 1.3) for v in base) + (255,))
+            img.putpixel((x, y + 1), tuple(int(v * .65) for v in base) + (255,))
+    save(img, f"block/{nombre}")
+
+
+chapa("machine_metal", (172, 176, 174)); chapa("machine_dark", (74, 80, 86)); chapa("machine_brass", (176, 132, 66), False)
+save(pantalla(0, False), "block/dna_screen")
+animada("dna_screen_on", [pantalla(i, True) for i in range(8)], 3)
+animada("machine_amber", [liquido(i) for i in range(8)], 4)
+vidrio = Image.new("RGBA", (16, 16), (200, 226, 230, 46))
+for i in range(16):
+    for q in ((i, 0), (i, 15), (0, i), (15, i)): vidrio.putpixel(q, (226, 240, 242, 150))
+for i in range(3, 9): vidrio.putpixel((12 - i, i), (255, 255, 255, 150))
+save(vidrio, "block/machine_glass")
+rejilla = Image.new("RGBA", (16, 16))
+for y in range(16):
+    for x in range(16): rejilla.putpixel((x, y), ((44, 48, 52) if y % 3 == 1 else (92, 98, 104)) + (255,))
+save(rejilla, "block/machine_vent")
+for n, c in (("light_red", (190, 60, 44)), ("light_green", (110, 230, 110)), ("dna_vial", (132, 196, 84))):
+    save(Image.new("RGBA", (16, 16), c + (255,)), f"block/{n}")
+
+
+def tapa(a, b, t, cara, uv=(0, 0, 16, 16)):
+    """Una sola cara con la textura completa, como una calcomanía apenas despegada."""
+    return {"from": list(a), "to": list(b), "faces": {cara: {"texture": f"#{t}", "uv": list(uv)}}}
+
+
+for suf, liq, pant, foco in (("", "machine_dim", "dna_screen", "light_red"), ("_on", "machine_amber", "dna_screen_on", "light_green")):
+    piezas = [
+        # base, patas y gabinete
+        *[caja((x, 0, z), (x + 3, 1, z + 3), "d") for x in (0, 13) for z in (1, 13)],
+        caja((0, 1, 1), (16, 2.5, 16), "d"), caja((.5, 2.5, 4), (15.5, 8, 15.5), "m"), caja((0, 8, 3.5), (16, 9, 16), "d"),
+        # consola del frente, con pantalla y botones
+        caja((1, 2.5, 1.5), (15, 7, 4), "m"), tapa((6, 2.9, 1.45), (14.4, 6.7, 1.45), "p", "north", (0, 2, 16, 14)),
+        caja((1.8, 5.3, 1), (3, 6.4, 1.5), "f"), caja((3.7, 5.3, 1), (4.9, 6.4, 1.5), "b"),
+        caja((1.8, 3.2, 1), (4.9, 4.6, 1.5), "d"),
+        # ventilación a los costados
+        tapa((.45, 3.2, 6), (.45, 7.4, 13.5), "r", "west"), tapa((15.55, 3.2, 6), (15.55, 7.4, 13.5), "r", "east"),
+        # tanque: aros de bronce, líquido y tapa
+        caja((7.5, 9, 5.5), (15, 9.8, 13), "b"), caja((8.4, 9.8, 6.4), (14.1, 13.4, 12.1), "l"),
+        caja((7.5, 14.6, 5.5), (15, 15.4, 13), "b"), caja((9.5, 15.4, 7.5), (13, 16, 11), "d"),
+        # columna del cabezal, con caño hasta el tanque
+        caja((1.5, 9, 9), (5.5, 13.5, 13.5), "m"), caja((1, 13.5, 8.5), (6, 14.5, 14), "d"),
+        tapa((2, 9.6, 8.95), (5, 12.8, 8.95), "r", "north"),
+        caja((3, 14.5, 10.5), (4, 15.8, 11.5), "b"), caja((4, 15, 10.5), (9.5, 15.8, 11.5), "b"),
+        # gradilla con tubos de muestra
+        caja((1, 9, 4.6), (6.4, 9.6, 7), "d"), *[caja((x, 9.6, 5.3), (x + 1, 11.4, 6.3), "v") for x in (1.4, 3.2, 5)],
+        *[caja((x - .1, 11.4, 5.2), (x + 1.1, 11.9, 6.4), "b") for x in (1.4, 3.2, 5)],
+    ]
+    if suf: piezas.append(caja((10.6, 13.4, 7), (11.9, 14.3, 11.4), "h"))
+    piezas.append(caja((8, 9.8, 6), (14.5, 14.6, 12.5), "g"))
     js(ASSETS / f"models/block/dna_extractor{suf}.json",
-       {"parent": "minecraft:block/block",
-        "textures": {"m": f"{MOD}:block/machine_metal", "a": f"{MOD}:block/{luz}", "particle": f"{MOD}:block/machine_metal"},
-        "elements": [caja((0, 0, 0), (16, 6, 16), "m"), caja((2, 6, 2), (14, 8, 14), "m"), caja((5, 8, 5), (11, 14, 11), "a"),
-                     caja((4, 14, 4), (12, 16, 12), "m"), caja((4, 2, -.2), (12, 4.5, 16.2), "a"),
-                     caja((-.2, 2, 4), (16.2, 4.5, 12), "a")]
-                    + [caja((x, 8, z), (x + 1, 14, z + 1), "m") for x in (4, 11) for z in (4, 11)]})
+       {"parent": "minecraft:block/block", "render_type": "minecraft:translucent",
+        "textures": {k: f"{MOD}:block/{v}" for k, v in (("m", "machine_metal"), ("d", "machine_dark"), ("b", "machine_brass"),
+                     ("r", "machine_vent"), ("l", liq), ("p", pant), ("f", foco), ("v", "dna_vial"), ("g", "machine_glass"),
+                     ("h", "fossil_bone"), ("particle", "machine_metal"))}, "elements": piezas})
 cuna = [caja((1, 0, 1), (15, 3, 15), "c"), caja((0, 3, 0), (16, 9, 2), "c"), caja((0, 3, 14), (16, 9, 16), "c"),
         caja((0, 3, 2), (2, 9, 14), "c"), caja((14, 3, 2), (16, 9, 14), "c"), caja((2, 3, 2), (14, 6, 14), "s")]
 huevo = [caja((5.5, 6, 5.5), (10.5, 7, 10.5), "e"), caja((5, 7, 5), (11, 11, 11), "e"), caja((6, 11, 6), (10, 13, 10), "e")]
@@ -379,7 +484,8 @@ for suf, extra in (("", []), ("_egg", huevo)):
         "textures": {"c": f"{MOD}:block/clay_basin", "s": f"{MOD}:block/straw", "e": f"{MOD}:block/dino_egg",
                      "particle": f"{MOD}:block/clay_basin"}, "elements": cuna + extra})
 js(ASSETS / "blockstates/dna_extractor.json", {"variants": {
-    "lit=false": {"model": f"{MOD}:block/dna_extractor"}, "lit=true": {"model": f"{MOD}:block/dna_extractor_on"}}})
+    f"facing={f},lit={l}": {"model": f"{MOD}:block/dna_extractor{suf}", **({"y": g} if g else {})}
+    for f, g in (("north", 0), ("east", 90), ("south", 180), ("west", 270)) for l, suf in (("false", ""), ("true", "_on"))}})
 js(ASSETS / "blockstates/incubator.json", {"variants": {
     "egg=false": {"model": f"{MOD}:block/incubator"}, "egg=true": {"model": f"{MOD}:block/incubator_egg"}}})
 for b in ("dna_extractor", "incubator"): js(ASSETS / f"models/item/{b}.json", {"parent": f"{MOD}:block/{b}"})
@@ -478,15 +584,15 @@ for n, (sitio, huesos) in enumerate(SITIOS.items()):
                     if y == H - 1 and r.random() < (.12 if d < .6 else .5):
                         celdas[x, y, z] = ("minecraft:coarse_dirt", None, None)
                     else:
-                        celdas[x, y, z] = (f"{MOD}:sediment", {"height": "4"}, None)
+                        celdas[x, y, z] = (f"{MOD}:sediment", None, None)
     for h in huesos:
         x = X0 + HUESOS.index(h)
         # El primer hueso queda a la vista en un hueco, para que el yacimiento se reconozca desde arriba.
         pista = h == huesos[0]
         celdas[x, CAPA, FILA] = (f"{MOD}:gasparinisaura_fossil",
                                  {"bone": h, "condition": "intact", "plaster": "none", "facing": "north",
-                                  "cover": "1" if pista else "4"}, None)
-        celdas[x, H - 1, FILA] = ("minecraft:air", None, None) if pista else (f"{MOD}:sediment", {"height": "3"}, None)
+                                  "cover": "1" if pista else "2"}, None)
+        celdas[x, H - 1, FILA] = ("minecraft:air", None, None) if pista else (f"{MOD}:sediment", None, None)
     plantilla(f"gasparinisaura_site/{sitio}", (W, H, D), celdas)
 plantilla("prueba_vacia", (5, 5, 5), {(0, 4, 0): ("minecraft:air", None, None)})
 
@@ -519,8 +625,10 @@ EN = {"itemGroup.finalera": "Final Era", "item.finalera.amber": "Amber", "block.
       "message.finalera.extractor": "DNA: %s%% · Amber: %s", "message.finalera.extractor_busy": "Extracting… DNA: %s%% · Amber: %s",
       "message.finalera.needs_amber": "It needs amber to work. DNA: %s%%", "message.finalera.incubator_empty": "Place a cloned egg",
       "message.finalera.incubator": "Incubating: %s%%", "message.finalera.incubator_cold": "The egg is cold: put a heat source below (%s%%)",
-      "message.finalera.imprinted": "It looked at you as soon as it hatched. Now you are its family",
-      "message.finalera.status": "Trust: %s · Food: %s · Living DNA: %s%%", "message.finalera.no_trust": "It does not trust you enough to obey yet",
+      "message.finalera.imprinted": "It looked at you as soon as it hatched. It is hungry: try berries or apples",
+      "message.finalera.status": "Trust: %s · Food: %s · Living DNA: %s%%", "message.finalera.hungry": "It is hungry: give it berries, apples, carrots or wheat · Trust: %s, obeys at %s",
+      "message.finalera.petted": "It liked that · Trust: %s, obeys at %s", "message.finalera.calm": "It is calm next to you · Trust: %s, obeys at %s",
+      "message.finalera.fed": "It eats from your hand · Trust: %s", "message.finalera.full": "It is not hungry · Trust: %s",
       "condition.finalera.intact": "Intact",
       "condition.finalera.cracked": "Cracked", "item.finalera.bone_fragment": "Broken Fossil",
       "item.finalera.gasparinisaura_skull": "Gasparinisaura Skull",
@@ -537,8 +645,10 @@ ES = {"itemGroup.finalera": "Final Era", "item.finalera.amber": "Ámbar", "block
       "message.finalera.extractor": "ADN: %s%% · Ámbar: %s", "message.finalera.extractor_busy": "Extrayendo… ADN: %s%% · Ámbar: %s",
       "message.finalera.needs_amber": "Necesita ámbar para funcionar. ADN: %s%%", "message.finalera.incubator_empty": "Poné un huevo clonado",
       "message.finalera.incubator": "Incubando: %s%%", "message.finalera.incubator_cold": "El huevo está frío: poné una fuente de calor debajo (%s%%)",
-      "message.finalera.imprinted": "Te miró apenas nació. Ahora sos su familia",
-      "message.finalera.status": "Confianza: %s · Comida: %s · ADN vivo: %s%%", "message.finalera.no_trust": "Todavía no confía tanto en vos como para obedecer",
+      "message.finalera.imprinted": "Te miró apenas nació. Tiene hambre: probá con bayas o manzanas",
+      "message.finalera.status": "Confianza: %s · Comida: %s · ADN vivo: %s%%", "message.finalera.hungry": "Tiene hambre: dale bayas, manzanas, zanahorias o trigo · Confianza: %s, obedece con %s",
+      "message.finalera.petted": "Le gustó la caricia · Confianza: %s, obedece con %s", "message.finalera.calm": "Está tranquilo a tu lado · Confianza: %s, obedece con %s",
+      "message.finalera.fed": "Come de tu mano · Confianza: %s", "message.finalera.full": "No tiene hambre · Confianza: %s",
       "condition.finalera.intact": "Intacto",
       "condition.finalera.cracked": "Agrietado", "item.finalera.bone_fragment": "Fósil roto",
       "item.finalera.gasparinisaura_skull": "Cráneo de Gasparinisaura",

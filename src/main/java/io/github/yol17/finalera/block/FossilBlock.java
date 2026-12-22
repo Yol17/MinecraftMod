@@ -32,14 +32,11 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.ItemAbilities;
 
-/** Un hueso en su lugar, tapado por hasta cuatro capas de sedimento. */
+/** Un hueso en su lugar, medio enterrado. Se limpia en un segundo con el pincel. */
 public class FossilBlock extends Block implements LayeredDig {
-    public static final int MAX_COVER = 4;
-    /** Con menos capas que estas, el hueso asoma y una herramienta bruta lo alcanza. */
-    public static final int SAFE_COVER = 2;
-    public static final int PLASTER_TICKS = 200;
+    public static final int MAX_COVER = 2;
+    public static final int PLASTER_TICKS = 100;
 
     public static final EnumProperty<FossilBone> BONE = EnumProperty.create("bone", FossilBone.class);
     public static final EnumProperty<BoneCondition> CONDITION = EnumProperty.create("condition", BoneCondition.class);
@@ -47,7 +44,7 @@ public class FossilBlock extends Block implements LayeredDig {
     public static final IntegerProperty COVER = IntegerProperty.create("cover", 0, MAX_COVER);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    private static final int[] SEDIMENT_HEIGHT = {2, 5, 9, 13, 16};
+    private static final double[] SEDIMENT_HEIGHT = {2.0, 3.1, 4.1};
     private static final VoxelShape[] SEDIMENT = new VoxelShape[MAX_COVER + 1];
     private static final VoxelShape EXPOSED = Block.box(0, 0, 0, 16, 9, 16);
 
@@ -71,8 +68,7 @@ public class FossilBlock extends Block implements LayeredDig {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        int cover = state.getValue(COVER);
-        return cover > SAFE_COVER ? SEDIMENT[cover] : EXPOSED;
+        return EXPOSED;
     }
 
     @Override
@@ -82,7 +78,7 @@ public class FossilBlock extends Block implements LayeredDig {
 
     @Override
     protected boolean useShapeForLightOcclusion(BlockState state) {
-        return state.getValue(COVER) < MAX_COVER;
+        return true;
     }
 
     @Override
@@ -114,11 +110,9 @@ public class FossilBlock extends Block implements LayeredDig {
         if (player.isCreative() || cover == 0) {
             return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
         }
-        ItemStack tool = player.getMainHandItem();
-        int after = Math.max(0, cover - (tool.canPerformAction(ItemAbilities.SHOVEL_DIG) ? 2 : 1));
-        BlockState result = state.setValue(COVER, after);
-        // A mano se cava lento pero sin peligro; cualquier herramienta que llegue al hueso lo daña.
-        if (after < SAFE_COVER && !tool.isEmpty()) {
+        BlockState result = state.setValue(COVER, 0);
+        // Un golpe destapa el hueso igual que el pincel, pero con una herramienta lo agrieta.
+        if (!player.getMainHandItem().isEmpty()) {
             result = result.setValue(CONDITION, state.getValue(CONDITION).worse());
             level.playSound(player, pos, SoundEvents.BONE_BLOCK_BREAK, SoundSource.BLOCKS, 1.0F, 0.7F);
         }

@@ -89,6 +89,10 @@ public class ClonacionTests {
         clone.becomeClone(100);
         clone.imprint(player);
         helper.assertTrue(player.getUUID().equals(clone.getOwnerUUID()), "No reconoció al jugador");
+        helper.assertTrue(clone.getTrust() >= Gasparinisaura.TRUST_FOLLOW, "Recién nacido no sigue a su dueño");
+        int before = clone.getTrust();
+        helper.assertTrue(clone.pet() && clone.getTrust() > before, "La caricia no sumó confianza");
+        helper.assertFalse(clone.pet(), "Las caricias seguidas no deben sumar");
         for (int i = 0; i < 10; i++) {
             clone.setFood(10);
             clone.feed(player, new ItemStack(Items.APPLE));

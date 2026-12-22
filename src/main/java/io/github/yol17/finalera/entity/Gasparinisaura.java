@@ -52,11 +52,13 @@ public class Gasparinisaura extends TamableAnimal {
     /** Un salvaje se acostumbra a verte, pero no pasa de acá. */
     public static final int WILD_TRUST_CAP = 30;
     public static final int TRUST_CALM = 20;
-    public static final int TRUST_FOLLOW = 40;
+    public static final int TRUST_FOLLOW = 25;
     public static final int TRUST_OBEY = 70;
     public static final int COMPLETE_GENOME = 100;
     private static final int TICKS_PER_HUNGER = 240;
     private static final int TICKS_PER_NEGLECT = 1200;
+    /** Cada cuánto suma confianza una caricia. */
+    public static final int PET_COOLDOWN = 600;
 
     private static final EntityDataAccessor<Boolean> CLONE = SynchedEntityData.defineId(Gasparinisaura.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SLEEPING = SynchedEntityData.defineId(Gasparinisaura.class, EntityDataSerializers.BOOLEAN);
@@ -66,6 +68,7 @@ public class Gasparinisaura extends TamableAnimal {
     private int genome = COMPLETE_GENOME;
     /** 0 es muerto de hambre y 100, satisfecho. */
     private int food = 60;
+    private long nextPet;
 
     public Gasparinisaura(EntityType<? extends Gasparinisaura> type, Level level) {
         super(type, level);
@@ -94,7 +97,7 @@ public class Gasparinisaura extends TamableAnimal {
         goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Monster.class, 8.0F, 1.2, 1.6));
         goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Wolf.class, 10.0F, 1.2, 1.6));
         goalSelector.addGoal(4, new BreedGoal(this, 1.0));
-        goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.2, 8.0F, 3.0F) {
+        goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.2, 6.0F, 2.5F) {
             @Override
             public boolean canUse() {
                 return getTrust() >= TRUST_FOLLOW && super.canUse();
@@ -132,7 +135,8 @@ public class Gasparinisaura extends TamableAnimal {
     public void imprint(Player player) {
         if (isClone() && getOwnerUUID() == null) {
             tame(player);
-            addTrust(35);
+            addTrust(40);
+            setFood(40);
         }
     }
 
@@ -201,7 +205,9 @@ public class Gasparinisaura extends TamableAnimal {
                     setOrderedToSit(!isOrderedToSit());
                     navigation.stop();
                 } else {
-                    player.displayClientMessage(Component.translatable("message.finalera.no_trust"), true);
+                    boolean gained = pet();
+                    player.displayClientMessage(Component.translatable(food < 80 ? "message.finalera.hungry"
+                            : gained ? "message.finalera.petted" : "message.finalera.calm", getTrust(), TRUST_OBEY), true);
                 }
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
@@ -209,10 +215,29 @@ public class Gasparinisaura extends TamableAnimal {
         return super.mobInteract(player, hand);
     }
 
+    /** Una caricia suma confianza cada tanto. */
+    public boolean pet() {
+        long now = level().getGameTime();
+        if (now < nextPet) {
+            return false;
+        }
+        nextPet = now + PET_COOLDOWN;
+        addTrust(4);
+        showHearts();
+        return true;
+    }
+
+    private void showHearts() {
+        if (level() instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight() + 0.2, getZ(), 3, 0.2, 0.1, 0.2, 0.0);
+        }
+    }
+
     public void feed(Player player, ItemStack stack) {
         boolean hungry = food < 80;
         boolean courting = !hungry && getAge() == 0 && canFallInLove() && canHaveYoung();
         if (!hungry && !courting && getHealth() >= getMaxHealth()) {
+            player.displayClientMessage(Component.translatable("message.finalera.full", getTrust()), true);
             return;
         }
         stack.consume(1, player);
@@ -227,9 +252,8 @@ public class Gasparinisaura extends TamableAnimal {
             if (isClone() && getOwnerUUID() == null && getTrust() >= TRUST_FOLLOW) {
                 tame(player);
             }
-            if (level() instanceof ServerLevel server) {
-                server.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY(0.8), getZ(), 5, 0.3, 0.3, 0.3, 0.0);
-            }
+            showHearts();
+            player.displayClientMessage(Component.translatable("message.finalera.fed", getTrust()), true);
         } else if (courting) {
             setInLove(player);
         }
@@ -266,6 +290,10 @@ public class Gasparinisaura extends TamableAnimal {
         super.customServerAiStep();
         if (tickCount % TICKS_PER_HUNGER == 0) {
             setFood(food - 1);
+        }
+        // La compañía también cuenta, mientras no pase hambre.
+        if (isClone() && food > 30 && tickCount % 1200 == 0 && getOwner() != null && distanceToSqr(getOwner()) < 144.0) {
+            addTrust(2);
         }
         if (food == 0 && isClone() && tickCount % TICKS_PER_NEGLECT == 0) {
             addTrust(-1);

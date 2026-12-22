@@ -19,6 +19,9 @@ jobs:
           java-version: '21'
           distribution: temurin
       - uses: gradle/actions/setup-gradle@v4
+      - name: Revisar recursos
+        shell: bash
+        run: python3 tools/verificar.py 2>&1 | tee salida.log
       - name: Compilar
         shell: bash
         run: ./gradlew build 2>&1 | tee salida.log

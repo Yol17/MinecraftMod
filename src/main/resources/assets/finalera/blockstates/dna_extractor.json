@@ -1,10 +1,34 @@
 {
   "variants": {
-    "lit=false": {
+    "facing=north,lit=false": {
       "model": "finalera:block/dna_extractor"
     },
-    "lit=true": {
+    "facing=north,lit=true": {
       "model": "finalera:block/dna_extractor_on"
+    },
+    "facing=east,lit=false": {
+      "model": "finalera:block/dna_extractor",
+      "y": 90
+    },
+    "facing=east,lit=true": {
+      "model": "finalera:block/dna_extractor_on",
+      "y": 90
+    },
+    "facing=south,lit=false": {
+      "model": "finalera:block/dna_extractor",
+      "y": 180
+    },
+    "facing=south,lit=true": {
+      "model": "finalera:block/dna_extractor_on",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "finalera:block/dna_extractor",
+      "y": 270
+    },
+    "facing=west,lit=true": {
+      "model": "finalera:block/dna_extractor_on",
+      "y": 270
     }
   }
 }

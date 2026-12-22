@@ -2,7 +2,6 @@ package io.github.yol17.finalera.gametest;
 
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.FossilBlock;
-import io.github.yol17.finalera.block.SedimentBlock;
 import io.github.yol17.finalera.fossil.BoneCondition;
 import io.github.yol17.finalera.fossil.BrushHandler;
 import io.github.yol17.finalera.fossil.FossilBone;
@@ -72,13 +71,13 @@ public class YacimientoTests {
     }
 
     @GameTest(template = "prueba_vacia")
-    public static void laPalaAgrietaAlTocarElHueso(GameTestHelper helper) {
-        helper.setBlock(POS, fossil(FossilBone.LEG, FossilBlock.MAX_COVER));
-        helper.assertFalse(dig(helper, Items.IRON_SHOVEL), "El primer golpe no debe romper el bloque");
-        helper.assertBlockProperty(POS, FossilBlock.CONDITION, BoneCondition.INTACT);
-        dig(helper, Items.IRON_SHOVEL);
-        helper.assertBlockProperty(POS, FossilBlock.COVER, 0);
-        helper.assertBlockProperty(POS, FossilBlock.CONDITION, BoneCondition.CRACKED);
+    public static void unaHerramientaAgrietaYLaManoNo(GameTestHelper helper) {
+        for (Item tool : List.of(Items.IRON_SHOVEL, Items.AIR)) {
+            helper.setBlock(POS, fossil(FossilBone.LEG, FossilBlock.MAX_COVER));
+            helper.assertFalse(dig(helper, tool), "El primer golpe no debe romper el bloque");
+            helper.assertBlockProperty(POS, FossilBlock.COVER, 0);
+            helper.assertBlockProperty(POS, FossilBlock.CONDITION, tool == Items.AIR ? BoneCondition.INTACT : BoneCondition.CRACKED);
+        }
         helper.succeed();
     }
 
@@ -118,13 +117,9 @@ public class YacimientoTests {
     }
 
     @GameTest(template = "prueba_vacia")
-    public static void elSedimentoBajaPorCapas(GameTestHelper helper) {
+    public static void elSedimentoSaleDeUnGolpe(GameTestHelper helper) {
         helper.setBlock(POS, ModBlocks.SEDIMENT.get());
-        dig(helper, Items.IRON_SHOVEL);
-        helper.assertBlockProperty(POS, SedimentBlock.HEIGHT, 2);
-        BrushHandler.brush(helper.getLevel(), helper.absolutePos(POS));
-        helper.assertBlockProperty(POS, SedimentBlock.HEIGHT, 1);
-        BrushHandler.brush(helper.getLevel(), helper.absolutePos(POS));
+        helper.assertTrue(dig(helper, Items.IRON_SHOVEL), "El sedimento no salió entero");
         helper.assertBlockNotPresent(ModBlocks.SEDIMENT.get(), POS);
         helper.succeed();
     }

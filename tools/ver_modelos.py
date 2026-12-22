@@ -11,6 +11,7 @@ _tex = {}
 def tex(ref):
     if ref not in _tex:
         _tex[ref] = np.asarray(Image.open(A / f"textures/{ref.split(':')[1]}.png").convert("RGBA")).astype(float)
+        if _tex[ref].shape[0] > _tex[ref].shape[1]: _tex[ref] = _tex[ref][:_tex[ref].shape[1]]
     return _tex[ref]
 
 
@@ -44,7 +45,9 @@ class Escena:
         H, W = t.shape[:2]
         tu = np.clip((uv[0] + s * (uv[2] - uv[0])) * W / 16, 0, W - 1).astype(int); tv = np.clip((uv[1] + v * (uv[3] - uv[1])) * H / 16, 0, H - 1).astype(int)
         col = t[tv, tu]; m &= (z > self.z[y0:y1, x0:x1]) & (col[..., 3] > 10)
-        self.z[y0:y1, x0:x1][m] = z[m]; self.img[y0:y1, x0:x1][m] = col[..., :3][m] * luz
+        solido = m & (col[..., 3] > 250); al = col[..., 3:][m] / 255
+        self.z[y0:y1, x0:x1][solido] = z[solido]
+        self.img[y0:y1, x0:x1][m] = col[..., :3][m] * luz * al + self.img[y0:y1, x0:x1][m] * (1 - al)
 
     def modelo(self, nombre, pos):
         m = json.loads((A / f"models/block/{nombre}.json").read_text())
@@ -58,7 +61,7 @@ class Escena:
                  "north": (o + (d[0], d[1], 0), (-d[0], 0, 0), (0, -d[1], 0), (16 - b[0], 16 - b[1], 16 - a[0], 16 - a[1]))}
             for n, (p, u, v, uv) in f.items():
                 if n in e["faces"]:
-                    self.cara(p, u, v, tex(T[e["faces"][n]["texture"][1:]]), uv, LUZ[n])
+                    self.cara(p, u, v, tex(T[e["faces"][n]["texture"][1:]]), e["faces"][n].get("uv", uv), LUZ[n])
 
     def guardar(self, ruta):
         Image.fromarray(np.clip(self.img, 0, 255).astype("uint8")).save(ruta)
@@ -69,7 +72,7 @@ if __name__ == "__main__":
     s = Escena(1400, 900, 8, centro=(40, 0, 24))
     for z in range(-1, 5):
         for x in range(-1, 6):
-            if not (0 <= x < 5 and z in (0, 2)): s.modelo("sediment_4", (x, 0 if z in (-1,) or x == -1 else -.5, z))
+            if not (0 <= x < 5 and z in (0, 2)): s.modelo("sediment", (x, 0 if z in (-1,) or x == -1 else -.5, z))
     for x, p in enumerate(P):
         for z, suf in ((0, ""), (2, "_cracked")):
             s.modelo("fossil/cover_0", (x, 0, z)); s.modelo(f"fossil/gasparinisaura_{p}{suf}", (x, 0, z))

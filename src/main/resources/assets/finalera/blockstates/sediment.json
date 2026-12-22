@@ -1,16 +1,7 @@
 {
   "variants": {
-    "height=1": {
-      "model": "finalera:block/sediment_1"
-    },
-    "height=2": {
-      "model": "finalera:block/sediment_2"
-    },
-    "height=3": {
-      "model": "finalera:block/sediment_3"
-    },
-    "height=4": {
-      "model": "finalera:block/sediment_4"
+    "": {
+      "model": "finalera:block/sediment"
     }
   }
 }

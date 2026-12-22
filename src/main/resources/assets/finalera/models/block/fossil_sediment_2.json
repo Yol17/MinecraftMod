@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "finalera:block/fossil_sediment_2"
-  }
-}

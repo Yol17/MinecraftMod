@@ -1,0 +1,26 @@
+package io.github.yol17.finalera.registry;
+
+import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.fossil.BoneCondition;
+import io.github.yol17.finalera.fossil.FossilBone;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModDataComponents {
+    public static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, FinalEra.MOD_ID);
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<BoneCondition>> CONDITION =
+            COMPONENTS.registerComponentType("condition", builder -> builder.persistent(BoneCondition.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodec(BoneCondition.CODEC)));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<FossilBone>> BONE =
+            COMPONENTS.registerComponentType("bone", builder -> builder.persistent(FossilBone.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodec(FossilBone.CODEC)));
+
+    private ModDataComponents() {
+    }
+}

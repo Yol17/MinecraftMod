@@ -1,57 +1,131 @@
 package io.github.yol17.finalera.gametest;
 
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.block.FossilBlock;
+import io.github.yol17.finalera.block.SedimentBlock;
+import io.github.yol17.finalera.fossil.BoneCondition;
+import io.github.yol17.finalera.fossil.BrushHandler;
+import io.github.yol17.finalera.fossil.FossilBone;
+import io.github.yol17.finalera.fossil.PlasterState;
 import io.github.yol17.finalera.registry.ModBlocks;
+import io.github.yol17.finalera.registry.ModDataComponents;
 import io.github.yol17.finalera.registry.ModItems;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.entity.BrushableBlockEntity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.neoforged.neoforge.registries.DeferredItem;
 
 @GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class YacimientoTests {
     private static final BlockPos POS = new BlockPos(2, 1, 2);
 
-    @GameTest(template = "prueba_vacia")
-    public static void elPincelSacaCadaHueso(GameTestHelper helper) {
-        List<DeferredItem<Item>> bones = List.of(ModItems.GASPARINISAURA_SKULL, ModItems.GASPARINISAURA_SPINE,
-                ModItems.GASPARINISAURA_RIBS, ModItems.GASPARINISAURA_LEG, ModItems.GASPARINISAURA_TAIL);
+    private static BlockState fossil(FossilBone bone, int cover) {
+        return ModBlocks.GASPARINISAURA_FOSSIL.get().defaultBlockState()
+                .setValue(FossilBlock.BONE, bone).setValue(FossilBlock.COVER, cover);
+    }
+
+    private static boolean dig(GameTestHelper helper, Item tool) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        for (DeferredItem<Item> bone : bones) {
-            helper.setBlock(POS, ModBlocks.FOSSIL_SEDIMENT.get());
-            BrushableBlockEntity brushable = helper.getBlockEntity(POS);
-            brushable.setLootTable(ResourceKey.create(Registries.LOOT_TABLE,
-                    ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "archaeology/" + bone.getId().getPath())), 0L);
-            long time = helper.getLevel().getGameTime();
-            boolean done = false;
-            for (int i = 0; i < 20 && !done; i++) {
-                done = brushable.brush(time + i * 10L, player, Direction.UP);
-            }
-            helper.assertTrue(done, "El pincel no terminó de limpiar " + bone.getId());
-            helper.assertBlockPresent(ModBlocks.SEDIMENT.get(), POS);
-            helper.assertItemEntityPresent(bone.get(), POS, 3.0);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(tool));
+        BlockPos pos = helper.absolutePos(POS);
+        ServerLevel level = helper.getLevel();
+        return level.getBlockState(pos).onDestroyedByPlayer(level, pos, player, true, level.getFluidState(pos));
+    }
+
+    private static void use(GameTestHelper helper, ItemStack stack) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockPos pos = helper.absolutePos(POS);
+        helper.getLevel().getBlockState(pos).useItemOn(stack, helper.getLevel(), player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(pos.getCenter(), Direction.UP, pos, false));
+    }
+
+    private static List<ItemStack> drops(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(POS);
+        return Block.getDrops(helper.getLevel().getBlockState(pos), helper.getLevel(), pos, null);
+    }
+
+    @GameTest(template = "prueba_vacia")
+    public static void elPincelNoDania(GameTestHelper helper) {
+        helper.setBlock(POS, fossil(FossilBone.RIBS, FossilBlock.MAX_COVER));
+        for (int i = 0; i < FossilBlock.MAX_COVER; i++) {
+            helper.assertTrue(BrushHandler.brush(helper.getLevel(), helper.absolutePos(POS)), "El pincel no sacó la capa " + i);
         }
+        helper.assertFalse(BrushHandler.brush(helper.getLevel(), helper.absolutePos(POS)), "Quedó sedimento de más");
+        helper.assertBlockProperty(POS, FossilBlock.COVER, 0);
+        helper.assertBlockProperty(POS, FossilBlock.CONDITION, BoneCondition.INTACT);
         helper.succeed();
     }
 
     @GameTest(template = "prueba_vacia")
-    public static void romperloDejaUnFosilRoto(GameTestHelper helper) {
-        helper.setBlock(POS, ModBlocks.FOSSIL_SEDIMENT.get());
-        helper.getLevel().destroyBlock(helper.absolutePos(POS), true);
-        helper.assertItemEntityPresent(ModItems.BONE_FRAGMENT.get(), POS, 3.0);
+    public static void laPalaAgrietaAlTocarElHueso(GameTestHelper helper) {
+        helper.setBlock(POS, fossil(FossilBone.LEG, FossilBlock.MAX_COVER));
+        helper.assertFalse(dig(helper, Items.IRON_SHOVEL), "El primer golpe no debe romper el bloque");
+        helper.assertBlockProperty(POS, FossilBlock.CONDITION, BoneCondition.INTACT);
+        dig(helper, Items.IRON_SHOVEL);
+        helper.assertBlockProperty(POS, FossilBlock.COVER, 0);
+        helper.assertBlockProperty(POS, FossilBlock.CONDITION, BoneCondition.CRACKED);
+        helper.succeed();
+    }
+
+    @GameTest(template = "prueba_vacia")
+    public static void sinYesoElHuesoCorreRiesgo(GameTestHelper helper) {
+        helper.setBlock(POS, fossil(FossilBone.TAIL, 0));
+        int intact = 0;
+        int cracked = 0;
+        for (int i = 0; i < 100; i++) {
+            ItemStack drop = drops(helper).getFirst();
+            helper.assertTrue(drop.is(ModItems.GASPARINISAURA_BONES.get(FossilBone.TAIL).get()), "Salió " + drop);
+            if (drop.get(ModDataComponents.CONDITION.get()) == BoneCondition.CRACKED) {
+                cracked++;
+            } else {
+                intact++;
+            }
+        }
+        helper.assertTrue(intact > 20 && cracked > 20, "Intactos " + intact + ", agrietados " + cracked);
+        helper.succeed();
+    }
+
+    @GameTest(template = "prueba_vacia", timeoutTicks = FossilBlock.PLASTER_TICKS + 60)
+    public static void elYesoProtegeYLaMesaLoAbre(GameTestHelper helper) {
+        helper.setBlock(POS, fossil(FossilBone.SKULL, 0));
+        use(helper, new ItemStack(ModItems.PLASTER.get()));
+        helper.assertBlockProperty(POS, FossilBlock.PLASTER, PlasterState.WET);
+        helper.runAfterDelay(FossilBlock.PLASTER_TICKS + 20, () -> {
+            helper.assertBlockProperty(POS, FossilBlock.PLASTER, PlasterState.DRY);
+            ItemStack jacket = drops(helper).getFirst();
+            helper.assertTrue(jacket.is(ModItems.PLASTERED_FOSSIL.get()), "No salió enyesado: " + jacket);
+            helper.setBlock(POS, ModBlocks.PREPARATION_TABLE.get());
+            use(helper, jacket);
+            helper.assertTrue(jacket.isEmpty(), "La mesa no consumió el fósil enyesado");
+            helper.assertItemEntityPresent(ModItems.GASPARINISAURA_BONES.get(FossilBone.SKULL).get(), POS, 3.0);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "prueba_vacia")
+    public static void elSedimentoBajaPorCapas(GameTestHelper helper) {
+        helper.setBlock(POS, ModBlocks.SEDIMENT.get());
+        dig(helper, Items.IRON_SHOVEL);
+        helper.assertBlockProperty(POS, SedimentBlock.HEIGHT, 2);
+        BrushHandler.brush(helper.getLevel(), helper.absolutePos(POS));
+        helper.assertBlockProperty(POS, SedimentBlock.HEIGHT, 1);
+        BrushHandler.brush(helper.getLevel(), helper.absolutePos(POS));
+        helper.assertBlockNotPresent(ModBlocks.SEDIMENT.get(), POS);
         helper.succeed();
     }
 
@@ -59,11 +133,9 @@ public class YacimientoTests {
     public static void elYacimientoSeGenera(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos center = helper.absolutePos(POS).offset(64, 0, 64);
-        int chunkX = center.getX() >> 4;
-        int chunkZ = center.getZ() >> 4;
         for (int x = -3; x <= 3; x++) {
             for (int z = -3; z <= 3; z++) {
-                level.setChunkForced(chunkX + x, chunkZ + z, true);
+                level.setChunkForced((center.getX() >> 4) + x, (center.getZ() >> 4) + z, true);
             }
         }
         helper.runAfterDelay(60, () -> {
@@ -73,19 +145,24 @@ public class YacimientoTests {
             int fossils = 0;
             int exposed = 0;
             for (BlockPos pos : BlockPos.betweenClosed(center.offset(-24, -12, -24), center.offset(24, 12, 24))) {
-                if (level.getBlockState(pos).is(ModBlocks.FOSSIL_SEDIMENT.get())) {
-                    fossils++;
-                    if (level.getBlockState(pos.above()).isAir()) {
-                        exposed++;
-                    }
-                    if (!(level.getBlockEntity(pos) instanceof BrushableBlockEntity be)
-                            || !be.saveWithoutMetadata(level.registryAccess()).getString("LootTable").startsWith("finalera:")) {
-                        helper.fail("Un fósil del yacimiento no guarda ningún hueso");
-                    }
+                BlockState state = level.getBlockState(pos);
+                if (!state.is(ModBlocks.GASPARINISAURA_FOSSIL.get())) {
+                    continue;
+                }
+                fossils++;
+                if (level.getBlockState(pos.above()).isAir()) {
+                    exposed++;
+                }
+                // La pieza siguiente tiene que estar del lado de la cola, gire como gire el yacimiento.
+                Direction tail = state.getValue(FossilBlock.FACING).getClockWise();
+                BlockState next = level.getBlockState(pos.relative(tail));
+                if (next.is(state.getBlock())) {
+                    helper.assertTrue(next.getValue(FossilBlock.BONE).ordinal() == state.getValue(FossilBlock.BONE).ordinal() + 1,
+                            "El esqueleto quedó desordenado");
                 }
             }
             helper.assertTrue(fossils >= 2 && fossils <= 5, "Fósiles encontrados: " + fossils);
-            helper.assertTrue(exposed >= 1, "No asoma ningún fósil en la superficie");
+            helper.assertTrue(exposed == 1, "Huesos a la vista: " + exposed);
             helper.succeed();
         });
     }

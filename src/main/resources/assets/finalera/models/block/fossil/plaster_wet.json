@@ -1,0 +1,105 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "y": "finalera:block/plaster_wet",
+    "particle": "finalera:block/plaster_wet"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        1,
+        3
+      ],
+      "to": [
+        16,
+        7,
+        13
+      ],
+      "faces": {
+        "down": {
+          "texture": "#y"
+        },
+        "up": {
+          "texture": "#y"
+        },
+        "north": {
+          "texture": "#y"
+        },
+        "south": {
+          "texture": "#y"
+        },
+        "west": {
+          "texture": "#y"
+        },
+        "east": {
+          "texture": "#y"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        2,
+        1
+      ],
+      "to": [
+        15,
+        5,
+        15
+      ],
+      "faces": {
+        "down": {
+          "texture": "#y"
+        },
+        "up": {
+          "texture": "#y"
+        },
+        "north": {
+          "texture": "#y"
+        },
+        "south": {
+          "texture": "#y"
+        },
+        "west": {
+          "texture": "#y"
+        },
+        "east": {
+          "texture": "#y"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        7,
+        5
+      ],
+      "to": [
+        14,
+        8.5,
+        11
+      ],
+      "faces": {
+        "down": {
+          "texture": "#y"
+        },
+        "up": {
+          "texture": "#y"
+        },
+        "north": {
+          "texture": "#y"
+        },
+        "south": {
+          "texture": "#y"
+        },
+        "west": {
+          "texture": "#y"
+        },
+        "east": {
+          "texture": "#y"
+        }
+      }
+    }
+  ]
+}

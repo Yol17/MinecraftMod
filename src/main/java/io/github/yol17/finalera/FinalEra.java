@@ -1,11 +1,14 @@
 package io.github.yol17.finalera;
 
 import com.mojang.logging.LogUtils;
+import io.github.yol17.finalera.fossil.BrushHandler;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModCreativeTabs;
+import io.github.yol17.finalera.registry.ModDataComponents;
 import io.github.yol17.finalera.registry.ModItems;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 @Mod(FinalEra.MOD_ID)
@@ -15,10 +18,11 @@ public class FinalEra {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public FinalEra(IEventBus modBus) {
+        ModDataComponents.COMPONENTS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
-        modBus.addListener(ModBlocks::addBrushable);
+        NeoForge.EVENT_BUS.addListener(BrushHandler::onUseTick);
         LOGGER.info("Final Era cargado");
     }
 }

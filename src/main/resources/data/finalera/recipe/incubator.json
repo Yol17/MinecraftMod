@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B B",
+    "BHB",
+    "BAB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "H": {
+      "item": "minecraft:hay_block"
+    },
+    "A": {
+      "item": "finalera:amber"
+    }
+  },
+  "result": {
+    "id": "finalera:incubator",
+    "count": 1
+  }
+}

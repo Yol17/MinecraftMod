@@ -29,7 +29,7 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          m=$(grep -nE 'error:|ERROR|Exception|Caused by|failed|FAILED|passed|symbol:|location:' salida.log | tail -60 | cut -c1-400 || true)
+          m=$(grep -nE 'error:|ERROR|Exception|Caused by|failed|FAILED|passed|symbol:|location:' salida.log | sort -u | tail -60 | cut -c1-400 || true)
           m="${m//'%'/%25}"; m="${m//$'\r'/}"; m="${m//$'\n'/%0A}"
           echo "::error title=Resumen::$m"
       - name: Resumir las pruebas

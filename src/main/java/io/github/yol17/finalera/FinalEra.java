@@ -2,9 +2,11 @@ package io.github.yol17.finalera;
 
 import com.mojang.logging.LogUtils;
 import io.github.yol17.finalera.fossil.BrushHandler;
+import io.github.yol17.finalera.registry.ModBlockEntities;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModCreativeTabs;
 import io.github.yol17.finalera.registry.ModDataComponents;
+import io.github.yol17.finalera.registry.ModEntities;
 import io.github.yol17.finalera.registry.ModItems;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -20,6 +22,9 @@ public class FinalEra {
     public FinalEra(IEventBus modBus) {
         ModDataComponents.COMPONENTS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
+        ModBlockEntities.TYPES.register(modBus);
+        ModEntities.ENTITIES.register(modBus);
+        modBus.addListener(ModEntities::registerAttributes);
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         NeoForge.EVENT_BUS.addListener(BrushHandler::onUseTick);

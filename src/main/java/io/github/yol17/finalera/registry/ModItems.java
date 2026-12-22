@@ -9,6 +9,7 @@ import java.util.Map;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -19,6 +20,15 @@ public final class ModItems {
     public static final DeferredItem<Item> PLASTER = ITEMS.registerSimpleItem("plaster");
     public static final DeferredItem<BlockItem> SEDIMENT = ITEMS.registerSimpleBlockItem(ModBlocks.SEDIMENT);
     public static final DeferredItem<BlockItem> PREPARATION_TABLE = ITEMS.registerSimpleBlockItem(ModBlocks.PREPARATION_TABLE);
+
+    public static final DeferredItem<BlockItem> DNA_EXTRACTOR = ITEMS.registerSimpleBlockItem(ModBlocks.DNA_EXTRACTOR);
+    public static final DeferredItem<BlockItem> INCUBATOR = ITEMS.registerSimpleBlockItem(ModBlocks.INCUBATOR);
+    public static final DeferredItem<Item> GASPARINISAURA_DNA = ITEMS.registerSimpleItem("gasparinisaura_dna");
+    public static final DeferredItem<Item> GASPARINISAURA_EGG = ITEMS.registerSimpleItem("gasparinisaura_egg",
+            new Item.Properties().stacksTo(16));
+    /** Para creativo: aparece un ejemplar salvaje. */
+    public static final DeferredItem<DeferredSpawnEggItem> GASPARINISAURA_SPAWN_EGG = ITEMS.registerItem("gasparinisaura_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.GASPARINISAURA, 0x687A3E, 0xD6C896, properties));
 
     /** Lo que queda de un hueso arruinado. */
     public static final DeferredItem<Item> BONE_FRAGMENT = ITEMS.registerSimpleItem("bone_fragment");

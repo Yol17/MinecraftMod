@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "finalera:block/dna_extractor"
+    },
+    "lit=true": {
+      "model": "finalera:block/dna_extractor_on"
+    }
+  }
+}

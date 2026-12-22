@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "egg=false": {
+      "model": "finalera:block/incubator"
+    },
+    "egg=true": {
+      "model": "finalera:block/incubator_egg"
+    }
+  }
+}

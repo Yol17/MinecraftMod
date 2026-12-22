@@ -1,0 +1,21 @@
+package io.github.yol17.finalera.registry;
+
+import io.github.yol17.finalera.FinalEra;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+
+public final class ModTags {
+    public static final TagKey<Item> GASPARINISAURA_FOOD = TagKey.create(Registries.ITEM, id("gasparinisaura_food"));
+    public static final TagKey<Block> GRAZEABLE = TagKey.create(Registries.BLOCK, id("grazeable"));
+    public static final TagKey<Block> INCUBATOR_HEAT = TagKey.create(Registries.BLOCK, id("incubator_heat"));
+
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, path);
+    }
+
+    private ModTags() {
+    }
+}

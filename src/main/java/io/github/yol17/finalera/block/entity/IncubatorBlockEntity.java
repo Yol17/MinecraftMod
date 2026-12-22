@@ -1,0 +1,129 @@
+package io.github.yol17.finalera.block.entity;
+
+import io.github.yol17.finalera.block.IncubatorBlock;
+import io.github.yol17.finalera.entity.Gasparinisaura;
+import io.github.yol17.finalera.registry.ModBlockEntities;
+import io.github.yol17.finalera.registry.ModDataComponents;
+import io.github.yol17.finalera.registry.ModEntities;
+import io.github.yol17.finalera.registry.ModItems;
+import io.github.yol17.finalera.registry.ModTags;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
+/** Empolla un huevo mientras tenga una fuente de calor debajo. Si se enfría, espera. */
+public class IncubatorBlockEntity extends BlockEntity {
+    public static final int HATCH_TICKS = 2400;
+    private static final double IMPRINT_RANGE = 8.0;
+
+    private ItemStack egg = ItemStack.EMPTY;
+    private int progress;
+
+    public IncubatorBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.INCUBATOR.get(), pos, state);
+    }
+
+    public boolean insert(ItemStack stack) {
+        if (!egg.isEmpty() || !stack.is(ModItems.GASPARINISAURA_EGG.get())) {
+            return false;
+        }
+        egg = stack.copyWithCount(1);
+        progress = 0;
+        setChanged();
+        level.setBlock(worldPosition, getBlockState().setValue(IncubatorBlock.EGG, true), Block.UPDATE_ALL);
+        return true;
+    }
+
+    public ItemStack takeEgg() {
+        ItemStack taken = egg;
+        egg = ItemStack.EMPTY;
+        progress = 0;
+        setChanged();
+        if (!taken.isEmpty()) {
+            level.setBlock(worldPosition, getBlockState().setValue(IncubatorBlock.EGG, false), Block.UPDATE_ALL);
+        }
+        return taken;
+    }
+
+    /** Lo que cae al romper la incubadora, sin tocar el bloque que ya no está. */
+    public ItemStack eggToDrop() {
+        return egg;
+    }
+
+    public static boolean isWarm(Level level, BlockPos pos) {
+        BlockState below = level.getBlockState(pos.below());
+        return below.is(ModTags.INCUBATOR_HEAT)
+                && (!below.hasProperty(BlockStateProperties.LIT) || below.getValue(BlockStateProperties.LIT));
+    }
+
+    public Component status() {
+        if (egg.isEmpty()) {
+            return Component.translatable("message.finalera.incubator_empty");
+        }
+        return Component.translatable(isWarm(level, worldPosition) ? "message.finalera.incubator" : "message.finalera.incubator_cold",
+                progress * 100 / HATCH_TICKS);
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, IncubatorBlockEntity machine) {
+        if (machine.egg.isEmpty() || !isWarm(level, pos)) {
+            return;
+        }
+        machine.progress++;
+        if (machine.progress % 20 == 0) {
+            machine.setChanged();
+        }
+        // Al final el huevo se mueve cada vez más seguido.
+        if (machine.progress > HATCH_TICKS * 3 / 4 && machine.progress % (machine.progress > HATCH_TICKS * 9 / 10 ? 20 : 60) == 0) {
+            level.playSound(null, pos, SoundEvents.TURTLE_EGG_CRACK, SoundSource.BLOCKS, 0.7F, 0.9F);
+        }
+        if (machine.progress >= HATCH_TICKS) {
+            machine.hatch((ServerLevel) level, pos);
+        }
+    }
+
+    private void hatch(ServerLevel level, BlockPos pos) {
+        int genome = takeEgg().getOrDefault(ModDataComponents.GENOME.get(), 0);
+        level.playSound(null, pos, SoundEvents.TURTLE_EGG_HATCH, SoundSource.BLOCKS, 1.0F, 0.9F);
+        Gasparinisaura baby = ModEntities.GASPARINISAURA.get().create(level);
+        if (baby == null) {
+            return;
+        }
+        baby.setBaby(true);
+        baby.moveTo(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, level.random.nextFloat() * 360.0F, 0.0F);
+        baby.becomeClone(genome);
+        baby.setPersistenceRequired();
+        level.addFreshEntity(baby);
+        Player witness = level.getNearestPlayer(baby, IMPRINT_RANGE);
+        if (witness != null) {
+            baby.imprint(witness);
+            witness.displayClientMessage(Component.translatable("message.finalera.imprinted"), true);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (!egg.isEmpty()) {
+            tag.put("Egg", egg.save(registries));
+        }
+        tag.putInt("Progress", progress);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        egg = ItemStack.parseOptional(registries, tag.getCompound("Egg"));
+        progress = tag.getInt("Progress");
+    }
+}

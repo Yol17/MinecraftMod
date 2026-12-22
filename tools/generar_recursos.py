@@ -22,7 +22,8 @@ def save(img, name):
 
 # ---------- objetos ----------
 PAL = {".": (0, 0, 0, 0), "d": (92, 72, 50, 255), "m": (166, 139, 98, 255),
-       "b": (212, 190, 148, 255), "w": (238, 224, 190, 255), "k": (48, 36, 26, 255)}
+       "b": (212, 190, 148, 255), "w": (238, 224, 190, 255), "k": (48, 36, 26, 255),
+       "g": (122, 146, 74, 255), "G": (196, 220, 120, 255)}
 ITEMS = {
 "gasparinisaura_skull": """
 ................
@@ -108,6 +109,40 @@ dbbwdwbdd.......
 ............dmbd
 .............ddd
 ................
+................""",
+"gasparinisaura_dna": """
+................
+.....dddddd.....
+.....dmmmmd.....
+......dwwd......
+......dwwd......
+.....dw..wd.....
+.....dgg.gd.....
+.....dgGGgd.....
+.....dGggGd.....
+.....dgGGgd.....
+.....dGggGd.....
+.....dgGGgd.....
+.....dggggd.....
+......dddd......
+................
+................""",
+"gasparinisaura_egg": """
+................
+................
+......dddd......
+.....dwwwbd.....
+....dwwwwbbd....
+....dwgwwwbd....
+...dwwwwgwbbd...
+...dwwwwwwbbd...
+...dwgwwwgbmd...
+...dwwwwwwbmd...
+...dbwwgwbbmd...
+....dbwwbbmd....
+....dbbbbmmd....
+.....dmmmmd.....
+......dddd......
 ................""",
 "plaster": """
 ................
@@ -320,6 +355,36 @@ js(ASSETS / "models/block/preparation_table.json",
 js(ASSETS / "models/item/preparation_table.json", {"parent": f"{MOD}:block/preparation_table"})
 js(ASSETS / "blockstates/preparation_table.json", {"variants": {"": {"model": f"{MOD}:block/preparation_table"}}})
 
+# ---------- laboratorio ----------
+textura("machine_metal", [(112, 116, 118), (124, 128, 130), (136, 140, 142), (148, 152, 154)], 61, .3)
+textura("machine_amber", [(176, 92, 22), (206, 120, 30), (232, 150, 44), (250, 186, 84)], 71, .3)
+textura("machine_dim", [(88, 62, 40), (100, 72, 46), (112, 82, 54)], 71, .3)
+textura("clay_basin", [(150, 86, 58), (162, 95, 65), (174, 104, 72)], 81, .4)
+textura("straw", [(176, 140, 58), (198, 162, 74), (216, 182, 94), (230, 200, 116)], 91, .9)
+textura("dino_egg", [(196, 182, 136), (222, 210, 170), (236, 226, 192), (142, 158, 96)], 95, .7)
+for suf, luz in (("", "machine_dim"), ("_on", "machine_amber")):
+    js(ASSETS / f"models/block/dna_extractor{suf}.json",
+       {"parent": "minecraft:block/block",
+        "textures": {"m": f"{MOD}:block/machine_metal", "a": f"{MOD}:block/{luz}", "particle": f"{MOD}:block/machine_metal"},
+        "elements": [caja((0, 0, 0), (16, 6, 16), "m"), caja((2, 6, 2), (14, 8, 14), "m"), caja((5, 8, 5), (11, 14, 11), "a"),
+                     caja((4, 14, 4), (12, 16, 12), "m"), caja((4, 2, -.2), (12, 4.5, 16.2), "a"),
+                     caja((-.2, 2, 4), (16.2, 4.5, 12), "a")]
+                    + [caja((x, 8, z), (x + 1, 14, z + 1), "m") for x in (4, 11) for z in (4, 11)]})
+cuna = [caja((1, 0, 1), (15, 3, 15), "c"), caja((0, 3, 0), (16, 9, 2), "c"), caja((0, 3, 14), (16, 9, 16), "c"),
+        caja((0, 3, 2), (2, 9, 14), "c"), caja((14, 3, 2), (16, 9, 14), "c"), caja((2, 3, 2), (14, 6, 14), "s")]
+huevo = [caja((5.5, 6, 5.5), (10.5, 7, 10.5), "e"), caja((5, 7, 5), (11, 11, 11), "e"), caja((6, 11, 6), (10, 13, 10), "e")]
+for suf, extra in (("", []), ("_egg", huevo)):
+    js(ASSETS / f"models/block/incubator{suf}.json",
+       {"parent": "minecraft:block/block",
+        "textures": {"c": f"{MOD}:block/clay_basin", "s": f"{MOD}:block/straw", "e": f"{MOD}:block/dino_egg",
+                     "particle": f"{MOD}:block/clay_basin"}, "elements": cuna + extra})
+js(ASSETS / "blockstates/dna_extractor.json", {"variants": {
+    "lit=false": {"model": f"{MOD}:block/dna_extractor"}, "lit=true": {"model": f"{MOD}:block/dna_extractor_on"}}})
+js(ASSETS / "blockstates/incubator.json", {"variants": {
+    "egg=false": {"model": f"{MOD}:block/incubator"}, "egg=true": {"model": f"{MOD}:block/incubator_egg"}}})
+for b in ("dna_extractor", "incubator"): js(ASSETS / f"models/item/{b}.json", {"parent": f"{MOD}:block/{b}"})
+js(ASSETS / "models/item/gasparinisaura_spawn_egg.json", {"parent": "minecraft:item/template_spawn_egg"})
+
 # ---------- botines, recetas y etiquetas ----------
 HUESOS = list(PIEZAS)
 sobrevive = [{"condition": "minecraft:survives_explosion"}]
@@ -329,8 +394,8 @@ js(DATA / "loot_table/blocks/sediment.json",
    {"type": "minecraft:block", "pools": [
        entrega(f"{MOD}:sediment", sobrevive),
        entrega(f"{MOD}:amber", sobrevive + [{"condition": "minecraft:random_chance", "chance": .04}])]})
-js(DATA / "loot_table/blocks/preparation_table.json",
-   {"type": "minecraft:block", "pools": [entrega(f"{MOD}:preparation_table", sobrevive)]})
+for b in ("preparation_table", "dna_extractor", "incubator"):
+    js(DATA / f"loot_table/blocks/{b}.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:{b}", sobrevive)]})
 js(DATA / "recipe/plaster.json",
    {"type": "minecraft:crafting_shapeless", "category": "misc",
     "ingredients": [{"item": "minecraft:clay_ball"}, {"item": "minecraft:bone_meal"}, {"item": "minecraft:bone_meal"},
@@ -339,6 +404,26 @@ js(DATA / "recipe/preparation_table.json",
    {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["BS", "PP", "PP"],
     "key": {"B": {"item": "minecraft:brush"}, "S": {"item": "minecraft:smooth_stone"}, "P": {"tag": "minecraft:planks"}},
     "result": {"id": f"{MOD}:preparation_table", "count": 1}})
+def receta(nombre, patron, clave):
+    js(DATA / f"recipe/{nombre}.json",
+       {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": patron,
+        "key": {k: {"tag" if v.startswith("#") else "item": v.lstrip("#")} for k, v in clave.items()},
+        "result": {"id": f"{MOD}:{nombre}", "count": 1}})
+receta("dna_extractor", ["IGI", "GAG", "SSS"], {"I": "minecraft:iron_ingot", "G": "minecraft:glass", "A": f"{MOD}:amber",
+                                                 "S": "minecraft:smooth_stone"})
+receta("incubator", ["B B", "BHB", "BAB"], {"B": "minecraft:brick", "H": "minecraft:hay_block", "A": f"{MOD}:amber"})
+js(DATA / "recipe/gasparinisaura_egg.json",
+   {"type": "minecraft:crafting_shapeless", "category": "misc",
+    "ingredients": [{"item": f"{MOD}:gasparinisaura_dna"}, {"item": "minecraft:egg"}],
+    "result": {"id": f"{MOD}:gasparinisaura_egg", "count": 1}})
+js(DATA / "tags/item/gasparinisaura_food.json",
+   {"values": [f"minecraft:{i}" for i in ("sweet_berries", "glow_berries", "apple", "carrot", "wheat", "fern", "melon_slice")]})
+js(DATA / "tags/block/grazeable.json",
+   {"values": [f"minecraft:{i}" for i in ("grass_block", "short_grass", "tall_grass", "fern", "large_fern", "moss_block")]})
+js(DATA / "tags/block/incubator_heat.json",
+   {"values": ["#minecraft:campfires", "#minecraft:fire"]
+              + [f"minecraft:{i}" for i in ("magma_block", "lava", "furnace", "blast_furnace", "smoker")]})
+js(RES / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:dna_extractor", f"{MOD}:incubator"]})
 js(RES / "data/minecraft/tags/block/mineable/shovel.json",
    {"values": [f"{MOD}:sediment", f"{MOD}:gasparinisaura_fossil"]})
 js(RES / "data/minecraft/tags/block/mineable/axe.json", {"values": [f"{MOD}:preparation_table"]})
@@ -428,7 +513,15 @@ js(DATA / "tags/worldgen/biome/has_structure/gasparinisaura_site.json",
 EN = {"itemGroup.finalera": "Final Era", "item.finalera.amber": "Amber", "block.finalera.sediment": "Sediment",
       "block.finalera.gasparinisaura_fossil": "Gasparinisaura Fossil",
       "block.finalera.preparation_table": "Preparation Table", "item.finalera.plaster": "Plaster",
-      "item.finalera.plastered_fossil": "Plastered Fossil", "condition.finalera.intact": "Intact",
+      "item.finalera.plastered_fossil": "Plastered Fossil", "block.finalera.dna_extractor": "DNA Extractor", "block.finalera.incubator": "Incubator",
+      "item.finalera.gasparinisaura_dna": "Gasparinisaura Fossil DNA", "item.finalera.gasparinisaura_egg": "Gasparinisaura Egg",
+      "item.finalera.gasparinisaura_spawn_egg": "Wild Gasparinisaura Spawn Egg", "entity.finalera.gasparinisaura": "Gasparinisaura",
+      "message.finalera.extractor": "DNA: %s%% · Amber: %s", "message.finalera.extractor_busy": "Extracting… DNA: %s%% · Amber: %s",
+      "message.finalera.needs_amber": "It needs amber to work. DNA: %s%%", "message.finalera.incubator_empty": "Place a cloned egg",
+      "message.finalera.incubator": "Incubating: %s%%", "message.finalera.incubator_cold": "The egg is cold: put a heat source below (%s%%)",
+      "message.finalera.imprinted": "It looked at you as soon as it hatched. Now you are its family",
+      "message.finalera.status": "Trust: %s · Food: %s · Living DNA: %s%%", "message.finalera.no_trust": "It does not trust you enough to obey yet",
+      "condition.finalera.intact": "Intact",
       "condition.finalera.cracked": "Cracked", "item.finalera.bone_fragment": "Broken Fossil",
       "item.finalera.gasparinisaura_skull": "Gasparinisaura Skull",
       "item.finalera.gasparinisaura_spine": "Gasparinisaura Spine",
@@ -438,7 +531,15 @@ EN = {"itemGroup.finalera": "Final Era", "item.finalera.amber": "Amber", "block.
 ES = {"itemGroup.finalera": "Final Era", "item.finalera.amber": "Ámbar", "block.finalera.sediment": "Sedimento",
       "block.finalera.gasparinisaura_fossil": "Fósil de Gasparinisaura",
       "block.finalera.preparation_table": "Mesa de preparación", "item.finalera.plaster": "Yeso",
-      "item.finalera.plastered_fossil": "Fósil enyesado", "condition.finalera.intact": "Intacto",
+      "item.finalera.plastered_fossil": "Fósil enyesado", "block.finalera.dna_extractor": "Extractor de ADN", "block.finalera.incubator": "Incubadora",
+      "item.finalera.gasparinisaura_dna": "ADN fósil de Gasparinisaura", "item.finalera.gasparinisaura_egg": "Huevo de Gasparinisaura",
+      "item.finalera.gasparinisaura_spawn_egg": "Generar Gasparinisaura salvaje", "entity.finalera.gasparinisaura": "Gasparinisaura",
+      "message.finalera.extractor": "ADN: %s%% · Ámbar: %s", "message.finalera.extractor_busy": "Extrayendo… ADN: %s%% · Ámbar: %s",
+      "message.finalera.needs_amber": "Necesita ámbar para funcionar. ADN: %s%%", "message.finalera.incubator_empty": "Poné un huevo clonado",
+      "message.finalera.incubator": "Incubando: %s%%", "message.finalera.incubator_cold": "El huevo está frío: poné una fuente de calor debajo (%s%%)",
+      "message.finalera.imprinted": "Te miró apenas nació. Ahora sos su familia",
+      "message.finalera.status": "Confianza: %s · Comida: %s · ADN vivo: %s%%", "message.finalera.no_trust": "Todavía no confía tanto en vos como para obedecer",
+      "condition.finalera.intact": "Intacto",
       "condition.finalera.cracked": "Agrietado", "item.finalera.bone_fragment": "Fósil roto",
       "item.finalera.gasparinisaura_skull": "Cráneo de Gasparinisaura",
       "item.finalera.gasparinisaura_spine": "Columna de Gasparinisaura",

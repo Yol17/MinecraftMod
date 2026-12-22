@@ -6,6 +6,7 @@ import io.github.yol17.finalera.fossil.FossilBone;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.util.ExtraCodecs;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -20,6 +21,11 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<FossilBone>> BONE =
             COMPONENTS.registerComponentType("bone", builder -> builder.persistent(FossilBone.CODEC)
                     .networkSynchronized(ByteBufCodecs.fromCodec(FossilBone.CODEC)));
+
+    /** Porcentaje de ADN vivo. Sin este dato, la muestra es solo de fósil. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GENOME =
+            COMPONENTS.registerComponentType("genome", builder -> builder.persistent(ExtraCodecs.intRange(0, 100))
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
 
     private ModDataComponents() {
     }

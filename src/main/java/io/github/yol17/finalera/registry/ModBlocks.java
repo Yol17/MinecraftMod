@@ -1,7 +1,9 @@
 package io.github.yol17.finalera.registry;
 
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.block.DnaExtractorBlock;
 import io.github.yol17.finalera.block.FossilBlock;
+import io.github.yol17.finalera.block.IncubatorBlock;
 import io.github.yol17.finalera.block.PreparationTableBlock;
 import io.github.yol17.finalera.block.SedimentBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -24,6 +26,14 @@ public final class ModBlocks {
     public static final DeferredBlock<PreparationTableBlock> PREPARATION_TABLE = BLOCKS.registerBlock("preparation_table",
             PreparationTableBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F)
                     .sound(SoundType.WOOD).noOcclusion().ignitedByLava());
+
+    public static final DeferredBlock<DnaExtractorBlock> DNA_EXTRACTOR = BLOCKS.registerBlock("dna_extractor",
+            DnaExtractorBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F)
+                    .sound(SoundType.METAL).noOcclusion().lightLevel(state -> state.getValue(DnaExtractorBlock.LIT) ? 9 : 0));
+
+    public static final DeferredBlock<IncubatorBlock> INCUBATOR = BLOCKS.registerBlock("incubator",
+            IncubatorBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(2.5F)
+                    .sound(SoundType.STONE).noOcclusion());
 
     private ModBlocks() {
     }

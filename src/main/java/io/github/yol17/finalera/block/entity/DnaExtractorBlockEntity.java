@@ -35,7 +35,7 @@ public class DnaExtractorBlockEntity extends BlockEntity {
     }
 
     /** Un esqueleto intacto alcanza para una muestra y sobra un poco. */
-    private static int yield(ItemStack stack) {
+    private static int dnaIn(ItemStack stack) {
         if (stack.is(ModItems.BONE_FRAGMENT.get())) {
             return 3;
         }
@@ -46,7 +46,7 @@ public class DnaExtractorBlockEntity extends BlockEntity {
     }
 
     public static boolean accepts(ItemStack stack) {
-        return stack.is(ModItems.AMBER.get()) || yield(stack) > 0;
+        return stack.is(ModItems.AMBER.get()) || dnaIn(stack) > 0;
     }
 
     /** @return si usó una unidad del objeto */
@@ -59,11 +59,11 @@ public class DnaExtractorBlockEntity extends BlockEntity {
             setChanged();
             return true;
         }
-        if (ticksLeft > 0 || amber == 0 || yield(stack) == 0) {
+        if (ticksLeft > 0 || amber == 0 || dnaIn(stack) == 0) {
             return false;
         }
         amber--;
-        pending = yield(stack);
+        pending = dnaIn(stack);
         ticksLeft = PROCESS_TICKS;
         setLit(true);
         return true;

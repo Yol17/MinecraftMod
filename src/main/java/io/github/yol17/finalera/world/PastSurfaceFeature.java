@@ -41,9 +41,11 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                     }
                     continue;
                 }
-                if (floor <= 63 && isSoil(level.getBlockState(pos))) {
-                    level.setBlock(pos, (noise > 0.25 ? Blocks.MUD : noise > -0.1 ? Blocks.COARSE_DIRT : Blocks.SAND).defaultBlockState(), 2);
-                    if (noise <= -0.1) {
+                double shore = noise + (random.nextDouble() - 0.5) * 0.3;
+                if (floor <= 62 + random.nextInt(2) && shore < 0.45 && isSoil(level.getBlockState(pos))) {
+                    // Barro solo en contacto con el agua; el resto es arena o tierra, con el borde mezclado.
+                    level.setBlock(pos, (shore > 0.05 ? floor <= 62 ? Blocks.MUD : Blocks.COARSE_DIRT : Blocks.SAND).defaultBlockState(), 2);
+                    if (shore <= 0.05) {
                         fill(level, pos.below(), 2, Blocks.SAND.defaultBlockState());
                     }
                 } else if (biome.is(ModBiomes.HIGHLANDS) && floor > 108 + noise * 14 + random.nextInt(5)) {

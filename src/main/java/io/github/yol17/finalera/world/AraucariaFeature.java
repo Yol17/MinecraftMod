@@ -28,17 +28,17 @@ public class AraucariaFeature extends TreeShape {
             return;
         }
         double turn = plan.random.nextDouble() * Math.PI;
-        // Tres pisos de ramas que se curvan hacia arriba, cada una con su penacho.
-        for (int tier = 0; tier < 3; tier++) {
-            int branches = 5 + plan.random.nextInt(2) - tier / 2;
-            int length = new int[] {3, 5, 4}[tier];
+        // Dos pisos de ramas largas que se curvan hacia arriba, cada una con su penacho y con cielo entre medio.
+        for (int tier = 0; tier < 2; tier++) {
+            int branches = tier == 0 ? 4 : 5 + plan.random.nextInt(2);
+            int length = tier == 0 ? 3 : 6;
             for (int i = 0; i < branches; i++) {
-                double angle = turn + tier * 0.5 + i * Math.PI * 2.0 / branches + (plan.random.nextDouble() - 0.5) * 0.3;
-                BlockPos tip = plan.branch(top.below(1 + tier * 2), angle, length - plan.random.nextInt(2), 1);
-                plan.clump(tip.above(), tier == 1 ? 2.3 : 1.9, 1.2);
+                double angle = turn + tier * 0.6 + i * Math.PI * 2.0 / branches + (plan.random.nextDouble() - 0.5) * 0.3;
+                BlockPos tip = plan.branch(top.below(1 + tier * 3), angle, length - plan.random.nextInt(2), 1);
+                plan.clump(tip.above(), tier == 1 ? 1.9 : 1.6, 1.0);
             }
         }
-        plan.clump(top, 2.2, 1.6);
+        plan.clump(top, 1.8, 1.4);
         if (height > 15 && plan.random.nextInt(2) == 0) {
             BlockPos tip = plan.branch(plan.base.above(height - 8), plan.random.nextDouble() * Math.PI * 2.0, 3, 1);
             plan.clump(tip.above(), 1.8, 1.1);

@@ -1132,8 +1132,8 @@ variante("lagoon_common", "lagoon", esparcir(uno_cada=2, mapa="WORLD_SURFACE_WG"
 variante("lagoon_rare", "lagoon", esparcir(uno_cada=14, mapa="WORLD_SURFACE_WG"))
 SUELO = "OCEAN_FLOOR"
 poner("boulder", esparcir(uno_cada=3, mapa=SUELO), {"type": "minecraft:forest_rock", "config": {"state": {"Name": "minecraft:andesite"}}})
-poner("araucaria", esparcir(4, mapa=SUELO))
-poner("araucaria_common", esparcir(7, mapa=SUELO), base="araucaria")
+poner("araucaria", esparcir(3, mapa=SUELO))
+poner("araucaria_common", esparcir(5, mapa=SUELO), base="araucaria")
 poner("araucaria_few", esparcir(2, mapa=SUELO), base="araucaria")
 poner("araucaria_sparse", esparcir(uno_cada=4, mapa=SUELO), base="araucaria")
 # Montecitos: varias juntas cada tanto, con el llano libre entre uno y otro.

@@ -191,10 +191,37 @@ public class PasadoTests {
         for (int[] step : new int[][] {{96, 0}, {-96, 0}, {0, 96}, {0, -96}}) {
             BlockPos moved = center.offset(step[0], 0, step[1]);
             if (past.getBiome(moved).is(key) && past.getBiome(moved.offset(step[0] / 2, 0, step[1] / 2)).is(key)) {
-                return moved;
+                center = moved;
+                break;
+            }
+        }
+        if (name.endsWith("_lake") || name.endsWith("_sea")) {
+            return center;
+        }
+        // En los biomas de tierra, un lugar sin un río grande encima.
+        for (int ring = 0; ring < 12; ring++) {
+            for (int dx = -ring; dx <= ring; dx++) {
+                for (int dz = -ring; dz <= ring; dz++) {
+                    BlockPos moved = center.offset(dx * 32, 0, dz * 32);
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) == ring && past.getBiome(moved).is(key) && dry(past, moved)) {
+                        return moved;
+                    }
+                }
             }
         }
         return center;
+    }
+
+    private static boolean dry(ServerLevel past, BlockPos center) {
+        for (int x = -24; x <= 24; x += 24) {
+            for (int z = -24; z <= 24; z += 24) {
+                if (past.getChunkSource().getGenerator().getBaseHeight(center.getX() + x, center.getZ() + z, Heightmap.Types.OCEAN_FLOOR_WG, past,
+                        past.getChunkSource().randomState()) < 65) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static void biomes(GameTestHelper helper, Era era, String... drawn) throws Exception {
@@ -243,7 +270,7 @@ public class PasadoTests {
 
     @GameTest(template = "prueba_vacia", batch = "amarga", timeoutTicks = 4000)
     public static void biomasDeLaAmarga(GameTestHelper helper) throws Exception {
-        biomes(helper, Era.AMARGA, "amarga_woodland");
+        biomes(helper, Era.AMARGA, "amarga_floodplain");
     }
 
     @GameTest(template = "prueba_vacia", batch = "anacleto", timeoutTicks = 4000)

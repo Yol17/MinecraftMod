@@ -5,6 +5,7 @@ import io.github.yol17.finalera.entity.Dinosaur;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModTags;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.WorldGenLevel;
@@ -28,9 +29,24 @@ public class HerdFeature extends Feature<HerdConfiguration> {
         int cellZ = Math.floorDiv(chunkZ, config.territory());
         RandomSource cell = RandomSource.create(level.getSeed() + cellX * 341873128712L + cellZ * 132897987541L + config.species().ordinal() * 7919L);
         cell.nextInt();
-        if (cell.nextFloat() >= config.chance()
-                || cellX * config.territory() + cell.nextInt(config.territory()) != chunkX
-                || cellZ * config.territory() + cell.nextInt(config.territory()) != chunkZ) {
+        if (cell.nextFloat() >= config.chance()) {
+            return false;
+        }
+        // El primer lugar seco del territorio, entre varios sorteados: así no se pierde el grupo por caer en un río.
+        boolean here = false;
+        for (int attempt = 0; attempt < 6 && !here; attempt++) {
+            int homeX = cellX * config.territory() + cell.nextInt(config.territory());
+            int homeZ = cellZ * config.territory() + cell.nextInt(config.territory());
+            ServerLevel world = level.getLevel();
+            if (world.getChunkSource().getGenerator().getBaseHeight((homeX << 4) + 8, (homeZ << 4) + 8, Heightmap.Types.OCEAN_FLOOR_WG, level,
+                    world.getChunkSource().randomState()) > level.getSeaLevel() + 1) {
+                if (homeX != chunkX || homeZ != chunkZ) {
+                    return false;
+                }
+                here = true;
+            }
+        }
+        if (!here) {
             return false;
         }
         int size = config.min() + cell.nextInt(config.max() - config.min() + 1);
@@ -40,11 +56,8 @@ public class HerdFeature extends Feature<HerdConfiguration> {
         for (int i = 0; i < size; i++) {
             // Uno al centro y el resto en ronda, separados.
             double angle = turn + i * Math.PI * 2.0 / Math.max(1, size - 1);
-            double distance = i == 0 ? 0.0 : Math.min(20.0, config.spacing() * (0.8 + cell.nextDouble() * 0.5));
-            BlockPos pos = ground(level, center.offset((int) (Math.cos(angle) * distance), 0, (int) (Math.sin(angle) * distance)));
-            if (pos == null) {
-                continue;
-            }
+            double distance = i == 0 ? 0.0 : Math.min(20.0, config.spacing() * (0.9 + cell.nextDouble() * 0.4));
+            BlockPos ideal = center.offset((int) (Math.cos(angle) * distance), 0, (int) (Math.sin(angle) * distance));
             Dinosaur dinosaur = config.species().type().create(level.getLevel());
             if (dinosaur == null) {
                 continue;
@@ -53,8 +66,16 @@ public class HerdFeature extends Feature<HerdConfiguration> {
             if (size >= 3 && i == size - 1) {
                 dinosaur.setAge(-dinosaur.species().growthTicks / 2);
             }
-            dinosaur.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, cell.nextFloat() * 360.0F, 0.0F);
-            if (level.noCollision(dinosaur)) {
+            // Si hay un árbol justo ahí, prueba a pocos pasos.
+            BlockPos pos = null;
+            for (int attempt = 0; attempt < 8 && pos == null; attempt++) {
+                BlockPos near = ground(level, attempt == 0 ? ideal : ideal.offset(cell.nextInt(5) - 2, 0, cell.nextInt(5) - 2));
+                if (near != null) {
+                    dinosaur.moveTo(near.getX() + 0.5, near.getY(), near.getZ() + 0.5, cell.nextFloat() * 360.0F, 0.0F);
+                    pos = level.noCollision(dinosaur) ? near : null;
+                }
+            }
+            if (pos != null) {
                 dinosaur.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null);
                 level.addFreshEntity(dinosaur);
                 placed++;

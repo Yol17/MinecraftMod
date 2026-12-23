@@ -383,7 +383,7 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
         if (isBlocked(getBoundingBox().move(Vec3.directionFromRotation(0.0F, chargeYaw).scale(0.6)))) {
             return false;
         }
-        setDeltaMovement(getDeltaMovement().x, 0.42, getDeltaMovement().z);
+        setDeltaMovement(getDeltaMovement().x, 0.5, getDeltaMovement().z);
         return true;
     }
 
@@ -432,9 +432,9 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
         return true;
     }
 
-    /** Si hay algo que no pueda ni subir de un paso ni romper. */
+    /** Si hay algo que no pueda ni saltar (hasta dos bloques) ni romper. */
     private boolean isBlocked(AABB body) {
-        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(body.minX, body.minY + 1.1, body.minZ), BlockPos.containing(body.maxX, body.maxY, body.maxZ))) {
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(body.minX, body.minY + 2.1, body.minZ), BlockPos.containing(body.maxX, body.maxY, body.maxZ))) {
             BlockState state = level().getBlockState(pos);
             if (!isBrittle(state) && !state.getCollisionShape(level(), pos).isEmpty()) {
                 return true;

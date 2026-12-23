@@ -318,7 +318,7 @@ dbkwwwwwwbbbbd..
 ..dbbbbbbbd.....
 ...ddddddd......
 ................"""
-TONOS = {"patagotitan": (.95, .95, .9), "buitreraptor": (1.03, .97, .88), "patagopelta": (.9, .98, .84), "amargasaurus": (.86, .94, 1.0), "carnotaurus": (1.0, .84, .72)}
+TONOS = {"patagotitan": (.95, .95, .9), "buitreraptor": (1.03, .97, .88), "patagopelta": (.92, .95, .88), "amargasaurus": (.86, .94, 1.0), "carnotaurus": (1.0, .84, .72)}
 VERDES = {"patagotitan": {"g": (125, 114, 98, 255), "G": (206, 190, 156, 255)}, "buitreraptor": {"g": (58, 62, 78, 255), "G": (196, 122, 72, 255)}, "patagopelta": {"g": (94, 106, 72, 255), "G": (206, 190, 148, 255)}, "amargasaurus": {"g": (92, 120, 140, 255), "G": (214, 112, 60, 255)}, "carnotaurus": {"g": (150, 72, 48, 255), "G": (230, 140, 90, 255)}}
 PALETAS = {}
 for e, tono in TONOS.items():
@@ -1071,8 +1071,9 @@ js(ASSETS / "models/block/gunnera.json", m)
 barril = Image.new("RGBA", (16, 16)); rs = random.Random(221)
 for y in range(16):
     for x in range(16):
-        u, v = (x + (y // 4 % 2) * 2) % 4, y % 4
-        barril.putpixel((x, y), ((66, 50, 38) if v == 3 or u == 3 else (150, 122, 86) if v == 0 else rs.choice([(122, 96, 66), (112, 88, 60)])) + (255,))
+        # Escamas en rombo, como las bases de las hojas viejas.
+        u, v = (x + y) % 4, (x - y) % 4
+        barril.putpixel((x, y), ((78, 60, 44) if u == 0 or v == 0 else (150, 122, 86) if u == 1 and v < 3 else rs.choice([(122, 96, 66), (112, 88, 60)])) + (255,))
 for cx, cy in ((4, 6), (11, 10), (12, 3)):
     for dx, dy, c in ((0, 0, (244, 214, 110)), (1, 0, (232, 168, 150)), (-1, 0, (232, 168, 150)), (0, 1, (214, 132, 122)), (0, -1, (240, 192, 176))):
         barril.putpixel((cx + dx, cy + dy), c + (255,))

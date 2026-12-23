@@ -42,10 +42,10 @@ public final class PatagotitanMesh {
                 PartPose.offsetAndRotation(0.0F, 0.0F, 17.0F, 0.1F, 0.0F, 0.0F));
         PartDefinition rightFrontLeg = root.addOrReplaceChild("right_front_leg", CubeListBuilder.create()
                         .texOffs(134, 83).addBox(-3.0F, -4.0F, -3.5F, 6.0F, 14.0F, 7.0F),
-                PartPose.offsetAndRotation(-7.0F, 2.0F, -12.0F, 0.0F, 0.0F, 0.0F));
+                PartPose.offsetAndRotation(-7.4F, 2.0F, -12.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition leftFrontLeg = root.addOrReplaceChild("left_front_leg", CubeListBuilder.create()
                         .texOffs(160, 83).addBox(-3.0F, -4.0F, -3.5F, 6.0F, 14.0F, 7.0F),
-                PartPose.offsetAndRotation(7.0F, 2.0F, -12.0F, 0.0F, 0.0F, 0.0F));
+                PartPose.offsetAndRotation(7.4F, 2.0F, -12.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition rightFrontShin = rightFrontLeg.addOrReplaceChild("right_front_shin", CubeListBuilder.create()
                         .texOffs(186, 83).addBox(-2.5F, 0.0F, -3.0F, 5.0F, 11.0F, 6.0F)
                         .texOffs(76, 107).addBox(-3.0F, 10.5F, -4.0F, 6.0F, 2.0F, 7.0F),
@@ -56,10 +56,10 @@ public final class PatagotitanMesh {
                 PartPose.offsetAndRotation(0.0F, 9.5F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition rightHindLeg = root.addOrReplaceChild("right_hind_leg", CubeListBuilder.create()
                         .texOffs(180, 56).addBox(-3.5F, -5.0F, -4.5F, 7.0F, 16.0F, 9.0F),
-                PartPose.offsetAndRotation(-6.5F, 1.0F, 12.0F, 0.0F, 0.0F, 0.0F));
+                PartPose.offsetAndRotation(-6.8F, 1.0F, 12.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition leftHindLeg = root.addOrReplaceChild("left_hind_leg", CubeListBuilder.create()
                         .texOffs(212, 56).addBox(-3.5F, -5.0F, -4.5F, 7.0F, 16.0F, 9.0F),
-                PartPose.offsetAndRotation(6.5F, 1.0F, 12.0F, 0.0F, 0.0F, 0.0F));
+                PartPose.offsetAndRotation(6.8F, 1.0F, 12.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition rightHindShin = rightHindLeg.addOrReplaceChild("right_hind_shin", CubeListBuilder.create()
                         .texOffs(230, 83).addBox(-2.5F, 0.0F, -3.0F, 5.0F, 11.0F, 6.0F)
                         .texOffs(128, 107).addBox(-3.0F, 10.5F, -4.0F, 6.0F, 2.0F, 7.0F),

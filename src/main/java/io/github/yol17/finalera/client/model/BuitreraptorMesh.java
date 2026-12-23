@@ -22,8 +22,8 @@ public final class BuitreraptorMesh {
                         .texOffs(36, 13).addBox(-1.0F, -1.5F, -8.0F, 2.0F, 2.0F, 6.0F),
                 PartPose.offsetAndRotation(0.0F, -5.5F, 0.0F, -0.5F, 0.0F, 0.0F));
         PartDefinition crest = head.addOrReplaceChild("crest", CubeListBuilder.create()
-                        .texOffs(20, 30).addBox(-0.5F, -2.0F, 0.0F, 1.0F, 2.0F, 4.0F),
-                PartPose.offsetAndRotation(0.0F, -2.0F, 1.0F, 0.5F, 0.0F, 0.0F));
+                        .texOffs(20, 30).addBox(-0.5F, -1.5F, 0.0F, 1.0F, 2.0F, 4.0F),
+                PartPose.offsetAndRotation(0.0F, -2.0F, 0.0F, 0.2F, 0.0F, 0.0F));
         PartDefinition tail1 = body.addOrReplaceChild("tail1", CubeListBuilder.create()
                         .texOffs(0, 13).addBox(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 7.0F),
                 PartPose.offsetAndRotation(0.0F, -1.5F, 3.5F, -0.05F, 0.0F, 0.0F));

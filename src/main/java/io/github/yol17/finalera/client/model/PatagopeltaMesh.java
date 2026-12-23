@@ -27,12 +27,12 @@ public final class PatagopeltaMesh {
                         .texOffs(112, 36).addBox(6.0F, -1.0F, -4.0F, 4.0F, 2.0F, 2.0F)
                         .texOffs(0, 46).addBox(6.0F, -1.0F, 1.0F, 4.0F, 2.0F, 2.0F)
                         .texOffs(12, 46).addBox(6.0F, -1.0F, 5.0F, 4.0F, 2.0F, 2.0F)
-                        .texOffs(24, 46).addBox(-3.0F, -4.0F, -5.0F, 1.0F, 2.0F, 2.0F)
-                        .texOffs(30, 46).addBox(-3.0F, -4.0F, -1.0F, 1.0F, 2.0F, 2.0F)
-                        .texOffs(36, 46).addBox(-3.0F, -4.0F, 3.0F, 1.0F, 2.0F, 2.0F)
-                        .texOffs(42, 46).addBox(2.0F, -4.0F, -5.0F, 1.0F, 2.0F, 2.0F)
-                        .texOffs(48, 46).addBox(2.0F, -4.0F, -1.0F, 1.0F, 2.0F, 2.0F)
-                        .texOffs(54, 46).addBox(2.0F, -4.0F, 3.0F, 1.0F, 2.0F, 2.0F),
+                        .texOffs(24, 46).addBox(-3.0F, -5.0F, -5.0F, 1.0F, 2.0F, 2.0F)
+                        .texOffs(30, 46).addBox(-3.0F, -5.0F, -1.0F, 1.0F, 2.0F, 2.0F)
+                        .texOffs(36, 46).addBox(-3.0F, -5.0F, 3.0F, 1.0F, 2.0F, 2.0F)
+                        .texOffs(42, 46).addBox(2.0F, -5.0F, -5.0F, 1.0F, 2.0F, 2.0F)
+                        .texOffs(48, 46).addBox(2.0F, -5.0F, -1.0F, 1.0F, 2.0F, 2.0F)
+                        .texOffs(54, 46).addBox(2.0F, -5.0F, 3.0F, 1.0F, 2.0F, 2.0F),
                 PartPose.offsetAndRotation(0.0F, -2.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                         .texOffs(94, 23).addBox(-2.5F, -2.5F, -5.0F, 5.0F, 5.0F, 6.0F)

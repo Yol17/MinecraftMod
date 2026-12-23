@@ -54,6 +54,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> GUNNERA = ITEMS.registerSimpleBlockItem(ModBlocks.GUNNERA);
     public static final DeferredItem<BlockItem> BENNETTITE = ITEMS.registerSimpleBlockItem(ModBlocks.BENNETTITE);
     public static final DeferredItem<BlockItem> CLUBMOSS = ITEMS.registerSimpleBlockItem(ModBlocks.CLUBMOSS);
+    public static final DeferredItem<BlockItem> ARAUCARIA_WOOD = ITEMS.registerSimpleBlockItem(ModBlocks.ARAUCARIA_WOOD);
+    public static final DeferredItem<BlockItem> CHEIROLEPIS_WOOD = ITEMS.registerSimpleBlockItem(ModBlocks.CHEIROLEPIS_WOOD);
+    public static final DeferredItem<BlockItem> NOTHOFAGUS_WOOD = ITEMS.registerSimpleBlockItem(ModBlocks.NOTHOFAGUS_WOOD);
+    public static final DeferredItem<BlockItem> GINKGO_WOOD = ITEMS.registerSimpleBlockItem(ModBlocks.GINKGO_WOOD);
+    public static final DeferredItem<BlockItem> PALM_CROWN = ITEMS.registerSimpleBlockItem(ModBlocks.PALM_CROWN);
+    public static final DeferredItem<BlockItem> TAR = ITEMS.registerSimpleBlockItem(ModBlocks.TAR);
     public static final DeferredItem<PlaceOnWaterBlockItem> LOTUS = ITEMS.registerItem("lotus",
             properties -> new PlaceOnWaterBlockItem(ModBlocks.LOTUS.get(), properties));
     public static final DeferredItem<PlaceOnWaterBlockItem> AZOLLA = ITEMS.registerItem("azolla",

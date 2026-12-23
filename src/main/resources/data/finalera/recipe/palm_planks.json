@@ -3,9 +3,11 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    {
-      "item": "finalera:palm_log"
-    }
+    [
+      {
+        "item": "finalera:palm_log"
+      }
+    ]
   ],
   "result": {
     "id": "finalera:palm_planks",

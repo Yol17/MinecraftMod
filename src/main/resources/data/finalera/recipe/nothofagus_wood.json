@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "finalera:nothofagus_log"
+    }
+  },
+  "result": {
+    "id": "finalera:nothofagus_wood",
+    "count": 3
+  }
+}

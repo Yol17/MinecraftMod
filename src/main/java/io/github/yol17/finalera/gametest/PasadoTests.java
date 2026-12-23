@@ -38,6 +38,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.progress.ChunkProgressListener;
 import net.minecraft.world.InteractionHand;
@@ -266,6 +267,24 @@ helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), 
                     past.getChunk((center.getX() >> 4) + x, (center.getZ() >> 4) + z);
                 }
             }
+            int tar = 0;
+            int sandy = 0;
+            int ferns = 0;
+            for (int x = -reach * 16; x < reach * 16; x++) {
+                for (int z = -reach * 16; z < reach * 16; z++) {
+                    BlockPos top = new BlockPos(center.getX() + x, 0, center.getZ() + z);
+                    top = top.atY(past.getHeight(Heightmap.Types.WORLD_SURFACE, top.getX(), top.getZ()) - 1);
+                    BlockState state = past.getBlockState(top);
+                    tar += state.is(ModBlocks.TAR.get()) ? 1 : 0;
+                    if (state.is(ModBlocks.DRY_FERN.get())) {
+                        ferns++;
+                        sandy += past.getBlockState(top.below()).is(BlockTags.SAND) ? 1 : 0;
+                    }
+                }
+            }
+            System.out.println("BIOMA suelo de " + key.location().getPath() + ": brea=" + tar + " helecho seco=" + ferns + " en arena=" + sandy);
+            helper.assertTrue(sandy == 0, "Helecho seco en la arena: " + sandy);
+            helper.assertTrue(key != ModBiomes.RED_PLAIN || tar > 0, "No hay ningún pozo de brea");
             List<Dinosaur> all = past.getEntitiesOfClass(Dinosaur.class, new AABB(center).inflate(reach * 16.0, 400.0, reach * 16.0));
             double same = Double.MAX_VALUE;
             double mixed = Double.MAX_VALUE;

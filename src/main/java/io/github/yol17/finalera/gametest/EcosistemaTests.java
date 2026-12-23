@@ -142,6 +142,26 @@ public class EcosistemaTests {
         helper.succeed();
     }
 
+    /** Se hunde despacio, pero nadie queda atrapado para siempre. */
+    @GameTest(template = "prueba_vacia", batch = "brea", timeoutTicks = 400)
+    public static void deLaBreaSeSaleTrepando(GameTestHelper helper) {
+        for (int x = 1; x <= 3; x++) {
+            for (int z = 1; z <= 3; z++) {
+                for (int y = 0; y <= 2; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), y > 0 && x == 2 && z == 2 ? ModBlocks.TAR.get() : Blocks.STONE);
+                }
+            }
+        }
+        Husk husk = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(2, 3, 2));
+        double start = husk.getY();
+        helper.runAfterDelay(8, () -> helper.assertTrue(start - husk.getY() < 1.0, "Cayó de golpe: " + (start - husk.getY())));
+        helper.runAfterDelay(120, () -> {
+            helper.assertTrue(start - husk.getY() > 1.0, "No se hundió: " + (start - husk.getY()));
+            helper.onEachTick(() -> husk.setJumping(true));
+        });
+        helper.runAfterDelay(121, () -> helper.succeedWhen(() -> helper.assertTrue(start - husk.getY() < 0.2, "No pudo trepar: " + (start - husk.getY()))));
+    }
+
     @GameTest(template = "prueba_vacia", batch = "resina")
     public static void laResinaDaAmbarUnaVez(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 1, 2);

@@ -2,6 +2,7 @@
   "values": [
     "finalera:preparation_table",
     "finalera:resin_log",
+    "finalera:palm_trunk",
     "finalera:araucaria_log",
     "finalera:araucaria_planks",
     "finalera:cheirolepis_log",
@@ -11,6 +12,10 @@
     "finalera:ginkgo_log",
     "finalera:ginkgo_planks",
     "finalera:palm_log",
-    "finalera:palm_planks"
+    "finalera:palm_planks",
+    "finalera:araucaria_wood",
+    "finalera:cheirolepis_wood",
+    "finalera:nothofagus_wood",
+    "finalera:ginkgo_wood"
   ]
 }

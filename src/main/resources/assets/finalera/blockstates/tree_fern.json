@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "finalera:block/tree_fern"
-    }
+    "": [
+      {
+        "model": "finalera:block/tree_fern"
+      },
+      {
+        "model": "finalera:block/tree_fern",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/tree_fern",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/tree_fern",
+        "y": 270
+      }
+    ]
   }
 }

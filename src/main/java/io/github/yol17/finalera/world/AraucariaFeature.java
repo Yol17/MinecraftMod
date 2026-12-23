@@ -7,7 +7,7 @@ import net.minecraft.util.RandomSource;
 /** Araucaria: las viejas pierden las ramas de abajo y les queda una sombrilla de penachos; las jóvenes son cónicas. */
 public class AraucariaFeature extends TreeShape {
     public AraucariaFeature() {
-        super(ModBlocks.ARAUCARIA_LOG, ModBlocks.ARAUCARIA_LEAVES);
+        super(ModBlocks.ARAUCARIA_LOG, ModBlocks.ARAUCARIA_WOOD, ModBlocks.ARAUCARIA_LEAVES);
     }
 
     @Override

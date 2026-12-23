@@ -5,6 +5,11 @@
     "finalera:nothofagus_log",
     "finalera:ginkgo_log",
     "finalera:palm_log",
-    "finalera:resin_log"
+    "finalera:resin_log",
+    "finalera:palm_trunk",
+    "finalera:araucaria_wood",
+    "finalera:cheirolepis_wood",
+    "finalera:nothofagus_wood",
+    "finalera:ginkgo_wood"
   ]
 }

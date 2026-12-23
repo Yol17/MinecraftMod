@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "finalera:cheirolepis_log"
+    }
+  },
+  "result": {
+    "id": "finalera:cheirolepis_wood",
+    "count": 3
+  }
+}

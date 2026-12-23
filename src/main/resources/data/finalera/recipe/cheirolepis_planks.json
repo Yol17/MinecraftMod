@@ -3,9 +3,14 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    {
-      "item": "finalera:cheirolepis_log"
-    }
+    [
+      {
+        "item": "finalera:cheirolepis_log"
+      },
+      {
+        "item": "finalera:cheirolepis_wood"
+      }
+    ]
   ],
   "result": {
     "id": "finalera:cheirolepis_planks",

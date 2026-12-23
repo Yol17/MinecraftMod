@@ -1,7 +1,66 @@
 {
   "variants": {
-    "": {
-      "model": "finalera:block/horsetail"
-    }
+    "": [
+      {
+        "model": "finalera:block/horsetail"
+      },
+      {
+        "model": "finalera:block/horsetail",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/horsetail",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/horsetail",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/horsetail_1"
+      },
+      {
+        "model": "finalera:block/horsetail_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/horsetail_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/horsetail_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/horsetail_2"
+      },
+      {
+        "model": "finalera:block/horsetail_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/horsetail_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/horsetail_2",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/horsetail_3"
+      },
+      {
+        "model": "finalera:block/horsetail_3",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/horsetail_3",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/horsetail_3",
+        "y": 270
+      }
+    ]
   }
 }

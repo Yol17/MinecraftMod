@@ -21,11 +21,14 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 /** Base de los árboles: junta troncos y hojas, y descarta las hojas que el juego haría caer. */
 public abstract class TreeShape extends Feature<NoneFeatureConfiguration> {
     private final Supplier<? extends Block> log;
+    /** Con corteza en todas las caras: en las ramas no se ve el corte. */
+    private final Supplier<? extends Block> wood;
     private final Supplier<? extends Block> leaves;
 
-    protected TreeShape(Supplier<? extends Block> log, Supplier<? extends Block> leaves) {
+    protected TreeShape(Supplier<? extends Block> log, Supplier<? extends Block> wood, Supplier<? extends Block> leaves) {
         super(NoneFeatureConfiguration.CODEC);
         this.log = log;
+        this.wood = wood;
         this.leaves = leaves;
     }
 
@@ -44,8 +47,12 @@ public abstract class TreeShape extends Feature<NoneFeatureConfiguration> {
         }
 
         void log(BlockPos pos, Direction.Axis axis) {
+            put(pos, axis, log.get());
+        }
+
+        private void put(BlockPos pos, Direction.Axis axis, Block block) {
             if (replaceable(level.getBlockState(pos))) {
-                level.setBlock(pos, log.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis), 2);
+                level.setBlock(pos, block.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis), 2);
                 logs.add(pos.immutable());
             }
         }
@@ -83,7 +90,7 @@ public abstract class TreeShape extends Feature<NoneFeatureConfiguration> {
                 int lift = i > length - rise ? i - (length - rise) : 0;
                 BlockPos next = from.offset((int) Math.round(Math.cos(angle) * i), lift, (int) Math.round(Math.sin(angle) * i));
                 Direction.Axis axis = Math.abs(Math.cos(angle)) > Math.abs(Math.sin(angle)) ? Direction.Axis.X : Direction.Axis.Z;
-                log(next, axis);
+                put(next, axis, wood.get());
                 leaf(next.above());
                 last = next;
             }

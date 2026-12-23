@@ -12,6 +12,7 @@ import io.github.yol17.finalera.world.NothofagusFeature;
 import io.github.yol17.finalera.world.LagoonFeature;
 import io.github.yol17.finalera.world.PalmFeature;
 import io.github.yol17.finalera.world.PastSurfaceFeature;
+import io.github.yol17.finalera.world.TarPitFeature;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -30,6 +31,7 @@ public final class ModFeatures {
         FEATURES.register("herd", HerdFeature::new);
         FEATURES.register("nothofagus", NothofagusFeature::new);
         FEATURES.register("ginkgo", GinkgoFeature::new);
+        FEATURES.register("tar_pit", TarPitFeature::new);
         FEATURES.register("nest_colony", NestColonyFeature::new);
     }
 

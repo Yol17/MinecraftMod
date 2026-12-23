@@ -124,7 +124,9 @@ public class Patagotitan extends Dinosaur {
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        playSound(SoundEvents.RAVAGER_STEP, isBaby() ? 0.4F : 1.6F, isBaby() ? 1.0F : 0.5F);
+        // Un golpe sordo y tierra que cruje: el paso del devastador trae ruido de cadenas.
+        playSound(SoundEvents.WARDEN_STEP, isBaby() ? 0.3F : 1.4F, isBaby() ? 1.1F : 0.6F);
+        playSound(SoundEvents.ROOTED_DIRT_STEP, isBaby() ? 0.2F : 0.8F, 0.5F);
     }
 
     @Override

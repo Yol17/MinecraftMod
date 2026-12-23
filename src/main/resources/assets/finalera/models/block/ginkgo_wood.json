@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "finalera:block/ginkgo_log",
+    "side": "finalera:block/ginkgo_log"
+  }
+}

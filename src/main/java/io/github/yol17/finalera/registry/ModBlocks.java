@@ -7,11 +7,14 @@ import io.github.yol17.finalera.block.FossilBlock;
 import io.github.yol17.finalera.block.IncubatorBlock;
 import io.github.yol17.finalera.block.LooseSedimentBlock;
 import io.github.yol17.finalera.block.NestBlock;
+import io.github.yol17.finalera.block.PalmCrownBlock;
+import io.github.yol17.finalera.block.PalmTrunkBlock;
 import io.github.yol17.finalera.block.PreparationTableBlock;
 import io.github.yol17.finalera.block.PrehistoricPlantBlock;
 import io.github.yol17.finalera.block.ResinLogBlock;
 import io.github.yol17.finalera.block.RiftBlock;
 import io.github.yol17.finalera.block.SedimentBlock;
+import io.github.yol17.finalera.block.TarBlock;
 import io.github.yol17.finalera.entity.Species;
 import java.util.EnumMap;
 import java.util.Map;
@@ -62,7 +65,7 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava());
     public static final DeferredBlock<LeavesBlock> ARAUCARIA_LEAVES = BLOCKS.registerBlock("araucaria_leaves", LeavesBlock::new, leaves());
     public static final DeferredBlock<PrehistoricPlantBlock> CYCAD = BLOCKS.registerBlock("cycad", PrehistoricPlantBlock::new, plant());
-    public static final DeferredBlock<PrehistoricPlantBlock> HORSETAIL = BLOCKS.registerBlock("horsetail", PrehistoricPlantBlock::new, plant());
+    public static final DeferredBlock<PrehistoricPlantBlock> HORSETAIL = BLOCKS.registerBlock("horsetail", properties -> new PrehistoricPlantBlock(properties, true), plant());
 
     /** Herida con resina endurecida: guarda ámbar. */
     public static final DeferredBlock<ResinLogBlock> RESIN_LOG = BLOCKS.registerBlock("resin_log", ResinLogBlock::new, wood(MapColor.COLOR_BROWN));
@@ -74,7 +77,7 @@ public final class ModBlocks {
     public static final DeferredBlock<LeavesBlock> PALM_LEAVES = BLOCKS.registerBlock("palm_leaves", LeavesBlock::new, leaves());
     public static final DeferredBlock<PrehistoricPlantBlock> DRY_FERN = BLOCKS.registerBlock("dry_fern", PrehistoricPlantBlock::new, plant());
     public static final DeferredBlock<PrehistoricPlantBlock> TREE_FERN = BLOCKS.registerBlock("tree_fern", PrehistoricPlantBlock::new, plant());
-    public static final DeferredBlock<PrehistoricPlantBlock> CATTAIL = BLOCKS.registerBlock("cattail", PrehistoricPlantBlock::new, plant());
+    public static final DeferredBlock<PrehistoricPlantBlock> CATTAIL = BLOCKS.registerBlock("cattail", properties -> new PrehistoricPlantBlock(properties, true), plant());
     public static final DeferredBlock<RotatedPillarBlock> NOTHOFAGUS_LOG = BLOCKS.registerBlock("nothofagus_log", RotatedPillarBlock::new, wood(MapColor.COLOR_LIGHT_GRAY));
     public static final DeferredBlock<Block> NOTHOFAGUS_PLANKS = BLOCKS.registerSimpleBlock("nothofagus_planks", wood(MapColor.COLOR_LIGHT_GRAY));
     public static final DeferredBlock<LeavesBlock> NOTHOFAGUS_LEAVES = BLOCKS.registerBlock("nothofagus_leaves", LeavesBlock::new, leaves());
@@ -84,8 +87,18 @@ public final class ModBlocks {
     public static final DeferredBlock<PrehistoricPlantBlock> GUNNERA = BLOCKS.registerBlock("gunnera", PrehistoricPlantBlock::new, plant());
     public static final DeferredBlock<PrehistoricPlantBlock> BENNETTITE = BLOCKS.registerBlock("bennettite", PrehistoricPlantBlock::new, plant());
     public static final DeferredBlock<PrehistoricPlantBlock> CLUBMOSS = BLOCKS.registerBlock("clubmoss", PrehistoricPlantBlock::new, plant());
-    public static final DeferredBlock<FloatingPlantBlock> LOTUS = BLOCKS.registerBlock("lotus", FloatingPlantBlock::new, plant().noOcclusion());
-    public static final DeferredBlock<FloatingPlantBlock> AZOLLA = BLOCKS.registerBlock("azolla", FloatingPlantBlock::new, plant().noOcclusion());
+    public static final DeferredBlock<FloatingPlantBlock> LOTUS = BLOCKS.registerBlock("lotus", FloatingPlantBlock::new, fixedPlant());
+    public static final DeferredBlock<FloatingPlantBlock> AZOLLA = BLOCKS.registerBlock("azolla", FloatingPlantBlock::new, fixedPlant());
+    public static final DeferredBlock<RotatedPillarBlock> ARAUCARIA_WOOD = BLOCKS.registerBlock("araucaria_wood", RotatedPillarBlock::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<RotatedPillarBlock> CHEIROLEPIS_WOOD = BLOCKS.registerBlock("cheirolepis_wood", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_ORANGE));
+    public static final DeferredBlock<RotatedPillarBlock> NOTHOFAGUS_WOOD = BLOCKS.registerBlock("nothofagus_wood", RotatedPillarBlock::new, wood(MapColor.COLOR_LIGHT_GRAY));
+    public static final DeferredBlock<RotatedPillarBlock> GINKGO_WOOD = BLOCKS.registerBlock("ginkgo_wood", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_YELLOW));
+    public static final DeferredBlock<PalmTrunkBlock> PALM_TRUNK = BLOCKS.registerBlock("palm_trunk", PalmTrunkBlock::new,
+            wood(MapColor.TERRACOTTA_LIGHT_GRAY).noOcclusion());
+    public static final DeferredBlock<PalmCrownBlock> PALM_CROWN = BLOCKS.registerBlock("palm_crown", PalmCrownBlock::new, fixedPlant());
+    public static final DeferredBlock<TarBlock> TAR = BLOCKS.registerBlock("tar", TarBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.8F).noCollission().sound(SoundType.MUD)
+                    .isViewBlocking((state, level, pos) -> true).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<NestBlock> NEST = BLOCKS.registerBlock("nest", NestBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.8F).sound(SoundType.GRASS).noOcclusion().randomTicks());
 
@@ -103,7 +116,12 @@ public final class ModBlocks {
                 .ignitedByLava().pushReaction(PushReaction.DESTROY);
     }
 
+    /** Cada mata queda un poco corrida del centro del bloque, como el pasto. */
     private static BlockBehaviour.Properties plant() {
+        return fixedPlant().offsetType(BlockBehaviour.OffsetType.XZ);
+    }
+
+    private static BlockBehaviour.Properties fixedPlant() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak().sound(SoundType.GRASS)
                 .ignitedByLava().pushReaction(PushReaction.DESTROY);
     }

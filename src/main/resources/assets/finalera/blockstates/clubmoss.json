@@ -1,7 +1,66 @@
 {
   "variants": {
-    "": {
-      "model": "finalera:block/clubmoss"
-    }
+    "": [
+      {
+        "model": "finalera:block/clubmoss"
+      },
+      {
+        "model": "finalera:block/clubmoss",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/clubmoss",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/clubmoss",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/clubmoss_1"
+      },
+      {
+        "model": "finalera:block/clubmoss_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/clubmoss_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/clubmoss_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/clubmoss_2"
+      },
+      {
+        "model": "finalera:block/clubmoss_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/clubmoss_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/clubmoss_2",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/clubmoss_3"
+      },
+      {
+        "model": "finalera:block/clubmoss_3",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/clubmoss_3",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/clubmoss_3",
+        "y": 270
+      }
+    ]
   }
 }

@@ -3,9 +3,14 @@
   "category": "building",
   "group": "planks",
   "ingredients": [
-    {
-      "item": "finalera:araucaria_log"
-    }
+    [
+      {
+        "item": "finalera:araucaria_log"
+      },
+      {
+        "item": "finalera:araucaria_wood"
+      }
+    ]
   ],
   "result": {
     "id": "finalera:araucaria_planks",

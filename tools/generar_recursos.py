@@ -740,7 +740,7 @@ js(DATA / "tags/block/incubator_heat.json",
               + [f"minecraft:{i}" for i in ("magma_block", "lava", "furnace", "blast_furnace", "smoker")]})
 js(RES / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:dna_extractor", f"{MOD}:incubator"]})
 js(RES / "data/minecraft/tags/block/mineable/shovel.json",
-   {"values": [f"{MOD}:sediment", f"{MOD}:loose_sediment"] + [f"{MOD}:{e}_fossil" for e in ESPECIES]})
+   {"values": [f"{MOD}:sediment", f"{MOD}:loose_sediment", f"{MOD}:tar"] + [f"{MOD}:{e}_fossil" for e in ESPECIES]})
 js(RES / "data/minecraft/tags/block/mineable/axe.json", {"values": [f"{MOD}:preparation_table"]})
 
 
@@ -987,6 +987,15 @@ for n in [*MADERAS, "resin"]:
     js(ASSETS / f"blockstates/{n}_log.json", {"variants": {
         "axis=y": {"model": f"{MOD}:block/{n}_log"}, "axis=x": {"model": f"{MOD}:block/{n}_log_horizontal", "x": 90, "y": 90},
         "axis=z": {"model": f"{MOD}:block/{n}_log_horizontal", "x": 90}}})
+CORTEZAS = [n for n in MADERAS if n != "palm"]
+for n in CORTEZAS:
+    js(ASSETS / f"models/block/{n}_wood.json", {"parent": "minecraft:block/cube_column", "textures": {"end": f"{MOD}:block/{n}_log", "side": f"{MOD}:block/{n}_log"}})
+    js(ASSETS / f"blockstates/{n}_wood.json", {"variants": {"axis=y": {"model": f"{MOD}:block/{n}_wood"},
+        "axis=x": {"model": f"{MOD}:block/{n}_wood", "x": 90, "y": 90}, "axis=z": {"model": f"{MOD}:block/{n}_wood", "x": 90}}})
+    js(ASSETS / f"models/item/{n}_wood.json", {"parent": f"{MOD}:block/{n}_wood"})
+    js(DATA / f"loot_table/blocks/{n}_wood.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:{n}_wood", sobrevive)]})
+    js(DATA / f"recipe/{n}_wood.json", {"type": "minecraft:crafting_shaped", "category": "building", "group": "bark", "pattern": ["##", "##"],
+       "key": {"#": {"item": f"{MOD}:{n}_log"}}, "result": {"id": f"{MOD}:{n}_wood", "count": 3}})
 for n in MADERAS:
     js(ASSETS / f"models/block/{n}_planks.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/{n}_planks"}})
     js(ASSETS / f"models/block/{n}_leaves.json", {"parent": "minecraft:block/leaves", "render_type": "minecraft:cutout_mipped",
@@ -1005,7 +1014,6 @@ def cruz(nombre, textura, ancho, base, alto, extra=(), **otros):
 
 
 cruz("cycad", "cycad", 26, 3, 20, [caja((5.5, 0, 5.5), (10.5, 5, 10.5), "t")], render_type="minecraft:cutout")
-cruz("horsetail", "horsetail", 14.4, 0, 16, render_type="minecraft:cutout")
 # Helecho seco: matas amarillentas de los lugares abiertos, donde hoy habría pasto.
 seco = Image.new("RGBA", (16, 16)); rs = random.Random(210)
 for i in range(26):
@@ -1095,9 +1103,149 @@ for x, alto in ((1, 5), (3, 8), (5, 6), (7, 10), (9, 7), (11, 9), (13, 5), (15, 
             if 0 <= x + d < 16 and (d == 0 or y % 2 == 0): lico.putpixel((x + d, 15 - y), rs.choice([(96, 138, 58), (114, 156, 68), (82, 122, 50)]) + (255,))
     if alto > 7: lico.putpixel((x, 15 - alto), (206, 190, 110, 255))
 save(lico, "block/clubmoss")
-cruz("clubmoss", "clubmoss", 16, 0, 12, render_type="minecraft:cutout")
-cruz("dry_fern", "dry_fern", 20, 0, 15, render_type="minecraft:cutout")
-cruz("cattail", "cattail", 15, 0, 22, render_type="minecraft:cutout")
+# ---------- variantes: cada planta tiene varios dibujos, y el juego elige según el lugar ----------
+VARIANTES = {}
+def lienzo(): return Image.new("RGBA", (32, 32))
+def punto(img, x, y, c, k=1.0):
+    x, y = int(round(x)), int(round(y))
+    if 0 <= x < 32 and 0 <= y < 32: img.putpixel((x, y), tuple(max(0, min(255, int(v * k))) for v in c) + (255,))
+def curva(x0, alto, cae, vence=0.0):
+    """Puntos de un tallo que se inclina hacia la punta; con "vence", la punta vuelve a bajar."""
+    n = int(alto * 1.6) + 2
+    return [(x0 + cae * (q / n) ** 1.8, 31 - alto * ((1 + vence) * q / n - vence * (q / n) ** 2.6)) for q in range(n + 1)]
+
+
+def dibujar_totora(r):
+    im = lienzo()
+    for _ in range(r.randint(7, 9)):
+        c = r.choice([(104, 134, 62), (122, 152, 72), (88, 116, 54)]); x0 = 15.5 + r.uniform(-4, 4)
+        ps = curva(x0, r.uniform(11, 20), (x0 - 15.5) * 1.1 + r.uniform(-4, 4), r.uniform(0, .5))
+        for q, (x, y) in enumerate(ps): punto(im, x, y, c, .72 + .4 * q / len(ps))
+    for x0 in r.sample([11, 14, 17, 20], r.randint(2, 3)):
+        ps = curva(x0 + r.uniform(-.6, .6), r.uniform(18, 25), r.uniform(-4.5, 4.5))
+        for q, (x, y) in enumerate(ps): punto(im, x, y, (134, 146, 82), .75 + .3 * q / len(ps))
+        for x, y in ps[int(len(ps) * .7):int(len(ps) * .94)]:
+            punto(im, x, y, (118, 72, 38)); punto(im, x + 1, y, (88, 52, 28))
+    return im
+
+
+def dibujar_cola(r):
+    im = lienzo()
+    for x0 in r.sample([8, 11, 14, 17, 20, 23], r.randint(4, 5)):
+        alto = r.uniform(9, 20); ps = curva(x0, alto, (x0 - 15.5) * .5 + r.uniform(-2.5, 2.5)); nudo = 0
+        for q, (x, y) in enumerate(ps):
+            sube = 31 - y
+            if sube - nudo >= 3 and sube > 3:
+                nudo = sube; largo = 1 + 3.2 * (1 - sube / (alto + 2))
+                for s in (-1, 1):
+                    for d in range(1, int(round(largo)) + 1): punto(im, x + s * d, y - d * .6, (132, 178, 100), 1.05 - .08 * d)
+                punto(im, x, y, (62, 92, 58))
+            else: punto(im, x, y, (100, 150, 82), .8 + .3 * q / len(ps))
+    return im
+
+
+def dibujar_seco(r):
+    im = lienzo(); n = r.randint(6, 8)
+    for i in range(n):
+        abre = (i / (n - 1) * 2 - 1) * r.uniform(8, 12) + r.uniform(-1.5, 1.5)
+        c = r.choice([(198, 172, 96), (212, 188, 114), (176, 148, 80), (158, 130, 72)])
+        ps = curva(15.5 + abre * .12, r.uniform(8, 15) - abs(abre) * .25, abre, r.uniform(.5, 1.1))
+        for q, (x, y) in enumerate(ps):
+            k = q / len(ps); punto(im, x, y, c, .62 + .3 * k)
+            # Foliolos cortos, alternados a los lados del eje.
+            if k > .25 and q % 2 == 0:
+                for d in range(1, 3 if k < .8 else 2): punto(im, x + (.3 if abre > 0 else -.3), y - d, c, .95 + .12 * k); punto(im, x, y + d, c, .8)
+    return im
+
+
+def dibujar_lico(r):
+    im = lienzo()
+    for x0 in range(6, 27, 3):
+        c = r.choice([(96, 138, 58), (112, 152, 66), (84, 124, 52)]); ps = curva(x0 + r.uniform(-1, 1), r.uniform(4, 10), r.uniform(-3.5, 3.5))
+        for q, (x, y) in enumerate(ps):
+            punto(im, x, y, c)
+            if q % 3 == 0: punto(im, x - 1, y, c, .85); punto(im, x + 1, y, c, 1.12)
+        if r.random() < .45: punto(im, ps[-1][0], ps[-1][1] - 1, (210, 192, 112)); punto(im, ps[-1][0], ps[-1][1] - 2, (222, 206, 130))
+    return im
+
+
+for n, dibujar_ in (("cattail", dibujar_totora), ("horsetail", dibujar_cola), ("dry_fern", dibujar_seco), ("clubmoss", dibujar_lico)):
+    VARIANTES[n] = []
+    for i in range(4):
+        im = dibujar_(random.Random(f"{n}{i}")); t_ = n if i == 0 else f"{n}_{i}"
+        save(im, f"block/{t_}"); cruz(t_, t_, 32, 0, 32, render_type="minecraft:cutout"); VARIANTES[n].append(t_)
+for n, medidas in (("cycad", ((26, 3, 20), (22, 3, 16), (30, 3, 23))), ("bennettite", ((26, 8, 17), (22, 8, 14)))):
+    VARIANTES[n] = [n]; base_ = json.loads((ASSETS / f"models/block/{n}.json").read_text())
+    for i, (a_, b_, c_) in enumerate(medidas[1:], 1):
+        cruz(f"{n}_{i}", n, a_, b_, c_); m = json.loads((ASSETS / f"models/block/{n}_{i}.json").read_text())
+        base2 = json.loads(json.dumps(base_)); base2["elements"][:2] = m["elements"]; js(ASSETS / f"models/block/{n}_{i}.json", base2)
+        VARIANTES[n].append(f"{n}_{i}")
+VARIANTES |= {"gunnera": ["gunnera"], "tree_fern": ["tree_fern"], "palm_crown": ["palm_crown"]}
+
+# Palmera: tronco fino con anillos y una copa de hojas largas que se arquean.
+js(ASSETS / "models/block/palm_trunk.json", {"parent": "minecraft:block/block", "textures": {"s": f"{MOD}:block/palm_log", "e": f"{MOD}:block/palm_log_top", "particle": f"{MOD}:block/palm_log"},
+   "elements": [{"from": [4.5, 0, 4.5], "to": [11.5, 16, 11.5], "faces": {**{f: {"texture": "#s", "uv": [4, 0, 11, 16]} for f in ("north", "south", "west", "east")},
+                 **{f: {"texture": "#e", "uv": [4, 4, 11, 11], "cullface": f} for f in ("up", "down")}}},
+                {"from": [4, 0, 4], "to": [12, 2, 12], "faces": {f: {"texture": "#s", "uv": [4, 0, 12, 2]} for f in CARAS}},
+                {"from": [4, 8, 4], "to": [12, 10, 12], "faces": {f: {"texture": "#s", "uv": [4, 8, 12, 10]} for f in CARAS}}]})
+js(ASSETS / "blockstates/palm_trunk.json", {"variants": {"": [{"model": f"{MOD}:block/palm_trunk", "y": g_} for g_ in (0, 90, 180, 270)]}})
+js(DATA / "loot_table/blocks/palm_trunk.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:palm_log", sobrevive)]})
+VERDE_PALMA = [(58, 96, 38), (78, 122, 46), (100, 146, 58), (128, 168, 76)]
+perfil = Image.new("RGBA", (64, 64)); rp = random.Random(230)
+def pp(x, y, c, k=1.0):
+    x, y = int(round(x)), int(round(y))
+    if 0 <= x < 48 and 0 <= y < 40: perfil.putpixel((x, y), tuple(min(255, int(v * k)) for v in c) + (255,))
+for lado in (-1, 1):
+    for sube, largo, cae in ((13, 22, 24), (6, 23, 21), (15, 13, 5)):
+        for q in range(60):
+            k = q / 59; x = 23.5 + lado * largo * k; y = 22 - sube * math.sin(min(1, k * 1.7) * math.pi / 2) + cae * k ** 2.4
+            pp(x, y, (120, 112, 62)); hoja_l = 7.5 * math.sin(math.pi * min(1, .12 + k * .95)) ** .6
+            if q % 2 == 0:
+                c = rp.choice(VERDE_PALMA[1:] if k > .3 else VERDE_PALMA[:3])
+                for d in range(1, int(hoja_l) + 1): pp(x + lado * d * .45, y + d, c, 1.05 - .035 * d)
+                for d in range(1, int(hoja_l * .45) + 1): pp(x + lado * d * .6, y - d, c, 1.12)
+save(perfil, "block/palm_crown")
+planta_ = Image.new("RGBA", (32, 32)); rp = random.Random(231)
+for x in range(26):
+    ancho_ = 7 * math.sin(math.pi * min(1, (x + 3) / 28)) ** .6
+    for d in range(1, int(ancho_) + 1):
+        if x % 2 == 0 or d < 3:
+            for s in (-1, 1): planta_.putpixel((min(31, x + d // 2), 8 + s * d - (s > 0)), rp.choice(VERDE_PALMA) + (255,))
+    planta_.putpixel((x, 7), (120, 112, 62, 255)); planta_.putpixel((x, 8), (104, 98, 54, 255))
+save(planta_, "block/palm_frond")
+def vertical_(giro):
+    c = {"texture": "#c", "uv": [0, 0, 12, 10]}; r_ = {"rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True}} if giro else {}
+    return [{"from": [-16, -8, 8], "to": [32, 32, 8], "shade": False, **r_, "faces": {"north": c, "south": c}},
+            {"from": [8, -8, -16], "to": [8, 32, 32], "shade": False, **r_, "faces": {"west": c, "east": c}}]
+def techo_(eje):
+    a_, b_, ax, an, gi, uv = {"x": ([8, 11, 0], [32, 11, 16], "z", -22.5, 0, [0, 0, 12, 8]), "-x": ([-16, 11, 0], [8, 11, 16], "z", 22.5, 0, [12, 0, 0, 8]),
+                              "z": ([0, 11, 8], [16, 11, 32], "x", 22.5, 90, [0, 0, 12, 8]), "-z": ([0, 11, -16], [16, 11, 8], "x", -22.5, 270, [0, 0, 12, 8])}[eje]
+    c = {"texture": "#f", "uv": uv, **({"rotation": gi} if gi else {})}
+    return {"from": a_, "to": b_, "shade": False, "rotation": {"origin": [8, 11, 8], "axis": ax, "angle": an}, "faces": {"up": c, "down": c}}
+js(ASSETS / "models/block/palm_crown.json", {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
+   "textures": {"c": f"{MOD}:block/palm_crown", "f": f"{MOD}:block/palm_frond", "t": f"{MOD}:block/palm_log", "particle": f"{MOD}:block/palm_leaves"},
+   "elements": [{"from": [5, 0, 5], "to": [11, 9, 11], "faces": {f: {"texture": "#t", "uv": [5, 0, 11, 9]} for f in CARAS}}]
+               + vertical_(False) + vertical_(True) + [techo_(e_) for e_ in ("x", "-x", "z", "-z")]})
+js(ASSETS / "models/item/palm_crown.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:block/palm_crown"}})
+js(DATA / "loot_table/blocks/palm_crown.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:palm_crown", sobrevive)]})
+# Brea: negra y brillante, con burbujas.
+brea = Image.new("RGBA", (16, 16)); rb = random.Random(232); vb, vc = ruido(232, 8), ruido(233, 4)
+for y in range(16):
+    for x in range(16):
+        q = vb(x, y) * .6 + vc(x, y) * .4
+        base_c = (58, 54, 60) if .56 < q < .62 else (34, 31, 36) if q > .62 else (20, 18, 22) if q > .4 else (27, 24, 28)
+        brea.putpixel((x, y), tuple(v + rb.randint(-2, 2) for v in base_c) + (255,))
+for cx, cy in ((4, 5), (11, 10), (13, 3)):
+    for dx, dy, c in ((0, 0, (30, 28, 33)), (-1, 0, (64, 60, 68)), (0, -1, (88, 84, 94)), (1, 0, (44, 41, 47)), (0, 1, (12, 11, 14))): brea.putpixel((cx + dx, cy + dy), c + (255,))
+save(brea, "block/tar")
+js(ASSETS / "models/block/tar.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/tar"}})
+js(ASSETS / "blockstates/tar.json", {"variants": {"": [{"model": f"{MOD}:block/tar", "y": g_} for g_ in (0, 90, 180, 270)]}})
+js(ASSETS / "models/item/tar.json", {"parent": f"{MOD}:block/tar"})
+js(DATA / "loot_table/blocks/tar.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:tar", sobrevive)]})
+js(RES / "data/neoforge/data_maps/item/furnace_fuels.json", {"values": {f"{MOD}:tar": {"burn_time": 2400}}})
+js(RES / "data/minecraft/tags/block/climbable.json", {"values": [f"{MOD}:tar"]})
+js(DATA / "recipe/torch_from_tar.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["T", "S"],
+   "key": {"T": {"item": f"{MOD}:tar"}, "S": {"item": "minecraft:stick"}}, "result": {"id": "minecraft:torch", "count": 8}})
 # Plantas flotantes.
 loto = Image.new("RGBA", (16, 16)); rs = random.Random(213)
 for cx, cy, rad in ((5, 6, 5.2), (11.5, 11, 4.2)):
@@ -1115,21 +1263,40 @@ for y, fila in enumerate(("......a..a......", "...a..bb.b..a...", "...bb.bcbb.bb
         if q != ".": flor.putpixel((x, y), {"a": (222, 130, 160), "b": (238, 168, 188), "c": (250, 214, 220), "y": (240, 206, 96)}[q] + (255,))
 for y in range(8, 16): flor.putpixel((7, y), (92, 140, 72, 255)); flor.putpixel((8, y), (74, 120, 60, 255))
 save(flor, "block/lotus_flower")
-azo = Image.new("RGBA", (16, 16)); rs = random.Random(214); vz = ruido(214, 4)
-for y in range(16):
-    for x in range(16):
-        q = vz(x, y) * .7 + rs.random() * .3
-        if q > .42: azo.putpixel((x, y), ((146, 78, 52) if q > .74 else (104, 128, 62) if q > .56 else (82, 112, 56)) + (255,))
-save(azo, "block/azolla")
-def flotante(n, extra=()):
+def dibujar_azolla(r):
+    """Muchas plantitas ramificadas, sueltas o pegadas; el borde de cada una se pone rojizo."""
+    im = lienzo()
+    for _ in range(r.randint(11, 15)):
+        a, d = r.uniform(0, math.tau), 11 * r.random() ** .6; cx, cy = 15.5 + d * math.cos(a), 15.5 + d * math.sin(a)
+        rojo = r.random() < .3; giro_ = r.uniform(0, math.tau)
+        for rama in range(r.randint(4, 6)):
+            b = giro_ + rama * math.tau / 5 + r.uniform(-.25, .25); largo = r.randint(2, 4)
+            for q in range(largo + 1):
+                x, y = cx + q * math.cos(b), cy + q * math.sin(b); punta_c = q >= largo - 1
+                c = (168, 84, 62) if rojo and punta_c else (142, 108, 62) if rojo else (124, 158, 78) if punta_c else r.choice([(86, 124, 60), (98, 136, 66)])
+                punto(im, x, y, c)
+                if q in (1, 2): punto(im, x + math.cos(b + 1.4), y + math.sin(b + 1.4), c, .9)
+        punto(im, cx, cy, (70, 102, 52))
+    return im
+AZOLLAS = ["azolla", "azolla_1", "azolla_2", "azolla_3"]
+for i, n in enumerate(AZOLLAS): save(dibujar_azolla(random.Random(f"azolla{i}")), f"block/{n}")
+capullo = Image.new("RGBA", (16, 16))
+for y, fila in enumerate(("................", "................", ".......aa.......", "......abba......", "......abba......", "......bbbb......", ".......gg.......")):
+    for x, q in enumerate(fila):
+        if q != ".": capullo.putpixel((x, y), {"a": (222, 130, 160), "b": (238, 168, 188), "g": (92, 140, 72)}[q] + (255,))
+for y in range(7, 16): capullo.putpixel((7, y), (92, 140, 72, 255)); capullo.putpixel((8, y), (74, 120, 60, 255))
+save(capullo, "block/lotus_bud")
+def flotante(n, extra=(), hoja="", flor_="lotus_flower"):
     plano = {f: {"texture": "#p", "uv": [0, 0, 16, 16]} for f in ("up", "down")}
     js(ASSETS / f"models/block/{n}.json", {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
-       "textures": {"p": f"{MOD}:block/{n}", "f": f"{MOD}:block/lotus_flower", "particle": f"{MOD}:block/{n}"},
+       "textures": {"p": f"{MOD}:block/{hoja or n}", "f": f"{MOD}:block/{flor_}", "particle": f"{MOD}:block/{hoja or n}"},
        "elements": [{"from": [0, .25, 0], "to": [16, .25, 16], "shade": False, "faces": plano}, *extra]})
 g45 = {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": False}
-flotante("azolla")
-flotante("lotus", [{"from": [2, -2, 8], "to": [14, 10, 8], "rotation": g45, "shade": False, "faces": {f: {"texture": "#f", "uv": [0, 0, 16, 16]} for f in ("north", "south")}},
-                   {"from": [8, -2, 2], "to": [8, 10, 14], "rotation": g45, "shade": False, "faces": {f: {"texture": "#f", "uv": [0, 0, 16, 16]} for f in ("west", "east")}}])
+for n in AZOLLAS: flotante(n)
+LOTO_FLOR = [{"from": [2, -2, 8], "to": [14, 10, 8], "rotation": g45, "shade": False, "faces": {f: {"texture": "#f", "uv": [0, 0, 16, 16]} for f in ("north", "south")}},
+                   {"from": [8, -2, 2], "to": [8, 10, 14], "rotation": g45, "shade": False, "faces": {f: {"texture": "#f", "uv": [0, 0, 16, 16]} for f in ("west", "east")}}]
+flotante("lotus", LOTO_FLOR); flotante("lotus_1", LOTO_FLOR, "lotus", "lotus_bud"); flotante("lotus_2", (), "lotus")
+VARIANTES |= {"azolla": AZOLLAS, "lotus": ["lotus", "lotus_1", "lotus_2"]}
 # Nido: montículo de barro y hojas, con huevos del color de cada especie.
 paja = Image.new("RGBA", (16, 16)); rs = random.Random(215)
 for y in range(16):
@@ -1172,9 +1339,12 @@ for f in range(8):
 save(grieta, "block/rift")
 js(ASSETS / "textures/block/rift.png.mcmeta", {"animation": {"frametime": 2, "width": 16, "height": 32}})
 PLANTAS = ("cycad", "horsetail", "dry_fern", "tree_fern", "cattail", "gunnera", "bennettite", "clubmoss", "lotus", "azolla")
-for b in [f"{n}_{q}" for n in MADERAS for q in ("planks", "leaves")] + [*PLANTAS, "rift"]:
+for b in [f"{n}_{q}" for n in MADERAS for q in ("planks", "leaves")] + ["rift"]:
     js(ASSETS / f"blockstates/{b}.json", {"variants": {"": {"model": f"{MOD}:block/{b}"}}})
 for b in [f"{n}_{q}" for n in MADERAS for q in ("log", "planks", "leaves")] + ["resin_log"]: js(ASSETS / f"models/item/{b}.json", {"parent": f"{MOD}:block/{b}"})
+for b, modelos_ in VARIANTES.items():
+    js(ASSETS / f"blockstates/{b}.json", {"variants": {"": [{"model": f"{MOD}:block/{m_}", **({"y": g_} if g_ else {})} for m_ in modelos_ for g_ in (0, 90, 180, 270)]}})
+assert set(PLANTAS) <= set(VARIANTES)
 for b in PLANTAS: js(ASSETS / f"models/item/{b}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:block/{b}"}})
 for b in [f"{n}_{q}" for n in MADERAS for q in ("log", "planks")] + [*PLANTAS]:
     js(DATA / f"loot_table/blocks/{b}.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:{b}", sobrevive)]})
@@ -1188,12 +1358,13 @@ for n in MADERAS:
         entrega(f"{MOD}:{n}_leaves", [tijera]),
         entrega("minecraft:stick", [{"condition": "minecraft:inverted", "term": tijera}, {"condition": "minecraft:random_chance", "chance": .04}])]})
     js(DATA / f"recipe/{n}_planks.json", {"type": "minecraft:crafting_shapeless", "category": "building", "group": "planks",
-       "ingredients": [{"item": f"{MOD}:{n}_log"}], "result": {"id": f"{MOD}:{n}_planks", "count": 4}})
+       "ingredients": [[{"item": f"{MOD}:{n}_log"}] + ([{"item": f"{MOD}:{n}_wood"}] if n in CORTEZAS else [])], "result": {"id": f"{MOD}:{n}_planks", "count": 4}})
 for tipo in ("block", "item"):
     for etiqueta, b in (("logs_that_burn", "log"), ("logs", "log"), ("planks", "planks"), ("leaves", "leaves")):
-        js(RES / f"data/minecraft/tags/{tipo}/{etiqueta}.json", {"values": [f"{MOD}:{n}_{b}" for n in MADERAS] + ([f"{MOD}:resin_log"] if b == "log" and tipo == "block" else [])})
+        js(RES / f"data/minecraft/tags/{tipo}/{etiqueta}.json", {"values": [f"{MOD}:{n}_{b}" for n in MADERAS] + ([f"{MOD}:resin_log", f"{MOD}:palm_trunk"] if b == "log" and tipo == "block" else [])
+           + ([f"{MOD}:{n}_wood" for n in CORTEZAS] if b == "log" else [])})
 js(RES / "data/minecraft/tags/block/mineable/axe.json",
-   {"values": [f"{MOD}:preparation_table", f"{MOD}:resin_log"] + [f"{MOD}:{n}_{q}" for n in MADERAS for q in ("log", "planks")]})
+   {"values": [f"{MOD}:preparation_table", f"{MOD}:resin_log", f"{MOD}:palm_trunk"] + [f"{MOD}:{n}_{q}" for n in MADERAS for q in ("log", "planks")] + [f"{MOD}:{n}_wood" for n in CORTEZAS]})
 js(RES / "data/minecraft/tags/block/mineable/hoe.json", {"values": [f"{MOD}:{n}_leaves" for n in MADERAS]})
 js(RES / "data/minecraft/tags/entity_type/can_breathe_under_water.json", {"values": [f"{MOD}:yaminuechelys"]})
 js(DATA / "tags/block/past_ground.json", {"values": ["#minecraft:dirt", "#minecraft:sand", "#minecraft:terracotta", "minecraft:gravel",
@@ -1266,6 +1437,7 @@ variante("lagoon_rare", "lagoon", esparcir(uno_cada=14, mapa="WORLD_SURFACE_WG")
 SUELO = "OCEAN_FLOOR"
 # Montecitos: varios árboles juntos cada tanto, con el llano libre entre uno y otro.
 monte = lambda cada, cuantos: [{"type": "minecraft:rarity_filter", "chance": cada}, {"type": "minecraft:count", "count": cuantos}] + esparcir(mapa=SUELO)
+poner("tar_pit", esparcir(uno_cada=55, mapa="WORLD_SURFACE"))
 poner("boulder", esparcir(uno_cada=9, mapa=SUELO), {"type": "minecraft:forest_rock", "config": {"state": {"Name": "minecraft:andesite"}}})
 poner("araucaria", esparcir(3, mapa=SUELO))
 poner("araucaria_grove", monte(16, 8), base="araucaria")
@@ -1286,8 +1458,8 @@ poner("large_fern_patch", esparcir(2), mata("minecraft:large_fern", 24, {"half":
 poner("clubmoss_patch", esparcir(2), mata(f"{MOD}:clubmoss", 36))
 poner("fern_patch", esparcir(5), mata("minecraft:fern", 40))
 poner("fern_sparse", esparcir(uno_cada=2), base="fern_patch")
-poner("dry_fern_patch", esparcir(7), mata(f"{MOD}:dry_fern", 44))
-poner("dry_fern_sparse", esparcir(2), base="dry_fern_patch")
+poner("dry_fern_patch", esparcir(3), mata(f"{MOD}:dry_fern", 22))
+poner("dry_fern_sparse", esparcir(uno_cada=2), base="dry_fern_patch")
 poner("cycad_patch", esparcir(1), mata(f"{MOD}:cycad", 10))
 poner("cycad_sparse", esparcir(uno_cada=3), base="cycad_patch")
 manadas("herd_forest", "araucaria_forest", [("carnotaurus", 3, 1, 1, 0, .4), ("patagopelta", 4, 1, 3, 6, .35), ("buitreraptor", 4, 2, 4, 4, .45)])
@@ -1318,7 +1490,7 @@ bioma("araucaria_forest", "86c2e4", "c6dccb", "46806e", "6f9a4c", [MAMIFERO, TOR
       ["boulder", "araucaria", "nothofagus", "nothofagus_grove", "palm", "fallen_log", "tree_fern_patch", "gunnera_patch", "large_fern_patch",
        "clubmoss_patch", "fern_patch", "cycad_sparse", "carcass", "herd_forest"], .75, .8, "lagoon_common", peces=1)
 bioma("red_plain", "9ecbe0", "f0d4ac", "6a8c70", "b8a452", [MAMIFERO, TORTUGA_DE_AGUA],
-      ["boulder", "araucaria_grove", "cheirolepis", "ginkgo", "ginkgo_sparse", "carcass", "nest_colony", "bennettite_patch", "dry_fern_patch",
+      ["boulder", "araucaria_grove", "cheirolepis", "ginkgo", "ginkgo_sparse", "carcass", "tar_pit", "nest_colony", "bennettite_patch", "dry_fern_patch",
        "cycad_sparse", "herd_plain"], 1.2, .2, "lagoon_rare")
 bioma("kawas_sea", "8ac6ea", "cfe2e4", "3f8c94", "8a9c5a", [TORTUGA_DE_AGUA], ["palm_sparse", "dry_fern_sparse", "fern_sparse"], .8, .5,
       mar=["seagrass_normal", "kelp_cold"], peces=1)
@@ -1348,6 +1520,8 @@ TEXTOS = {
    for q, a, b in (("log", "Log", "Tronco"), ("planks", "Planks", "Tablas"), ("leaves", "Leaves", "Hojas"))},
 **{f"entity.{e}": (e.capitalize(),) * 2 for e in ("vincelestes", "patagoniaemys", "yaminuechelys")},
 **{f"item.{e}_spawn_egg": (f"{e.capitalize()} Spawn Egg", f"Generar {e.capitalize()}") for e in ("vincelestes", "patagoniaemys", "yaminuechelys")},
+**{f"block.{n}_wood": (f"{n.capitalize()} Wood", f"Corteza de {'haya austral' if n == 'nothofagus' else n}") for n in CORTEZAS},
+"block.palm_trunk": ("Palm Trunk", "Tronco de palmera viva"), "block.palm_crown": ("Palm Crown", "Copa de palmera"), "block.tar": ("Tar", "Brea"),
 "block.gunnera": ("Gunnera", "Nalca"), "block.bennettite": ("Bennettite", "Bennettital"), "block.clubmoss": ("Clubmoss", "Licopodio"),
 "message.welcome.cretacico": ("Patagonia, Cretaceous", "Patagonia, período Cretácico"),
 "message.nest_taken": ("You took an egg", "Te llevaste un huevo"), "message.nest_seen": ("They saw you take the egg!", "¡Te vieron sacar el huevo!"),

@@ -7,7 +7,7 @@ import net.minecraft.util.RandomSource;
 /** Conífera extinta de lugares secos: baja, de copa abierta y a veces con dos troncos. */
 public class CheirolepisFeature extends TreeShape {
     public CheirolepisFeature() {
-        super(ModBlocks.CHEIROLEPIS_LOG, ModBlocks.CHEIROLEPIS_LEAVES);
+        super(ModBlocks.CHEIROLEPIS_LOG, ModBlocks.CHEIROLEPIS_WOOD, ModBlocks.CHEIROLEPIS_LEAVES);
     }
 
     @Override

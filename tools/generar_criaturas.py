@@ -237,8 +237,6 @@ def pintar(c, uv):
         x0, y0, *_ = caras(*uv[parte, i], w, h, d)[cara]
         px = lambda q: x0 + (d - 1 - q if cara == "west" else q)
         img.putpixel((px(frente), y0 + alto), (226, 168, 58, 255)); img.putpixel((px(frente + 1), y0 + alto), (30, 22, 16, 255))
-        if not chico:
-            for q in range(-1, 3): img.putpixel((px(frente + q), y0 + alto - 1), tuple(int(t * .6) for t in col["raya"]) + (255,))
     return img
 
 

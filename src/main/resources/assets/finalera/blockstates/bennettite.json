@@ -1,7 +1,36 @@
 {
   "variants": {
-    "": {
-      "model": "finalera:block/bennettite"
-    }
+    "": [
+      {
+        "model": "finalera:block/bennettite"
+      },
+      {
+        "model": "finalera:block/bennettite",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/bennettite",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/bennettite",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/bennettite_1"
+      },
+      {
+        "model": "finalera:block/bennettite_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/bennettite_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/bennettite_1",
+        "y": 270
+      }
+    ]
   }
 }

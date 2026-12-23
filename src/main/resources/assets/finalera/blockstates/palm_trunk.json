@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/palm_trunk",
+        "y": 0
+      },
+      {
+        "model": "finalera:block/palm_trunk",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/palm_trunk",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/palm_trunk",
+        "y": 270
+      }
+    ]
+  }
+}

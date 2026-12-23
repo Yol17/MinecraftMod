@@ -2,44 +2,51 @@ package io.github.yol17.finalera.world;
 
 import io.github.yol17.finalera.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-/** Palmera de las lagunas: tronco inclinado y hojas que caen. */
-public class PalmFeature extends TreeShape {
+/** Palmeras finas en grupitos de una a tres, todas de distinta altura. */
+public class PalmFeature extends Feature<NoneFeatureConfiguration> {
     public PalmFeature() {
-        super(ModBlocks.PALM_LOG, ModBlocks.PALM_LEAVES);
+        super(NoneFeatureConfiguration.CODEC);
     }
 
     @Override
-    protected int height(RandomSource random) {
-        return 6 + random.nextInt(5);
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        RandomSource random = context.random();
+        int palms = 1 + random.nextInt(3);
+        boolean placed = grow(context.level(), context.origin(), 6 + random.nextInt(5));
+        for (int i = 1; i < palms; i++) {
+            int side = random.nextInt(4);
+            int far = 2 + random.nextInt(2);
+            int off = random.nextInt(3) - 1;
+            BlockPos near = context.origin().offset(side == 0 ? far : side == 1 ? -far : off, 0, side == 2 ? far : side == 3 ? -far : off);
+            near = near.atY(context.level().getHeight(Heightmap.Types.OCEAN_FLOOR, near.getX(), near.getZ()));
+            placed |= grow(context.level(), near, 3 + random.nextInt(5));
+        }
+        return placed;
     }
 
-    @Override
-    protected void grow(Plan plan, int height) {
-        Direction lean = Direction.Plane.HORIZONTAL.getRandomDirection(plan.random);
-        BlockPos pos = plan.base;
+    private static boolean grow(WorldGenLevel level, BlockPos base, int height) {
+        BlockState soil = level.getBlockState(base.below());
+        if (!(soil.is(BlockTags.DIRT) || soil.is(BlockTags.SAND)) || !level.getFluidState(base).isEmpty()) {
+            return false;
+        }
+        for (int y = 0; y <= height; y++) {
+            if (!level.getBlockState(base.above(y)).canBeReplaced()) {
+                return false;
+            }
+        }
         for (int y = 0; y < height; y++) {
-            plan.log(pos, Direction.Axis.Y);
-            if (y == height / 2 && plan.random.nextInt(3) > 0) {
-                pos = pos.relative(lean);
-                plan.log(pos, Direction.Axis.Y);
-            }
-            pos = pos.above();
+            level.setBlock(base.above(y), ModBlocks.PALM_TRUNK.get().defaultBlockState(), 2);
         }
-        plan.leaf(pos);
-        int[][] fronds = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
-        for (int[] frond : fronds) {
-            boolean diagonal = frond[0] != 0 && frond[1] != 0;
-            int length = diagonal ? 3 : 4;
-            for (int i = 1; i <= length; i++) {
-                int drop = i <= 1 ? 0 : i == length ? 2 : i - 2;
-                plan.leaf(pos.offset(frond[0] * i, -drop, frond[1] * i));
-                if (diagonal && i < length) {
-                    plan.leaf(pos.offset(frond[0] * (i + 1), -drop, frond[1] * i));
-                }
-            }
-        }
+        level.setBlock(base.above(height), ModBlocks.PALM_CROWN.get().defaultBlockState(), 2);
+        return true;
     }
 }

@@ -70,15 +70,20 @@ public class CarcassFeature extends Feature<NoneFeatureConfiguration> {
             if (level.getBlockState(ground).is(Blocks.BONE_BLOCK)) {
                 ground = spot.atY(start.getY() - 1);
             }
-            level.setBlock(ground, Blocks.SUSPICIOUS_GRAVEL.defaultBlockState(), 2);
-            if (!level.getBlockState(ground.below()).isSolid()) {
-                level.setBlock(ground.below(), Blocks.STONE.defaultBlockState(), 2);
-            }
-            if (level.getBlockEntity(ground) instanceof BrushableBlockEntity find) {
-                find.setLootTable(LOOT, random.nextLong());
-            }
+            bury(level, ground, random);
         }
         return true;
+    }
+
+    /** Deja un hallazgo para el pincel en ese bloque. */
+    static void bury(WorldGenLevel level, BlockPos ground, RandomSource random) {
+        level.setBlock(ground, Blocks.SUSPICIOUS_GRAVEL.defaultBlockState(), 2);
+        if (!level.getBlockState(ground.below()).isSolid()) {
+            level.setBlock(ground.below(), Blocks.STONE.defaultBlockState(), 2);
+        }
+        if (level.getBlockEntity(ground) instanceof BrushableBlockEntity find) {
+            find.setLootTable(LOOT, random.nextLong());
+        }
     }
 
     /** Falta alguna pieza de vez en cuando: una de cada "missing". */

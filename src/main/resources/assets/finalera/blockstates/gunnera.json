@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "finalera:block/gunnera"
-    }
+    "": [
+      {
+        "model": "finalera:block/gunnera"
+      },
+      {
+        "model": "finalera:block/gunnera",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/gunnera",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/gunnera",
+        "y": 270
+      }
+    ]
   }
 }

@@ -7,7 +7,7 @@ import net.minecraft.util.RandomSource;
 /** Ginkgo de hojas amarillas, salpicado en los lugares abiertos. */
 public class GinkgoFeature extends TreeShape {
     public GinkgoFeature() {
-        super(ModBlocks.GINKGO_LOG, ModBlocks.GINKGO_LEAVES);
+        super(ModBlocks.GINKGO_LOG, ModBlocks.GINKGO_WOOD, ModBlocks.GINKGO_LEAVES);
     }
 
     @Override

@@ -7,7 +7,7 @@ import net.minecraft.util.RandomSource;
 /** Haya austral: ya había a fines del Cretácico y sigue en los bosques patagónicos. */
 public class NothofagusFeature extends TreeShape {
     public NothofagusFeature() {
-        super(ModBlocks.NOTHOFAGUS_LOG, ModBlocks.NOTHOFAGUS_LEAVES);
+        super(ModBlocks.NOTHOFAGUS_LOG, ModBlocks.NOTHOFAGUS_WOOD, ModBlocks.NOTHOFAGUS_LEAVES);
     }
 
     @Override

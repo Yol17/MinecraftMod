@@ -370,12 +370,21 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
             trample();
             // Un roce no lo frena: queda aturdido solo si el golpe lo paró de verdad.
             double advance = position().subtract(before).dot(Vec3.directionFromRotation(0.0F, chargeYaw));
-            if (horizontalCollision && advance < CHARGE_SPEED * 0.4 && chargeTicks < CHARGE_TICKS - 1) {
+            if (horizontalCollision && advance < CHARGE_SPEED * 0.4 && chargeTicks < CHARGE_TICKS - 1 && !hop()) {
                 stun();
             } else if (--chargeTicks == 0) {
                 setAction(Action.NONE);
             }
         }
+    }
+
+    /** Si lo que lo frenó es un escalón del terreno, lo salta en vez de estrellarse. */
+    private boolean hop() {
+        if (isBlocked(getBoundingBox().move(Vec3.directionFromRotation(0.0F, chargeYaw).scale(0.6)))) {
+            return false;
+        }
+        setDeltaMovement(getDeltaMovement().x, 0.42, getDeltaMovement().z);
+        return true;
     }
 
     /** Embistiendo atraviesa el follaje. */

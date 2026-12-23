@@ -164,8 +164,8 @@ public class GigantesTests {
         }
         Carnotaurus dino = helper.spawnWithNoFreeWill(ModEntities.CARNOTAURUS.get(), OPEN);
         helper.runAfterDelay(5, () -> dino.startCharge(0.0F));
-        helper.onEachTick(() -> helper.assertFalse(dino.isStunned(), "Se chocó en " + helper.relativePos(dino.blockPosition())));
-        helper.succeedWhen(() -> helper.assertTrue(helper.relativePos(dino.blockPosition()).getZ() > 16, "Todavía no pasó"));
+        helper.onEachTick(() -> helper.assertFalse(dino.isStunned() && dino.getZ() < helper.absolutePos(new BlockPos(8, 1, 17)).getZ(), "Se chocó en " + dino.blockPosition().subtract(helper.absolutePos(BlockPos.ZERO))));
+        helper.succeedWhen(() -> helper.assertTrue(dino.getZ() > helper.absolutePos(new BlockPos(8, 1, 17)).getZ(), "Todavía no pasó"));
     }
 
     /** Los archivos de GeckoLib se leen bien y tienen todo lo que pide el código. */

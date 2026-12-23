@@ -30,6 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.Executor;
 import java.util.zip.GZIPOutputStream;
 import net.minecraft.core.BlockPos;
@@ -330,6 +331,7 @@ helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), 
         int tried = 0;
         int through = 0;
         double blocks = 0.0;
+        Map<String, Integer> hits = new HashMap<>();
         for (int i = 0; i < 2000 && tried < 120; i++) {
             Carnotaurus dino = wide ? new WideCarnotaurus(past) : new Carnotaurus(ModEntities.CARNOTAURUS.get(), past);
             int x = center.getX() + random.nextInt(320) - 160;
@@ -353,10 +355,22 @@ helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), 
             }
             tried++;
             through += dino.isStunned() ? 0 : 1;
+            if (dino.isStunned()) {
+                Vec3 ahead = Vec3.directionFromRotation(0.0F, yaw);
+                AABB nose = dino.getBoundingBox().move(ahead.scale(0.6));
+                Set<String> hit = new TreeSet<>();
+                for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(nose.minX, nose.minY + 1.1, nose.minZ), BlockPos.containing(nose.maxX, nose.maxY, nose.maxZ))) {
+                    BlockState state = past.getBlockState(pos);
+                    if (!state.getCollisionShape(past, pos).isEmpty()) {
+                        hit.add(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath() + (pos.getY() - dino.blockPosition().getY()));
+                    }
+                }
+                hits.merge(hit.toString(), 1, Integer::sum);
+            }
             blocks += dino.position().subtract(start).horizontalDistance();
         }
         System.out.println("BIOMA embestidas en el bosque, " + (wide ? "antes" : "ahora") + ": " + through + " de " + tried + " sin chocarse, "
-                + Math.round(blocks / tried * 10.0) / 10.0 + " bloques de promedio");
+                + Math.round(blocks / tried * 10.0) / 10.0 + " bloques de promedio " + hits);
         return (double) through / tried;
     }
 

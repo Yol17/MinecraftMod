@@ -183,7 +183,7 @@ tasks.withType(JavaCompile).configureEach {
 
 // Las pruebas automáticas no van en el archivo que se instala.
 tasks.named('jar') {
-    exclude 'io/github/yol17/finalera/gametest/**', 'data/finalera/structure/prueba_vacia.nbt'
+    exclude 'io/github/yol17/finalera/gametest/**', 'data/finalera/structure/prueba_*.nbt'
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.

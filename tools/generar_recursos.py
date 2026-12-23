@@ -685,6 +685,7 @@ for n, (especie, sitio, huesos) in enumerate((e, t, h) for e in ESPECIES for t, 
         celdas[x, H - 1, FILA] = ("minecraft:air", None, None) if pista else (f"{MOD}:sediment", None, None)
     plantilla(f"{especie}_site/{sitio}", (W, H, D), celdas)
 plantilla("prueba_vacia", (5, 5, 5), {(0, 4, 0): ("minecraft:air", None, None)})
+plantilla("prueba_grande", (17, 8, 25), {(0, 7, 0): ("minecraft:air", None, None)})
 
 # ---------- generación en el mundo ----------
 BIOMAS = {

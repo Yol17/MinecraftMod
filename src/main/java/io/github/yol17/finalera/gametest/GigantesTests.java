@@ -30,6 +30,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class GigantesTests {
     private static final BlockPos POS = new BlockPos(2, 1, 2);
+    /** Lugar de salida en el recinto grande. */
+    private static final BlockPos OPEN = new BlockPos(8, 1, 4);
 
     @GameTest(template = "prueba_vacia")
     public static void soloSeMontaUnClonCompletoYConfiado(GameTestHelper helper) {
@@ -93,15 +95,15 @@ public class GigantesTests {
         helper.succeed();
     }
 
-    @GameTest(template = "prueba_vacia", batch = "embestida", timeoutTicks = 260)
+    @GameTest(template = "prueba_grande", batch = "embestida", timeoutTicks = 260)
     public static void alChocarQuedaAturdido(GameTestHelper helper) {
-        for (int x = -4; x <= 8; x++) {
+        for (int x = 0; x <= 16; x++) {
             for (int y = 1; y <= 4; y++) {
-                helper.setBlock(new BlockPos(x, y, 11), Blocks.STONE);
+                helper.setBlock(new BlockPos(x, y, 16), Blocks.STONE);
             }
         }
-        Carnotaurus dino = helper.spawnWithNoFreeWill(ModEntities.CARNOTAURUS.get(), POS);
-        Sheep sheep = helper.spawnWithNoFreeWill(EntityType.SHEEP, new BlockPos(2, 1, 6));
+        Carnotaurus dino = helper.spawnWithNoFreeWill(ModEntities.CARNOTAURUS.get(), OPEN);
+        Sheep sheep = helper.spawnWithNoFreeWill(EntityType.SHEEP, new BlockPos(8, 1, 9));
         float before = sheep.getHealth();
         // Ángulo 0 es hacia el sur, donde está la pared.
         helper.runAfterDelay(5, () -> dino.startCharge(0.0F));
@@ -115,22 +117,22 @@ public class GigantesTests {
         });
     }
 
-    @GameTest(template = "prueba_vacia", batch = "caza", timeoutTicks = 700)
+    @GameTest(template = "prueba_grande", batch = "caza", timeoutTicks = 700)
     public static void conHambreCaza(GameTestHelper helper) {
-        Carnotaurus dino = helper.spawn(ModEntities.CARNOTAURUS.get(), POS);
+        Carnotaurus dino = helper.spawn(ModEntities.CARNOTAURUS.get(), OPEN);
         dino.setFood(20);
-        Sheep sheep = helper.spawnWithNoFreeWill(EntityType.SHEEP, new BlockPos(2, 1, 10));
+        Sheep sheep = helper.spawnWithNoFreeWill(EntityType.SHEEP, new BlockPos(8, 1, 14));
         helper.succeedWhen(() -> {
             helper.assertFalse(sheep.isAlive(), "La oveja sigue viva");
             helper.assertTrue(dino.getFood() > 50, "Cazó pero no comió: " + dino.getFood());
         });
     }
 
-    @GameTest(template = "prueba_vacia", batch = "manada", timeoutTicks = 400)
+    @GameTest(template = "prueba_grande", batch = "manada", timeoutTicks = 400)
     public static void laManadaSeDefiende(GameTestHelper helper) {
-        Amargasaurus first = helper.spawn(ModEntities.AMARGASAURUS.get(), POS);
-        Amargasaurus second = helper.spawn(ModEntities.AMARGASAURUS.get(), new BlockPos(6, 1, 2));
-        Husk husk = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(2, 1, 6));
+        Amargasaurus first = helper.spawn(ModEntities.AMARGASAURUS.get(), OPEN);
+        Amargasaurus second = helper.spawn(ModEntities.AMARGASAURUS.get(), new BlockPos(13, 1, 4));
+        Husk husk = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(8, 1, 9));
         helper.runAfterDelay(10, () -> first.hurt(helper.getLevel().damageSources().mobAttack(husk), 2.0F));
         helper.runAfterDelay(20, () -> helper.assertTrue(first.getTarget() == husk && second.getTarget() == husk,
                 "La manada no respondió: " + first.getTarget() + ", " + second.getTarget()));

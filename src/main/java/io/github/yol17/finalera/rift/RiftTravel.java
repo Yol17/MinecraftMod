@@ -43,6 +43,18 @@ public final class RiftTravel {
         return arrive(from.getServer().overworld(), present != null ? present : surface(from.getServer().overworld(), rift), entity);
     }
 
+    /** Empieza a generar el lugar de llegada sin frenar el juego. Devuelve dónde es, o nulo si no hay a dónde ir. */
+    public static BlockPos prepare(ServerLevel from, BlockPos machine, Era era) {
+        ServerLevel past = from.getServer().getLevel(era.dimension);
+        if (past == null) {
+            return null;
+        }
+        BlockPos exit = RiftLinks.get(from.getServer()).past(era, machine);
+        BlockPos spot = exit != null ? exit : home(past, machine, era.biomes.getFirst());
+        past.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(spot), 3, spot);
+        return spot;
+    }
+
     /** Viaje con la máquina. Cada máquina llega siempre al mismo punto de cada época, y ahí deja una grieta para volver. */
     public static DimensionTransition travel(ServerLevel from, Entity entity, BlockPos machine, Era era) {
         RiftLinks links = RiftLinks.get(from.getServer());

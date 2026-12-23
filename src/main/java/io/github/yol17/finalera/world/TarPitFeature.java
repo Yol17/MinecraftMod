@@ -22,9 +22,9 @@ public class TarPitFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
-        BlockPos origin = context.origin();
         double radiusX = 2.8 + random.nextDouble() * 2.4;
         double radiusZ = 2.8 + random.nextDouble() * 2.4;
+        BlockPos origin = LagoonFeature.flattest(level, context.origin(), 5);
         double phase = random.nextDouble() * Math.PI * 2.0;
         int low = Integer.MAX_VALUE;
         int high = Integer.MIN_VALUE;
@@ -40,7 +40,7 @@ public class TarPitFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
         }
-        if (high - low > 3 || low < 64) {
+        if (high - low > 6 || low < 64) {
             return false;
         }
         for (int dx = -REACH; dx <= REACH; dx++) {
@@ -67,7 +67,7 @@ public class TarPitFeature extends Feature<NoneFeatureConfiguration> {
                         }
                     }
                 } else {
-                    int shore = distance < 1.15 ? low : Math.min(top, low + 1);
+                    int shore = Math.min(top, low + (int) ((distance - 1.0) * 12.0));
                     for (int y = top; y > shore; y--) {
                         level.setBlock(surface.atY(y), Blocks.AIR.defaultBlockState(), 2);
                     }

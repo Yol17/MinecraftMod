@@ -76,8 +76,8 @@ public class HerdFeature extends Feature<HerdConfiguration> {
             }
             // Si hay un árbol justo ahí, prueba a pocos pasos.
             BlockPos pos = null;
-            for (int attempt = 0; attempt < 8 && pos == null; attempt++) {
-                BlockPos near = ground(level, attempt == 0 ? ideal : ideal.offset(cell.nextInt(7) - 3, 0, cell.nextInt(7) - 3));
+            for (int attempt = 0; attempt < 24 && pos == null; attempt++) {
+                BlockPos near = ground(level, attempt == 0 ? ideal : near(ideal, cell, 3 + attempt / 6));
                 if (near != null) {
                     dinosaur.moveTo(near.getX() + 0.5, highest(level, near, dinosaur.getBbWidth()), near.getZ() + 0.5, cell.nextFloat() * 360.0F, 0.0F);
                     pos = level.noCollision(dinosaur) ? near : null;
@@ -97,6 +97,10 @@ public class HerdFeature extends Feature<HerdConfiguration> {
             }
         }
         return placed > 0;
+    }
+
+    private static BlockPos near(BlockPos pos, RandomSource random, int reach) {
+        return pos.offset(random.nextInt(reach * 2 + 1) - reach, 0, random.nextInt(reach * 2 + 1) - reach);
     }
 
     /** Un animal ancho en una pendiente se apoya en la parte más alta. */

@@ -1438,7 +1438,7 @@ variante("lagoon_rare", "lagoon", esparcir(uno_cada=14, mapa="WORLD_SURFACE_WG")
 SUELO = "OCEAN_FLOOR"
 # Montecitos: varios árboles juntos cada tanto, con el llano libre entre uno y otro.
 monte = lambda cada, cuantos: [{"type": "minecraft:rarity_filter", "chance": cada}, {"type": "minecraft:count", "count": cuantos}] + esparcir(mapa=SUELO)
-poner("tar_pit", esparcir(uno_cada=55, mapa="WORLD_SURFACE"))
+poner("tar_pit", esparcir(uno_cada=45, mapa="WORLD_SURFACE"))
 poner("boulder", esparcir(uno_cada=9, mapa=SUELO), {"type": "minecraft:forest_rock", "config": {"state": {"Name": "minecraft:andesite"}}})
 poner("araucaria", esparcir(3, mapa=SUELO))
 poner("araucaria_grove", monte(16, 8), base="araucaria")

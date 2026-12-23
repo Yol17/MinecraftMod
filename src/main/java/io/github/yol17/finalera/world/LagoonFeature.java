@@ -117,7 +117,7 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     /** El punto más llano del chunk. */
-    private static BlockPos flattest(WorldGenLevel level, BlockPos origin, int radius) {
+    static BlockPos flattest(WorldGenLevel level, BlockPos origin, int radius) {
         int startX = origin.getX() & ~15;
         int startZ = origin.getZ() & ~15;
         BlockPos best = origin;

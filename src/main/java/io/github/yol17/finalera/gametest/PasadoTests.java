@@ -5,12 +5,14 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.JsonOps;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.FossilBlock;
+import io.github.yol17.finalera.entity.Carnotaurus;
 import io.github.yol17.finalera.entity.Dinosaur;
 import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.fossil.BoneCondition;
 import io.github.yol17.finalera.fossil.BrushHandler;
 import io.github.yol17.finalera.fossil.FossilBone;
 import io.github.yol17.finalera.registry.ModBlocks;
+import io.github.yol17.finalera.registry.ModEntities;
 import io.github.yol17.finalera.registry.ModItems;
 import io.github.yol17.finalera.rift.RiftLinks;
 import io.github.yol17.finalera.rift.RiftTravel;
@@ -41,7 +43,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.progress.ChunkProgressListener;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
@@ -59,6 +64,7 @@ import net.minecraft.world.level.storage.DerivedLevelData;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -306,11 +312,73 @@ helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), 
             System.out.println("BIOMA fauna en 464x464 de " + key.location().getPath() + ": " + here + ", misma especie a " + Math.round(same)
                     + ", distinta a " + Math.round(mixed));
             helper.assertTrue(mixed > 20.0, "Especies distintas a " + mixed);
+            if (key == ModBiomes.WET_FOREST) {
+                double before = forestCharges(past, center, true);
+                double now = forestCharges(past, center, false);
+                helper.assertTrue(now > before && now > 0.6, "La embestida sigue sin servir en el bosque: " + before + " -> " + now);
+            }
         }
         for (Species species : Species.values()) {
             helper.assertTrue(seen.containsKey(species), "No apareció " + species + ": " + seen);
         }
         helper.succeed();
+    }
+
+    /** Embiste desde muchos lugares del bosque y devuelve en cuántos llegó al final sin chocarse. */
+    private static double forestCharges(ServerLevel past, BlockPos center, boolean wide) {
+        RandomSource random = RandomSource.create(7L);
+        int tried = 0;
+        int through = 0;
+        double blocks = 0.0;
+        for (int i = 0; i < 2000 && tried < 120; i++) {
+            Carnotaurus dino = wide ? new WideCarnotaurus(past) : new Carnotaurus(ModEntities.CARNOTAURUS.get(), past);
+            int x = center.getX() + random.nextInt(320) - 160;
+            int z = center.getZ() + random.nextInt(320) - 160;
+            float yaw = random.nextFloat() * 360.0F;
+            dino.moveTo(x + 0.5, past.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, yaw, 0.0F);
+            // El lugar de salida se elige con la caja grande, para que las dos versiones salgan de los mismos.
+            if (!past.getBiome(dino.blockPosition()).is(ModBiomes.WET_FOREST) || !past.noCollision(dino, new AABB(dino.position(), dino.position()).inflate(1.05, 0.0, 1.05).expandTowards(0.0, 3.6, 0.0).move(0.0, 0.01, 0.0))
+                    || !past.getFluidState(dino.blockPosition()).isEmpty()) {
+                continue;
+            }
+            dino.goalSelector.removeAllGoals(goal -> true);
+            dino.targetSelector.removeAllGoals(goal -> true);
+            for (int tick = 0; tick < 4; tick++) {
+                dino.tick();
+            }
+            Vec3 start = dino.position();
+            dino.startCharge(yaw);
+            while (dino.isCharging()) {
+                dino.tick();
+            }
+            tried++;
+            through += dino.isStunned() ? 0 : 1;
+            blocks += dino.position().subtract(start).horizontalDistance();
+        }
+        System.out.println("BIOMA embestidas en el bosque, " + (wide ? "antes" : "ahora") + ": " + through + " de " + tried + " sin chocarse, "
+                + Math.round(blocks / tried * 10.0) / 10.0 + " bloques de promedio");
+        return (double) through / tried;
+    }
+
+    /** Con la caja de choque de la 0.12.0 y sin esquivar nada, para comparar. */
+    private static class WideCarnotaurus extends Carnotaurus {
+        WideCarnotaurus(ServerLevel level) {
+            super(ModEntities.CARNOTAURUS.get(), level);
+        }
+
+        @Override
+        protected EntityDimensions getDefaultDimensions(Pose pose) {
+            return EntityDimensions.scalable(2.1F, 3.6F);
+        }
+
+        @Override
+        protected void clearPath(float yaw) {
+        }
+
+        @Override
+        protected Vec3 steer(float yaw, double speed) {
+            return Vec3.directionFromRotation(0.0F, yaw).scale(speed);
+        }
     }
 
     /** Las lagunas se reconocen por el fondo de barro. */

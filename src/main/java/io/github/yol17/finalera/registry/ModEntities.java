@@ -32,7 +32,7 @@ public final class ModEntities {
                     .passengerAttachments(2.45F).clientTrackingRange(10).build(FinalEra.MOD_ID + ":amargasaurus"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Carnotaurus>> CARNOTAURUS = ENTITIES.register("carnotaurus",
-            () -> EntityType.Builder.of(Carnotaurus::new, MobCategory.CREATURE).sized(2.1F, 3.6F).eyeHeight(3.4F)
+            () -> EntityType.Builder.of(Carnotaurus::new, MobCategory.CREATURE).sized(1.4F, 2.9F).eyeHeight(2.7F)
                     .passengerAttachments(2.95F).clientTrackingRange(10).build(FinalEra.MOD_ID + ":carnotaurus"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<AncientAnimal>> VINCELESTES = ENTITIES.register("vincelestes",

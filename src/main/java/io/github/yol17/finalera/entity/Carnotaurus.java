@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -33,9 +34,11 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.EventHooks;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -44,7 +47,7 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Depredador solitario. Embiste en línea recta y dobla mal: si choca contra algo, queda aturdido. */
+/** Depredador solitario. Embiste en línea recta y dobla mal: si choca de lleno contra algo, queda aturdido. */
 public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoEntity {
     public static final int CHARGE_TICKS = 36;
     public static final int STUN_TICKS = 100;
@@ -52,6 +55,8 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
     private static final int RIDER_CHARGE_TICKS = 16;
     private static final int RIDER_COOLDOWN = 60;
     private static final double CHARGE_SPEED = 0.62;
+    /** Cuánto se corre como mucho, en bloques, para no engancharse con un tronco. */
+    private static final double MAX_DODGE = 0.95;
 
     /** Bloques por tick que avanza un adulto con cada animación a velocidad normal. Los calcula tools/animaciones.py. */
     public static final double WALK_PACE = 25.76 * Species.CARNOTAURUS.modelScale / 320.0;
@@ -156,7 +161,19 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
     /** El hocico llega más lejos que el cuerpo. */
     @Override
     protected AABB getAttackBoundingBox() {
-        return super.getAttackBoundingBox().inflate(1.2, 0.0, 1.2);
+        return super.getAttackBoundingBox().inflate(1.55, 0.0, 1.55);
+    }
+
+    /** La caja de choque es angosta para que pase entre los árboles; para apuntarle con el mouse es más ancha. */
+    @Override
+    public float getPickRadius() {
+        return 0.35F * getAgeScale();
+    }
+
+    /** La cola y el hocico salen de la caja: que no desaparezca cuando solo se ve una punta. */
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return super.getBoundingBoxForCulling().inflate(3.0 * getAgeScale());
     }
 
     /** El rugido suena cuando abre la boca, no cuando toma aire. */
@@ -339,14 +356,21 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
             if (chargeTicks > 0) {
                 setYRot(chargeYaw);
                 yBodyRot = yHeadRot = chargeYaw;
-                Vec3 push = Vec3.directionFromRotation(0.0F, chargeYaw).scale(CHARGE_SPEED);
+                clearPath(chargeYaw);
+                Vec3 push = steer(chargeYaw, CHARGE_SPEED);
                 setDeltaMovement(push.x, getDeltaMovement().y, push.z);
             }
         }
+        Vec3 before = position();
         super.aiStep();
+        if (!level().isClientSide && horizontalCollision && !isBaby()) {
+            breakLeaves(getBoundingBox().inflate(0.3, 0.0, 0.3));
+        }
         if (!level().isClientSide && chargeTicks > 0) {
             trample();
-            if (horizontalCollision && chargeTicks < CHARGE_TICKS - 1) {
+            // Un roce no lo frena: queda aturdido solo si el golpe lo paró de verdad.
+            double advance = position().subtract(before).dot(Vec3.directionFromRotation(0.0F, chargeYaw));
+            if (horizontalCollision && advance < CHARGE_SPEED * 0.4 && chargeTicks < CHARGE_TICKS - 1) {
                 stun();
             } else if (--chargeTicks == 0) {
                 setAction(Action.NONE);
@@ -354,10 +378,78 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
         }
     }
 
+    /** Embistiendo atraviesa el follaje. */
+    protected void clearPath(float yaw) {
+        AABB body = getBoundingBox();
+        breakLeaves(body.setMaxY(body.maxY + (isVehicle() ? 1.6 : 0.0)).expandTowards(Vec3.directionFromRotation(0.0F, yaw).scale(2.5)).inflate(0.2, 0.0, 0.2));
+    }
+
+    /** Solo hojas que crecieron solas: las que puso un jugador no las toca. */
+    private void breakLeaves(AABB area) {
+        if (!EventHooks.canEntityGrief(level(), this)) {
+            return;
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(area.minX, area.minY, area.minZ), BlockPos.containing(area.maxX, area.maxY, area.maxZ))) {
+            if (isBrittle(level().getBlockState(pos))) {
+                level().destroyBlock(pos, false, this);
+            }
+        }
+    }
+
+    private static boolean isBrittle(BlockState state) {
+        return state.is(BlockTags.LEAVES) && !(state.hasProperty(LeavesBlock.PERSISTENT) && state.getValue(LeavesBlock.PERSISTENT));
+    }
+
+    /** Sigue derecho, pero si va a rozar un tronco se corre lo justo para pasar. De lleno no lo esquiva. */
+    protected Vec3 steer(float yaw, double speed) {
+        Vec3 forward = Vec3.directionFromRotation(0.0F, yaw);
+        Vec3 side = Vec3.directionFromRotation(0.0F, yaw + 90.0F);
+        for (double shift = 0.0; shift < MAX_DODGE; shift += 0.1) {
+            for (int sign = 1; sign >= -1; sign -= 2) {
+                if (isOpen(forward, side.scale(shift * sign))) {
+                    return forward.scale(speed).add(side.scale(sign * Math.min(shift, 0.3)));
+                }
+            }
+        }
+        return forward.scale(speed);
+    }
+
+    private boolean isOpen(Vec3 forward, Vec3 shift) {
+        for (double ahead = 0.7; ahead < 2.3; ahead += 0.5) {
+            if (isBlocked(getBoundingBox().move(forward.scale(ahead)).move(shift))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Si hay algo que no pueda ni subir de un paso ni romper. */
+    private boolean isBlocked(AABB body) {
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(body.minX, body.minY + 1.1, body.minZ), BlockPos.containing(body.maxX, body.maxY, body.maxZ))) {
+            BlockState state = level().getBlockState(pos);
+            if (!isBrittle(state) && !state.getCollisionShape(level(), pos).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** No embiste si hay un tronco justo en el medio: primero se acerca y busca otro ángulo. */
+    private boolean hasLaneTo(LivingEntity target) {
+        Vec3 path = target.position().subtract(position());
+        AABB core = getBoundingBox().inflate(-0.45, 0.0, -0.45);
+        for (double ahead = 1.0; ahead < path.horizontalDistance() - 1.0; ahead++) {
+            if (isBlocked(core.move(path.scale(ahead / path.horizontalDistance())))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Se lleva por delante lo que tenga adelante. */
     private void trample() {
         float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.4F;
-        for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(1.0, 0.0, 1.0))) {
+        for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(1.35, 0.0, 1.35))) {
             if (victim != this && !hasPassenger(victim) && !isFamily(victim) && victim.hurt(damageSources().mobAttack(this), damage)) {
                 victim.knockback(1.6, getX() - victim.getX(), getZ() - victim.getZ());
                 if (victim.isDeadOrDying()) {
@@ -382,7 +474,7 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
                 return false;
             }
             double distance = distanceToSqr(target);
-            return distance > 42.0 && distance < 400.0 && Math.abs(target.getY() - getY()) < 2.5;
+            return distance > 42.0 && distance < 400.0 && Math.abs(target.getY() - getY()) < 2.5 && hasLaneTo(target);
         }
 
         @Override
@@ -463,10 +555,11 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
         if (riderCharge > 0) {
             riderCharge--;
             if (isControlledByLocalInstance()) {
-                Vec3 push = Vec3.directionFromRotation(0.0F, getYRot()).scale(0.85);
+                Vec3 push = steer(getYRot(), 0.85);
                 setDeltaMovement(push.x, getDeltaMovement().y, push.z);
             }
             if (!level().isClientSide) {
+                clearPath(getYRot());
                 trample();
                 if (riderCharge == 0) {
                     setAction(Action.NONE);

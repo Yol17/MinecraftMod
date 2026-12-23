@@ -152,6 +152,22 @@ public class GigantesTests {
         });
     }
 
+    /** Entre dos troncos y a través del follaje tiene que seguir de largo. */
+    @GameTest(template = "prueba_grande", batch = "embestida_bosque", timeoutTicks = 120)
+    public static void embisteEntreLosArboles(GameTestHelper helper) {
+        for (int y = 1; y <= 5; y++) {
+            helper.setBlock(new BlockPos(9, y, 8), Blocks.OAK_LOG);
+            helper.setBlock(new BlockPos(7, y, 12), Blocks.OAK_LOG);
+            for (int x = 4; x <= 12; x++) {
+                helper.setBlock(new BlockPos(x, y, 15), Blocks.OAK_LEAVES);
+            }
+        }
+        Carnotaurus dino = helper.spawnWithNoFreeWill(ModEntities.CARNOTAURUS.get(), OPEN);
+        helper.runAfterDelay(5, () -> dino.startCharge(0.0F));
+        helper.onEachTick(() -> helper.assertFalse(dino.isStunned(), "Se chocó en " + helper.relativePos(dino.blockPosition())));
+        helper.succeedWhen(() -> helper.assertTrue(helper.relativePos(dino.blockPosition()).getZ() > 16, "Todavía no pasó"));
+    }
+
     /** Los archivos de GeckoLib se leen bien y tienen todo lo que pide el código. */
     @GameTest(template = "prueba_vacia")
     public static void lasAnimacionesSeLeen(GameTestHelper helper) throws Exception {

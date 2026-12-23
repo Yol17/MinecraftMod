@@ -55,6 +55,10 @@ public abstract class Dinosaur extends TamableAnimal {
     private static final EntityDataAccessor<Boolean> CLONE = SynchedEntityData.defineId(Dinosaur.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> TRUST = SynchedEntityData.defineId(Dinosaur.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> GENOME = SynchedEntityData.defineId(Dinosaur.class, EntityDataSerializers.INT);
+    /** Crecimiento en veinteavos: 20 es adulto. */
+    private static final EntityDataAccessor<Integer> GROWTH = SynchedEntityData.defineId(Dinosaur.class, EntityDataSerializers.INT);
+    private static final int GROWTH_STEPS = 20;
+    private static final int GROWTH_TICKS = 24000;
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(Dinosaur.class, EntityDataSerializers.INT);
 
     /** 0 es muerto de hambre y 100, satisfecho. */
@@ -83,6 +87,49 @@ public abstract class Dinosaur extends TamableAnimal {
         builder.define(TRUST, 0);
         builder.define(GENOME, COMPLETE_GENOME);
         builder.define(ACTION, 0);
+        builder.define(GROWTH, GROWTH_STEPS);
+    }
+
+    // --- crecimiento ---
+
+    @Override
+    public void setAge(int age) {
+        super.setAge(age);
+        if (!level().isClientSide) {
+            int steps = age >= 0 ? GROWTH_STEPS : Mth.clamp((GROWTH_TICKS + age) * GROWTH_STEPS / GROWTH_TICKS, 0, GROWTH_STEPS - 1);
+            if (entityData.get(GROWTH) != steps) {
+                entityData.set(GROWTH, steps);
+            }
+        }
+    }
+
+    /** De 0 al nacer a 1 de adulto. */
+    public float getGrowth() {
+        return entityData.get(GROWTH) / (float) GROWTH_STEPS;
+    }
+
+    /** Crece de a poco, en vez de pegar un salto al llegar a adulto. */
+    @Override
+    public float getAgeScale() {
+        return Mth.lerp(getGrowth(), species().hatchScale, 1.0F);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (GROWTH.equals(key)) {
+            refreshDimensions();
+        }
+    }
+
+    /** Memoria de la última pose dibujada. Solo la usa el cliente. */
+    public final PoseMemory poseMemory = new PoseMemory();
+
+    public static final class PoseMemory {
+        public float[] last;
+        public float[] from;
+        public int key = -1;
+        public float since;
     }
 
     // --- clonación y vínculo ---
@@ -190,7 +237,7 @@ public abstract class Dinosaur extends TamableAnimal {
     /** Clic con la mano vacía: montar, sentar, acariciar o, agachado, ver cómo está. */
     protected void touch(Player player) {
         if (player.isSecondaryUseActive() || !isOwnedBy(player)) {
-            player.displayClientMessage(Component.translatable("message.finalera.status", getTrust(), food, getGenome()), true);
+            player.displayClientMessage(Component.translatable("message.finalera.status", getTrust(), food, getGenome(), Math.round(getGrowth() * 100)), true);
         } else if (isMountSpecies() && !isBaby() && getGenome() >= COMPLETE_GENOME && getTrust() >= TRUST_OBEY) {
             if (isRideable()) {
                 setOrderedToSit(false);

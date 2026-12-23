@@ -30,11 +30,12 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Depredador solitario. Embiste en línea recta y dobla mal: si choca contra algo, queda aturdido. */
 public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
-    public static final int CHARGE_TICKS = 32;
+    public static final int CHARGE_TICKS = 36;
     public static final int STUN_TICKS = 100;
     private static final int CHARGE_COOLDOWN = 140;
     private static final int RIDER_CHARGE_TICKS = 16;
@@ -83,9 +84,9 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
         goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(2, new ChargeGoal());
         goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.3, true));
-        goalSelector.addGoal(4, new WarnGoal(12.0));
+        goalSelector.addGoal(4, new WarnGoal(14.0));
         goalSelector.addGoal(5, new BreedGoal(this, 1.0));
-        goalSelector.addGoal(6, new FollowGoal(1.3, 9.0F, 4.0F));
+        goalSelector.addGoal(6, new FollowGoal(1.3, 11.0F, 5.0F));
         goalSelector.addGoal(7, new SleepGoal());
         goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 0.9));
         goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 12.0F));
@@ -108,6 +109,12 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
         heal(8.0F);
         playSound(SoundEvents.GENERIC_EAT, 1.0F, 0.6F);
         return super.killedEntity(level, victim);
+    }
+
+    /** El hocico llega más lejos que el cuerpo. */
+    @Override
+    protected AABB getAttackBoundingBox() {
+        return super.getAttackBoundingBox().inflate(1.2, 0.0, 1.2);
     }
 
     // --- embestida ---
@@ -184,7 +191,7 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
     /** Se lleva por delante lo que tenga adelante. */
     private void trample() {
         float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.4F;
-        for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.7, 0.0, 0.7))) {
+        for (LivingEntity victim : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(1.0, 0.0, 1.0))) {
             if (victim != this && !hasPassenger(victim) && !isFamily(victim) && victim.hurt(damageSources().mobAttack(this), damage)) {
                 victim.knockback(1.6, getX() - victim.getX(), getZ() - victim.getZ());
                 if (victim.isDeadOrDying()) {
@@ -209,7 +216,7 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
                 return false;
             }
             double distance = distanceToSqr(target);
-            return distance > 25.0 && distance < 256.0 && Math.abs(target.getY() - getY()) < 2.5;
+            return distance > 42.0 && distance < 400.0 && Math.abs(target.getY() - getY()) < 2.5;
         }
 
         @Override

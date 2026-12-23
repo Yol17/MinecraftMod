@@ -11,17 +11,18 @@ import net.minecraft.resources.ResourceLocation;
 
 public class DinosaurRenderer<T extends Dinosaur, M extends EntityModel<T>> extends MobRenderer<T, M> {
     private final ResourceLocation texture;
+    private final float modelScale;
 
     public DinosaurRenderer(EntityRendererProvider.Context context, M model, Species species, float shadow) {
-        super(context, model, shadow);
+        super(context, model, shadow * species.modelScale);
+        modelScale = species.modelScale;
         texture = ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "textures/entity/" + species.getSerializedName() + ".png");
     }
 
     @Override
     protected void scale(T entity, PoseStack pose, float partialTick) {
-        if (entity.isBaby()) {
-            pose.scale(0.5F, 0.5F, 0.5F);
-        }
+        float size = modelScale * entity.getAgeScale();
+        pose.scale(size, size, size);
     }
 
     @Override

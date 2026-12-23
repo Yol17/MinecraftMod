@@ -4,6 +4,7 @@ import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.DnaExtractorBlock;
 import io.github.yol17.finalera.block.FossilBlock;
 import io.github.yol17.finalera.block.IncubatorBlock;
+import io.github.yol17.finalera.block.LooseSedimentBlock;
 import io.github.yol17.finalera.block.PreparationTableBlock;
 import io.github.yol17.finalera.block.SedimentBlock;
 import io.github.yol17.finalera.entity.Species;
@@ -21,6 +22,9 @@ public final class ModBlocks {
 
     public static final DeferredBlock<SedimentBlock> SEDIMENT = BLOCKS.registerBlock("sediment", SedimentBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.6F).sound(SoundType.GRAVEL));
+
+    public static final DeferredBlock<LooseSedimentBlock> LOOSE_SEDIMENT = BLOCKS.registerBlock("loose_sediment", LooseSedimentBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.3F).sound(SoundType.GRAVEL));
 
     public static final Map<Species, DeferredBlock<FossilBlock>> FOSSILS = new EnumMap<>(Species.class);
 

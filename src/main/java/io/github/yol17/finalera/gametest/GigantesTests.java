@@ -53,6 +53,24 @@ public class GigantesTests {
     }
 
     @GameTest(template = "prueba_vacia")
+    public static void crecenDeAPoco(GameTestHelper helper) {
+        for (Species species : Species.values()) {
+            Dinosaur dino = helper.spawnWithNoFreeWill(species.type(), POS);
+            float adult = dino.getBbHeight();
+            dino.setAge(-24000);
+            float hatchling = dino.getBbHeight();
+            dino.setAge(-12000);
+            float young = dino.getBbHeight();
+            helper.assertTrue(Math.abs(hatchling - adult * species.hatchScale) < 0.05F, species + " nace de " + hatchling);
+            helper.assertTrue(young > hatchling * 1.2F && young < adult * 0.8F, species + " joven mide " + young + " de " + adult);
+            dino.setAge(0);
+            helper.assertTrue(dino.getBbHeight() == adult && !dino.isBaby(), species + " no llegó a adulto");
+            dino.discard();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "prueba_vacia")
     public static void elExtractorSeparaLasEspecies(GameTestHelper helper) {
         helper.setBlock(POS, ModBlocks.DNA_EXTRACTOR.get());
         DnaExtractorBlockEntity machine = helper.getBlockEntity(POS);

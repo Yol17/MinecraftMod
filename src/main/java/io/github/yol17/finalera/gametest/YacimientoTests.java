@@ -165,7 +165,7 @@ public class YacimientoTests {
                 }
                 // La pieza siguiente tiene que estar del lado de la cola, gire como gire el yacimiento.
                 Direction tail = state.getValue(FossilBlock.FACING).getClockWise();
-                BlockState next = level.getBlockState(pos.relative(tail));
+                BlockState next = level.getBlockState(pos.relative(tail, species.fossilStep));
                 if (next.is(state.getBlock())) {
                     helper.assertTrue(next.getValue(FossilBlock.BONE).ordinal() == state.getValue(FossilBlock.BONE).ordinal() + 1,
                             "El esqueleto quedó desordenado");

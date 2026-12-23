@@ -36,6 +36,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 
 /** Saurópodo de manada: tranquilo hasta que lo molestan. Sus púas lastiman a quien lo ataca y puede cargar un cofre. */
 public class Amargasaurus extends Dinosaur {
@@ -90,12 +91,12 @@ public class Amargasaurus extends Dinosaur {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.4, true));
-        goalSelector.addGoal(3, new WarnGoal(5.0));
+        goalSelector.addGoal(3, new WarnGoal(8.0));
         goalSelector.addGoal(4, new BreedGoal(this, 1.0));
-        goalSelector.addGoal(5, new FollowGoal(1.3, 9.0F, 4.0F));
+        goalSelector.addGoal(5, new FollowGoal(1.3, 11.0F, 5.0F));
         goalSelector.addGoal(6, new SleepGoal());
         goalSelector.addGoal(7, new GrazeGoal(ModTags.GRAZEABLE));
-        goalSelector.addGoal(8, new HerdGoal(10.0));
+        goalSelector.addGoal(8, new HerdGoal(14.0));
         goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal(this, 0.9));
         goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 10.0F));
         goalSelector.addGoal(11, new RandomLookAroundGoal(this));
@@ -112,6 +113,12 @@ public class Amargasaurus extends Dinosaur {
             attacker.hurt(damageSources().thorns(this), THORN_DAMAGE);
         }
         return hurt;
+    }
+
+    /** El cuello y la cola llegan más lejos que el cuerpo. */
+    @Override
+    protected AABB getAttackBoundingBox() {
+        return super.getAttackBoundingBox().inflate(1.2, 0.0, 1.2);
     }
 
     // --- carga ---

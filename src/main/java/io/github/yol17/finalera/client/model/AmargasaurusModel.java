@@ -3,6 +3,7 @@ package io.github.yol17.finalera.client.model;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Amargasaurus;
 import io.github.yol17.finalera.entity.Dinosaur.Action;
+import java.util.List;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -18,6 +19,7 @@ public class AmargasaurusModel extends HierarchicalModel<Amargasaurus> {
     private static final float DEG = Mth.DEG_TO_RAD;
 
     private final ModelPart root;
+    private final List<ModelPart> parts;
     private final ModelPart body;
     private final ModelPart[] neck;
     private final ModelPart head;
@@ -28,6 +30,7 @@ public class AmargasaurusModel extends HierarchicalModel<Amargasaurus> {
 
     public AmargasaurusModel(ModelPart root) {
         this.root = root;
+        parts = root.getAllParts().toList();
         body = root.getChild("body");
         ModelPart neck1 = body.getChild("neck1");
         ModelPart neck2 = neck1.getChild("neck2");
@@ -53,8 +56,14 @@ public class AmargasaurusModel extends HierarchicalModel<Amargasaurus> {
 
     @Override
     public void setupAnim(Amargasaurus entity, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
+        // Los animales grandes dan pasos más largos y lentos.
+        pose(entity, limbSwing * 0.75F, limbSwingAmount, age, headYaw, headPitch);
+        PoseBlend.apply(entity, parts, age);
+    }
+
+    private void pose(Amargasaurus entity, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
-        float headScale = entity.isBaby() ? 1.5F : 1.0F;
+        float headScale = 1.0F + 0.5F * (1.0F - entity.getGrowth());
         head.xScale = headScale;
         head.yScale = headScale;
         head.zScale = headScale;

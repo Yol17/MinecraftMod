@@ -411,11 +411,28 @@ ESQUELETOS = {
 }
 ESCOMBRO = [caja((3, 1.5, 4), (6, 3.5, 6)), caja((8, 1.5, 3), (10, 3, 6)), caja((10, 1.5, 9), (13, 3.5, 11)),
             caja((5, 1.5, 9), (7, 3, 13)), caja((7, 1.5, 7), (9, 4, 8.5)), caja((2, 1.5, 11), (3.5, 2.8, 12.5))]
+PASO = {"gasparinisaura": 1, "amargasaurus": 2, "carnotaurus": 2}
+
+
+def agrandar(cajas):
+    """Duplica una pieza alrededor del centro del bloque, para esqueletos de tamaño real."""
+    r = []
+    for q in cajas:
+        a, b = ([(p[0] - 8) * 2 + 8, 1 + (p[1] - 1) * 2, (p[2] - 8) * 2 + 8] for p in (q["from"], q["to"]))
+        assert min(a) >= -16 and max(b) <= 32, "La pieza se pasa del límite de Minecraft"
+        w, h, d = (min(16, b[i] - a[i]) for i in range(3))
+        medida = {"up": (w, d), "down": (w, d), "north": (w, h), "south": (w, h), "west": (d, h), "east": (d, h)}
+        r.append({"from": a, "to": b, "faces": {f: {**t, "uv": [0, 0, *medida[f]]} for f, t in q["faces"].items()}})
+    return r
+
+
+ESQUELETOS = {e: {n: agrandar(q) if PASO[e] == 2 else q for n, q in ps.items()} for e, ps in ESQUELETOS.items()}
 TEX = lambda h: {"hueso": f"{MOD}:block/{h}", "oscuro": f"{MOD}:block/fossil_dark", "particle": f"{MOD}:block/{h}"}
 for especie, n, cajas in [(e, n, q) for e, ps in ESQUELETOS.items() for n, q in ps.items()]:
     for sufijo, h in (("", "fossil_bone"), ("_cracked", "fossil_bone_cracked")):
         js(ASSETS / f"models/block/fossil/{especie}_{n}{sufijo}.json",
-           {"parent": "minecraft:block/block", "textures": TEX(h), "elements": cajas})
+           {"parent": "minecraft:block/block", "textures": TEX(h), "elements": cajas,
+            **({"ambientocclusion": False} if PASO[especie] == 2 else {})})
 js(ASSETS / "models/block/fossil/broken.json",
    {"parent": "minecraft:block/block", "textures": TEX("fossil_bone_cracked"), "elements": ESCOMBRO})
 
@@ -428,6 +445,8 @@ def capa(nombre, alto):
 
 
 capa("sediment", 16)
+capa("loose_sediment", 3)
+js(ASSETS / "blockstates/loose_sediment.json", {"variants": {"": {"model": f"{MOD}:block/loose_sediment"}}})
 ALTOS = [2, 3.1, 4.1]
 for i, alto in enumerate(ALTOS): capa(f"fossil/cover_{i}", alto)
 for e in ("wet", "dry"):
@@ -588,6 +607,8 @@ js(DATA / "loot_table/blocks/sediment.json",
        entrega(f"{MOD}:amber", sobrevive + [{"condition": "minecraft:random_chance", "chance": .04}])]})
 for b in ("preparation_table", "dna_extractor", "incubator"):
     js(DATA / f"loot_table/blocks/{b}.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:{b}", sobrevive)]})
+js(DATA / "loot_table/blocks/loose_sediment.json", {"type": "minecraft:block", "pools": [
+    entrega(f"{MOD}:sediment", sobrevive + [{"condition": "minecraft:random_chance", "chance": .2}])]})
 js(DATA / "recipe/plaster.json",
    {"type": "minecraft:crafting_shapeless", "category": "misc",
     "ingredients": [{"item": "minecraft:clay_ball"}, {"item": "minecraft:bone_meal"}, {"item": "minecraft:bone_meal"},
@@ -621,7 +642,7 @@ js(DATA / "tags/block/incubator_heat.json",
               + [f"minecraft:{i}" for i in ("magma_block", "lava", "furnace", "blast_furnace", "smoker")]})
 js(RES / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:dna_extractor", f"{MOD}:incubator"]})
 js(RES / "data/minecraft/tags/block/mineable/shovel.json",
-   {"values": [f"{MOD}:sediment"] + [f"{MOD}:{e}_fossil" for e in ESPECIES]})
+   {"values": [f"{MOD}:sediment", f"{MOD}:loose_sediment"] + [f"{MOD}:{e}_fossil" for e in ESPECIES]})
 js(RES / "data/minecraft/tags/block/mineable/axe.json", {"values": [f"{MOD}:preparation_table"]})
 
 
@@ -659,24 +680,29 @@ def plantilla(nombre, size, celdas):
 
 
 # El esqueleto queda en fila y en orden anatómico: cráneo, columna, costillas, patas y cola.
-CAPA, FILA, X0 = 2, 4, 4
+CAPA, X0 = 2, 4
 SITIOS = {"completo": HUESOS, "parcial_1": ["skull", "spine", "ribs"], "parcial_2": ["leg", "tail"],
           "parcial_3": ["ribs", "leg"]}
-W, H, D = 13, 4, 9
+H = 4
 for n, (especie, sitio, huesos) in enumerate((e, t, h) for e in ESPECIES for t, h in SITIOS.items()):
+    paso = PASO[especie]; W, D = (13, 9) if paso == 1 else (19, 11); FILA = D // 2
     r = random.Random(100 + n)
     celdas = {}
     for y in range(H):
         for x in range(W):
             for z in range(D):
-                d = math.hypot((x - 6) / 6.4, (z - 4) / 4.4) + (H - 1 - y) * .08 + r.uniform(-.09, .09)
+                d = math.hypot((x - W // 2) / (W / 2 - .1), (z - FILA) / (D / 2 - .1)) + (H - 1 - y) * .08 + r.uniform(-.09, .09)
                 if d < 1:
                     if y == H - 1 and r.random() < (.12 if d < .6 else .5):
                         celdas[x, y, z] = ("minecraft:coarse_dirt", None, None)
                     else:
                         celdas[x, y, z] = (f"{MOD}:sediment", None, None)
+    if paso == 2:
+        # Hueco bajo alrededor del esqueleto, porque cada pieza ocupa dos bloques.
+        for x in range(X0 - 1, X0 + 10):
+            for z in range(FILA - 1, FILA + 2): celdas[x, CAPA, z] = (f"{MOD}:loose_sediment", None, None)
     for h in huesos:
-        x = X0 + HUESOS.index(h)
+        x = X0 + HUESOS.index(h) * paso
         # El primer hueso queda a la vista en un hueco, para que el yacimiento se reconozca desde arriba.
         pista = h == huesos[0]
         celdas[x, CAPA, FILA] = (f"{MOD}:{especie}_fossil",
@@ -720,7 +746,7 @@ EN = {"itemGroup.finalera": "Final Era", "item.finalera.amber": "Amber", "block.
       "message.finalera.extractor": "%s DNA: %s%% · Amber: %s", "message.finalera.extractor_busy": "Extracting… %s: %s%% · Amber: %s",
       "message.finalera.needs_amber": "It needs amber to work. %s: %s%%", "message.finalera.incubator_empty": "Place a cloned egg",
       "message.finalera.incubator": "Incubating: %s%%", "message.finalera.incubator_cold": "The egg is cold: put a heat source below (%s%%)",
-      "message.finalera.status": "Trust: %s · Food: %s · Living DNA: %s%%", "message.finalera.petted": "It liked that · Trust: %s, obeys at %s", "message.finalera.calm": "It is calm next to you · Trust: %s, obeys at %s",
+      "message.finalera.status": "Trust: %s · Food: %s · Living DNA: %s%% · Growth: %s%%", "message.finalera.petted": "It liked that · Trust: %s, obeys at %s", "message.finalera.calm": "It is calm next to you · Trust: %s, obeys at %s",
       "message.finalera.fed": "It eats from your hand · Trust: %s", "message.finalera.full": "It is not hungry · Trust: %s",
       "condition.finalera.intact": "Intact",
       "condition.finalera.cracked": "Cracked", "item.finalera.bone_fragment": "Broken Fossil",
@@ -731,15 +757,15 @@ ES = {"itemGroup.finalera": "Final Era", "item.finalera.amber": "Ámbar", "block
       "message.finalera.extractor": "ADN de %s: %s%% · Ámbar: %s", "message.finalera.extractor_busy": "Extrayendo… %s: %s%% · Ámbar: %s",
       "message.finalera.needs_amber": "Necesita ámbar para funcionar. %s: %s%%", "message.finalera.incubator_empty": "Poné un huevo clonado",
       "message.finalera.incubator": "Incubando: %s%%", "message.finalera.incubator_cold": "El huevo está frío: poné una fuente de calor debajo (%s%%)",
-      "message.finalera.status": "Confianza: %s · Comida: %s · ADN vivo: %s%%", "message.finalera.petted": "Le gustó la caricia · Confianza: %s, obedece con %s", "message.finalera.calm": "Está tranquilo a tu lado · Confianza: %s, obedece con %s",
+      "message.finalera.status": "Confianza: %s · Comida: %s · ADN vivo: %s%% · Crecimiento: %s%%", "message.finalera.petted": "Le gustó la caricia · Confianza: %s, obedece con %s", "message.finalera.calm": "Está tranquilo a tu lado · Confianza: %s, obedece con %s",
       "message.finalera.fed": "Come de tu mano · Confianza: %s", "message.finalera.full": "No tiene hambre · Confianza: %s",
       "condition.finalera.intact": "Intacto",
       "condition.finalera.cracked": "Agrietado", "item.finalera.bone_fragment": "Fósil roto",
       }
-EN |= {"tooltip.finalera.genome": "Living DNA: %s%%", "message.finalera.stay": "It stays here", "message.finalera.come": "It follows you again",
+EN |= {"block.finalera.loose_sediment": "Loose Sediment", "tooltip.finalera.genome": "Living DNA: %s%%", "message.finalera.stay": "It stays here", "message.finalera.come": "It follows you again",
        "message.finalera.thrown": "It threw you off! · Trust: %s, accepts a rider at %s",
        "message.finalera.cannot_carry": "It must be an adult with 60%% living DNA to carry a chest · Trust: %s of %s"}
-ES |= {"tooltip.finalera.genome": "ADN vivo: %s%%", "message.finalera.stay": "Se queda acá", "message.finalera.come": "Vuelve a seguirte",
+ES |= {"block.finalera.loose_sediment": "Sedimento suelto", "tooltip.finalera.genome": "ADN vivo: %s%%", "message.finalera.stay": "Se queda acá", "message.finalera.come": "Vuelve a seguirte",
        "message.finalera.thrown": "¡Te tiró! · Confianza: %s, acepta jinete con %s",
        "message.finalera.cannot_carry": "Para cargar un cofre tiene que ser adulto, con 60%% de ADN vivo · Confianza: %s de %s"}
 GUSTOS = {"gasparinisaura": ("berries, apples, carrots or wheat", "bayas, manzanas, zanahorias o trigo"),

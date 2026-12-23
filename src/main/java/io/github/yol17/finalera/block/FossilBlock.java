@@ -48,6 +48,7 @@ public class FossilBlock extends Block implements LayeredDig {
     private static final double[] SEDIMENT_HEIGHT = {2.0, 3.1, 4.1};
     private static final VoxelShape[] SEDIMENT = new VoxelShape[MAX_COVER + 1];
     private static final VoxelShape EXPOSED = Block.box(0, 0, 0, 16, 9, 16);
+    private static final VoxelShape EXPOSED_LARGE = Block.box(0, 0, 0, 16, 14, 16);
 
     static {
         for (int i = 0; i <= MAX_COVER; i++) {
@@ -72,7 +73,7 @@ public class FossilBlock extends Block implements LayeredDig {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return EXPOSED;
+        return species.fossilStep > 1 ? EXPOSED_LARGE : EXPOSED;
     }
 
     @Override

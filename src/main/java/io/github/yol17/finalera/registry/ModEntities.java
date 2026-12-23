@@ -15,16 +15,16 @@ public final class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, FinalEra.MOD_ID);
 
     public static final DeferredHolder<EntityType<?>, EntityType<Gasparinisaura>> GASPARINISAURA = ENTITIES.register("gasparinisaura",
-            () -> EntityType.Builder.of(Gasparinisaura::new, MobCategory.CREATURE).sized(0.7F, 0.95F).eyeHeight(0.85F)
+            () -> EntityType.Builder.of(Gasparinisaura::new, MobCategory.CREATURE).sized(0.55F, 0.75F).eyeHeight(0.68F)
                     .clientTrackingRange(10).build(FinalEra.MOD_ID + ":gasparinisaura"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Amargasaurus>> AMARGASAURUS = ENTITIES.register("amargasaurus",
-            () -> EntityType.Builder.of(Amargasaurus::new, MobCategory.CREATURE).sized(1.8F, 2.3F).eyeHeight(2.2F)
-                    .passengerAttachments(1.95F).clientTrackingRange(10).build(FinalEra.MOD_ID + ":amargasaurus"));
+            () -> EntityType.Builder.of(Amargasaurus::new, MobCategory.CREATURE).sized(2.3F, 3.0F).eyeHeight(2.9F)
+                    .passengerAttachments(2.45F).clientTrackingRange(10).build(FinalEra.MOD_ID + ":amargasaurus"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Carnotaurus>> CARNOTAURUS = ENTITIES.register("carnotaurus",
-            () -> EntityType.Builder.of(Carnotaurus::new, MobCategory.CREATURE).sized(1.6F, 2.6F).eyeHeight(2.4F)
-                    .passengerAttachments(2.05F).clientTrackingRange(10).build(FinalEra.MOD_ID + ":carnotaurus"));
+            () -> EntityType.Builder.of(Carnotaurus::new, MobCategory.CREATURE).sized(2.1F, 3.6F).eyeHeight(3.4F)
+                    .passengerAttachments(2.95F).clientTrackingRange(10).build(FinalEra.MOD_ID + ":carnotaurus"));
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(GASPARINISAURA.get(), Gasparinisaura.createAttributes().build());

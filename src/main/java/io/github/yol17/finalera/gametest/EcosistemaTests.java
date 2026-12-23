@@ -154,12 +154,22 @@ public class EcosistemaTests {
         }
         Husk husk = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(2, 3, 2));
         double start = husk.getY();
-        helper.runAfterDelay(8, () -> helper.assertTrue(start - husk.getY() < 1.0, "Cayó de golpe: " + (start - husk.getY())));
-        helper.runAfterDelay(120, () -> {
-            helper.assertTrue(start - husk.getY() > 1.0, "No se hundió: " + (start - husk.getY()));
-            helper.onEachTick(() -> husk.setJumping(true));
+        double[] deepest = {0.0};
+        int[] ticks = {0};
+        helper.onEachTick(() -> {
+            ticks[0]++;
+            double sunk = start - husk.getY();
+            deepest[0] = Math.max(deepest[0], sunk);
+            if (ticks[0] == 8) {
+                helper.assertTrue(sunk < 1.0, "Cayó de golpe: " + sunk);
+            }
+            // Primero se hunde y después intenta salir.
+            husk.setJumping(ticks[0] > 120);
         });
-        helper.runAfterDelay(121, () -> helper.succeedWhen(() -> helper.assertTrue(start - husk.getY() < 0.2, "No pudo trepar: " + (start - husk.getY()))));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(ticks[0] > 120 && deepest[0] > 1.0, "No se hundió: " + deepest[0]);
+            helper.assertTrue(start - husk.getY() < 0.2, "No pudo trepar: " + (start - husk.getY()));
+        });
     }
 
     @GameTest(template = "prueba_vacia", batch = "resina")

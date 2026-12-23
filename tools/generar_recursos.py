@@ -1116,15 +1116,17 @@ def curva(x0, alto, cae, vence=0.0):
 
 
 def dibujar_totora(r):
-    im = lienzo()
-    for _ in range(r.randint(7, 9)):
-        c = r.choice([(104, 134, 62), (122, 152, 72), (88, 116, 54)]); x0 = 15.5 + r.uniform(-4, 4)
-        ps = curva(x0, r.uniform(11, 20), (x0 - 15.5) * 1.1 + r.uniform(-4, 4), r.uniform(0, .5))
+    im = lienzo(); n = r.randint(5, 6)
+    for i in range(n):
+        # Las hojas salen juntas y se abren en abanico; algunas se doblan.
+        lado = i / (n - 1) * 2 - 1; c = r.choice([(104, 134, 62), (122, 152, 72), (88, 116, 54)])
+        ps = curva(15.5 + lado * 3.4, r.uniform(12, 21) - abs(lado) * 3, lado * r.uniform(4, 8.5) + r.uniform(-1, 1), r.uniform(0, .8))
         for q, (x, y) in enumerate(ps): punto(im, x, y, c, .72 + .4 * q / len(ps))
-    for x0 in r.sample([11, 14, 17, 20], r.randint(2, 3)):
-        ps = curva(x0 + r.uniform(-.6, .6), r.uniform(18, 25), r.uniform(-4.5, 4.5))
+    altos = r.sample([15, 18.5, 22, 25.5], r.randint(1, 3)); 
+    for k, alto in enumerate(altos):
+        lado = (k - (len(altos) - 1) / 2) + r.uniform(-.4, .4); ps = curva(15.5 + lado * 2, alto, lado * r.uniform(2.5, 5.5))
         for q, (x, y) in enumerate(ps): punto(im, x, y, (134, 146, 82), .75 + .3 * q / len(ps))
-        for x, y in ps[int(len(ps) * .7):int(len(ps) * .94)]:
+        for x, y in ps[int(len(ps) * .7):int(len(ps) * .93)]:
             punto(im, x, y, (118, 72, 38)); punto(im, x + 1, y, (88, 52, 28))
     return im
 
@@ -1145,16 +1147,17 @@ def dibujar_cola(r):
 
 
 def dibujar_seco(r):
-    im = lienzo(); n = r.randint(6, 8)
+    im = lienzo(); n = r.randint(5, 6)
     for i in range(n):
-        abre = (i / (n - 1) * 2 - 1) * r.uniform(8, 12) + r.uniform(-1.5, 1.5)
+        lado = i / (n - 1) * 2 - 1; abre = lado * r.uniform(9, 13) + r.uniform(-1, 1)
         c = r.choice([(198, 172, 96), (212, 188, 114), (176, 148, 80), (158, 130, 72)])
-        ps = curva(15.5 + abre * .12, r.uniform(8, 15) - abs(abre) * .25, abre, r.uniform(.5, 1.1))
+        ps = curva(15.5 + lado * 1.5, r.uniform(9, 16) - abs(lado) * 3.5, abre, r.uniform(.5, 1.2))
         for q, (x, y) in enumerate(ps):
             k = q / len(ps); punto(im, x, y, c, .62 + .3 * k)
-            # Foliolos cortos, alternados a los lados del eje.
-            if k > .25 and q % 2 == 0:
-                for d in range(1, 3 if k < .8 else 2): punto(im, x + (.3 if abre > 0 else -.3), y - d, c, .95 + .12 * k); punto(im, x, y + d, c, .8)
+            # Foliolos sueltos, alternados arriba y abajo del eje.
+            if k > .3 and q % 3 != 1:
+                s = -1 if q % 3 == 0 else 1
+                for d in range(1, 3 if .35 < k < .8 else 2): punto(im, x, y + s * d, c, 1.0 + .1 * k if s < 0 else .82)
     return im
 
 
@@ -1199,7 +1202,7 @@ for lado in (-1, 1):
     for sube, largo, cae in ((13, 22, 24), (6, 23, 21), (15, 13, 5)):
         for q in range(60):
             k = q / 59; x = 23.5 + lado * largo * k; y = 22 - sube * math.sin(min(1, k * 1.7) * math.pi / 2) + cae * k ** 2.4
-            pp(x, y, (120, 112, 62)); hoja_l = 7.5 * math.sin(math.pi * min(1, .12 + k * .95)) ** .6
+            pp(x, y, (118, 128, 60) if k < .6 else (104, 142, 60)); hoja_l = 7.5 * math.sin(math.pi * min(1, .12 + k * .95)) ** .6
             if q % 2 == 0:
                 c = rp.choice(VERDE_PALMA[1:] if k > .3 else VERDE_PALMA[:3])
                 for d in range(1, int(hoja_l) + 1): pp(x + lado * d * .45, y + d, c, 1.05 - .035 * d)
@@ -1232,11 +1235,9 @@ js(DATA / "loot_table/blocks/palm_crown.json", {"type": "minecraft:block", "pool
 brea = Image.new("RGBA", (16, 16)); rb = random.Random(232); vb, vc = ruido(232, 8), ruido(233, 4)
 for y in range(16):
     for x in range(16):
-        q = vb(x, y) * .6 + vc(x, y) * .4
-        base_c = (58, 54, 60) if .56 < q < .62 else (34, 31, 36) if q > .62 else (20, 18, 22) if q > .4 else (27, 24, 28)
-        brea.putpixel((x, y), tuple(v + rb.randint(-2, 2) for v in base_c) + (255,))
-for cx, cy in ((4, 5), (11, 10), (13, 3)):
-    for dx, dy, c in ((0, 0, (30, 28, 33)), (-1, 0, (64, 60, 68)), (0, -1, (88, 84, 94)), (1, 0, (44, 41, 47)), (0, 1, (12, 11, 14))): brea.putpixel((cx + dx, cy + dy), c + (255,))
+        # Casi lisa, con reflejos anchos y suaves que no delatan la repetición.
+        q = vb(x, y) * .7 + vc(x, y) * .3; k = 19 + 15 * q + (7 if .5 < q < .55 else 0) + rb.uniform(-1.2, 1.2)
+        brea.putpixel((x, y), (int(k * 1.02), int(k * .94), int(k * 1.08), 255))
 save(brea, "block/tar")
 js(ASSETS / "models/block/tar.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/tar"}})
 js(ASSETS / "blockstates/tar.json", {"variants": {"": [{"model": f"{MOD}:block/tar", "y": g_} for g_ in (0, 90, 180, 270)]}})

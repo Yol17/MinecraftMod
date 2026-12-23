@@ -1,0 +1,619 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "cover": "0"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/cover_0"
+      }
+    },
+    {
+      "when": {
+        "cover": "1"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/cover_1"
+      }
+    },
+    {
+      "when": {
+        "cover": "2"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/cover_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "bone": "skull",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_skull"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "bone": "skull",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_skull_cracked"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "bone": "spine",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_spine"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "bone": "spine",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_spine_cracked"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "bone": "ribs",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_ribs"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "bone": "ribs",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_ribs_cracked"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "bone": "leg",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_leg"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "bone": "leg",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_leg_cracked"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "bone": "tail",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_tail"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "bone": "tail",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_tail_cracked"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "condition": "broken",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/broken"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "plaster": "wet"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/plaster_wet"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "plaster": "dry"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/plaster_dry"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "bone": "skull",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_skull",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "bone": "skull",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_skull_cracked",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "bone": "spine",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_spine",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "bone": "spine",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_spine_cracked",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "bone": "ribs",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_ribs",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "bone": "ribs",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_ribs_cracked",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "bone": "leg",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_leg",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "bone": "leg",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_leg_cracked",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "bone": "tail",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_tail",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "bone": "tail",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_tail_cracked",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "condition": "broken",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/broken",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "plaster": "wet"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/plaster_wet",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "plaster": "dry"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/plaster_dry",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "bone": "skull",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_skull",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "bone": "skull",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_skull_cracked",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "bone": "spine",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_spine",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "bone": "spine",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_spine_cracked",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "bone": "ribs",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_ribs",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "bone": "ribs",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_ribs_cracked",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "bone": "leg",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_leg",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "bone": "leg",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_leg_cracked",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "bone": "tail",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_tail",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "bone": "tail",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_tail_cracked",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "condition": "broken",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/broken",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "plaster": "wet"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/plaster_wet",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "plaster": "dry"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/plaster_dry",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "bone": "skull",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_skull",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "bone": "skull",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_skull_cracked",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "bone": "spine",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_spine",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "bone": "spine",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_spine_cracked",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "bone": "ribs",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_ribs",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "bone": "ribs",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_ribs_cracked",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "bone": "leg",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_leg",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "bone": "leg",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_leg_cracked",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "bone": "tail",
+        "condition": "intact",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_tail",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "bone": "tail",
+        "condition": "cracked",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/carnotaurus_tail_cracked",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "condition": "broken",
+        "plaster": "none"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/broken",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "plaster": "wet"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/plaster_wet",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "plaster": "dry"
+      },
+      "apply": {
+        "model": "finalera:block/fossil/plaster_dry",
+        "y": 270
+      }
+    }
+  ]
+}

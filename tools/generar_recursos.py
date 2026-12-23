@@ -214,13 +214,56 @@ dbbwdwbdd.......
 ..........dd....
 ................""",
 }
+ESPECIES = ["gasparinisaura", "amargasaurus", "carnotaurus"]
+ITEMS["amargasaurus_skull"] = """
+................
+..........dd....
+..dd..dd.dwwd...
+.dwwd.dwddwbd...
+.dwbd.dwbdwbd...
+..dbd.dwbdbd....
+..dddddddddddd..
+.ddwwwwwwwwwwbd.
+dbwwwwwkkwwwwwbd
+dwwwwwwkkwwwwbbd
+dbwwkwwwwwwwbbd.
+.dbbwwwwbbbbbd..
+..dkdkdkddmmd...
+..dbbbbbbbbd....
+...dddddddd.....
+................"""
+ITEMS["carnotaurus_skull"] = """
+................
+.........dd.....
+........dkkd....
+.......dkkkd....
+......ddkkdd....
+...dddwwbbwwdd..
+..dbwwwwwwwwwbd.
+.dbwwwwwkkkwwwbd
+.dbwkwwwkkkwwwbd
+.dbwwwwwwwwwwbbd
+.dbbbbbwwwwbbbd.
+.dwkwkwkwbbbmd..
+..d.d.d.ddmmd...
+.dwdwdwdwbbmd...
+..dbbbbbbbbd....
+...dddddddd....."""
+# Las demás piezas comparten dibujo, con el tono del hueso de cada especie.
+TONOS = {"amargasaurus": (.86, .94, 1.0), "carnotaurus": (1.0, .84, .72)}
+VERDES = {"amargasaurus": {"g": (92, 120, 140, 255), "G": (214, 112, 60, 255)}, "carnotaurus": {"g": (150, 72, 48, 255), "G": (230, 140, 90, 255)}}
+PALETAS = {}
+for e, tono in TONOS.items():
+    pal = {k: (*(int(v * t) for v, t in zip(q[:3], tono)), q[3]) if k in "mbw" else q for k, q in PAL.items()} | VERDES[e]
+    for pieza in ("skull", "spine", "ribs", "leg", "tail", "dna", "egg"):
+        ITEMS.setdefault(f"{e}_{pieza}", ITEMS[f"gasparinisaura_{pieza}"]); PALETAS[f"{e}_{pieza}"] = pal
 for name, art in ITEMS.items():
     rows = art.split()
     assert len(rows) == 16 and all(len(r) == 16 for r in rows), (name, [len(r) for r in rows])
     img = Image.new("RGBA", (16, 16))
     for y, row in enumerate(rows):
         for x, c in enumerate(row):
-            img.putpixel((x, y), PAL[c])
+            img.putpixel((x, y), PALETAS.get(name, PAL)[c])
     save(img, f"item/{name}")
     js(ASSETS / f"models/item/{name}.json",
        {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/{name}"}})
@@ -323,12 +366,55 @@ PIEZAS = {
     "tail": [caja((x, 2, 8 - w), (x + 2, 2 + h, 8 + w)) for x, w, h in
              ((0, 1.25, 2.5), (3, 1.1, 2.2), (6, .9, 1.9), (9, .7, 1.5), (12, .5, 1.2), (14.5, .35, .9))],
 }
+def vertebras_grandes(paso=4, alto=3.5, espina=0, desde=0, hasta=16):
+    """Vértebras robustas; con "espina" llevan el par de púas largas del Amargasaurus."""
+    r = []
+    for x in range(desde, hasta, paso):
+        r.append(caja((x, 1.5, 6), (x + paso - 1, 1.5 + alto, 10)))
+        if espina: r += espejo([caja((x + .8, 1.5 + alto, 6.4), (x + 1.8, 1.5 + alto + espina, 7.4))])
+        else: r.append(caja((x + 1, 1.5 + alto, 7.4), (x + 2, 3.2 + alto, 8.6)))
+    return r
+
+
+def costillas(xs, ancho):
+    return espejo([q for x in xs for q in (caja((x, 5, 3), (x + 1.2, 6.2, 6)), caja((x, 3, ancho), (x + 1.2, 5.6, 3)),
+                                           caja((x, 1, ancho - .8), (x + 1.2, 3.4, ancho + .3)))])
+
+
+ESQUELETOS = {
+    "gasparinisaura": PIEZAS,
+    "amargasaurus": {
+        "skull": [caja((6, 2, 5), (12, 6.5, 11)), caja((2, 1.5, 5.5), (6, 4.5, 10.5)), caja((1, 1, 6), (10, 2, 10)),
+                  caja((7.5, 3.5, 4.9), (9.5, 5.5, 11.1), "oscuro"), caja((3, 3, 5.4), (4.2, 4, 10.6), "oscuro")]
+                 + vertebras_grandes(4, 3.2, 3.5, 12, 16),
+        "spine": vertebras_grandes(4, 3.2, 5),
+        "ribs": vertebras_grandes(4, 4, 2.5) + costillas((1, 4.5, 8, 11.5, 14.5), 1.2)
+                + espejo([caja((2, 1, .4), (4.5, 3, 5)), caja((4, 1, .2), (9, 2.4, 2))]),
+        "leg": vertebras_grandes(4, 4) + espejo([caja((2, 2.5, 3.5), (12, 6, 6)), caja((4, 1, .5), (7.5, 4.5, 4)),
+                                                caja((7, 1, .2), (14, 3.4, 2.6)), caja((13, 1, .2), (15.5, 2.4, 4))]),
+        "tail": [caja((x, 1.5, 8 - w), (x + 3, 1.5 + h, 8 + w)) for x, w, h in ((0, 2, 3.6), (4, 1.7, 3), (8, 1.3, 2.5), (12, .9, 2))]
+                + [caja((x + 1, 1.5 + h, 7.5), (x + 2, 3 + h, 8.5)) for x, h in ((0, 3.6), (4, 3), (8, 2.5))],
+    },
+    "carnotaurus": {
+        "skull": [caja((5, 2.5, 4.5), (12, 8.5, 11.5)), caja((1, 2.5, 5), (5, 7, 11)), caja((1, 1, 5.5), (11, 2, 10.5)),
+                  caja((1.4, 2, 5.3), (7, 2.6, 10.7)), caja((7.5, 5, 4.4), (10, 7.3, 11.6), "oscuro"),
+                  caja((3, 4, 4.9), (4.8, 5.8, 11.1), "oscuro")]
+                 + espejo([caja((8, 8, 2.8), (10, 9.8, 5)), caja((8.4, 9.2, 1.6), (9.6, 10.6, 3.2))]) + vertebras_grandes(4, 4, 0, 12, 16),
+        "spine": vertebras_grandes(4, 4.4) + espejo([caja((8, 1.5, 3.5), (12, 5, 6)), caja((9, 1, 2.4), (10.4, 2.2, 3.8)),
+                                                    caja((8.2, 1, 1.8), (9.4, 1.8, 2.8))]),
+        "ribs": vertebras_grandes(4, 4.6) + costillas((.5, 3.7, 6.9, 10.1, 13.3), 1.6),
+        "leg": vertebras_grandes(4, 4.6) + espejo([caja((2, 3, 3.5), (12, 7.5, 6)), caja((4, 1.5, .8), (8, 5, 4)),
+                                                  caja((7, 1, .4), (15, 3.6, 2.8)), caja((13.5, 1, .4), (15.5, 2.4, 5))]),
+        "tail": [caja((x, 1.5, 8 - w), (x + 3, 1.5 + h, 8 + w)) for x, w, h in ((0, 1.8, 4.4), (4, 1.5, 3.8), (8, 1.2, 3), (12, .8, 2.2))]
+                + espejo([caja((x + .5, 3, 5.2 + x * .1), (x + 2, 4, 7)) for x in (0, 4, 8)]),
+    },
+}
 ESCOMBRO = [caja((3, 1.5, 4), (6, 3.5, 6)), caja((8, 1.5, 3), (10, 3, 6)), caja((10, 1.5, 9), (13, 3.5, 11)),
             caja((5, 1.5, 9), (7, 3, 13)), caja((7, 1.5, 7), (9, 4, 8.5)), caja((2, 1.5, 11), (3.5, 2.8, 12.5))]
 TEX = lambda h: {"hueso": f"{MOD}:block/{h}", "oscuro": f"{MOD}:block/fossil_dark", "particle": f"{MOD}:block/{h}"}
-for n, cajas in PIEZAS.items():
+for especie, n, cajas in [(e, n, q) for e, ps in ESQUELETOS.items() for n, q in ps.items()]:
     for sufijo, h in (("", "fossil_bone"), ("_cracked", "fossil_bone_cracked")):
-        js(ASSETS / f"models/block/fossil/gasparinisaura_{n}{sufijo}.json",
+        js(ASSETS / f"models/block/fossil/{especie}_{n}{sufijo}.json",
            {"parent": "minecraft:block/block", "textures": TEX(h), "elements": cajas})
 js(ASSETS / "models/block/fossil/broken.json",
    {"parent": "minecraft:block/block", "textures": TEX("fossil_bone_cracked"), "elements": ESCOMBRO})
@@ -349,17 +435,17 @@ for e in ("wet", "dry"):
        {"parent": "minecraft:block/block", "textures": {"y": f"{MOD}:block/plaster_{e}", "particle": f"{MOD}:block/plaster_{e}"},
         "elements": [caja((0, 1, 3), (16, 7, 13), "y"), caja((1, 2, 1), (15, 5, 15), "y"), caja((2, 7, 5), (14, 8.5, 11), "y")]})
 js(ASSETS / "blockstates/sediment.json", {"variants": {"": {"model": f"{MOD}:block/sediment"}}})
-partes = [{"when": {"cover": str(i)}, "apply": {"model": f"{MOD}:block/fossil/cover_{i}"}} for i in range(len(ALTOS))]
-for f, giro in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
-    ap = lambda m: {"model": f"{MOD}:block/fossil/{m}", **({"y": giro} if giro else {})}
-    for n in PIEZAS:
-        for est, suf in (("intact", ""), ("cracked", "_cracked")):
-            partes.append({"when": {"facing": f, "bone": n, "condition": est, "plaster": "none"},
-                           "apply": ap(f"gasparinisaura_{n}{suf}")})
-    partes.append({"when": {"facing": f, "condition": "broken", "plaster": "none"}, "apply": ap("broken")})
-    for e in ("wet", "dry"):
-        partes.append({"when": {"facing": f, "plaster": e}, "apply": ap(f"plaster_{e}")})
-js(ASSETS / "blockstates/gasparinisaura_fossil.json", {"multipart": partes})
+for especie in ESPECIES:
+    partes = [{"when": {"cover": str(i)}, "apply": {"model": f"{MOD}:block/fossil/cover_{i}"}} for i in range(len(ALTOS))]
+    for f, giro in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        ap = lambda m: {"model": f"{MOD}:block/fossil/{m}", **({"y": giro} if giro else {})}
+        for n in PIEZAS:
+            for est, suf in (("intact", ""), ("cracked", "_cracked")):
+                partes.append({"when": {"facing": f, "bone": n, "condition": est, "plaster": "none"}, "apply": ap(f"{especie}_{n}{suf}")})
+        partes.append({"when": {"facing": f, "condition": "broken", "plaster": "none"}, "apply": ap("broken")})
+        for e in ("wet", "dry"):
+            partes.append({"when": {"facing": f, "plaster": e}, "apply": ap(f"plaster_{e}")})
+    js(ASSETS / f"blockstates/{especie}_fossil.json", {"multipart": partes})
 js(ASSETS / "models/item/sediment.json", {"parent": f"{MOD}:block/sediment"})
 js(ASSETS / "models/block/preparation_table.json",
    {"parent": "minecraft:block/block",
@@ -489,7 +575,7 @@ js(ASSETS / "blockstates/dna_extractor.json", {"variants": {
 js(ASSETS / "blockstates/incubator.json", {"variants": {
     "egg=false": {"model": f"{MOD}:block/incubator"}, "egg=true": {"model": f"{MOD}:block/incubator_egg"}}})
 for b in ("dna_extractor", "incubator"): js(ASSETS / f"models/item/{b}.json", {"parent": f"{MOD}:block/{b}"})
-js(ASSETS / "models/item/gasparinisaura_spawn_egg.json", {"parent": "minecraft:item/template_spawn_egg"})
+for e in ESPECIES: js(ASSETS / f"models/item/{e}_spawn_egg.json", {"parent": "minecraft:item/template_spawn_egg"})
 
 # ---------- botines, recetas y etiquetas ----------
 HUESOS = list(PIEZAS)
@@ -518,12 +604,16 @@ def receta(nombre, patron, clave):
 receta("dna_extractor", ["IGI", "GAG", "SSS"], {"I": "minecraft:iron_ingot", "G": "minecraft:glass", "A": f"{MOD}:amber",
                                                  "S": "minecraft:smooth_stone"})
 receta("incubator", ["B B", "BHB", "BAB"], {"B": "minecraft:brick", "H": "minecraft:hay_block", "A": f"{MOD}:amber"})
-js(DATA / "recipe/gasparinisaura_egg.json",
-   {"type": "minecraft:crafting_shapeless", "category": "misc",
-    "ingredients": [{"item": f"{MOD}:gasparinisaura_dna"}, {"item": "minecraft:egg"}],
-    "result": {"id": f"{MOD}:gasparinisaura_egg", "count": 1}})
-js(DATA / "tags/item/gasparinisaura_food.json",
-   {"values": [f"minecraft:{i}" for i in ("sweet_berries", "glow_berries", "apple", "carrot", "wheat", "fern", "melon_slice")]})
+for e in ESPECIES:
+    js(DATA / f"recipe/{e}_egg.json",
+       {"type": "minecraft:crafting_shapeless", "category": "misc",
+        "ingredients": [{"item": f"{MOD}:{e}_dna"}, {"item": "minecraft:egg"}],
+        "result": {"id": f"{MOD}:{e}_egg", "count": 1}})
+COMIDA = {"gasparinisaura": ["sweet_berries", "glow_berries", "apple", "carrot", "wheat", "fern", "melon_slice"],
+          "amargasaurus": ["hay_block", "wheat", "melon_slice", "apple", "carrot", "fern", "large_fern", "#leaves"],
+          "carnotaurus": ["#meat"]}
+for e, cosas in COMIDA.items():
+    js(DATA / f"tags/item/{e}_food.json", {"values": [f"#minecraft:{i[1:]}" if i[0] == "#" else f"minecraft:{i}" for i in cosas]})
 js(DATA / "tags/block/grazeable.json",
    {"values": [f"minecraft:{i}" for i in ("grass_block", "short_grass", "tall_grass", "fern", "large_fern", "moss_block")]})
 js(DATA / "tags/block/incubator_heat.json",
@@ -531,7 +621,7 @@ js(DATA / "tags/block/incubator_heat.json",
               + [f"minecraft:{i}" for i in ("magma_block", "lava", "furnace", "blast_furnace", "smoker")]})
 js(RES / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:dna_extractor", f"{MOD}:incubator"]})
 js(RES / "data/minecraft/tags/block/mineable/shovel.json",
-   {"values": [f"{MOD}:sediment", f"{MOD}:gasparinisaura_fossil"]})
+   {"values": [f"{MOD}:sediment"] + [f"{MOD}:{e}_fossil" for e in ESPECIES]})
 js(RES / "data/minecraft/tags/block/mineable/axe.json", {"values": [f"{MOD}:preparation_table"]})
 
 
@@ -573,7 +663,7 @@ CAPA, FILA, X0 = 2, 4, 4
 SITIOS = {"completo": HUESOS, "parcial_1": ["skull", "spine", "ribs"], "parcial_2": ["leg", "tail"],
           "parcial_3": ["ribs", "leg"]}
 W, H, D = 13, 4, 9
-for n, (sitio, huesos) in enumerate(SITIOS.items()):
+for n, (especie, sitio, huesos) in enumerate((e, t, h) for e in ESPECIES for t, h in SITIOS.items()):
     r = random.Random(100 + n)
     celdas = {}
     for y in range(H):
@@ -589,72 +679,92 @@ for n, (sitio, huesos) in enumerate(SITIOS.items()):
         x = X0 + HUESOS.index(h)
         # El primer hueso queda a la vista en un hueco, para que el yacimiento se reconozca desde arriba.
         pista = h == huesos[0]
-        celdas[x, CAPA, FILA] = (f"{MOD}:gasparinisaura_fossil",
+        celdas[x, CAPA, FILA] = (f"{MOD}:{especie}_fossil",
                                  {"bone": h, "condition": "intact", "plaster": "none", "facing": "north",
                                   "cover": "1" if pista else "2"}, None)
         celdas[x, H - 1, FILA] = ("minecraft:air", None, None) if pista else (f"{MOD}:sediment", None, None)
-    plantilla(f"gasparinisaura_site/{sitio}", (W, H, D), celdas)
+    plantilla(f"{especie}_site/{sitio}", (W, H, D), celdas)
 plantilla("prueba_vacia", (5, 5, 5), {(0, 4, 0): ("minecraft:air", None, None)})
 
 # ---------- generación en el mundo ----------
-SITE = f"{MOD}:gasparinisaura_site"
-js(DATA / "worldgen/template_pool/gasparinisaura_site.json",
-   {"fallback": "minecraft:empty", "elements": [
-       {"weight": 1 if s == "completo" else 2,
-        "element": {"element_type": "minecraft:single_pool_element", "location": f"{SITE}/{s}",
-                    "projection": "rigid", "processors": "minecraft:empty"}} for s in SITIOS]})
-js(DATA / "worldgen/structure/gasparinisaura_site.json",
-   {"type": "minecraft:jigsaw", "biomes": f"#{MOD}:has_structure/gasparinisaura_site",
-    "step": "surface_structures", "spawn_overrides": {}, "terrain_adaptation": "none",
-    "start_pool": SITE, "size": 1, "start_height": {"absolute": -(H - 1)},
-    "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": 80, "use_expansion_hack": False})
-js(DATA / "worldgen/structure_set/gasparinisaura_site.json",
-   {"structures": [{"structure": SITE, "weight": 1}],
-    "placement": {"type": "minecraft:random_spread", "spacing": 20, "separation": 8, "salt": 760319425}})
-js(DATA / "tags/worldgen/biome/has_structure/gasparinisaura_site.json",
-   {"values": ["#minecraft:is_badlands", "#minecraft:is_savanna", "minecraft:desert", "minecraft:plains",
-               "minecraft:sunflower_plains", "minecraft:windswept_hills", "minecraft:windswept_gravelly_hills"]})
+BIOMAS = {
+    "gasparinisaura": (20, 8, 760319425, ["#is_badlands", "#is_savanna", "desert", "plains", "sunflower_plains", "windswept_hills",
+                                          "windswept_gravelly_hills"]),
+    "amargasaurus": (28, 12, 412087731, ["#is_savanna", "plains", "sunflower_plains", "meadow", "sparse_jungle", "forest"]),
+    "carnotaurus": (28, 12, 918264507, ["#is_badlands", "desert", "windswept_hills", "windswept_gravelly_hills", "windswept_savanna",
+                                        "stony_shore"]),
+}
+for e, (cada, minimo, sal, biomas) in BIOMAS.items():
+    site = f"{MOD}:{e}_site"
+    js(DATA / f"worldgen/template_pool/{e}_site.json",
+       {"fallback": "minecraft:empty", "elements": [
+           {"weight": 1 if t == "completo" else 2,
+            "element": {"element_type": "minecraft:single_pool_element", "location": f"{site}/{t}",
+                        "projection": "rigid", "processors": "minecraft:empty"}} for t in SITIOS]})
+    js(DATA / f"worldgen/structure/{e}_site.json",
+       {"type": "minecraft:jigsaw", "biomes": f"#{MOD}:has_structure/{e}_site",
+        "step": "surface_structures", "spawn_overrides": {}, "terrain_adaptation": "none",
+        "start_pool": site, "size": 1, "start_height": {"absolute": -(H - 1)},
+        "project_start_to_heightmap": "WORLD_SURFACE_WG", "max_distance_from_center": 80, "use_expansion_hack": False})
+    js(DATA / f"worldgen/structure_set/{e}_site.json",
+       {"structures": [{"structure": site, "weight": 1}],
+        "placement": {"type": "minecraft:random_spread", "spacing": cada, "separation": minimo, "salt": sal}})
+    js(DATA / f"tags/worldgen/biome/has_structure/{e}_site.json",
+       {"values": [f"#minecraft:{b[1:]}" if b[0] == "#" else f"minecraft:{b}" for b in biomas]})
 
 # ---------- idiomas ----------
 EN = {"itemGroup.finalera": "Final Era", "item.finalera.amber": "Amber", "block.finalera.sediment": "Sediment",
-      "block.finalera.gasparinisaura_fossil": "Gasparinisaura Fossil",
       "block.finalera.preparation_table": "Preparation Table", "item.finalera.plaster": "Plaster",
       "item.finalera.plastered_fossil": "Plastered Fossil", "block.finalera.dna_extractor": "DNA Extractor", "block.finalera.incubator": "Incubator",
-      "item.finalera.gasparinisaura_dna": "Gasparinisaura Fossil DNA", "item.finalera.gasparinisaura_egg": "Gasparinisaura Egg",
-      "item.finalera.gasparinisaura_spawn_egg": "Wild Gasparinisaura Spawn Egg", "entity.finalera.gasparinisaura": "Gasparinisaura",
-      "message.finalera.extractor": "DNA: %s%% · Amber: %s", "message.finalera.extractor_busy": "Extracting… DNA: %s%% · Amber: %s",
-      "message.finalera.needs_amber": "It needs amber to work. DNA: %s%%", "message.finalera.incubator_empty": "Place a cloned egg",
+      "message.finalera.extractor": "%s DNA: %s%% · Amber: %s", "message.finalera.extractor_busy": "Extracting… %s: %s%% · Amber: %s",
+      "message.finalera.needs_amber": "It needs amber to work. %s: %s%%", "message.finalera.incubator_empty": "Place a cloned egg",
       "message.finalera.incubator": "Incubating: %s%%", "message.finalera.incubator_cold": "The egg is cold: put a heat source below (%s%%)",
-      "message.finalera.imprinted": "It looked at you as soon as it hatched. It is hungry: try berries or apples",
-      "message.finalera.status": "Trust: %s · Food: %s · Living DNA: %s%%", "message.finalera.hungry": "It is hungry: give it berries, apples, carrots or wheat · Trust: %s, obeys at %s",
-      "message.finalera.petted": "It liked that · Trust: %s, obeys at %s", "message.finalera.calm": "It is calm next to you · Trust: %s, obeys at %s",
+      "message.finalera.status": "Trust: %s · Food: %s · Living DNA: %s%%", "message.finalera.petted": "It liked that · Trust: %s, obeys at %s", "message.finalera.calm": "It is calm next to you · Trust: %s, obeys at %s",
       "message.finalera.fed": "It eats from your hand · Trust: %s", "message.finalera.full": "It is not hungry · Trust: %s",
       "condition.finalera.intact": "Intact",
       "condition.finalera.cracked": "Cracked", "item.finalera.bone_fragment": "Broken Fossil",
-      "item.finalera.gasparinisaura_skull": "Gasparinisaura Skull",
-      "item.finalera.gasparinisaura_spine": "Gasparinisaura Spine",
-      "item.finalera.gasparinisaura_ribs": "Gasparinisaura Ribs",
-      "item.finalera.gasparinisaura_leg": "Gasparinisaura Leg",
-      "item.finalera.gasparinisaura_tail": "Gasparinisaura Tail"}
+      }
 ES = {"itemGroup.finalera": "Final Era", "item.finalera.amber": "Ámbar", "block.finalera.sediment": "Sedimento",
-      "block.finalera.gasparinisaura_fossil": "Fósil de Gasparinisaura",
       "block.finalera.preparation_table": "Mesa de preparación", "item.finalera.plaster": "Yeso",
       "item.finalera.plastered_fossil": "Fósil enyesado", "block.finalera.dna_extractor": "Extractor de ADN", "block.finalera.incubator": "Incubadora",
-      "item.finalera.gasparinisaura_dna": "ADN fósil de Gasparinisaura", "item.finalera.gasparinisaura_egg": "Huevo de Gasparinisaura",
-      "item.finalera.gasparinisaura_spawn_egg": "Generar Gasparinisaura salvaje", "entity.finalera.gasparinisaura": "Gasparinisaura",
-      "message.finalera.extractor": "ADN: %s%% · Ámbar: %s", "message.finalera.extractor_busy": "Extrayendo… ADN: %s%% · Ámbar: %s",
-      "message.finalera.needs_amber": "Necesita ámbar para funcionar. ADN: %s%%", "message.finalera.incubator_empty": "Poné un huevo clonado",
+      "message.finalera.extractor": "ADN de %s: %s%% · Ámbar: %s", "message.finalera.extractor_busy": "Extrayendo… %s: %s%% · Ámbar: %s",
+      "message.finalera.needs_amber": "Necesita ámbar para funcionar. %s: %s%%", "message.finalera.incubator_empty": "Poné un huevo clonado",
       "message.finalera.incubator": "Incubando: %s%%", "message.finalera.incubator_cold": "El huevo está frío: poné una fuente de calor debajo (%s%%)",
-      "message.finalera.imprinted": "Te miró apenas nació. Tiene hambre: probá con bayas o manzanas",
-      "message.finalera.status": "Confianza: %s · Comida: %s · ADN vivo: %s%%", "message.finalera.hungry": "Tiene hambre: dale bayas, manzanas, zanahorias o trigo · Confianza: %s, obedece con %s",
-      "message.finalera.petted": "Le gustó la caricia · Confianza: %s, obedece con %s", "message.finalera.calm": "Está tranquilo a tu lado · Confianza: %s, obedece con %s",
+      "message.finalera.status": "Confianza: %s · Comida: %s · ADN vivo: %s%%", "message.finalera.petted": "Le gustó la caricia · Confianza: %s, obedece con %s", "message.finalera.calm": "Está tranquilo a tu lado · Confianza: %s, obedece con %s",
       "message.finalera.fed": "Come de tu mano · Confianza: %s", "message.finalera.full": "No tiene hambre · Confianza: %s",
       "condition.finalera.intact": "Intacto",
       "condition.finalera.cracked": "Agrietado", "item.finalera.bone_fragment": "Fósil roto",
-      "item.finalera.gasparinisaura_skull": "Cráneo de Gasparinisaura",
-      "item.finalera.gasparinisaura_spine": "Columna de Gasparinisaura",
-      "item.finalera.gasparinisaura_ribs": "Costillas de Gasparinisaura",
-      "item.finalera.gasparinisaura_leg": "Pata de Gasparinisaura",
-      "item.finalera.gasparinisaura_tail": "Cola de Gasparinisaura"}
+      }
+EN |= {"tooltip.finalera.genome": "Living DNA: %s%%", "message.finalera.stay": "It stays here", "message.finalera.come": "It follows you again",
+       "message.finalera.thrown": "It threw you off! · Trust: %s, accepts a rider at %s",
+       "message.finalera.cannot_carry": "It must be an adult with 60%% living DNA to carry a chest · Trust: %s of %s"}
+ES |= {"tooltip.finalera.genome": "ADN vivo: %s%%", "message.finalera.stay": "Se queda acá", "message.finalera.come": "Vuelve a seguirte",
+       "message.finalera.thrown": "¡Te tiró! · Confianza: %s, acepta jinete con %s",
+       "message.finalera.cannot_carry": "Para cargar un cofre tiene que ser adulto, con 60%% de ADN vivo · Confianza: %s de %s"}
+GUSTOS = {"gasparinisaura": ("berries, apples, carrots or wheat", "bayas, manzanas, zanahorias o trigo"),
+          "amargasaurus": ("hay, leaves, wheat or melon", "heno, hojas, trigo o sandía"), "carnotaurus": ("any meat", "cualquier carne")}
+for e in ESPECIES:
+    N = e.capitalize()
+    for t, piezas in ((EN, ("Skull", "Spine", "Ribs", "Leg", "Tail")), (ES, ("Cráneo", "Columna", "Costillas", "Pata", "Cola"))):
+        for h, q in zip(HUESOS, piezas): t[f"item.{MOD}.{e}_{h}"] = f"{N} {q}" if t is EN else f"{q} de {N}"
+    EN |= {f"block.{MOD}.{e}_fossil": f"{N} Fossil", f"item.{MOD}.{e}_dna": f"{N} DNA", f"item.{MOD}.{e}_egg": f"{N} Egg",
+           f"item.{MOD}.{e}_spawn_egg": f"Wild {N} Spawn Egg", f"entity.{MOD}.{e}": N,
+           f"message.{MOD}.hungry.{e}": f"It is hungry: give it {GUSTOS[e][0]} · Trust: %s, obeys at %s",
+           f"message.{MOD}.imprinted.{e}": f"It looked at you as soon as it hatched. It is hungry: give it {GUSTOS[e][0]}"}
+    ES |= {f"block.{MOD}.{e}_fossil": f"Fósil de {N}", f"item.{MOD}.{e}_dna": f"ADN de {N}", f"item.{MOD}.{e}_egg": f"Huevo de {N}",
+           f"item.{MOD}.{e}_spawn_egg": f"Generar {N} salvaje", f"entity.{MOD}.{e}": N,
+           f"message.{MOD}.hungry.{e}": f"Tiene hambre: dale {GUSTOS[e][1]} · Confianza: %s, obedece con %s",
+           f"message.{MOD}.imprinted.{e}": f"Te miró apenas nació. Tiene hambre: dale {GUSTOS[e][1]}"}
 for l, t in (("en_us", EN), ("es_es", ES), ("es_ar", ES)):
     js(ASSETS / f"lang/{l}.json", t)
+
+# ---------- alforjas del Amargasaurus ----------
+alf = Image.new("RGBA", (64, 32)); ra = random.Random(9)
+for y in range(20):
+    for x in range(30):
+        k = (.72 if y % 5 == 4 else 1) * ra.uniform(.93, 1.07)
+        alf.putpixel((x, y), tuple(int(v * k) for v in (150, 106, 58)) + (255,))
+for x in range(30): alf.putpixel((x, 13), (74, 52, 32, 255))
+for y in range(20, 24):
+    for x in range(40): alf.putpixel((x, y), tuple(int(v * ra.uniform(.92, 1.08)) for v in (96, 66, 42)) + (255,))
+save(alf, "entity/amargasaurus_chests")

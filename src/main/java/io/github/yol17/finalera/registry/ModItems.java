@@ -1,9 +1,11 @@
 package io.github.yol17.finalera.registry;
 
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.fossil.BoneCondition;
 import io.github.yol17.finalera.fossil.FossilBone;
 import io.github.yol17.finalera.item.FossilItem;
+import io.github.yol17.finalera.item.GeneticItem;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.world.item.BlockItem;
@@ -23,32 +25,57 @@ public final class ModItems {
 
     public static final DeferredItem<BlockItem> DNA_EXTRACTOR = ITEMS.registerSimpleBlockItem(ModBlocks.DNA_EXTRACTOR);
     public static final DeferredItem<BlockItem> INCUBATOR = ITEMS.registerSimpleBlockItem(ModBlocks.INCUBATOR);
-    public static final DeferredItem<Item> GASPARINISAURA_DNA = ITEMS.registerSimpleItem("gasparinisaura_dna");
-    public static final DeferredItem<Item> GASPARINISAURA_EGG = ITEMS.registerSimpleItem("gasparinisaura_egg",
-            new Item.Properties().stacksTo(16));
-    /** Para creativo: aparece un ejemplar salvaje. */
-    public static final DeferredItem<DeferredSpawnEggItem> GASPARINISAURA_SPAWN_EGG = ITEMS.registerItem("gasparinisaura_spawn_egg",
-            properties -> new DeferredSpawnEggItem(ModEntities.GASPARINISAURA, 0x687A3E, 0xD6C896, properties));
-
     /** Lo que queda de un hueso arruinado. */
-    public static final DeferredItem<Item> BONE_FRAGMENT = ITEMS.registerSimpleItem("bone_fragment");
+    public static final DeferredItem<FossilItem> BONE_FRAGMENT = ITEMS.registerItem("bone_fragment", FossilItem::new);
     /** Guarda adentro qué hueso es y su estado. */
     public static final DeferredItem<FossilItem> PLASTERED_FOSSIL = ITEMS.registerItem("plastered_fossil", FossilItem::new,
             new Item.Properties().stacksTo(16));
 
-    public static final Map<FossilBone, DeferredItem<FossilItem>> GASPARINISAURA_BONES = new EnumMap<>(FossilBone.class);
+    private static final Map<Species, Map<FossilBone, DeferredItem<FossilItem>>> BONES = new EnumMap<>(Species.class);
+    private static final Map<Species, DeferredItem<GeneticItem>> DNA = new EnumMap<>(Species.class);
+    private static final Map<Species, DeferredItem<GeneticItem>> EGGS = new EnumMap<>(Species.class);
 
     static {
-        for (FossilBone bone : FossilBone.values()) {
-            GASPARINISAURA_BONES.put(bone, ITEMS.registerItem("gasparinisaura_" + bone.getSerializedName(), FossilItem::new));
+        for (Species species : Species.values()) {
+            String id = species.getSerializedName();
+            Map<FossilBone, DeferredItem<FossilItem>> bones = new EnumMap<>(FossilBone.class);
+            for (FossilBone bone : FossilBone.values()) {
+                bones.put(bone, ITEMS.registerItem(id + "_" + bone.getSerializedName(),
+                        properties -> new FossilItem(species, properties)));
+            }
+            BONES.put(species, bones);
+            DNA.put(species, ITEMS.registerItem(id + "_dna", properties -> new GeneticItem(species, properties)));
+            EGGS.put(species, ITEMS.registerItem(id + "_egg", properties -> new GeneticItem(species, properties),
+                    new Item.Properties().stacksTo(16)));
+            // Para creativo: aparece un ejemplar salvaje.
+            ITEMS.registerItem(id + "_spawn_egg", properties ->
+                    new DeferredSpawnEggItem(species::type, species.eggColor, species.spotColor, properties));
         }
     }
 
-    public static ItemStack bone(FossilBone bone, BoneCondition condition) {
-        if (condition == BoneCondition.BROKEN) {
-            return new ItemStack(BONE_FRAGMENT.get());
+    public static Item boneItem(Species species, FossilBone bone) {
+        return BONES.get(species).get(bone).get();
+    }
+
+    public static Item dna(Species species) {
+        return DNA.get(species).get();
+    }
+
+    public static ItemStack egg(Species species, int genome) {
+        ItemStack stack = new ItemStack(EGGS.get(species).get());
+        if (genome > 0) {
+            stack.set(ModDataComponents.GENOME.get(), genome);
         }
-        ItemStack stack = new ItemStack(GASPARINISAURA_BONES.get(bone).get());
+        return stack;
+    }
+
+    public static ItemStack bone(Species species, FossilBone bone, BoneCondition condition) {
+        if (condition == BoneCondition.BROKEN) {
+            ItemStack fragment = new ItemStack(BONE_FRAGMENT.get());
+            fragment.set(ModDataComponents.SPECIES.get(), species);
+            return fragment;
+        }
+        ItemStack stack = new ItemStack(boneItem(species, bone));
         // El estado intacto se sobreentiende, así los huesos sanos se apilan entre sí.
         if (condition != BoneCondition.INTACT) {
             stack.set(ModDataComponents.CONDITION.get(), condition);
@@ -56,8 +83,9 @@ public final class ModItems {
         return stack;
     }
 
-    public static ItemStack plastered(FossilBone bone, BoneCondition condition) {
+    public static ItemStack plastered(Species species, FossilBone bone, BoneCondition condition) {
         ItemStack stack = new ItemStack(PLASTERED_FOSSIL.get());
+        stack.set(ModDataComponents.SPECIES.get(), species);
         stack.set(ModDataComponents.BONE.get(), bone);
         if (condition != BoneCondition.INTACT) {
             stack.set(ModDataComponents.CONDITION.get(), condition);

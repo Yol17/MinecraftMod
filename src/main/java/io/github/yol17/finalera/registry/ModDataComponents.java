@@ -1,6 +1,7 @@
 package io.github.yol17.finalera.registry;
 
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.fossil.BoneCondition;
 import io.github.yol17.finalera.fossil.FossilBone;
 import net.minecraft.core.component.DataComponentType;
@@ -21,6 +22,10 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<FossilBone>> BONE =
             COMPONENTS.registerComponentType("bone", builder -> builder.persistent(FossilBone.CODEC)
                     .networkSynchronized(ByteBufCodecs.fromCodec(FossilBone.CODEC)));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Species>> SPECIES =
+            COMPONENTS.registerComponentType("species", builder -> builder.persistent(Species.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodec(Species.CODEC)));
 
     /** Porcentaje de ADN vivo. Sin este dato, la muestra es solo de fósil. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GENOME =

@@ -22,13 +22,21 @@ items = (J / "registry/ModItems.java").read_text()
 bloques = re.findall(r'registerBlock\(\s*"(\w+)"', (J / "registry/ModBlocks.java").read_text())
 objetos = re.findall(r'(?:registerSimpleItem|registerItem)\(\s*"(\w+?)"', items)
 huesos = re.findall(r'[A-Z]+\("(\w+)"\)', (J / "fossil/FossilBone.java").read_text())
-objetos = [o for o in objetos if not o.endswith("_")] + [f"gasparinisaura_{h}" for h in huesos]
+especies = re.findall(r'^    [A-Z]+\("(\w+)", 0x', (J / "entity/Species.java").read_text(), re.M)
+if not especies or not huesos: sys.exit("ERROR: no encontré las especies o los huesos")
+objetos = [o for o in objetos if not o.startswith("_")]
+for e in especies:
+    objetos += [f"{e}_{t}" for t in huesos + ["dna", "egg", "spawn_egg"]]
+    bloques.append(f"{e}_fossil")
 for b in bloques: existe("blockstates", f"finalera:{b}")
 con_objeto = [c.lower() for c in re.findall(r"registerSimpleBlockItem\(ModBlocks\.(\w+)\)", items)]
 for o in objetos + con_objeto: existe("models", f"finalera:item/{o}")
 codigo = "".join(p.read_text(encoding="utf8") for p in J.rglob("*.java"))
 claves = [f"item.finalera.{o}" for o in objetos] + [f"block.finalera.{b}" for b in bloques]
 claves += re.findall(r'"(message\.finalera\.\w+)"', codigo)
+for e in especies:
+    claves += [f"entity.finalera.{e}", f"message.finalera.hungry.{e}", f"message.finalera.imprinted.{e}"]
+    existe("textures", f"finalera:entity/{e}")
 for l, t in idiomas.items():
     mal += [f"{l}: falta {c}" for c in claves if c not in t]
     if set(t) != set(idiomas["en_us"]): mal.append(f"{l}: no tiene las mismas claves que en_us")

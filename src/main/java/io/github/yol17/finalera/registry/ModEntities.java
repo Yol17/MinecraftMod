@@ -1,6 +1,8 @@
 package io.github.yol17.finalera.registry;
 
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.entity.Amargasaurus;
+import io.github.yol17.finalera.entity.Carnotaurus;
 import io.github.yol17.finalera.entity.Gasparinisaura;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -16,8 +18,18 @@ public final class ModEntities {
             () -> EntityType.Builder.of(Gasparinisaura::new, MobCategory.CREATURE).sized(0.7F, 0.95F).eyeHeight(0.85F)
                     .clientTrackingRange(10).build(FinalEra.MOD_ID + ":gasparinisaura"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Amargasaurus>> AMARGASAURUS = ENTITIES.register("amargasaurus",
+            () -> EntityType.Builder.of(Amargasaurus::new, MobCategory.CREATURE).sized(1.8F, 2.3F).eyeHeight(2.2F)
+                    .passengerAttachments(1.95F).clientTrackingRange(10).build(FinalEra.MOD_ID + ":amargasaurus"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Carnotaurus>> CARNOTAURUS = ENTITIES.register("carnotaurus",
+            () -> EntityType.Builder.of(Carnotaurus::new, MobCategory.CREATURE).sized(1.6F, 2.6F).eyeHeight(2.4F)
+                    .passengerAttachments(2.05F).clientTrackingRange(10).build(FinalEra.MOD_ID + ":carnotaurus"));
+
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(GASPARINISAURA.get(), Gasparinisaura.createAttributes().build());
+        event.put(AMARGASAURUS.get(), Amargasaurus.createAttributes().build());
+        event.put(CARNOTAURUS.get(), Carnotaurus.createAttributes().build());
     }
 
     private ModEntities() {

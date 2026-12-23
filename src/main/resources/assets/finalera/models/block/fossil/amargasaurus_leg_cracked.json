@@ -1,0 +1,522 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "hueso": "finalera:block/fossil_bone_cracked",
+    "oscuro": "finalera:block/fossil_dark",
+    "particle": "finalera:block/fossil_bone_cracked"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        1.5,
+        6
+      ],
+      "to": [
+        3,
+        5.5,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        5.5,
+        7.4
+      ],
+      "to": [
+        2,
+        7.2,
+        8.6
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        1.5,
+        6
+      ],
+      "to": [
+        7,
+        5.5,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5.5,
+        7.4
+      ],
+      "to": [
+        6,
+        7.2,
+        8.6
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        1.5,
+        6
+      ],
+      "to": [
+        11,
+        5.5,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        5.5,
+        7.4
+      ],
+      "to": [
+        10,
+        7.2,
+        8.6
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        1.5,
+        6
+      ],
+      "to": [
+        15,
+        5.5,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        5.5,
+        7.4
+      ],
+      "to": [
+        14,
+        7.2,
+        8.6
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2.5,
+        3.5
+      ],
+      "to": [
+        12,
+        6,
+        6
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        1,
+        0.5
+      ],
+      "to": [
+        7.5,
+        4.5,
+        4
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        1,
+        0.2
+      ],
+      "to": [
+        14,
+        3.4,
+        2.6
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        1,
+        0.2
+      ],
+      "to": [
+        15.5,
+        2.4,
+        4
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2.5,
+        10
+      ],
+      "to": [
+        12,
+        6,
+        12.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        1,
+        12
+      ],
+      "to": [
+        7.5,
+        4.5,
+        15.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        1,
+        13.4
+      ],
+      "to": [
+        14,
+        3.4,
+        15.8
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        1,
+        12
+      ],
+      "to": [
+        15.5,
+        2.4,
+        15.8
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hueso"
+        },
+        "up": {
+          "texture": "#hueso"
+        },
+        "north": {
+          "texture": "#hueso"
+        },
+        "south": {
+          "texture": "#hueso"
+        },
+        "west": {
+          "texture": "#hueso"
+        },
+        "east": {
+          "texture": "#hueso"
+        }
+      }
+    }
+  ]
+}

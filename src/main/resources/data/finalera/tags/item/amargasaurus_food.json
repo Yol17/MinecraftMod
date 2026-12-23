@@ -1,0 +1,12 @@
+{
+  "values": [
+    "minecraft:hay_block",
+    "minecraft:wheat",
+    "minecraft:melon_slice",
+    "minecraft:apple",
+    "minecraft:carrot",
+    "minecraft:fern",
+    "minecraft:large_fern",
+    "#minecraft:leaves"
+  ]
+}

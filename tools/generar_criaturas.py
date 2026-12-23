@@ -19,8 +19,27 @@ def patas(x, alto, base, zona="pata"):
     return r
 
 
-CRIATURAS = {"Gasparinisaura": {
+def par(partes):
+    """Duplica del otro lado las partes que empiezan con right_."""
+    r = {}
+    for n, (padre, piv, rx, cajas, z) in partes.items():
+        r[n] = (padre, piv, rx, cajas, z)
+        i = lambda t: t.replace("right_", "left_")
+        r[i(n)] = (i(padre), (-piv[0], *piv[1:]), rx, [(-c[0] - c[3], *c[1:]) for c in cajas], z)
+    return r
+
+
+def espinas(filas):
+    """Espinas dobles del cuello, unidas abajo por una membrana."""
+    largo = (len(filas) - 1) * 4 + 1
+    return [(x, -h, -4 * i, 1, h, 1) for i, h in enumerate(filas) for x in (-2.5, 1.5)] + \
+           [(x + .25, -4, -largo + 1, .5, 4, largo) for x in (-2.5, 1.5)]
+
+
+CRIATURAS = {
+"Gasparinisaura": {
     "tam": (64, 64), "colores": {"lomo": (104, 122, 62), "raya": (66, 80, 40), "panza": (214, 200, 150)},
+    "ritmo": (3, 1), "ojos": ("head", 0, 1, 1, 1),
     "partes": {
         "body": ("root", (0, 15, 0), 0, [(-2.5, -2.5, -5, 5, 5, 10)], "cuerpo"),
         "neck": ("body", (0, -.5, -4), .55, [(-1.5, -5, -1.5, 3, 6, 3)], "cuello"),
@@ -30,7 +49,51 @@ CRIATURAS = {"Gasparinisaura": {
         "tail3": ("tail2", (0, 0, 6.5), .05, [(-.5, -.5, 0, 1, 1, 6)], "cola"),
         "right_arm": ("body", (-2.2, 1, -4), .35, [(-.5, 0, -.5, 1, 4, 1)], "pata"),
         "left_arm": ("body", (2.2, 1, -4), .35, [(-.5, 0, -.5, 1, 4, 1)], "pata"),
-        **patas(2, 15, 24)}}}
+        **patas(2, 15, 24)}},
+"Amargasaurus": {
+    "tam": (256, 128), "colores": {"lomo": (92, 112, 118), "raya": (66, 84, 94), "panza": (196, 186, 156),
+                                   "espina": (206, 98, 48), "garra": (54, 50, 46)},
+    "ritmo": (9, 3), "ojos": ("head", 0, 2, 1, 1),
+    "partes": {
+        "body": ("root", (0, 4, 0), 0, [(-8, -8, -15, 16, 16, 30), (-6, -9.5, -9, 12, 2, 20)], "cuerpo"),
+        "neck1": ("body", (0, -3, -13), -.5, [(-4, -4, -11, 8, 8, 13)], "cuello"),
+        "neck2": ("neck1", (0, 0, -10), -.25, [(-3, -3, -10, 6, 6, 11)], "cuello"),
+        "neck3": ("neck2", (0, 0, -9), .2, [(-2.5, -2.5, -9, 5, 5, 10)], "cuello"),
+        "head": ("neck3", (0, 0, -8.5), .5, [(-3, -3.5, -6, 6, 6, 8), (-2.5, -.5, -11, 5, 3, 5)], "cabeza"),
+        "spines0": ("body", (0, -7.5, -6), -.3, espinas([7, 9, 11]), "espina"),
+        "spines1": ("neck1", (0, -3.5, -1), -.35, espinas([13, 14, 13]), "espina"),
+        "spines2": ("neck2", (0, -2.5, -1), -.35, espinas([12, 11, 9]), "espina"),
+        "spines3": ("neck3", (0, -2, -1), -.35, espinas([7, 5]), "espina"),
+        "tail1": ("body", (0, -2, 13.5), -.15, [(-5, -5, 0, 10, 10, 13)], "cola"),
+        "tail2": ("tail1", (0, 0, 12), -.05, [(-3.5, -3.5, 0, 7, 7, 13)], "cola"),
+        "tail3": ("tail2", (0, 0, 12), .08, [(-2, -2, 0, 4, 4, 13)], "cola"),
+        "tail4": ("tail3", (0, 0, 12), .08, [(-1, -1, 0, 2, 2, 12)], "cola"),
+        **par({"right_front_leg": ("root", (-5.8, 8, -10), 0, [(-2.5, -3, -3, 5, 10, 6)], "pata"),
+               "right_front_shin": ("right_front_leg", (0, 6.5, 0), 0, [(-2, 0, -2.5, 4, 8, 5), (-2.5, 7.5, -3.5, 5, 2, 6)], "pata"),
+               "right_hind_leg": ("root", (-5.3, 6, 9), 0, [(-3, -4, -4, 6, 13, 8)], "pata"),
+               "right_hind_shin": ("right_hind_leg", (0, 8.5, 0), 0, [(-2, 0, -2.5, 4, 8, 5), (-2.5, 7.5, -3.5, 5, 2, 6)], "pata")})}},
+"Carnotaurus": {
+    "tam": (128, 128), "colores": {"lomo": (132, 72, 48), "raya": (82, 42, 32), "panza": (208, 176, 132),
+                                   "cuerno": (58, 48, 42), "diente": (238, 230, 206), "garra": (48, 40, 36)},
+    "ritmo": (6, 2), "ojos": ("head", 0, 3, 2, 1),
+    "partes": {
+        "body": ("root", (0, -3, 2), 0, [(-6.5, -7, -13, 13, 15, 24)], "cuerpo"),
+        "neck": ("body", (0, -2, -11), -.75, [(-4, -4.5, -11, 8, 9, 13)], "cuello"),
+        "head": ("neck", (0, -.5, -10), .75, [(-4.5, -5, -7, 9, 8, 9), (-3.5, -3.5, -14, 7, 6, 8)], "cabeza"),
+        "horns": ("head", (0, -5, -4), 0, [(-6.5, -2, -1.5, 3, 3, 3), (-7.5, -4, -1, 2, 3, 2),
+                                          (3.5, -2, -1.5, 3, 3, 3), (5.5, -4, -1, 2, 3, 2)], "cuerno"),
+        "teeth": ("head", (0, 2.5, 0), 0, [(-3, 0, -13.5, 6, 1, 8)], "diente"),
+        "jaw": ("head", (0, 3, 0), .06, [(-3, 0, -12.5, 6, 2, 13)], "mandibula"),
+        "right_arm": ("body", (-6, 3, -10), .5, [(-1, 0, -1, 2, 4, 2)], "pata"),
+        "left_arm": ("body", (6, 3, -10), .5, [(-1, 0, -1, 2, 4, 2)], "pata"),
+        "tail1": ("body", (0, -2, 9.5), -.05, [(-4.5, -4.5, 0, 9, 10, 13)], "cola"),
+        "tail2": ("tail1", (0, 0, 12), .03, [(-3, -3.5, 0, 6, 7, 13)], "cola"),
+        "tail3": ("tail2", (0, 0, 12), .05, [(-2, -2, 0, 4, 4, 13)], "cola"),
+        "tail4": ("tail3", (0, 0, 12), .05, [(-1, -1, 0, 2, 2, 11)], "cola"),
+        **par({"right_thigh": ("root", (-5.5, 0, 3), -.35, [(-3, -4, -4.5, 6, 14, 9)], "pata"),
+               "right_shin": ("right_thigh", (0, 9, -1), .75, [(-2, -1, -2, 4, 11, 4)], "pata"),
+               "right_ankle": ("right_shin", (0, 9.5, .5), -.65, [(-1.5, -1, -1.5, 3, 7, 3)], "pata"),
+               "right_foot": ("right_ankle", (0, 5.5, 0), .25, [(-2.5, 0, -6, 5, 2, 8)], "pata")})}}}
 
 
 def empaquetar(c):
@@ -51,26 +114,41 @@ def caras(u, v, w, h, d):
 
 
 def pintar(c, uv):
-    img = Image.new("RGBA", c["tam"]); r = random.Random(3); col = c["colores"]
+    img = Image.new("RGBA", c["tam"]); r = random.Random(3); col = c["colores"]; cada, ancho = c["ritmo"]
+    chico = c["tam"][0] <= 64
     for n, p in c["partes"].items():
         for i, b in enumerate(p[3]):
-            w, h, d = (math.ceil(t) for t in b[3:])
+            w, h, d = (math.ceil(t) for t in b[3:]); zona = p[4]
             for cara, (x0, y0, cw, ch) in caras(*uv[n, i], w, h, d).items():
+                manchas = {(x // 3, y // 3): r.uniform(-.07, .07) for x in range(cw) for y in range(ch)}
                 for y in range(ch):
                     for x in range(cw):
                         largo = {"up": y, "down": y, "west": x, "east": cw - 1 - x}.get(cara, 0)
                         k = 0 if cara == "up" else 1 if cara == "down" else (y + .5) / ch
-                        base = col["panza"] if k > .66 and p[4] != "pata" else col["lomo"]
-                        if p[4] in ("cuerpo", "cola", "cuello") and k < .6 and largo % 3 == 1: base = col["raya"]
-                        if p[4] == "pata" and h == 1: base = col["raya"]
+                        if zona in ("espina", "cuerno", "diente"):
+                            base = col[zona]
+                            if zona == "espina" and w == 1 and h == 4: base = tuple(int(t * .72) for t in base)
+                            elif zona != "diente": base = tuple(int(t * (1.12 - .4 * k)) for t in base)
+                        else:
+                            borde = .66 if chico else .7 + .05 * math.sin(largo * .9)
+                            base = col["panza"] if (k > borde and zona != "pata" and h > 2) or zona == "mandibula" and k > .3 else col["lomo"]
+                            ondula = largo if chico else largo + int(1.5 * math.sin(y * .8))
+                            if zona in ("cuerpo", "cola", "cuello") and k < .6 and ondula % cada == 1 or \
+                               not chico and zona in ("cuerpo", "cola", "cuello") and k < .52 and 0 < ondula % cada <= ancho:
+                                base = col["raya"]
+                            if zona == "pata" and h == (1 if chico else 2):
+                                base = col.get("garra", col["raya"]) if chico or cara == "north" and x % 2 == 0 else col["raya"]
                         f = 1 + (r.random() - .5) * .16 - (.06 if cara in ("east", "west") else 0)
-                        img.putpixel((x0 + x, y0 + y), tuple(min(255, int(t * f)) for t in base) + (255,))
-            if p[4] == "cabeza" and i == 0:
-                for cara, ex in (("west", 1), ("east", d - 2)):
-                    x0, y0, *_ = caras(*uv[n, i], w, h, d)[cara]
-                    adelante = 1 if cara == "east" else 0
-                    img.putpixel((x0 + ex, y0 + 1), (30, 22, 16, 255))
-                    img.putpixel((x0 + ex + (1 if cara == "west" else -1), y0 + 1), (226, 168, 58, 255))
+                        if not chico: f += manchas[x // 3, y // 3]
+                        img.putpixel((x0 + x, y0 + y), tuple(max(0, min(255, int(t * f))) for t in base) + (255,))
+    # Ojos: parte, caja, distancia al frente, altura y tamaño.
+    parte, i, frente, alto, _ = c["ojos"]; w, h, d = (math.ceil(t) for t in c["partes"][parte][3][i][3:])
+    for cara in ("west", "east"):
+        x0, y0, *_ = caras(*uv[parte, i], w, h, d)[cara]
+        px = lambda q: x0 + (d - 1 - q if cara == "west" else q)
+        img.putpixel((px(frente), y0 + alto), (226, 168, 58, 255)); img.putpixel((px(frente + 1), y0 + alto), (30, 22, 16, 255))
+        if not chico:
+            for q in range(-1, 3): img.putpixel((px(frente + q), y0 + alto - 1), tuple(int(t * .6) for t in col["raya"]) + (255,))
     return img
 
 
@@ -135,9 +213,8 @@ if __name__ == "__main__":
         p.parent.mkdir(parents=True, exist_ok=True); p.write_text(java(nombre, c, uv), encoding="utf8")
     if len(sys.argv) > 1:
         from ver_modelos import Escena
-        s = Escena(1400, 620, 13, yaw=55, pitch=18, centro=(0, 9, 0))
-        c, uv, img = hechas["Gasparinisaura"]
-        dibujar(s, c, uv, img, (-26, 0, 26))
-        dibujar(s, c, uv, img, (0, 0, 0), giros={"neck": .9, "head": .5, "right_thigh": .5, "left_thigh": -.5})
-        dibujar(s, c, uv, img, (22, 0, -22), .55)
+        s = Escena(1500, 760, 6.6, yaw=58, pitch=15, centro=(0, 20, 0))
+        for n, pos, g in (("Amargasaurus", (-34, 0, 54), {}), ("Carnotaurus", (30, 0, -48), {"jaw": .35}),
+                          ("Gasparinisaura", (40, 0, 20), {})):
+            dibujar(s, *hechas[n], pos, giros=g)
         s.guardar(sys.argv[1])

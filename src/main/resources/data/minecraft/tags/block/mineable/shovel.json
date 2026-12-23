@@ -1,6 +1,8 @@
 {
   "values": [
     "finalera:sediment",
-    "finalera:gasparinisaura_fossil"
+    "finalera:gasparinisaura_fossil",
+    "finalera:amargasaurus_fossil",
+    "finalera:carnotaurus_fossil"
   ]
 }

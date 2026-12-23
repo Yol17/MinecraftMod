@@ -4,6 +4,7 @@ import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.entity.DnaExtractorBlockEntity;
 import io.github.yol17.finalera.block.entity.IncubatorBlockEntity;
 import io.github.yol17.finalera.entity.Gasparinisaura;
+import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.fossil.BoneCondition;
 import io.github.yol17.finalera.fossil.FossilBone;
 import io.github.yol17.finalera.registry.ModBlocks;
@@ -34,10 +35,10 @@ public class ClonacionTests {
     public static void cuatroHuesosIntactosDanUnaMuestra(GameTestHelper helper) {
         helper.setBlock(POS, ModBlocks.DNA_EXTRACTOR.get());
         DnaExtractorBlockEntity machine = helper.getBlockEntity(POS);
-        ItemStack bone = ModItems.bone(FossilBone.SKULL, BoneCondition.INTACT);
+        ItemStack bone = ModItems.bone(Species.GASPARINISAURA, FossilBone.SKULL, BoneCondition.INTACT);
         helper.assertFalse(machine.insert(bone), "Funcionó sin ámbar");
         for (int i = 0; i < 4; i++) {
-            helper.assertItemEntityNotPresent(ModItems.GASPARINISAURA_DNA.get(), POS, 3.0);
+            helper.assertItemEntityNotPresent(ModItems.dna(Species.GASPARINISAURA), POS, 3.0);
             helper.assertTrue(machine.insert(new ItemStack(ModItems.AMBER.get())), "No aceptó ámbar");
             helper.assertTrue(machine.insert(bone), "No aceptó el hueso " + i);
             helper.assertFalse(machine.insert(bone), "Aceptó un hueso estando ocupado");
@@ -45,7 +46,7 @@ public class ClonacionTests {
                 DnaExtractorBlockEntity.serverTick(helper.getLevel(), helper.absolutePos(POS), machine.getBlockState(), machine);
             }
         }
-        helper.assertItemEntityPresent(ModItems.GASPARINISAURA_DNA.get(), POS, 3.0);
+        helper.assertItemEntityPresent(ModItems.dna(Species.GASPARINISAURA), POS, 3.0);
         helper.succeed();
     }
 
@@ -53,7 +54,7 @@ public class ClonacionTests {
     public static void elHuevoSoloNaceConCalor(GameTestHelper helper) {
         helper.setBlock(POS, ModBlocks.INCUBATOR.get());
         IncubatorBlockEntity machine = helper.getBlockEntity(POS);
-        helper.assertTrue(machine.insert(new ItemStack(ModItems.GASPARINISAURA_EGG.get())), "No aceptó el huevo");
+        helper.assertTrue(machine.insert(ModItems.egg(Species.GASPARINISAURA, 0)), "No aceptó el huevo");
         for (int t = 0; t <= IncubatorBlockEntity.HATCH_TICKS; t++) {
             IncubatorBlockEntity.serverTick(helper.getLevel(), helper.absolutePos(POS), machine.getBlockState(), machine);
         }

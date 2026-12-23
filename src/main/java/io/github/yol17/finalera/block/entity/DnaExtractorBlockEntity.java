@@ -1,11 +1,14 @@
 package io.github.yol17.finalera.block.entity;
 
 import io.github.yol17.finalera.block.DnaExtractorBlock;
+import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.fossil.BoneCondition;
 import io.github.yol17.finalera.item.FossilItem;
 import io.github.yol17.finalera.registry.ModBlockEntities;
 import io.github.yol17.finalera.registry.ModDataComponents;
 import io.github.yol17.finalera.registry.ModItems;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -26,7 +29,9 @@ public class DnaExtractorBlockEntity extends BlockEntity {
     public static final int MAX_AMBER = 16;
 
     private int amber;
-    private int dna;
+    private final Map<Species, Integer> dna = new EnumMap<>(Species.class);
+    /** La última especie procesada, que es la que muestra el panel. */
+    private Species current = Species.GASPARINISAURA;
     private int pending;
     private int ticksLeft;
 
@@ -64,27 +69,32 @@ public class DnaExtractorBlockEntity extends BlockEntity {
         }
         amber--;
         pending = dnaIn(stack);
+        current = ((FossilItem) stack.getItem()).speciesOf(stack);
         ticksLeft = PROCESS_TICKS;
         setLit(true);
         return true;
     }
 
+    public int storedDna(Species species) {
+        return dna.getOrDefault(species, 0);
+    }
+
     public Component status() {
         return Component.translatable(ticksLeft > 0 ? "message.finalera.extractor_busy"
-                : amber == 0 ? "message.finalera.needs_amber" : "message.finalera.extractor", dna, amber);
+                : amber == 0 ? "message.finalera.needs_amber" : "message.finalera.extractor", current.displayName(), storedDna(current), amber);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, DnaExtractorBlockEntity machine) {
         if (machine.ticksLeft == 0 || --machine.ticksLeft > 0) {
             return;
         }
-        machine.dna += machine.pending;
+        int total = machine.storedDna(machine.current) + machine.pending;
         machine.pending = 0;
         machine.setLit(false);
         level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 1.2F);
-        if (machine.dna >= SAMPLE) {
-            machine.dna -= SAMPLE;
-            Block.popResourceFromFace(level, pos, Direction.UP, new ItemStack(ModItems.GASPARINISAURA_DNA.get()));
+        machine.dna.put(machine.current, total % SAMPLE);
+        if (total >= SAMPLE) {
+            Block.popResourceFromFace(level, pos, Direction.UP, new ItemStack(ModItems.dna(machine.current)));
         }
     }
 
@@ -103,7 +113,8 @@ public class DnaExtractorBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("Amber", amber);
-        tag.putInt("Dna", dna);
+        dna.forEach((species, amount) -> tag.putInt("Dna_" + species.getSerializedName(), amount));
+        tag.putInt("Current", current.ordinal());
         tag.putInt("Pending", pending);
         tag.putInt("TicksLeft", ticksLeft);
     }
@@ -112,7 +123,12 @@ public class DnaExtractorBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         amber = tag.getInt("Amber");
-        dna = tag.getInt("Dna");
+        for (Species species : Species.values()) {
+            dna.put(species, tag.getInt("Dna_" + species.getSerializedName()));
+        }
+        // Las máquinas de versiones anteriores solo conocían una especie.
+        dna.merge(Species.GASPARINISAURA, tag.getInt("Dna"), Integer::sum);
+        current = Species.values()[Math.floorMod(tag.getInt("Current"), Species.values().length)];
         pending = tag.getInt("Pending");
         ticksLeft = tag.getInt("TicksLeft");
     }

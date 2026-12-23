@@ -1,10 +1,10 @@
 package io.github.yol17.finalera.block.entity;
 
 import io.github.yol17.finalera.block.IncubatorBlock;
-import io.github.yol17.finalera.entity.Gasparinisaura;
+import io.github.yol17.finalera.entity.Dinosaur;
+import io.github.yol17.finalera.item.GeneticItem;
 import io.github.yol17.finalera.registry.ModBlockEntities;
 import io.github.yol17.finalera.registry.ModDataComponents;
-import io.github.yol17.finalera.registry.ModEntities;
 import io.github.yol17.finalera.registry.ModItems;
 import io.github.yol17.finalera.registry.ModTags;
 import net.minecraft.core.BlockPos;
@@ -34,8 +34,12 @@ public class IncubatorBlockEntity extends BlockEntity {
         super(ModBlockEntities.INCUBATOR.get(), pos, state);
     }
 
+    public static boolean accepts(ItemStack stack) {
+        return stack.getItem() instanceof GeneticItem item && stack.is(ModItems.egg(item.species(), 0).getItem());
+    }
+
     public boolean insert(ItemStack stack) {
-        if (!egg.isEmpty() || !stack.is(ModItems.GASPARINISAURA_EGG.get())) {
+        if (!egg.isEmpty() || !accepts(stack)) {
             return false;
         }
         egg = stack.copyWithCount(1);
@@ -93,9 +97,13 @@ public class IncubatorBlockEntity extends BlockEntity {
     }
 
     private void hatch(ServerLevel level, BlockPos pos) {
-        int genome = takeEgg().getOrDefault(ModDataComponents.GENOME.get(), 0);
+        ItemStack hatching = takeEgg();
+        if (!(hatching.getItem() instanceof GeneticItem item)) {
+            return;
+        }
+        int genome = hatching.getOrDefault(ModDataComponents.GENOME.get(), 0);
         level.playSound(null, pos, SoundEvents.TURTLE_EGG_HATCH, SoundSource.BLOCKS, 1.0F, 0.9F);
-        Gasparinisaura baby = ModEntities.GASPARINISAURA.get().create(level);
+        Dinosaur baby = item.species().type().create(level);
         if (baby == null) {
             return;
         }
@@ -107,7 +115,7 @@ public class IncubatorBlockEntity extends BlockEntity {
         Player witness = level.getNearestPlayer(baby, IMPRINT_RANGE);
         if (witness != null) {
             baby.imprint(witness);
-            witness.displayClientMessage(Component.translatable("message.finalera.imprinted"), true);
+            witness.displayClientMessage(Component.translatable("message.finalera.imprinted." + item.species().getSerializedName()), true);
         }
     }
 

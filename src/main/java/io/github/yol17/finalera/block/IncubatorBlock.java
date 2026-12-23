@@ -3,7 +3,6 @@ package io.github.yol17.finalera.block;
 import com.mojang.serialization.MapCodec;
 import io.github.yol17.finalera.block.entity.IncubatorBlockEntity;
 import io.github.yol17.finalera.registry.ModBlockEntities;
-import io.github.yol17.finalera.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -69,7 +68,7 @@ public class IncubatorBlock extends BaseEntityBlock {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(ModItems.GASPARINISAURA_EGG.get())) {
+        if (!IncubatorBlockEntity.accepts(stack)) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof IncubatorBlockEntity machine) {

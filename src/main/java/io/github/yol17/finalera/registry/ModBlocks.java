@@ -6,6 +6,9 @@ import io.github.yol17.finalera.block.FossilBlock;
 import io.github.yol17.finalera.block.IncubatorBlock;
 import io.github.yol17.finalera.block.PreparationTableBlock;
 import io.github.yol17.finalera.block.SedimentBlock;
+import io.github.yol17.finalera.entity.Species;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -19,9 +22,15 @@ public final class ModBlocks {
     public static final DeferredBlock<SedimentBlock> SEDIMENT = BLOCKS.registerBlock("sediment", SedimentBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.6F).sound(SoundType.GRAVEL));
 
-    public static final DeferredBlock<FossilBlock> GASPARINISAURA_FOSSIL = BLOCKS.registerBlock("gasparinisaura_fossil",
-            FossilBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.8F)
-                    .sound(SoundType.SUSPICIOUS_GRAVEL).pushReaction(PushReaction.BLOCK));
+    public static final Map<Species, DeferredBlock<FossilBlock>> FOSSILS = new EnumMap<>(Species.class);
+
+    static {
+        for (Species species : Species.values()) {
+            FOSSILS.put(species, BLOCKS.registerBlock(species.getSerializedName() + "_fossil", properties -> new FossilBlock(species, properties),
+                    BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.8F)
+                            .sound(SoundType.SUSPICIOUS_GRAVEL).pushReaction(PushReaction.BLOCK)));
+        }
+    }
 
     public static final DeferredBlock<PreparationTableBlock> PREPARATION_TABLE = BLOCKS.registerBlock("preparation_table",
             PreparationTableBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F)

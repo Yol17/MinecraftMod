@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.block;
 
+import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.fossil.BoneCondition;
 import io.github.yol17.finalera.fossil.FossilBone;
 import io.github.yol17.finalera.fossil.LayeredDig;
@@ -54,8 +55,11 @@ public class FossilBlock extends Block implements LayeredDig {
         }
     }
 
-    public FossilBlock(Properties properties) {
+    private final Species species;
+
+    public FossilBlock(Species species, Properties properties) {
         super(properties);
+        this.species = species;
         registerDefaultState(stateDefinition.any().setValue(BONE, FossilBone.SKULL)
                 .setValue(CONDITION, BoneCondition.INTACT).setValue(PLASTER, PlasterState.NONE)
                 .setValue(COVER, MAX_COVER).setValue(FACING, Direction.NORTH));
@@ -148,13 +152,13 @@ public class FossilBlock extends Block implements LayeredDig {
         FossilBone bone = state.getValue(BONE);
         BoneCondition condition = state.getValue(CONDITION);
         if (state.getValue(PLASTER) == PlasterState.DRY) {
-            return List.of(ModItems.plastered(bone, condition));
+            return List.of(ModItems.plastered(species, bone, condition));
         }
         if (state.getValue(COVER) > 0) {
             condition = BoneCondition.BROKEN;
         } else if (params.getLevel().random.nextBoolean()) {
             condition = condition.worse();
         }
-        return List.of(ModItems.bone(bone, condition));
+        return List.of(ModItems.bone(species, bone, condition));
     }
 }

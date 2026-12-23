@@ -9,6 +9,8 @@ import net.minecraft.world.level.block.Block;
 
 public final class ModTags {
     public static final TagKey<Item> GASPARINISAURA_FOOD = TagKey.create(Registries.ITEM, id("gasparinisaura_food"));
+    public static final TagKey<Item> AMARGASAURUS_FOOD = TagKey.create(Registries.ITEM, id("amargasaurus_food"));
+    public static final TagKey<Item> CARNOTAURUS_FOOD = TagKey.create(Registries.ITEM, id("carnotaurus_food"));
     public static final TagKey<Block> GRAZEABLE = TagKey.create(Registries.BLOCK, id("grazeable"));
     public static final TagKey<Block> INCUBATOR_HEAT = TagKey.create(Registries.BLOCK, id("incubator_heat"));
 

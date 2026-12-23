@@ -2,6 +2,7 @@ package io.github.yol17.finalera.gametest;
 
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.FossilBlock;
+import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.fossil.BoneCondition;
 import io.github.yol17.finalera.fossil.BrushHandler;
 import io.github.yol17.finalera.fossil.FossilBone;
@@ -33,7 +34,7 @@ public class YacimientoTests {
     private static final BlockPos POS = new BlockPos(2, 1, 2);
 
     private static BlockState fossil(FossilBone bone, int cover) {
-        return ModBlocks.GASPARINISAURA_FOSSIL.get().defaultBlockState()
+        return ModBlocks.FOSSILS.get(Species.GASPARINISAURA).get().defaultBlockState()
                 .setValue(FossilBlock.BONE, bone).setValue(FossilBlock.COVER, cover);
     }
 
@@ -88,7 +89,7 @@ public class YacimientoTests {
         int cracked = 0;
         for (int i = 0; i < 100; i++) {
             ItemStack drop = drops(helper).getFirst();
-            helper.assertTrue(drop.is(ModItems.GASPARINISAURA_BONES.get(FossilBone.TAIL).get()), "Salió " + drop);
+            helper.assertTrue(drop.is(ModItems.boneItem(Species.GASPARINISAURA, FossilBone.TAIL)), "Salió " + drop);
             if (drop.get(ModDataComponents.CONDITION.get()) == BoneCondition.CRACKED) {
                 cracked++;
             } else {
@@ -111,7 +112,7 @@ public class YacimientoTests {
             helper.setBlock(POS, ModBlocks.PREPARATION_TABLE.get());
             use(helper, jacket);
             helper.assertTrue(jacket.isEmpty(), "La mesa no consumió el fósil enyesado");
-            helper.assertItemEntityPresent(ModItems.GASPARINISAURA_BONES.get(FossilBone.SKULL).get(), POS, 3.0);
+            helper.assertItemEntityPresent(ModItems.boneItem(Species.GASPARINISAURA, FossilBone.SKULL), POS, 3.0);
             helper.succeed();
         });
     }
@@ -125,9 +126,23 @@ public class YacimientoTests {
     }
 
     @GameTest(template = "prueba_vacia", timeoutTicks = 200)
-    public static void elYacimientoSeGenera(GameTestHelper helper) {
+    public static void yacimientoDeGasparinisaura(GameTestHelper helper) {
+        siteGenerates(helper, Species.GASPARINISAURA, 64);
+    }
+
+    @GameTest(template = "prueba_vacia", timeoutTicks = 200)
+    public static void yacimientoDeAmargasaurus(GameTestHelper helper) {
+        siteGenerates(helper, Species.AMARGASAURUS, 160);
+    }
+
+    @GameTest(template = "prueba_vacia", timeoutTicks = 200)
+    public static void yacimientoDeCarnotaurus(GameTestHelper helper) {
+        siteGenerates(helper, Species.CARNOTAURUS, 256);
+    }
+
+    private static void siteGenerates(GameTestHelper helper, Species species, int distance) {
         ServerLevel level = helper.getLevel();
-        BlockPos center = helper.absolutePos(POS).offset(64, 0, 64);
+        BlockPos center = helper.absolutePos(POS).offset(distance, 0, distance);
         for (int x = -3; x <= 3; x++) {
             for (int z = -3; z <= 3; z++) {
                 level.setChunkForced((center.getX() >> 4) + x, (center.getZ() >> 4) + z, true);
@@ -136,12 +151,12 @@ public class YacimientoTests {
         helper.runAfterDelay(60, () -> {
             level.getServer().getCommands().performPrefixedCommand(
                     level.getServer().createCommandSourceStack().withLevel(level),
-                    "place structure finalera:gasparinisaura_site " + center.getX() + " " + center.getY() + " " + center.getZ());
+                    "place structure finalera:" + species.getSerializedName() + "_site " + center.getX() + " " + center.getY() + " " + center.getZ());
             int fossils = 0;
             int exposed = 0;
             for (BlockPos pos : BlockPos.betweenClosed(center.offset(-24, -12, -24), center.offset(24, 12, 24))) {
                 BlockState state = level.getBlockState(pos);
-                if (!state.is(ModBlocks.GASPARINISAURA_FOSSIL.get())) {
+                if (!state.is(ModBlocks.FOSSILS.get(species).get())) {
                     continue;
                 }
                 fossils++;

@@ -1,6 +1,7 @@
 package io.github.yol17.finalera.client.model;
 
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.entity.Dinosaur;
 import io.github.yol17.finalera.entity.Gasparinisaura;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -80,7 +81,7 @@ public class GasparinisauraModel extends HierarchicalModel<Gasparinisaura> {
             neck.xRot += Mth.cos(limbSwing * 1.8F) * 0.12F * swing;
         }
 
-        if (entity.isGrazing()) {
+        if (entity.getAction() == Dinosaur.Action.GRAZE) {
             neck.xRot = 1.5F;
             head.xRot = 0.1F + 0.15F * Mth.sin(age * 0.6F);
         } else {

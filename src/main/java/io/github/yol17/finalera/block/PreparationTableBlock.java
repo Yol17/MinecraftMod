@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.block;
 
+import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.fossil.BoneCondition;
 import io.github.yol17.finalera.fossil.FossilBone;
 import io.github.yol17.finalera.registry.ModDataComponents;
@@ -30,8 +31,9 @@ public class PreparationTableBlock extends Block {
         }
         if (!level.isClientSide) {
             BoneCondition condition = stack.getOrDefault(ModDataComponents.CONDITION.get(), BoneCondition.INTACT);
+            Species species = stack.getOrDefault(ModDataComponents.SPECIES.get(), Species.GASPARINISAURA);
             stack.consume(1, player);
-            Block.popResourceFromFace(level, pos, hit.getDirection(), ModItems.bone(bone, condition));
+            Block.popResourceFromFace(level, pos, hit.getDirection(), ModItems.bone(species, bone, condition));
             level.playSound(null, pos, SoundEvents.CALCITE_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);

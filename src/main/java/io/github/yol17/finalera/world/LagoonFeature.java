@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -22,9 +23,9 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
-        BlockPos center = context.origin();
-        double radiusX = 5.5 + random.nextDouble() * 4.5;
-        double radiusZ = 5.5 + random.nextDouble() * 4.5;
+        double radiusX = 4.5 + random.nextDouble() * 4.5;
+        double radiusZ = 4.5 + random.nextDouble() * 4.5;
+        BlockPos center = flattest(level, context.origin(), (int) Math.ceil(Math.max(radiusX, radiusZ)));
         double phase = random.nextDouble() * Math.PI * 2.0;
         double[][] shape = new double[REACH * 2 + 1][REACH * 2 + 1];
         int[][] tops = new int[REACH * 2 + 1][REACH * 2 + 1];
@@ -48,7 +49,7 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
         }
-        if (highest - lowest > 4 || lowest < 60) {
+        if (highest - lowest > 8 || lowest < 60) {
             return false;
         }
         int water = lowest;
@@ -80,6 +81,16 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
                         }
                     }
                     int top = tops[dx + REACH][dz + REACH];
+                    // La orilla sube de a poco, en vez de quedar cortada a pique.
+                    int slope = water + 1 + (int) ((distance - 1.0) * 16.0);
+                    if (top > slope) {
+                        BlockState cover = level.getBlockState(pos.set(x, top, z));
+                        for (int y = top; y > slope; y--) {
+                            level.setBlock(pos.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+                        }
+                        level.setBlock(pos.set(x, slope, z), cover, 2);
+                        top = slope;
+                    }
                     if (top <= water + 1) {
                         level.setBlock(pos.set(x, top, z), (random.nextInt(4) == 0 ? Blocks.MOSS_BLOCK : Blocks.MUD).defaultBlockState(), 2);
                         if (random.nextInt(3) == 0 && level.isEmptyBlock(pos.move(0, 1, 0))) {
@@ -90,5 +101,31 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         return true;
+    }
+
+    /** El punto más llano del chunk. */
+    private static BlockPos flattest(WorldGenLevel level, BlockPos origin, int radius) {
+        int startX = origin.getX() & ~15;
+        int startZ = origin.getZ() & ~15;
+        BlockPos best = origin;
+        int bestRange = Integer.MAX_VALUE;
+        for (int x = startX + 1; x < startX + 16; x += 3) {
+            for (int z = startZ + 1; z < startZ + 16; z += 3) {
+                int low = Integer.MAX_VALUE;
+                int high = Integer.MIN_VALUE;
+                for (int i = 0; i < 12; i++) {
+                    double angle = i * Math.PI / 6.0;
+                    int height = level.getHeight(Heightmap.Types.WORLD_SURFACE, x + (int) (Math.cos(angle) * radius * 1.2),
+                            z + (int) (Math.sin(angle) * radius * 1.2));
+                    low = Math.min(low, height);
+                    high = Math.max(high, height);
+                }
+                if (high - low < bestRange && low > 61) {
+                    bestRange = high - low;
+                    best = new BlockPos(x, low, z);
+                }
+            }
+        }
+        return best;
     }
 }

@@ -12,6 +12,11 @@ import io.github.yol17.finalera.item.GrowthSerumItem;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModEntities;
 import io.github.yol17.finalera.registry.ModItems;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -27,6 +32,9 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import software.bernie.geckolib.animation.Animation;
+import software.bernie.geckolib.loading.json.typeadapter.KeyFramesAdapter;
+import software.bernie.geckolib.loading.object.BakedAnimations;
 
 @GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -142,6 +150,21 @@ public class GigantesTests {
             helper.assertFalse(dino.isStunned(), "No se recuperó");
             helper.succeed();
         });
+    }
+
+    /** Los archivos de GeckoLib se leen bien y tienen todo lo que pide el código. */
+    @GameTest(template = "prueba_vacia")
+    public static void lasAnimacionesSeLeen(GameTestHelper helper) throws Exception {
+        JsonObject file;
+        try (Reader reader = new InputStreamReader(FinalEra.class.getResourceAsStream("/assets/finalera/animations/entity/carnotaurus.animation.json"), StandardCharsets.UTF_8)) {
+            file = JsonParser.parseReader(reader).getAsJsonObject();
+        }
+        BakedAnimations baked = KeyFramesAdapter.GEO_GSON.fromJson(file.getAsJsonObject("animations"), BakedAnimations.class);
+        for (String name : List.of("idle", "walk", "run", "charge", "roar", "threat", "windup", "stun_hit", "stun", "lie", "sleep", "sit", "death", "bite")) {
+            Animation animation = baked.getAnimation(name);
+            helper.assertTrue(animation != null && animation.length() > 5.0 && animation.boneAnimations().length >= 3, "Animación rota: " + name);
+        }
+        helper.succeed();
     }
 
     @GameTest(template = "prueba_grande", batch = "caza", timeoutTicks = 700)

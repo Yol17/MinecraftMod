@@ -5,8 +5,6 @@ import io.github.yol17.finalera.client.model.AmargasaurusMesh;
 import io.github.yol17.finalera.client.model.AmargasaurusModel;
 import io.github.yol17.finalera.client.model.AncientAnimalModel;
 import io.github.yol17.finalera.client.model.BuitreraptorMesh;
-import io.github.yol17.finalera.client.model.CarnotaurusMesh;
-import io.github.yol17.finalera.client.model.CarnotaurusModel;
 import io.github.yol17.finalera.client.model.GasparinisauraMesh;
 import io.github.yol17.finalera.client.model.GasparinisauraModel;
 import io.github.yol17.finalera.client.model.PatagoniaemysMesh;
@@ -39,8 +37,7 @@ public class FinalEraClient {
             renderer.addLayer(new AmargasaurusChestLayer(renderer, context.bakeLayer(AmargasaurusChestLayer.LAYER)));
             return renderer;
         });
-        event.registerEntityRenderer(ModEntities.CARNOTAURUS.get(), context -> new DinosaurRenderer<>(context,
-                new CarnotaurusModel(context.bakeLayer(CarnotaurusModel.LAYER)), Species.CARNOTAURUS, 0.9F));
+        event.registerEntityRenderer(ModEntities.CARNOTAURUS.get(), context -> new GeoDinosaurRenderer<>(context, Species.CARNOTAURUS, 0.9F));
         event.registerEntityRenderer(ModEntities.PATAGOTITAN.get(), context -> new DinosaurRenderer<>(context,
                 new AmargasaurusModel<>(context.bakeLayer(AncientAnimalModel.layer("patagotitan")), 10.0F), Species.PATAGOTITAN, 0.9F));
         event.registerEntityRenderer(ModEntities.BUITRERAPTOR.get(), context -> new DinosaurRenderer<>(context,
@@ -56,7 +53,6 @@ public class FinalEraClient {
         event.registerLayerDefinition(GasparinisauraModel.LAYER, GasparinisauraMesh::create);
         event.registerLayerDefinition(AmargasaurusModel.LAYER, AmargasaurusMesh::create);
         event.registerLayerDefinition(AmargasaurusChestLayer.LAYER, AmargasaurusModel::createChests);
-        event.registerLayerDefinition(CarnotaurusModel.LAYER, CarnotaurusMesh::create);
         event.registerLayerDefinition(AncientAnimalModel.layer("patagotitan"), PatagotitanMesh::create);
         event.registerLayerDefinition(AncientAnimalModel.layer("buitreraptor"), BuitreraptorMesh::create);
         event.registerLayerDefinition(AncientAnimalModel.layer("patagopelta"), PatagopeltaMesh::create);

@@ -39,7 +39,7 @@ displayURL="https://github.com/Yol17/MinecraftMod" #optional
 #logoFile="examplemod.png" #optional
 
 # A text field displayed in the mod UI
-#credits="" #optional
+credits="Animaciones con GeckoLib (MIT), de Gecko, Eliot, AzureDoom, DerToaster, Tslat y Witixin" #optional
 
 # The authors of the mod, displayed in the mod UI (optional)
 authors="Yol17"
@@ -75,6 +75,13 @@ Desenterra dinosaurios, clonalos y viaja al pasado de tu propio mundo antes de q
     # AFTER - This mod is loaded AFTER the dependency
     ordering="NONE"
     # Side this dependency is applied on - BOTH, CLIENT, or SERVER
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="geckolib"
+    type="required"
+    versionRange="[${geckolib_version},)"
+    ordering="AFTER"
     side="BOTH"
 
 # Here's another dependency

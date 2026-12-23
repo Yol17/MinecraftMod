@@ -1,4 +1,4 @@
-"""Define las criaturas una sola vez y genera su modelo en Java y su textura.
+"""Define las criaturas una sola vez y genera su textura y su modelo: para GeckoLib si están en animaciones.py, o en Java.
 Uso, desde la raíz del repo: python3 tools/generar_criaturas.py [vista_previa.png]"""
 import math, random, sys
 from pathlib import Path
@@ -7,6 +7,7 @@ from PIL import Image
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).parent))
+from animaciones import ANIMACIONES, comprobar, exportar
 
 # parte: (padre, pivote, rotación en x, [cajas (x, y, z, ancho, alto, largo)], zona)
 # En los modelos de criaturas "y" crece hacia abajo, el suelo está en 24 y la cabeza mira a -z.
@@ -77,7 +78,9 @@ CRIATURAS = {
                                    "cuerno": (58, 48, 42), "diente": (238, 230, 206), "garra": (48, 40, 36)},
     "ritmo": (6, 2), "ojos": ("head", 0, 3, 2, 1),
     "partes": {
-        "body": ("root", (0, -3, 2), 0, [(-6.5, -7, -13, 13, 15, 24)], "cuerpo"),
+        # La cadera lleva el torso y las patas: al moverla, todo el animal baja o se inclina.
+        "hips": ("root", (0, 0, 3), 0, [], "cuerpo"),
+        "body": ("hips", (0, -3, -1), 0, [(-6.5, -7, -13, 13, 15, 24)], "cuerpo"),
         "neck": ("body", (0, -2, -11), -.75, [(-4, -4.5, -11, 8, 9, 13)], "cuello"),
         "head": ("neck", (0, -.5, -10), .75, [(-4.5, -5, -7, 9, 8, 9), (-3.5, -3.5, -14, 7, 6, 8)], "cabeza"),
         "horns": ("head", (0, -5, -4), 0, [(-6.5, -2, -1.5, 3, 3, 3), (-7.5, -4, -1, 2, 3, 2),
@@ -90,7 +93,7 @@ CRIATURAS = {
         "tail2": ("tail1", (0, 0, 12), .03, [(-3, -3.5, 0, 6, 7, 13)], "cola"),
         "tail3": ("tail2", (0, 0, 12), .05, [(-2, -2, 0, 4, 4, 13)], "cola"),
         "tail4": ("tail3", (0, 0, 12), .05, [(-1, -1, 0, 2, 2, 11)], "cola"),
-        **par({"right_thigh": ("root", (-5.5, 0, 3), -.35, [(-3, -4, -4.5, 6, 14, 9)], "pata"),
+        **par({"right_thigh": ("hips", (-5.5, 0, 0), -.35, [(-3, -4, -4.5, 6, 14, 9)], "pata"),
                "right_shin": ("right_thigh", (0, 9, -1), .75, [(-2, -1, -2, 4, 11, 4)], "pata"),
                "right_ankle": ("right_shin", (0, 9.5, .5), -.65, [(-1.5, -1, -1.5, 3, 7, 3)], "pata"),
                "right_foot": ("right_ankle", (0, 5.5, 0), .25, [(-2.5, 0, -6, 5, 2, 8)], "pata")})}},
@@ -271,13 +274,20 @@ public final class {nombre}Mesh {{
     return "\n".join(s)
 
 
-def dibujar(esc, c, uv, img, pos=(0, 0, 0), escala=1.0, giros=None):
+def dibujar(esc, c, uv, img, pos=(0, 0, 0), escala=1.0, giros=None, pose=None):
     """Dibuja la criatura en una Escena de ver_modelos, con la misma jerarquía que usa el juego."""
     from ver_modelos import LUZ
     t = np.asarray(img).astype(float); M = {"root": np.eye(4)}
     for n, (padre, piv, rx, cajas, _) in c["partes"].items():
-        a = rx + (giros or {}).get(n, 0); m = np.eye(4); ca, sa = math.cos(a), math.sin(a)
-        m[1, 1:3] = ca, -sa; m[2, 1:3] = sa, ca; m[:3, 3] = piv; M[n] = M[padre] @ m
+        (gx, gy, gz), corre = (pose or {}).get(n, ((0, 0, 0), (0, 0, 0)))
+        a = rx + (giros or {}).get(n, 0) + gx; m = np.eye(4); ca, sa = math.cos(a), math.sin(a)
+        m[1, 1:3] = ca, -sa; m[2, 1:3] = sa, ca
+        if gy or gz:
+            Y, Z = np.eye(4), np.eye(4)
+            Y[0, 0] = Y[2, 2] = math.cos(gy); Y[0, 2] = math.sin(gy); Y[2, 0] = -math.sin(gy)
+            Z[0, 0] = Z[1, 1] = math.cos(gz); Z[0, 1] = -math.sin(gz); Z[1, 0] = math.sin(gz)
+            m = Z @ Y @ m
+        m[:3, 3] = np.add(piv, corre); M[n] = M[padre] @ m
         for i, b in enumerate(cajas):
             o = np.array(b[:3], float); w, h, d = b[3:]; W, H, D = (math.ceil(v) for v in b[3:])
             T = lambda p: (np.array([[1, 0, 0], [0, -1, 0], [0, 0, -1]]) @ (M[n] @ np.append(p, 1))[:3] + (0, 24, 0)) * escala + pos
@@ -297,6 +307,12 @@ if __name__ == "__main__":
         uv = empaquetar(c); img = pintar(c, uv); hechas[nombre] = (c, uv, img)
         p = RAIZ / f"src/main/resources/assets/finalera/textures/entity/{nombre.lower()}.png"
         p.parent.mkdir(parents=True, exist_ok=True); img.save(p)
+        if nombre in ANIMACIONES:
+            anims = ANIMACIONES[nombre](c["partes"]); carpeta = RAIZ / "src/main/resources/assets/finalera"
+            exportar(nombre.lower(), c, uv, anims, carpeta)
+            print(f"{nombre}: {len(anims)} animaciones, diferencia máxima con GeckoLib {comprobar(nombre.lower(), c, anims, carpeta):.3f} px")
+            print("  velocidades (px/s):", {n: round(a["velocidad"], 2) for n, a in anims.items() if "velocidad" in a})
+            continue
         p = RAIZ / f"src/main/java/io/github/yol17/finalera/client/model/{nombre}Mesh.java"
         p.parent.mkdir(parents=True, exist_ok=True); p.write_text(java(nombre, c, uv), encoding="utf8")
     if len(sys.argv) > 1:

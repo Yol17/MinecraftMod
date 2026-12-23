@@ -58,7 +58,7 @@ public abstract class Dinosaur extends TamableAnimal {
     private static final int TICKS_PER_NEGLECT = 1200;
 
     /** Lo que está haciendo, para que el modelo lo muestre. */
-    public enum Action { NONE, GRAZE, SLEEP, WARN, CHARGE, STUN }
+    public enum Action { NONE, GRAZE, SLEEP, WARN, CHARGE, STUN, WINDUP }
 
     private static final EntityDataAccessor<Boolean> CLONE = SynchedEntityData.defineId(Dinosaur.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> TRUST = SynchedEntityData.defineId(Dinosaur.class, EntityDataSerializers.INT);

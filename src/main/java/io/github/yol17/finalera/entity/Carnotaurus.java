@@ -2,12 +2,14 @@ package io.github.yol17.finalera.entity;
 
 import io.github.yol17.finalera.registry.ModTags;
 import java.util.EnumSet;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,11 +33,19 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 /** Depredador solitario. Embiste en línea recta y dobla mal: si choca contra algo, queda aturdido. */
-public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
+public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoEntity {
     public static final int CHARGE_TICKS = 36;
     public static final int STUN_TICKS = 100;
     private static final int CHARGE_COOLDOWN = 140;
@@ -43,6 +53,34 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
     private static final int RIDER_COOLDOWN = 60;
     private static final double CHARGE_SPEED = 0.62;
 
+    /** Bloques por tick que avanza un adulto con cada animación a velocidad normal. Los calcula tools/animaciones.py. */
+    public static final double WALK_PACE = 25.76 * Species.CARNOTAURUS.modelScale / 320.0;
+    public static final double RUN_PACE = 79.37 * Species.CARNOTAURUS.modelScale / 320.0;
+    public static final double CHARGE_PACE = 152.94 * Species.CARNOTAURUS.modelScale / 320.0;
+    /** Ticks entre que empieza a morder y que cierra la boca. */
+    private static final int BITE_DELAY = 6;
+    private static final int ROAR_DELAY = 9;
+
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
+    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
+    private static final RawAnimation RUN = RawAnimation.begin().thenLoop("run");
+    private static final RawAnimation CHARGE = RawAnimation.begin().thenLoop("charge");
+    private static final RawAnimation WARN = RawAnimation.begin().thenPlay("roar").thenLoop("threat");
+    private static final RawAnimation WINDUP = RawAnimation.begin().thenPlayAndHold("windup");
+    private static final RawAnimation STUN = RawAnimation.begin().thenPlay("stun_hit").thenLoop("stun");
+    private static final RawAnimation SLEEP = RawAnimation.begin().thenPlay("lie").thenLoop("sleep");
+    private static final RawAnimation SIT = RawAnimation.begin().thenLoop("sit");
+    private static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("death");
+    private static final RawAnimation BITE = RawAnimation.begin().thenPlay("bite");
+
+    private final AnimatableInstanceCache animations = GeckoLibUtil.createInstanceCache(this);
+    /** Solo en el cliente: velocidad real suavizada, si corre, y cuándo se lo dibujó por última vez. */
+    private double pace;
+    private boolean running;
+    private int lastDrawn;
+    private double unseenSteps;
+
+    private int roarDelay;
     private int chargeTicks;
     private float chargeYaw;
     private int chargeCooldown;
@@ -85,7 +123,7 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(2, new ChargeGoal());
-        goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.3, true));
+        goalSelector.addGoal(3, new BiteGoal());
         goalSelector.addGoal(4, new WarnGoal(14.0));
         goalSelector.addGoal(5, new BreedGoal(this, 1.0));
         goalSelector.addGoal(6, new FollowGoal(1.3, 11.0F, 5.0F));
@@ -119,6 +157,127 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
     @Override
     protected AABB getAttackBoundingBox() {
         return super.getAttackBoundingBox().inflate(1.2, 0.0, 1.2);
+    }
+
+    /** El rugido suena cuando abre la boca, no cuando toma aire. */
+    @Override
+    protected void playWarningSound() {
+        if (getAction() == Action.WARN) {
+            roarDelay = ROAR_DELAY;
+        } else {
+            super.playWarningSound();
+        }
+    }
+
+    /** Muerde con anticipación: el daño llega cuando cierra la boca, y se puede esquivar. */
+    private class BiteGoal extends MeleeAttackGoal {
+        private int strike;
+
+        BiteGoal() {
+            super(Carnotaurus.this, 1.3, true);
+        }
+
+        @Override
+        public void start() {
+            super.start();
+            strike = 0;
+        }
+
+        @Override
+        protected void checkAndPerformAttack(LivingEntity target) {
+            if (strike > 0) {
+                if (--strike == 0 && isWithinMeleeAttackRange(target) && hasLineOfSight(target)) {
+                    doHurtTarget(target);
+                }
+            } else if (canPerformAttack(target)) {
+                resetAttackCooldown();
+                strike = BITE_DELAY;
+                triggerAnim("bite", "bite");
+            }
+        }
+    }
+
+    // --- animación ---
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animations;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new GaitController<>(this, "body", 6, this::chooseAnimation).setAnimationSpeedHandler(Carnotaurus::animationSpeed)
+                .setSoundKeyframeHandler(event -> animationSound(event.getKeyframeData().getSound())));
+        controllers.add(new GaitController<>(this, "bite", 1, state -> PlayState.STOP).triggerableAnim("bite", BITE)
+                .setSoundKeyframeHandler(event -> animationSound(event.getKeyframeData().getSound())));
+    }
+
+    private PlayState chooseAnimation(AnimationState<Carnotaurus> state) {
+        lastDrawn = tickCount;
+        return state.setAndContinue(switch (getAction()) {
+            case SLEEP -> isDeadOrDying() ? DEATH : SLEEP;
+            case WARN -> isDeadOrDying() ? DEATH : WARN;
+            case WINDUP -> isDeadOrDying() ? DEATH : WINDUP;
+            case STUN -> isDeadOrDying() ? DEATH : STUN;
+            case CHARGE -> isDeadOrDying() ? DEATH : CHARGE;
+            default -> isDeadOrDying() ? DEATH : isInSittingPose() ? SIT : pace < 0.015 * bodyScale() ? IDLE : running ? RUN : WALK;
+        });
+    }
+
+    private double bodyScale() {
+        return getAgeScale() * getScale();
+    }
+
+    /** Las patas van a la velocidad a la que se mueve de verdad, así no patinan. */
+    private double animationSpeed() {
+        RawAnimation current = getAnimatableInstanceCache().getManagerForId(getId()).getAnimationControllers().get("body").getCurrentRawAnimation();
+        double natural = current == WALK ? WALK_PACE : current == RUN ? RUN_PACE : current == CHARGE ? CHARGE_PACE : 0.0;
+        return natural == 0.0 ? 1.0 : Mth.clamp(pace / (natural * bodyScale()), 0.35, 2.2);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide) {
+            return;
+        }
+        double moved = Math.hypot(getX() - xo, getZ() - zo);
+        pace += (moved - pace) * 0.35;
+        running = pace > (running ? 1.5 : 1.8) * WALK_PACE * bodyScale();
+        // Si nadie lo está mirando no hay animación que marque las pisadas, pero se tienen que oír igual.
+        if (tickCount - lastDrawn > 4 && onGround()) {
+            unseenSteps += moved / ((running ? 1.9 : 1.2) * bodyScale());
+            if (unseenSteps >= 1.0) {
+                unseenSteps = 0.0;
+                animationSound("step");
+            }
+        }
+    }
+
+    /** Las pisadas las marca la animación. */
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+    }
+
+    private void animationSound(String name) {
+        float size = (float) bodyScale();
+        float pitch = (1.35F - 0.45F * size) * (0.94F + random.nextFloat() * 0.12F);
+        switch (name) {
+            case "step" -> {
+                localSound(getBlockStateOn().getSoundType().getStepSound(), 0.35F * size, 0.7F * pitch);
+                localSound(SoundEvents.WARDEN_STEP, 0.55F * size * size, pitch);
+            }
+            case "scrape" -> localSound(getBlockStateOn().getSoundType().getBreakSound(), 0.7F * size, 0.8F * pitch);
+            case "snort" -> localSound(SoundEvents.HORSE_BREATHE, 0.6F * size, 0.7F * pitch);
+            case "snap" -> localSound(SoundEvents.EVOKER_FANGS_ATTACK, 0.6F * size, 1.1F * pitch);
+            case "thud" -> localSound(SoundEvents.WARDEN_STEP, size, 0.8F * pitch);
+            default -> {
+            }
+        }
+    }
+
+    private void localSound(SoundEvent sound, float volume, float pitch) {
+        level().playLocalSound(getX(), getY(), getZ(), sound, getSoundSource(), volume, pitch, false);
     }
 
     // --- embestida ---
@@ -163,6 +322,9 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
             chargeCooldown--;
         }
         if (level() instanceof ServerLevel server) {
+            if (roarDelay > 0 && --roarDelay == 0 && getAction() == Action.WARN) {
+                playSound(SoundEvents.RAVAGER_ROAR, 1.6F, getVoicePitch());
+            }
             if (stunTicks > 0) {
                 if (stunTicks % 10 == 0) {
                     Vec3 head = position().add(Vec3.directionFromRotation(0.0F, yBodyRot).scale(1.4));
@@ -237,7 +399,7 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
         public void start() {
             windup = WINDUP;
             navigation.stop();
-            setAction(Action.WARN);
+            setAction(Action.WINDUP);
         }
 
         @Override
@@ -257,7 +419,7 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
         @Override
         public void stop() {
             windup = 0;
-            if (getAction() == Action.WARN) {
+            if (getAction() == Action.WINDUP) {
                 setAction(Action.NONE);
             }
         }

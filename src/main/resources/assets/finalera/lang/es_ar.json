@@ -21,6 +21,7 @@
   "condition.finalera.intact": "Intacto",
   "condition.finalera.cracked": "Agrietado",
   "item.finalera.bone_fragment": "Fósil roto",
+  "message.finalera.charge_hint": "Tocá %s para embestir",
   "item.finalera.growth_serum": "Suero de crecimiento (prueba)",
   "tooltip.finalera.growth_serum.1": "Clic derecho: crece un 25%%",
   "tooltip.finalera.growth_serum.2": "Agachado: adulto de una vez",

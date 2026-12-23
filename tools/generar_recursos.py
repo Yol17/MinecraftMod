@@ -779,12 +779,12 @@ ES = {"itemGroup.finalera": "Final Era", "item.finalera.amber": "Ámbar", "block
       "condition.finalera.intact": "Intacto",
       "condition.finalera.cracked": "Agrietado", "item.finalera.bone_fragment": "Fósil roto",
       }
-EN |= {"item.finalera.growth_serum": "Growth Serum (testing)", "tooltip.finalera.growth_serum.1": "Right-click: grows 25%%",
+EN |= {"message.finalera.charge_hint": "Press %s to charge", "item.finalera.growth_serum": "Growth Serum (testing)", "tooltip.finalera.growth_serum.1": "Right-click: grows 25%%",
        "tooltip.finalera.growth_serum.2": "Sneaking: adult at once", "tooltip.finalera.growth_serum.3": "On an adult clone: full trust",
        "block.finalera.loose_sediment": "Loose Sediment", "tooltip.finalera.genome": "Living DNA: %s%%", "message.finalera.stay": "It stays here", "message.finalera.come": "It follows you again",
        "message.finalera.thrown": "It threw you off! · Trust: %s, accepts a rider at %s",
        "message.finalera.cannot_carry": "It must be an adult with 60%% living DNA to carry a chest · Trust: %s of %s"}
-ES |= {"item.finalera.growth_serum": "Suero de crecimiento (prueba)", "tooltip.finalera.growth_serum.1": "Clic derecho: crece un 25%%",
+ES |= {"message.finalera.charge_hint": "Tocá %s para embestir", "item.finalera.growth_serum": "Suero de crecimiento (prueba)", "tooltip.finalera.growth_serum.1": "Clic derecho: crece un 25%%",
        "tooltip.finalera.growth_serum.2": "Agachado: adulto de una vez", "tooltip.finalera.growth_serum.3": "En un clon adulto: confianza completa",
        "block.finalera.loose_sediment": "Sedimento suelto", "tooltip.finalera.genome": "ADN vivo: %s%%", "message.finalera.stay": "Se queda acá", "message.finalera.come": "Vuelve a seguirte",
        "message.finalera.thrown": "¡Te tiró! · Confianza: %s, acepta jinete con %s",

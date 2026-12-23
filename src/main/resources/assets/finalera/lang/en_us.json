@@ -21,6 +21,7 @@
   "condition.finalera.intact": "Intact",
   "condition.finalera.cracked": "Cracked",
   "item.finalera.bone_fragment": "Broken Fossil",
+  "message.finalera.charge_hint": "Press %s to charge",
   "item.finalera.growth_serum": "Growth Serum (testing)",
   "tooltip.finalera.growth_serum.1": "Right-click: grows 25%%",
   "tooltip.finalera.growth_serum.2": "Sneaking: adult at once",

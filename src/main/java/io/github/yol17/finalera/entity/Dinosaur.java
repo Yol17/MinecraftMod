@@ -17,6 +17,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
@@ -339,6 +340,29 @@ public abstract class Dinosaur extends TamableAnimal {
         return isRideable() && getFirstPassenger() instanceof Player player ? player : null;
     }
 
+    /** Con jinete deja de decidir por su cuenta: no duerme, no pasta, no persigue ni busca presas. Solo flota en el agua. */
+    @Override
+    protected void updateControlFlags() {
+        super.updateControlFlags();
+        boolean free = getControllingPassenger() == null;
+        goalSelector.setControlFlag(Goal.Flag.MOVE, free);
+        goalSelector.setControlFlag(Goal.Flag.LOOK, free);
+        targetSelector.setControlFlag(Goal.Flag.TARGET, free);
+    }
+
+    @Override
+    protected void addPassenger(Entity passenger) {
+        super.addPassenger(passenger);
+        if (!level().isClientSide) {
+            updateControlFlags();
+            navigation.stop();
+            setTarget(null);
+            setOrderedToSit(false);
+            setInSittingPose(false);
+            setAction(Action.NONE);
+        }
+    }
+
     @Override
     protected void tickRidden(Player player, Vec3 input) {
         super.tickRidden(player, input);
@@ -463,13 +487,13 @@ public abstract class Dinosaur extends TamableAnimal {
 
         @Override
         public boolean canUse() {
-            return level().isNight() && onGround() && getTarget() == null && getLastHurtByMob() == null
+            return level().isNight() && !isVehicle() && onGround() && getTarget() == null && getLastHurtByMob() == null
                     && random.nextInt(reducedTickDelay(100)) == 0;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return level().isNight() && isSleeping() && getTarget() == null;
+            return level().isNight() && !isVehicle() && isSleeping() && getTarget() == null;
         }
 
         @Override
@@ -499,7 +523,7 @@ public abstract class Dinosaur extends TamableAnimal {
         @Override
         public boolean canUse() {
             BlockPos pos = blockPosition();
-            return food < 75 && getTarget() == null && random.nextInt(reducedTickDelay(80)) == 0
+            return food < 75 && !isVehicle() && getTarget() == null && random.nextInt(reducedTickDelay(80)) == 0
                     && (level().getBlockState(pos).is(plants) || level().getBlockState(pos.below()).is(plants));
         }
 

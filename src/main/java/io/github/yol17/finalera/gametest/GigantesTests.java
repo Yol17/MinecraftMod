@@ -154,6 +154,29 @@ public class GigantesTests {
         });
     }
 
+    @GameTest(template = "prueba_grande", batch = "noche", timeoutTicks = 2000)
+    public static void montadoNoSeDuerme(GameTestHelper helper) {
+        helper.getLevel().setDayTime(18000);
+        Amargasaurus alone = helper.spawn(ModEntities.AMARGASAURUS.get(), new BlockPos(12, 1, 18));
+        Carnotaurus mount = helper.spawn(ModEntities.CARNOTAURUS.get(), OPEN);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        mount.becomeClone(100);
+        mount.imprint(player);
+        mount.addTrust(100);
+        // Aunque ya estuviera dormido, se tiene que despertar al montarlo.
+        mount.setAction(Dinosaur.Action.SLEEP);
+        helper.assertTrue(player.startRiding(mount, true) && mount.getControllingPassenger() == player, "No se pudo montar");
+        helper.onEachTick(() -> helper.assertFalse(mount.isSleeping(), "Se durmió con el jinete arriba"));
+        helper.runAfterDelay(600, () -> helper.succeedWhen(() -> {
+            helper.assertTrue(alone.isSleeping(), "El que está solo tendría que dormir de noche");
+            helper.assertTrue(mount.canJump(), "No deja embestir");
+            mount.handleStartJump(10);
+            helper.assertTrue(mount.getAction() == Dinosaur.Action.CHARGE, "Un toque corto no embiste");
+            player.stopRiding();
+            helper.getLevel().setDayTime(1000);
+        }));
+    }
+
     @GameTest(template = "prueba_grande", batch = "manada", timeoutTicks = 400)
     public static void laManadaSeDefiende(GameTestHelper helper) {
         Amargasaurus first = helper.spawn(ModEntities.AMARGASAURUS.get(), OPEN);

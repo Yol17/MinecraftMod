@@ -3,6 +3,7 @@ package io.github.yol17.finalera.entity;
 import io.github.yol17.finalera.registry.ModTags;
 import java.util.EnumSet;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -47,6 +48,7 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
     private int chargeCooldown;
     private int stunTicks;
     private int riderCharge;
+    private int riddenTicks;
 
     public Carnotaurus(EntityType<? extends Carnotaurus> type, Level level) {
         super(type, level);
@@ -259,7 +261,7 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
         }
     }
 
-    // --- montura de guerra: la barra de salto carga la embestida ---
+    // --- montura de guerra: saltar es embestir ---
 
     @Override
     public boolean canJump() {
@@ -268,18 +270,14 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
 
     @Override
     public void onPlayerJump(int power) {
-        if (power >= 40) {
-            beginRiderCharge();
-        }
+        beginRiderCharge();
     }
 
     @Override
     public void handleStartJump(int power) {
-        if (power >= 40) {
-            beginRiderCharge();
-            setAction(Action.CHARGE);
-            playSound(SoundEvents.RAVAGER_ROAR, 1.2F, 0.8F);
-        }
+        beginRiderCharge();
+        setAction(Action.CHARGE);
+        playSound(SoundEvents.RAVAGER_ROAR, 1.2F, 0.8F);
     }
 
     @Override
@@ -294,6 +292,10 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
     @Override
     protected void tickRidden(Player player, Vec3 input) {
         super.tickRidden(player, input);
+        // Espera a que se vaya el cartel de Minecraft que explica cómo bajarse.
+        if (!level().isClientSide && ++riddenTicks == 70) {
+            player.displayClientMessage(Component.translatable("message.finalera.charge_hint", Component.keybind("key.jump")), true);
+        }
         if (riderCharge > 0) {
             riderCharge--;
             if (isControlledByLocalInstance()) {
@@ -313,6 +315,7 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
     protected void removePassenger(net.minecraft.world.entity.Entity passenger) {
         super.removePassenger(passenger);
         riderCharge = 0;
+        riddenTicks = 0;
         if (!level().isClientSide && getAction() == Action.CHARGE && chargeTicks == 0) {
             setAction(Action.NONE);
         }

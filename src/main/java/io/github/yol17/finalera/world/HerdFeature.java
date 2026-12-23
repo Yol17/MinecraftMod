@@ -10,6 +10,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
@@ -30,8 +31,8 @@ public class HerdFeature extends Feature<HerdConfiguration> {
         int chunkZ = context.origin().getZ() >> 4;
         int cellX = Math.floorDiv(chunkX, config.territory());
         int cellZ = Math.floorDiv(chunkZ, config.territory());
-        RandomSource cell = RandomSource.create(level.getSeed() + cellX * 341873128712L + cellZ * 132897987541L);
-        cell.nextInt();
+        // Bien mezclado: con una semilla correlativa, territorios vecinos sorteaban siempre la misma especie.
+        RandomSource cell = RandomSource.create(RandomSupport.mixStafford13(RandomSupport.mixStafford13(level.getSeed() + cellX) + cellZ));
         if (cell.nextFloat() >= config.chance()) {
             return false;
         }

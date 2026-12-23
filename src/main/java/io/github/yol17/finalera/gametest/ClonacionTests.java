@@ -120,7 +120,8 @@ public class ClonacionTests {
         helper.succeed();
     }
 
-    @GameTest(template = "prueba_vacia", timeoutTicks = 260)
+    // En su propia tanda: suelto, se puede cruzar con los cazadores de otra prueba.
+    @GameTest(template = "prueba_vacia", batch = "vida", timeoutTicks = 260)
     public static void viveSinFallar(GameTestHelper helper) {
         Gasparinisaura free = helper.spawn(ModEntities.GASPARINISAURA.get(), POS);
         free.setFood(10);

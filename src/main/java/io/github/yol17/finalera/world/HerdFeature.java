@@ -53,7 +53,7 @@ public class HerdFeature extends Feature<HerdConfiguration> {
             return false;
         }
         BlockPos center = new BlockPos((chunkX << 4) + 8, 80, (chunkZ << 4) + 8);
-        // Los dos biomas comparten los territorios: en el límite, manda el del centro.
+        // Los biomas comparten los territorios: en el límite, manda el del centro.
         if (!level.getBiome(center).is(config.biome())) {
             return false;
         }

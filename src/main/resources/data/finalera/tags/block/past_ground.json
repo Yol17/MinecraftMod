@@ -7,6 +7,8 @@
     "minecraft:clay",
     "minecraft:stone",
     "minecraft:andesite",
-    "minecraft:tuff"
+    "minecraft:tuff",
+    "minecraft:sandstone",
+    "finalera:coquina"
   ]
 }

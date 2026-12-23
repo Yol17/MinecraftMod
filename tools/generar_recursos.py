@@ -738,7 +738,7 @@ js(DATA / "tags/block/grazeable.json",
 js(DATA / "tags/block/incubator_heat.json",
    {"values": ["#minecraft:campfires", "#minecraft:fire"]
               + [f"minecraft:{i}" for i in ("magma_block", "lava", "furnace", "blast_furnace", "smoker")]})
-js(RES / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:dna_extractor", f"{MOD}:incubator"]})
+js(RES / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:petrified_log", f"{MOD}:coquina", f"{MOD}:dna_extractor", f"{MOD}:incubator"]})
 js(RES / "data/minecraft/tags/block/mineable/shovel.json",
    {"values": [f"{MOD}:sediment", f"{MOD}:loose_sediment", f"{MOD}:tar"] + [f"{MOD}:{e}_fossil" for e in ESPECIES]})
 js(RES / "data/minecraft/tags/block/mineable/axe.json", {"values": [f"{MOD}:preparation_table"]})
@@ -987,6 +987,34 @@ for n in [*MADERAS, "resin"]:
     js(ASSETS / f"blockstates/{n}_log.json", {"variants": {
         "axis=y": {"model": f"{MOD}:block/{n}_log"}, "axis=x": {"model": f"{MOD}:block/{n}_log_horizontal", "x": 90, "y": 90},
         "axis=z": {"model": f"{MOD}:block/{n}_log_horizontal", "x": 90}}})
+# Madera petrificada: la misma corteza en tonos de piedra, con vetas de óxido y de sílice en el corte.
+petreo = corteza("petrified_log", [(120, 104, 96), (138, 120, 110), (154, 138, 126), (172, 158, 146)], (84, 70, 66), 311)
+rp = random.Random(312)
+for _ in range(26): petreo.putpixel((rp.randrange(16), rp.randrange(16)), rp.choice([(168, 92, 60), (190, 128, 78), (206, 198, 188)]) + (255,))
+save(petreo, "block/petrified_log")
+corte = Image.new("RGBA", (16, 16))
+for y in range(16):
+    for x in range(16):
+        d = math.hypot(x - 7, y - 8) + rp.uniform(-.35, .35); borde = max(abs(x - 7.5), abs(y - 7.5)) > 7
+        corte.putpixel((x, y), (tuple(int(v * rp.uniform(.94, 1.05)) for v in ((112, 96, 90) if borde else [(196, 116, 74), (222, 184, 142), (164, 74, 54), (208, 196, 186)][int(d / 1.7) % 4])) + (255,)))
+save(corte, "block/petrified_log_top")
+for sufijo, padre in (("", "cube_column"), ("_horizontal", "cube_column_horizontal")):
+    js(ASSETS / f"models/block/petrified_log{sufijo}.json", {"parent": f"minecraft:block/{padre}", "textures": {"end": f"{MOD}:block/petrified_log_top", "side": f"{MOD}:block/petrified_log"}})
+js(ASSETS / "blockstates/petrified_log.json", {"variants": {"axis=y": {"model": f"{MOD}:block/petrified_log"},
+    "axis=x": {"model": f"{MOD}:block/petrified_log_horizontal", "x": 90, "y": 90}, "axis=z": {"model": f"{MOD}:block/petrified_log_horizontal", "x": 90}}})
+# Coquina: arena cementada llena de conchillas.
+conchas = Image.new("RGBA", (16, 16)); rc_ = random.Random(313)
+for y in range(16):
+    for x in range(16): conchas.putpixel((x, y), tuple(int(v * rc_.uniform(.93, 1.04)) for v in (214, 198, 162)) + (255,))
+for cx, cy, tono in ((3, 3, (246, 238, 222)), (10, 2, (232, 206, 184)), (14, 7, (244, 234, 214)), (6, 8, (226, 190, 168)), (1, 11, (240, 228, 206)), (11, 12, (248, 240, 226)), (5, 14, (234, 212, 188))):
+    for dx, dy, k in ((-1, 0, 1), (0, 0, .9), (1, 0, 1), (-1, -1, .97), (0, -1, 1.02), (1, -1, .97), (0, -2, 1), (-2, 1, .7), (-1, 1, .72), (0, 1, .68), (1, 1, .72)):
+        conchas.putpixel(((cx + dx) % 16, (cy + dy) % 16), tuple(min(255, int(v * k)) for v in tono) + (255,))
+save(conchas, "block/coquina")
+js(ASSETS / "blockstates/coquina.json", {"variants": {"": {"model": f"{MOD}:block/coquina"}}})
+js(ASSETS / "models/block/coquina.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/coquina"}})
+for b in ("petrified_log", "coquina"):
+    js(ASSETS / f"models/item/{b}.json", {"parent": f"{MOD}:block/{b}"})
+    js(DATA / f"loot_table/blocks/{b}.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:{b}", sobrevive)]})
 CORTEZAS = [n for n in MADERAS if n != "palm"]
 for n in CORTEZAS:
     js(ASSETS / f"models/block/{n}_wood.json", {"parent": "minecraft:block/cube_column", "textures": {"end": f"{MOD}:block/{n}_log", "side": f"{MOD}:block/{n}_log"}})
@@ -1369,7 +1397,7 @@ js(RES / "data/minecraft/tags/block/mineable/axe.json",
 js(RES / "data/minecraft/tags/block/mineable/hoe.json", {"values": [f"{MOD}:{n}_leaves" for n in MADERAS]})
 js(RES / "data/minecraft/tags/entity_type/can_breathe_under_water.json", {"values": [f"{MOD}:yaminuechelys"]})
 js(DATA / "tags/block/past_ground.json", {"values": ["#minecraft:dirt", "#minecraft:sand", "#minecraft:terracotta", "minecraft:gravel",
-                                                      "minecraft:clay", "minecraft:stone", "minecraft:andesite", "minecraft:tuff"]})
+                                                      "minecraft:clay", "minecraft:stone", "minecraft:andesite", "minecraft:tuff", "minecraft:sandstone", f"{MOD}:coquina"]})
 for e in ("gasparinisaura", "amargasaurus", "patagotitan", "patagopelta"):
     p = DATA / f"tags/item/{e}_food.json"; t = json.loads(p.read_text()); t["values"] += [f"{MOD}:{b}" for b in PLANTAS]; js(p, t)
 p = DATA / "tags/block/grazeable.json"; t = json.loads(p.read_text())
@@ -1384,16 +1412,18 @@ js(DATA / "dimension_type/past.json", {
 TODO = [-2.0, 2.0]
 def clima(cont=TODO, ero=TODO, hum=TODO):
     return {"temperature": TODO, "humidity": hum, "continentalness": cont, "erosion": ero, "weirdness": TODO, "depth": TODO, "offset": 0.0}
-TIERRA_FIRME = [-0.19, 2.0]
 # Mismos ajustes de ruido que el mundo normal: con la misma semilla, el relieve coincide.
-# Dos biomas opuestos por época, más el agua. Los cerros son relieve adentro de cada uno.
-EPOCAS = {"past": ("kawas_sea", "red_plain", "araucaria_forest", -.02)}
-for d, (agua, llano, bosque, corte) in EPOCAS.items():
+# El Cretácico en cuatro momentos: la costa bordea el mar y, tierra adentro, la humedad va del desierto a la llanura y al bosque.
+# Así el desierto nunca toca el bosque. Los cerros son relieve adentro de cada uno.
+COSTA, SECO, HUMEDO = .02, -.17, .1
+for d in ("past",):
     js(DATA / f"dimension/{d}.json", {"type": f"{MOD}:past", "generator": {
         "type": "minecraft:noise", "settings": "minecraft:overworld", "biome_source": {"type": "minecraft:multi_noise", "biomes": [
-            {"biome": f"{MOD}:{agua}", "parameters": clima([-2.0, -0.19])},
-            {"biome": f"{MOD}:{llano}", "parameters": clima(TIERRA_FIRME, TODO, [-2.0, corte])},
-            {"biome": f"{MOD}:{bosque}", "parameters": clima(TIERRA_FIRME, TODO, [corte, 2.0])}]}}})
+            {"biome": f"{MOD}:kawas_sea", "parameters": clima([-2.0, -0.19])},
+            {"biome": f"{MOD}:kawas_coast", "parameters": clima([-0.19, COSTA])},
+            {"biome": f"{MOD}:kokorkom", "parameters": clima([COSTA, 2.0], TODO, [-2.0, SECO])},
+            {"biome": f"{MOD}:red_plain", "parameters": clima([COSTA, 2.0], TODO, [SECO, HUMEDO])},
+            {"biome": f"{MOD}:araucaria_forest", "parameters": clima([COSTA, 2.0], TODO, [HUMEDO, 2.0])}]}}})
 
 
 def rasgo(nombre, colocacion, config=None):
@@ -1435,15 +1465,18 @@ rasgo("past_surface", [])
 rasgo("lagoon", esparcir(uno_cada=4, mapa="WORLD_SURFACE_WG"))
 variante("lagoon_common", "lagoon", esparcir(uno_cada=2, mapa="WORLD_SURFACE_WG"))
 variante("lagoon_rare", "lagoon", esparcir(uno_cada=14, mapa="WORLD_SURFACE_WG"))
+variante("lagoon_oasis", "lagoon", esparcir(uno_cada=24, mapa="WORLD_SURFACE_WG"))
 SUELO = "OCEAN_FLOOR"
 # Montecitos: varios árboles juntos cada tanto, con el llano libre entre uno y otro.
 monte = lambda cada, cuantos: [{"type": "minecraft:rarity_filter", "chance": cada}, {"type": "minecraft:count", "count": cuantos}] + esparcir(mapa=SUELO)
 poner("tar_pit", esparcir(uno_cada=45, mapa="WORLD_SURFACE"))
 poner("boulder", esparcir(uno_cada=9, mapa=SUELO), {"type": "minecraft:forest_rock", "config": {"state": {"Name": "minecraft:andesite"}}})
-poner("araucaria", esparcir(3, mapa=SUELO))
+poner("giant_araucaria", esparcir(uno_cada=2, mapa=SUELO))
+poner("petrified_log", esparcir(uno_cada=7, mapa=SUELO))
+poner("araucaria", esparcir(2, mapa=SUELO))
 poner("araucaria_grove", monte(16, 8), base="araucaria")
 poner("nothofagus", esparcir(2, mapa=SUELO))
-poner("nothofagus_grove", monte(6, 8), base="nothofagus")
+poner("nothofagus_grove", monte(5, 9), base="nothofagus")
 poner("cheirolepis", monte(9, 7))
 poner("ginkgo", monte(11, 4))
 poner("ginkgo_sparse", esparcir(uno_cada=14, mapa=SUELO), base="ginkgo")
@@ -1451,6 +1484,7 @@ poner("palm", esparcir(1, mapa=SUELO))
 poner("palm_sparse", esparcir(uno_cada=5, mapa=SUELO), base="palm")
 poner("fallen_log", esparcir(uno_cada=3))
 poner("carcass", esparcir(uno_cada=70, mapa="WORLD_SURFACE"))
+poner("carcass_common", esparcir(uno_cada=9, mapa="WORLD_SURFACE"), base="carcass")
 poner("nest_colony", esparcir(uno_cada=110, mapa="WORLD_SURFACE"))
 poner("tree_fern_patch", esparcir(2), mata(f"{MOD}:tree_fern", 9))
 poner("gunnera_patch", esparcir(uno_cada=2), mata(f"{MOD}:gunnera", 12))
@@ -1462,21 +1496,25 @@ poner("fern_sparse", esparcir(uno_cada=2), base="fern_patch")
 poner("dry_fern_patch", esparcir(3), mata(f"{MOD}:dry_fern", 22))
 poner("dry_fern_sparse", esparcir(uno_cada=2), base="dry_fern_patch")
 poner("cycad_patch", esparcir(1), mata(f"{MOD}:cycad", 10))
+poner("horsetail_patch", esparcir(1), mata(f"{MOD}:horsetail", 26))
 poner("cycad_sparse", esparcir(uno_cada=3), base="cycad_patch")
-manadas("herd_forest", "araucaria_forest", [("carnotaurus", 3, 1, 1, 0, .4), ("patagopelta", 4, 1, 3, 6, .35), ("buitreraptor", 4, 2, 4, 4, .45)])
-manadas("herd_plain", "red_plain", [("patagotitan", 3, 2, 3, 17, .3), ("amargasaurus", 4, 2, 4, 13, .4), ("gasparinisaura", 5, 3, 6, 5, .55)])
-ORDEN += ["herd_forest", "herd_plain"]
+manadas("herd_forest", "araucaria_forest", [("patagotitan", 4, 2, 3, 17, .3), ("gasparinisaura", 5, 3, 6, 5, .55)])
+manadas("herd_plain", "red_plain", [("amargasaurus", 1, 2, 5, 13, .4)])
+manadas("herd_desert", "kokorkom", [("buitreraptor", 1, 3, 5, 5, .5)])
+manadas("herd_coast", "kawas_coast", [("carnotaurus", 3, 1, 1, 0, .4), ("patagopelta", 4, 1, 3, 6, .35)])
+ORDEN += ["herd_forest", "herd_plain", "herd_desert", "herd_coast"]
 
 
-def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7, lluvia=.6, lagunas=None, mar=(), peces=0):
+def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7, lluvia=.6, lagunas=None, mar=(), peces=0, polvo=None):
     hexa = lambda h: int(h, 16)
     assert set(vegetacion) <= set(ORDEN), set(vegetacion) - set(ORDEN)
     cria = [{"type": f"{MOD}:{e}", "weight": p, "minCount": a, "maxCount": b} for e, p, a, b in fauna]
     pez = [{"type": "minecraft:cod", "weight": 10, "minCount": 3, "maxCount": 6}] if peces else []
     js(DATA / f"worldgen/biome/{nombre}.json", {
-        "has_precipitation": True, "temperature": temperatura, "downfall": lluvia,
+        "has_precipitation": lluvia > 0, "temperature": temperatura, "downfall": lluvia,
         "effects": {"sky_color": hexa(cielo), "fog_color": hexa(niebla), "water_color": hexa(agua), "water_fog_color": hexa("173a34"),
                     "grass_color": hexa(pasto), "foliage_color": hexa(pasto),
+                    **({"particle": {"options": polvo, "probability": .004}} if polvo else {}),
                     "mood_sound": {"sound": "minecraft:ambient.cave", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0}},
         "spawners": {**{k: [] for k in ("monster", "ambient", "axolotls", "underground_water_creature", "water_creature", "misc")},
                      "water_ambient": pez, "creature": cria},
@@ -1487,18 +1525,25 @@ def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7,
 
 
 MAMIFERO, TORTUGA, TORTUGA_DE_AGUA = ("vincelestes", 7, 1, 3), ("patagoniaemys", 5, 1, 2), ("yaminuechelys", 7, 1, 3)
-bioma("araucaria_forest", "86c2e4", "c6dccb", "46806e", "6f9a4c", [MAMIFERO, TORTUGA, TORTUGA_DE_AGUA],
-      ["boulder", "araucaria", "nothofagus", "nothofagus_grove", "palm", "fallen_log", "tree_fern_patch", "gunnera_patch", "large_fern_patch",
-       "clubmoss_patch", "fern_patch", "cycad_sparse", "carcass", "herd_forest"], .75, .8, "lagoon_common", peces=1)
-bioma("red_plain", "9ecbe0", "f0d4ac", "6a8c70", "b8a452", [MAMIFERO, TORTUGA_DE_AGUA],
+# Cada bioma lleva las plantas de su momento: las que tienen flor (haya austral, palmera, nalca, loto) recién están en la costa, el más joven.
+bioma("red_plain", "9ecbe0", "f0d4ac", "6a8c70", "b8a452", [MAMIFERO],
       ["boulder", "araucaria_grove", "cheirolepis", "ginkgo", "ginkgo_sparse", "carcass", "tar_pit", "nest_colony", "bennettite_patch", "dry_fern_patch",
        "cycad_sparse", "herd_plain"], 1.2, .2, "lagoon_rare")
+bioma("araucaria_forest", "86c2e4", "bcd6c6", "46806e", "5f9444", [TORTUGA, MAMIFERO],
+      ["giant_araucaria", "araucaria", "ginkgo_sparse", "fallen_log", "tree_fern_patch", "large_fern_patch", "clubmoss_patch", "fern_patch",
+       "horsetail_patch", "cycad_patch", "herd_forest"], .75, .9, "lagoon_common", peces=1)
+bioma("kokorkom", "a8cfe6", "f4e2bc", "4fa39a", "a8a65a", [MAMIFERO],
+      ["petrified_log", "carcass_common", "dry_fern_patch", "herd_desert"], 2.0, 0.0, "lagoon_oasis",
+      polvo={"type": "minecraft:dust", "color": [.91, .82, .6], "scale": .7})
+bioma("kawas_coast", "8ac6ea", "d3e6e6", "3f8c94", "7fa352", [TORTUGA_DE_AGUA, MAMIFERO],
+      ["nothofagus_grove", "palm", "carcass", "gunnera_patch", "fern_patch", "clubmoss_patch", "cycad_sparse", "herd_coast"], .8, .7, "lagoon", peces=1)
 bioma("kawas_sea", "8ac6ea", "cfe2e4", "3f8c94", "8a9c5a", [TORTUGA_DE_AGUA], ["palm_sparse", "dry_fern_sparse", "fern_sparse"], .8, .5,
       mar=["seagrass_normal", "kelp_cold"], peces=1)
 
 EN |= {"block.finalera.araucaria_log": "Araucaria Log", "block.finalera.araucaria_planks": "Araucaria Planks",
        "block.finalera.araucaria_leaves": "Araucaria Leaves", "block.finalera.cycad": "Cycad", "block.finalera.horsetail": "Horsetail",
-       "block.finalera.rift": "Rift", "biome.finalera.araucaria_forest": "Wet Forest", "biome.finalera.red_plain": "Red Plain",
+       "block.finalera.rift": "Rift", "biome.finalera.araucaria_forest": "Flooded Forest", "biome.finalera.red_plain": "Red Plain",
+       "biome.finalera.kokorkom": "Kokorkom Desert", "biome.finalera.kawas_coast": "Kawas Coast",
        "biome.finalera.kawas_sea": "Kawas Sea",
        "bone.finalera.skull": "skull", "bone.finalera.spine": "spine", "bone.finalera.ribs": "ribs", "bone.finalera.leg": "leg", "bone.finalera.tail": "tail",
        "message.finalera.skeleton_missing": "Still missing: %s. Use those bones on the skeleton to complete it",
@@ -1506,7 +1551,8 @@ EN |= {"block.finalera.araucaria_log": "Araucaria Log", "block.finalera.araucari
        "message.finalera.not_in_past": "You are already in the present"}
 ES |= {"block.finalera.araucaria_log": "Tronco de araucaria", "block.finalera.araucaria_planks": "Tablas de araucaria",
        "block.finalera.araucaria_leaves": "Hojas de araucaria", "block.finalera.cycad": "Cícada", "block.finalera.horsetail": "Cola de caballo",
-       "block.finalera.rift": "Grieta", "biome.finalera.araucaria_forest": "Bosque húmedo", "biome.finalera.red_plain": "Llanura roja",
+       "block.finalera.rift": "Grieta", "biome.finalera.araucaria_forest": "Bosque inundable", "biome.finalera.red_plain": "Llanura roja",
+       "biome.finalera.kokorkom": "Desierto de Kokorkom", "biome.finalera.kawas_coast": "Costa de Kawas",
        "biome.finalera.kawas_sea": "Mar de Kawas",
        "bone.finalera.skull": "cráneo", "bone.finalera.spine": "columna", "bone.finalera.ribs": "costillas", "bone.finalera.leg": "pata", "bone.finalera.tail": "cola",
        "message.finalera.skeleton_missing": "Falta: %s. Usá esos huesos sobre el esqueleto para completarlo",
@@ -1525,6 +1571,11 @@ TEXTOS = {
 "block.palm_trunk": ("Palm Trunk", "Tronco de palmera viva"), "block.palm_crown": ("Palm Crown", "Copa de palmera"), "block.tar": ("Tar", "Brea"),
 "block.gunnera": ("Gunnera", "Nalca"), "block.bennettite": ("Bennettite", "Bennettital"), "block.clubmoss": ("Clubmoss", "Licopodio"),
 "message.welcome.cretacico": ("Patagonia, Cretaceous", "Patagonia, período Cretácico"),
+"block.petrified_log": ("Petrified Log", "Tronco petrificado"), "block.coquina": ("Coquina", "Coquina"),
+"message.biome.red_plain": ("Red Plain · about 125 million years ago", "Llanura roja · hace unos 125 millones de años"),
+"message.biome.araucaria_forest": ("Flooded Forest · about 100 million years ago", "Bosque inundable · hace unos 100 millones de años"),
+"message.biome.kokorkom": ("Kokorkom Desert · about 95 million years ago", "Desierto de Kokorkom · hace unos 95 millones de años"),
+"message.biome.kawas_coast": ("Kawas Coast · about 70 million years ago", "Costa de Kawas · hace unos 70 millones de años"),
 "message.nest_taken": ("You took an egg", "Te llevaste un huevo"), "message.nest_seen": ("They saw you take the egg!", "¡Te vieron sacar el huevo!"),
 "message.wild_hatched": ("It hatched wild: it will not recognize you", "Nació salvaje: no te va a reconocer"),
 "tooltip.wild": ("Wild egg: it cannot be tamed", "Huevo salvaje: no se domestica")}

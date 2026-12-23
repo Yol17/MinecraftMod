@@ -99,6 +99,12 @@ public final class ModBlocks {
     public static final DeferredBlock<TarBlock> TAR = BLOCKS.registerBlock("tar", TarBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.8F).noCollission().sound(SoundType.MUD)
                     .isViewBlocking((state, level, pos) -> true).pushReaction(PushReaction.DESTROY));
+    /** Madera hecha piedra, del desierto de Kokorkom. */
+    public static final DeferredBlock<RotatedPillarBlock> PETRIFIED_LOG = BLOCKS.registerBlock("petrified_log", RotatedPillarBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).strength(1.8F, 6.0F).sound(SoundType.BASALT).requiresCorrectToolForDrops());
+    /** Roca de conchillas, de las playas de Kawas. */
+    public static final DeferredBlock<Block> COQUINA = BLOCKS.registerSimpleBlock("coquina",
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.9F, 2.0F).sound(SoundType.CALCITE).requiresCorrectToolForDrops());
     public static final DeferredBlock<NestBlock> NEST = BLOCKS.registerBlock("nest", NestBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.8F).sound(SoundType.GRASS).noOcclusion().randomTicks());
 

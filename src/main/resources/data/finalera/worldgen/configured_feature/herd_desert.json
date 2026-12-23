@@ -1,0 +1,18 @@
+{
+  "type": "finalera:herd",
+  "config": {
+    "biome": "finalera:kokorkom",
+    "territory": 9,
+    "chance": 0.85,
+    "groups": [
+      {
+        "species": "buitreraptor",
+        "weight": 1,
+        "min": 3,
+        "max": 5,
+        "spacing": 5,
+        "nest_chance": 0.5
+      }
+    ]
+  }
+}

@@ -30,12 +30,6 @@
         "weight": 7,
         "minCount": 1,
         "maxCount": 3
-      },
-      {
-        "type": "finalera:yaminuechelys",
-        "weight": 7,
-        "minCount": 1,
-        "maxCount": 3
       }
     ]
   },

@@ -1,0 +1,86 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.8,
+  "downfall": 0.7,
+  "effects": {
+    "sky_color": 9094890,
+    "fog_color": 13887206,
+    "water_color": 4164756,
+    "water_fog_color": 1522228,
+    "grass_color": 8364882,
+    "foliage_color": 8364882,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "misc": [],
+    "water_ambient": [
+      {
+        "type": "minecraft:cod",
+        "weight": 10,
+        "minCount": 3,
+        "maxCount": 6
+      }
+    ],
+    "creature": [
+      {
+        "type": "finalera:yaminuechelys",
+        "weight": 7,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "finalera:vincelestes",
+        "weight": 7,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "creature_spawn_probability": 0.07,
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "features": [
+    [
+      "finalera:past_surface"
+    ],
+    [
+      "finalera:lagoon"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "finalera:nothofagus_grove",
+      "finalera:palm",
+      "finalera:carcass",
+      "finalera:gunnera_patch",
+      "finalera:clubmoss_patch",
+      "finalera:fern_patch",
+      "finalera:cycad_sparse",
+      "finalera:herd_coast"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ]
+}

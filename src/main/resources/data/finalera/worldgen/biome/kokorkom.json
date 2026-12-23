@@ -1,0 +1,81 @@
+{
+  "has_precipitation": false,
+  "temperature": 2.0,
+  "downfall": 0.0,
+  "effects": {
+    "sky_color": 11063270,
+    "fog_color": 16048828,
+    "water_color": 5219226,
+    "water_fog_color": 1522228,
+    "grass_color": 11052634,
+    "foliage_color": 11052634,
+    "particle": {
+      "options": {
+        "type": "minecraft:dust",
+        "color": [
+          0.91,
+          0.82,
+          0.6
+        ],
+        "scale": 0.7
+      },
+      "probability": 0.004
+    },
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "misc": [],
+    "water_ambient": [],
+    "creature": [
+      {
+        "type": "finalera:vincelestes",
+        "weight": 7,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "creature_spawn_probability": 0.07,
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "features": [
+    [
+      "finalera:past_surface"
+    ],
+    [
+      "finalera:lagoon_oasis"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "finalera:petrified_log",
+      "finalera:carcass_common",
+      "finalera:dry_fern_patch",
+      "finalera:herd_desert"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ]
+}

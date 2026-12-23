@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.world;
 
+import io.github.yol17.finalera.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.BlockTags;
@@ -14,7 +15,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-/** Cambia el suelo de cada chunk según el bioma, sin tocar la forma del terreno. */
+/** Cambia el suelo de cada chunk según el bioma. Solo agrega las dunas y los charcos: el resto del relieve no lo toca. */
 public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
     public PastSurfaceFeature() {
         super(NoneFeatureConfiguration.CODEC);
@@ -27,6 +28,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
         int startX = context.origin().getX() & ~15;
         int startZ = context.origin().getZ() & ~15;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        Dunes dunes = new Dunes(level, startX, startZ);
         for (int x = startX; x < startX + 16; x++) {
             for (int z = startZ; z < startZ + 16; z++) {
                 int top = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
@@ -41,6 +43,19 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                         level.setBlock(pos, bed(noise), 2);
                     }
                     dropPlants(level, pos);
+                    continue;
+                }
+                int dune = dunes.height(x, z, x - startX, z - startZ, floor, level.getSeaLevel());
+                if (dune > 0 || biome.is(ModBiomes.KOKORKOM)) {
+                    desert(level, pos, dune, noise, random);
+                    continue;
+                }
+                if ((biome.is(ModBiomes.WET_FOREST) || biome.is(ModBiomes.KAWAS_COAST)) && flood(level, pos, biome.is(ModBiomes.KAWAS_COAST))) {
+                    continue;
+                }
+                if (biome.is(ModBiomes.KAWAS_COAST) && floor <= 65 + noise * 3.0 && !isMarsh(x, z) && isSoil(level.getBlockState(pos))) {
+                    beach(level, pos, noise, random);
+                    dropPlants(level, new BlockPos(x, floor, z));
                     continue;
                 }
                 double shore = noise + (random.nextDouble() - 0.5) * 0.3;
@@ -75,6 +90,68 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         return true;
+    }
+
+    /** Arena sobre arenisca. Entre duna y duna asoman la roca y las piedritas que el viento no se lleva. */
+    private static void desert(WorldGenLevel level, BlockPos ground, int dune, double noise, RandomSource random) {
+        BlockPos base = ground.immutable();
+        double patch = noise + (random.nextDouble() - 0.5) * 0.25;
+        for (int depth = 0; depth < 7; depth++) {
+            BlockPos pos = base.below(depth);
+            BlockState state = level.getBlockState(pos);
+            if (isSoil(state) || state.is(BlockTags.BASE_STONE_OVERWORLD)) {
+                boolean bare = dune == 0 && (patch > 0.42 || patch < -0.5);
+                level.setBlock(pos, (depth < 3 && !bare ? Blocks.SAND : depth == 0 && patch < 0.0 ? Blocks.GRAVEL : Blocks.SANDSTONE).defaultBlockState(), 2);
+            }
+        }
+        for (int i = 1; i <= dune; i++) {
+            BlockPos pos = base.above(i);
+            if (level.getBlockState(pos).canBeReplaced()) {
+                level.setBlock(pos, Blocks.SAND.defaultBlockState(), 2);
+            }
+        }
+        dropPlants(level, base.above(dune));
+    }
+
+    /** En las zonas bajas el agua queda a ras del suelo, en charcos de un bloque. */
+    private static boolean flood(WorldGenLevel level, BlockPos ground, boolean coast) {
+        int water = level.getSeaLevel() - 1;
+        int above = ground.getY() - water;
+        if (above < 1 || above > 3 || coast && !isMarsh(ground.getX(), ground.getZ()) || !isSoil(level.getBlockState(ground))) {
+            return false;
+        }
+        double puddle = Dunes.noise(ground.getX() / 13.0 + 500.0, ground.getZ() / 13.0) + Dunes.noise(ground.getX() / 5.0, ground.getZ() / 5.0 + 500.0) * 0.25;
+        if (puddle < above * 0.25 - 0.3) {
+            return false;
+        }
+        BlockState cover = level.getBlockState(ground.above());
+        if (!cover.isAir() && !(cover.getBlock() instanceof BushBlock)) {
+            return false;
+        }
+        BlockPos bed = ground.atY(water - 1).immutable();
+        if (!level.getBlockState(bed).isSolid()) {
+            return false;
+        }
+        for (int y = ground.getY() + 1; y > water; y--) {
+            level.setBlock(bed.atY(y), Blocks.AIR.defaultBlockState(), 2);
+        }
+        level.setBlock(bed.above(), Blocks.WATER.defaultBlockState(), 2);
+        level.setBlock(bed, Blocks.MUD.defaultBlockState(), 2);
+        return true;
+    }
+
+    /** La costa alterna playas y marismas. */
+    private static boolean isMarsh(int x, int z) {
+        return Dunes.noise(x / 95.0 + 200.0, z / 95.0) > -0.05;
+    }
+
+    /** Arena con bancos de conchillas. */
+    private static void beach(WorldGenLevel level, BlockPos ground, double noise, RandomSource random) {
+        double patch = noise + (random.nextDouble() - 0.5) * 0.35;
+        fill(level, ground.immutable(), 4, Blocks.SAND.defaultBlockState());
+        if (patch > 0.3) {
+            fill(level, ground.immutable(), 2, ModBlocks.COQUINA.get().defaultBlockState());
+        }
     }
 
     /** Un chunk vecino pudo plantar acá antes de que cambiara el suelo: saca lo que ya no tiene dónde crecer. */
@@ -120,6 +197,9 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
         if (biome.is(ModBiomes.RED_PLAIN)) {
             return (patch < -0.45 ? Blocks.TERRACOTTA : patch < -0.2 ? Blocks.RED_SAND : patch < -0.06 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK)
                     .defaultBlockState();
+        }
+        if (biome.is(ModBiomes.KAWAS_COAST)) {
+            return (patch > 0.5 ? Blocks.MOSS_BLOCK : patch < -0.6 ? Blocks.SAND : patch < -0.45 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState();
         }
         if (biome.is(ModBiomes.WET_FOREST)) {
             return (patch > 0.32 ? Blocks.MOSS_BLOCK : patch > -0.05 ? Blocks.GRASS_BLOCK : patch > -0.55 ? Blocks.PODZOL : Blocks.COARSE_DIRT)

@@ -2,22 +2,34 @@ package io.github.yol17.finalera.world;
 
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Species;
+import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
 
-/** Dos biomas por época, bien distintos, más el agua. */
+/** El Cretácico patagónico en cuatro momentos, cada uno con los animales y las plantas de su tiempo, más el mar. */
 public final class ModBiomes {
-    public static final ResourceKey<Biome> WET_FOREST = key("araucaria_forest");
+    /** Hace unos 125 millones de años. */
     public static final ResourceKey<Biome> RED_PLAIN = key("red_plain");
+    /** Hace unos 100 millones de años. */
+    public static final ResourceKey<Biome> WET_FOREST = key("araucaria_forest");
+    /** Hace unos 95 millones de años. */
+    public static final ResourceKey<Biome> KOKORKOM = key("kokorkom");
+    /** Hace unos 70 millones de años. */
+    public static final ResourceKey<Biome> KAWAS_COAST = key("kawas_coast");
     public static final ResourceKey<Biome> KAWAS_SEA = key("kawas_sea");
+
+    /** Los de tierra firme. */
+    public static final List<ResourceKey<Biome>> LAND = List.of(RED_PLAIN, WET_FOREST, KOKORKOM, KAWAS_COAST);
 
     /** Dónde vive cada especie: ahí deja la grieta de su esqueleto. */
     public static ResourceKey<Biome> home(Species species) {
         return switch (species) {
-            case CARNOTAURUS, BUITRERAPTOR, PATAGOPELTA -> WET_FOREST;
-            case GASPARINISAURA, AMARGASAURUS, PATAGOTITAN -> RED_PLAIN;
+            case AMARGASAURUS -> RED_PLAIN;
+            case PATAGOTITAN, GASPARINISAURA -> WET_FOREST;
+            case BUITRERAPTOR -> KOKORKOM;
+            case CARNOTAURUS, PATAGOPELTA -> KAWAS_COAST;
         };
     }
 

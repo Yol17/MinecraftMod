@@ -5,6 +5,7 @@ import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Carnotaurus;
 import io.github.yol17.finalera.entity.Dinosaur.Action;
 import io.github.yol17.finalera.registry.ModEntities;
+import io.github.yol17.finalera.world.Era;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -12,6 +13,9 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -19,6 +23,8 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.api.distmarker.Dist;
@@ -26,10 +32,13 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-/** Abre un mundo plano, pone al Carnotaurus en cada estado y saca fotos. Solo funciona con -Dfinalera.foto=true. */
+/** Abre el juego solo y saca fotos: del Carnotaurus en cada estado, o de un bioma del pasado. Solo funciona con -Dfinalera.foto=escena. */
 @EventBusSubscriber(modid = FinalEra.MOD_ID, value = Dist.CLIENT)
 public final class Fotografo {
-    private static final boolean ON = Boolean.getBoolean("finalera.foto");
+    private static final String SCENE = System.getProperty("finalera.foto", "");
+    private static final boolean ON = !SCENE.isEmpty();
+    /** Tiempo para generar y dibujar el lugar, en ticks. */
+    private static final int WAIT = 1100;
     private static final Action[] POSES = {Action.NONE, Action.WARN, Action.WINDUP, Action.STUN, Action.SLEEP};
     private static final List<Carnotaurus> CAST = new ArrayList<>();
     private static boolean started;
@@ -45,7 +54,7 @@ public final class Fotografo {
             if (mc.getOverlay() == null && mc.screen != null) {
                 started = true;
                 mc.options.pauseOnLostFocus = false;
-                mc.options.renderDistance().set(6);
+                mc.options.renderDistance().set(SCENE.equals("carnotaurus") ? 6 : 10);
                 LevelSettings settings = new LevelSettings("foto", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT);
                 mc.createWorldOpenFlows().createFreshLevel("foto", settings, new WorldOptions(1L, false, false),
                         registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
@@ -57,6 +66,10 @@ public final class Fotografo {
         }
         ticks++;
         mc.options.hideGui = true;
+        if (!SCENE.equals("carnotaurus")) {
+            landscape(mc);
+            return;
+        }
         if (ticks == 60) {
             mc.getSingleplayerServer().execute(() -> setUp(mc));
         }
@@ -77,11 +90,75 @@ public final class Fotografo {
         }
     }
 
+    private static void landscape(Minecraft mc) throws Exception {
+        if (ticks == 40) {
+            mc.getSingleplayerServer().execute(() -> visit(mc.getSingleplayerServer()));
+        }
+        if (ticks > 60 && mc.screen != null) {
+            mc.setScreen(null);
+        }
+        if (ticks == WAIT) {
+            shoot(mc, SCENE + "_a");
+            mc.getSingleplayerServer().execute(() -> look(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst(), 135.0F));
+        }
+        if (ticks == WAIT + 300) {
+            shoot(mc, SCENE + "_b");
+        }
+        if (ticks == WAIT + 310) {
+            System.out.println("FOTO listo");
+            mc.stop();
+        }
+    }
+
+    /** Vuela al bioma pedido, un poco adentro del borde. */
+    private static void visit(MinecraftServer server) {
+        ServerLevel past = server.getLevel(Era.CRETACICO.dimension);
+        ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, SCENE));
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        past.setDayTime(3500);
+        for (int ring = 0; ring < 80; ring++) {
+            for (int dx = -ring; dx <= ring; dx++) {
+                for (int dz = -ring; dz <= ring; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) == ring && inside(past, key, dx * 48, dz * 48)) {
+                        player.getAbilities().flying = true;
+                        player.onUpdateAbilities();
+                        player.teleportTo(past, dx * 48 + 0.5, 120.0, dz * 48 + 0.5, 0.0F, 20.0F);
+                        look(player, 0.0F);
+                        System.out.println("FOTO en " + player.blockPosition());
+                        return;
+                    }
+                }
+            }
+        }
+        System.out.println("FOTO no encontró " + SCENE);
+    }
+
+    private static boolean inside(ServerLevel past, ResourceKey<Biome> key, int x, int z) {
+        for (int[] step : new int[][] {{0, 0}, {48, 0}, {-48, 0}, {0, 48}, {0, -48}}) {
+            if (!past.getNoiseBiome(x + step[0] >> 2, 20, z + step[1] >> 2).is(key)) {
+                return false;
+            }
+        }
+        return past.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, past, past.getChunkSource().randomState()) > 63;
+    }
+
+    /** Se para arriba de lo más alto que haya cerca, para que no tape nada. */
+    private static void look(ServerPlayer player, float yaw) {
+        int top = 0;
+        for (int dx = -8; dx <= 8; dx += 2) {
+            for (int dz = -8; dz <= 8; dz += 2) {
+                player.serverLevel().getChunk(player.blockPosition().offset(dx, 0, dz));
+                top = Math.max(top, player.serverLevel().getHeight(Heightmap.Types.WORLD_SURFACE, player.getBlockX() + dx, player.getBlockZ() + dz));
+            }
+        }
+        player.connection.teleport(player.getX(), top + 5.0, player.getZ(), yaw, 17.0F);
+    }
+
     private static void setUp(Minecraft mc) {
         ServerLevel level = mc.getSingleplayerServer().overworld();
         level.setDayTime(5000);
         level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
-        double y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0);
+        double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
         for (int i = 0; i <= POSES.length; i++) {
             Carnotaurus dino = ModEntities.CARNOTAURUS.get().create(level);
             boolean walker = i == POSES.length;

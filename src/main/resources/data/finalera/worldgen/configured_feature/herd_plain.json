@@ -6,28 +6,12 @@
     "chance": 0.85,
     "groups": [
       {
-        "species": "patagotitan",
-        "weight": 3,
-        "min": 2,
-        "max": 3,
-        "spacing": 17,
-        "nest_chance": 0.3
-      },
-      {
         "species": "amargasaurus",
-        "weight": 4,
+        "weight": 1,
         "min": 2,
-        "max": 4,
+        "max": 5,
         "spacing": 13,
         "nest_chance": 0.4
-      },
-      {
-        "species": "gasparinisaura",
-        "weight": 5,
-        "min": 3,
-        "max": 6,
-        "spacing": 5,
-        "nest_chance": 0.55
       }
     ]
   }

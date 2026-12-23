@@ -30,7 +30,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerSetSpawnEvent;
 public final class RiftTravel {
     private static final String ENTRY = "FinalEraEntry";
     private static final int SEARCH = 96;
-    private static final int HOME_SEARCH = 2048;
+    private static final int HOME_SEARCH = 3072;
     private static final int HOME_STEP = 48;
 
     public static DimensionTransition through(ServerLevel from, Entity entity, BlockPos rift) {

@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -77,7 +78,8 @@ public class CarcassFeature extends Feature<NoneFeatureConfiguration> {
 
     /** Deja un hallazgo para el pincel en ese bloque. */
     static void bury(WorldGenLevel level, BlockPos ground, RandomSource random) {
-        level.setBlock(ground, Blocks.SUSPICIOUS_GRAVEL.defaultBlockState(), 2);
+        boolean sandy = level.getBlockState(ground).is(BlockTags.SAND) || level.getBlockState(ground).is(Blocks.SANDSTONE);
+        level.setBlock(ground, (sandy ? Blocks.SUSPICIOUS_SAND : Blocks.SUSPICIOUS_GRAVEL).defaultBlockState(), 2);
         if (!level.getBlockState(ground.below()).isSolid()) {
             level.setBlock(ground.below(), Blocks.STONE.defaultBlockState(), 2);
         }

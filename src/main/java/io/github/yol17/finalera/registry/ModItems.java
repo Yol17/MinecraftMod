@@ -59,6 +59,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> NOTHOFAGUS_WOOD = ITEMS.registerSimpleBlockItem(ModBlocks.NOTHOFAGUS_WOOD);
     public static final DeferredItem<BlockItem> GINKGO_WOOD = ITEMS.registerSimpleBlockItem(ModBlocks.GINKGO_WOOD);
     public static final DeferredItem<BlockItem> PALM_CROWN = ITEMS.registerSimpleBlockItem(ModBlocks.PALM_CROWN);
+    public static final DeferredItem<BlockItem> PETRIFIED_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.PETRIFIED_LOG);
+    public static final DeferredItem<BlockItem> COQUINA = ITEMS.registerSimpleBlockItem(ModBlocks.COQUINA);
     public static final DeferredItem<BlockItem> TAR = ITEMS.registerSimpleBlockItem(ModBlocks.TAR);
     public static final DeferredItem<PlaceOnWaterBlockItem> LOTUS = ITEMS.registerItem("lotus",
             properties -> new PlaceOnWaterBlockItem(ModBlocks.LOTUS.get(), properties));

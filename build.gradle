@@ -83,7 +83,7 @@ neoForge {
         // Abre el juego solo, arma una escena, saca fotos y se cierra. Lo usa la revisión automática.
         foto {
             client()
-            systemProperty 'finalera.foto', 'true'
+            systemProperty 'finalera.foto', System.getenv('FOTO_ESCENA') ?: 'carnotaurus'
             programArguments.addAll '--width', '1280', '--height', '720'
         }
 

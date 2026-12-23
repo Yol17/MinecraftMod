@@ -57,6 +57,10 @@ public abstract class TreeShape extends Feature<NoneFeatureConfiguration> {
             }
         }
 
+        void root(BlockPos pos) {
+            put(pos, Direction.Axis.Y, wood.get());
+        }
+
         void trunk(int height) {
             for (int y = 0; y < height; y++) {
                 log(base.above(y), Direction.Axis.Y);

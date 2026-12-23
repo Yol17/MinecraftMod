@@ -1,7 +1,9 @@
 package io.github.yol17.finalera.world;
 
 import io.github.yol17.finalera.registry.ModBlocks;
+import io.github.yol17.finalera.registry.ModFeatures;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -24,9 +26,11 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
-        boolean forest = level.getBiome(context.origin()).is(ModBiomes.WET_FOREST);
-        double radiusX = 4.5 + random.nextDouble() * 4.5;
-        double radiusZ = 4.5 + random.nextDouble() * 4.5;
+        // Las plantas con flor recién aparecen en la costa, el bioma más joven.
+        boolean flowers = level.getBiome(context.origin()).is(ModBiomes.KAWAS_COAST);
+        boolean oasis = level.getBiome(context.origin()).is(ModBiomes.KOKORKOM);
+        double radiusX = oasis ? 3.5 + random.nextDouble() * 2.5 : 4.5 + random.nextDouble() * 4.5;
+        double radiusZ = oasis ? 3.5 + random.nextDouble() * 2.5 : 4.5 + random.nextDouble() * 4.5;
         BlockPos center = flattest(level, context.origin(), (int) Math.ceil(Math.max(radiusX, radiusZ)));
         double phase = random.nextDouble() * Math.PI * 2.0;
         double[][] shape = new double[REACH * 2 + 1][REACH * 2 + 1];
@@ -73,7 +77,7 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
                         level.setBlock(pos.set(x, y, z), (random.nextInt(3) == 0 ? Blocks.CLAY : Blocks.MUD).defaultBlockState(), 2);
                     }
                     if (random.nextInt(distance > 0.6 ? 4 : 12) == 0) {
-                        level.setBlock(pos.set(x, water + 1, z), floating(forest, random).defaultBlockState(), 2);
+                        level.setBlock(pos.set(x, water + 1, z), floating(flowers, random).defaultBlockState(), 2);
                     }
                 } else if (distance < 1.35) {
                     // Orilla: tapa huecos de cuevas para que no se escape el agua.
@@ -96,18 +100,56 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
                     if (top <= water + 1) {
                         level.setBlock(pos.set(x, top, z), shore(distance, random).defaultBlockState(), 2);
                         if (random.nextInt(3) == 0 && level.isEmptyBlock(pos.move(0, 1, 0))) {
-                            level.setBlock(pos, (forest && random.nextInt(2) == 0 ? ModBlocks.CATTAIL : ModBlocks.HORSETAIL)
+                            level.setBlock(pos, (flowers && random.nextInt(2) == 0 ? ModBlocks.CATTAIL : ModBlocks.HORSETAIL)
                                     .get().defaultBlockState(), 2);
                         }
                     }
                 }
             }
         }
+        if (oasis) {
+            growOasis(context, center, shape, water);
+        }
         return true;
     }
 
-    private static Block floating(boolean forest, RandomSource random) {
-        return forest && random.nextInt(3) == 0 ? ModBlocks.LOTUS.get() : ModBlocks.AZOLLA.get();
+    /** Alrededor del agua la arena se vuelve tierra, y ahí crecen los únicos árboles del desierto. */
+    private static void growOasis(FeaturePlaceContext<NoneFeatureConfiguration> context, BlockPos center, double[][] shape, int water) {
+        WorldGenLevel level = context.level();
+        RandomSource random = context.random();
+        for (int dx = -REACH; dx <= REACH; dx++) {
+            for (int dz = -REACH; dz <= REACH; dz++) {
+                double distance = shape[dx + REACH][dz + REACH] + (random.nextDouble() - 0.5) * 0.25;
+                if (distance < 1.1 || distance > 2.1) {
+                    continue;
+                }
+                int x = center.getX() + dx;
+                int z = center.getZ() + dz;
+                BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1, z);
+                if (top.getY() <= water + 5 && level.getBlockState(top).is(BlockTags.SAND) && level.isEmptyBlock(top.above())) {
+                    level.setBlock(top, (distance > 1.8 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState(), 2);
+                }
+            }
+        }
+        int trees = 0;
+        for (int i = 0; i < 40 && trees < 6; i++) {
+            int dx = random.nextInt(REACH * 2 + 1) - REACH;
+            int dz = random.nextInt(REACH * 2 + 1) - REACH;
+            if (shape[dx + REACH][dz + REACH] < 1.3 || shape[dx + REACH][dz + REACH] > 2.0) {
+                continue;
+            }
+            int x = center.getX() + dx;
+            int z = center.getZ() + dz;
+            BlockPos base = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z), z);
+            if (level.getBlockState(base.below()).is(BlockTags.DIRT)
+                    && ModFeatures.CHEIROLEPIS.get().place(NoneFeatureConfiguration.INSTANCE, level, context.chunkGenerator(), random, base)) {
+                trees++;
+            }
+        }
+    }
+
+    private static Block floating(boolean flowers, RandomSource random) {
+        return flowers && random.nextInt(3) == 0 ? ModBlocks.LOTUS.get() : ModBlocks.AZOLLA.get();
     }
 
     /** De barro junto al agua a musgo y tierra más afuera. */

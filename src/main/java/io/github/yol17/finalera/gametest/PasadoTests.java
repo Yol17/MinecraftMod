@@ -19,20 +19,17 @@ import io.github.yol17.finalera.rift.RiftTravel;
 import io.github.yol17.finalera.rift.Skeleton;
 import io.github.yol17.finalera.world.Era;
 import io.github.yol17.finalera.world.ModBiomes;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.Executor;
-import java.util.zip.GZIPOutputStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -233,7 +230,8 @@ helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), 
     @GameTest(template = "prueba_vacia", batch = "biomas", timeoutTicks = 4000)
     public static void losBiomasDelCretacico(GameTestHelper helper) throws Exception {
         ServerLevel past = past(helper, Era.CRETACICO);
-        for (ResourceKey<Biome> key : List.of(ModBiomes.WET_FOREST, ModBiomes.RED_PLAIN, ModBiomes.KAWAS_SEA)) {
+        climate(helper, past);
+        for (ResourceKey<Biome> key : List.of(ModBiomes.WET_FOREST, ModBiomes.RED_PLAIN, ModBiomes.KOKORKOM, ModBiomes.KAWAS_COAST, ModBiomes.KAWAS_SEA)) {
             String name = key.location().getPath();
             BlockPos center = find(helper, past, key);
             Map<Block, Integer> count = count(past, center);
@@ -250,13 +248,19 @@ helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), 
                 continue;
             }
             if (key == ModBiomes.WET_FOREST) {
-                helper.assertTrue(sum(count, ModBlocks.ARAUCARIA_LOG.get()) > 60 && sum(count, ModBlocks.NOTHOFAGUS_LOG.get()) > 30
-                        && sum(count, ModBlocks.GUNNERA.get(), ModBlocks.CLUBMOSS.get()) > 5, "Bosque pobre: " + report);
+                helper.assertTrue(sum(count, ModBlocks.ARAUCARIA_LOG.get()) > 300 && sum(count, ModBlocks.NOTHOFAGUS_LOG.get()) == 0
+                        && sum(count, ModBlocks.TREE_FERN.get(), ModBlocks.CLUBMOSS.get()) > 20, "Bosque pobre: " + report);
                 helper.assertTrue(findLagoon(past, center) != null, "No hay ninguna laguna en el bosque");
-            } else {
+            } else if (key == ModBiomes.RED_PLAIN) {
                 helper.assertTrue(sum(count, ModBlocks.DRY_FERN.get()) > 100 && sum(count, Blocks.TERRACOTTA, Blocks.RED_SAND) > 100, "Llanura pobre: " + report);
+            } else if (key == ModBiomes.KOKORKOM) {
+                int dunes = dunes(past, center);
+                System.out.println("BIOMA duna más alta: " + dunes);
+                helper.assertTrue(sum(count, Blocks.SAND) > REACH * REACH * 4 && sum(count, Blocks.GRASS_BLOCK) < 800, "Desierto con poca arena: " + sum(count, Blocks.SAND));
+                helper.assertTrue(dunes >= 5, "Dunas chatas: " + dunes);
+            } else {
+                helper.assertTrue(sum(count, ModBlocks.NOTHOFAGUS_LOG.get(), ModBlocks.PALM_TRUNK.get()) > 30 && sum(count, Blocks.WATER) > 100, "Costa pobre: " + report);
             }
-            dump(past, center, name, 34);
         }
         helper.succeed();
     }
@@ -266,7 +270,7 @@ helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), 
     public static void cadaBiomaTieneSuFaunaSinAmontonarse(GameTestHelper helper) {
         ServerLevel past = past(helper, Era.CRETACICO);
         Map<Species, Integer> seen = new HashMap<>();
-        for (ResourceKey<Biome> key : List.of(ModBiomes.WET_FOREST, ModBiomes.RED_PLAIN)) {
+        for (ResourceKey<Biome> key : ModBiomes.LAND) {
             BlockPos center = find(helper, past, key);
             int reach = 14;
             for (int x = -reach; x <= reach; x++) {
@@ -424,40 +428,53 @@ helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), 
         return null;
     }
 
-    /** Vuelca un pedazo de mundo al registro para poder dibujarlo afuera del juego. */
-    private static void dump(ServerLevel past, BlockPos center, String name, int radius) throws Exception {
-        int low = Integer.MAX_VALUE;
-        int high = Integer.MIN_VALUE;
-        for (int x = -radius; x < radius; x++) {
-            for (int z = -radius; z < radius; z++) {
-                int ground = past.getHeight(Heightmap.Types.OCEAN_FLOOR, center.getX() + x, center.getZ() + z);
-                low = Math.min(low, ground);
-                high = Math.max(high, past.getHeight(Heightmap.Types.WORLD_SURFACE, center.getX() + x, center.getZ() + z));
-            }
-        }
-        low = Math.max(low - 2, high - 70);
-        List<String> palette = new ArrayList<>(List.of("air"));
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        try (GZIPOutputStream zip = new GZIPOutputStream(bytes)) {
-            for (int y = low; y <= high; y++) {
-                for (int z = -radius; z < radius; z++) {
-                    for (int x = -radius; x < radius; x++) {
-                        BlockState state = past.getBlockState(new BlockPos(center.getX() + x, y, center.getZ() + z));
-                        // Lo enterrado no se ve: va todo igual para que ocupe menos.
-                        boolean buried = true;
-                        for (Direction side : Direction.values()) {
-                            buried &= past.getBlockState(new BlockPos(center.getX() + x, y, center.getZ() + z).relative(side)).isSolid();
-                        }
-                        String id = state.isAir() ? "air" : buried ? "stone" : BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
-                        if (!palette.contains(id)) {
-                            palette.add(id);
-                        }
-                        zip.write(palette.indexOf(id));
-                    }
+    /** La cresta más alta sobre el terreno original. */
+    private static int dunes(ServerLevel past, BlockPos center) {
+        int best = 0;
+        for (int x = center.getX() - REACH; x < center.getX() + REACH; x += 2) {
+            for (int z = center.getZ() - REACH; z < center.getZ() + REACH; z += 2) {
+                int ground = past.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, past, past.getChunkSource().randomState());
+                if (past.getBlockState(new BlockPos(x, ground, z)).is(Blocks.SAND)) {
+                    best = Math.max(best, past.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - ground);
                 }
             }
         }
-        System.out.println("MAPA " + name + " " + radius * 2 + " " + (high - low + 1) + " " + String.join(",", palette) + " "
-                + Base64.getEncoder().encodeToString(bytes.toByteArray()));
+        return best;
+    }
+
+    /** Reparto de los biomas, y a cuánto queda el más cercano de cada uno desde un lugar cualquiera. */
+    private static void climate(GameTestHelper helper, ServerLevel past) {
+        int side = 200;
+        int step = 48;
+        List<ResourceKey<Biome>> map = new ArrayList<>();
+        Map<ResourceKey<Biome>, Integer> count = new HashMap<>();
+        for (int i = 0; i < side * side; i++) {
+            ResourceKey<Biome> key = past.getNoiseBiome((i % side - side / 2) * step >> 2, 20, (i / side - side / 2) * step >> 2).unwrapKey().orElseThrow();
+            map.add(key);
+            count.merge(key, 1, Integer::sum);
+        }
+        for (ResourceKey<Biome> key : count.keySet()) {
+            double total = 0.0;
+            double worst = 0.0;
+            int points = 0;
+            for (int px = 50; px < side - 50; px += 10) {
+                for (int pz = 50; pz < side - 50; pz += 10) {
+                    double nearest = 9999.0;
+                    for (int i = 0; i < map.size(); i++) {
+                        if (map.get(i) == key) {
+                            nearest = Math.min(nearest, Math.hypot(i % side - px, i / side - pz) * step);
+                        }
+                    }
+                    total += nearest;
+                    worst = Math.max(worst, nearest);
+                    points++;
+                }
+            }
+            System.out.println("BIOMA reparto " + key.location().getPath() + ": " + count.get(key) * 100 / (side * side) + "%, el más cercano a "
+                    + Math.round(total / points) + " bloques en promedio y " + Math.round(worst) + " en el peor caso");
+        }
+        for (ResourceKey<Biome> key : ModBiomes.LAND) {
+            helper.assertTrue(count.getOrDefault(key, 0) > side * side / 20, "Casi no hay " + key.location());
+        }
     }
 }

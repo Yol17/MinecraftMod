@@ -192,7 +192,7 @@ public class PasadoTests {
                 helper.assertTrue(count.logs > 100 && count.leaves > 500, "Pocas araucarias: " + count);
                 helper.assertTrue(count.ground > 2000 && count.plants > 50, "Suelo o plantas: " + count);
             }
-            dump(past, center, key.location().getPath(), key == ModBiomes.ARAUCARIA_FOREST ? 36 : 22);
+            dump(past, center, key.location().getPath(), key == ModBiomes.ARAUCARIA_FOREST ? 32 : 24);
         }
         helper.succeed();
     }
@@ -216,9 +216,12 @@ public class PasadoTests {
                 for (int z = -radius; z < radius; z++) {
                     for (int x = -radius; x < radius; x++) {
                         BlockState state = past.getBlockState(new BlockPos(center.getX() + x, y, center.getZ() + z));
-                        // Lo que está más de tres bloques bajo tierra no se ve.
-                        boolean hidden = y < past.getHeight(Heightmap.Types.OCEAN_FLOOR, center.getX() + x, center.getZ() + z) - 34;
-                        String id = state.isAir() || hidden ? "air" : BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+                        // Lo enterrado no se ve: va todo igual para que ocupe menos.
+                        boolean buried = true;
+                        for (Direction side : Direction.values()) {
+                            buried &= past.getBlockState(new BlockPos(center.getX() + x, y, center.getZ() + z).relative(side)).isSolid();
+                        }
+                        String id = state.isAir() ? "air" : buried ? "stone" : BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
                         if (!palette.contains(id)) {
                             palette.add(id);
                         }

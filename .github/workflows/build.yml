@@ -46,7 +46,23 @@ jobs:
         shell: bash
         run: |
           grep -o 'BIOMA .*' salida.log | sort -u | while read -r l; do echo "::notice title=Bioma::$l"; done || true
-          grep -o 'MAPA .*' salida.log | cut -c1-63000 | while read -r l; do echo "::notice title=Mapa::$l"; done || true
+          grep -o 'MAPA .*' salida.log | tr '\n' '|' | fold -w 3900 > mapa.txt || true
+      - name: Mapa 1
+        if: always()
+        shell: bash
+        run: tail -n +1 mapa.txt | head -10 | awk '{printf "::notice title=Mapa%02d::%s\n", 0+NR, $0}' || true
+      - name: Mapa 2
+        if: always()
+        shell: bash
+        run: tail -n +11 mapa.txt | head -10 | awk '{printf "::notice title=Mapa%02d::%s\n", 10+NR, $0}' || true
+      - name: Mapa 3
+        if: always()
+        shell: bash
+        run: tail -n +21 mapa.txt | head -10 | awk '{printf "::notice title=Mapa%02d::%s\n", 20+NR, $0}' || true
+      - name: Mapa 4
+        if: always()
+        shell: bash
+        run: tail -n +31 mapa.txt | head -10 | awk '{printf "::notice title=Mapa%02d::%s\n", 30+NR, $0}' || true
       - uses: actions/upload-artifact@v4
         with:
           name: finalera

@@ -5,7 +5,10 @@ import io.github.yol17.finalera.block.NestBlock;
 import io.github.yol17.finalera.block.entity.IncubatorBlockEntity;
 import io.github.yol17.finalera.entity.Amargasaurus;
 import io.github.yol17.finalera.entity.AncientAnimal;
+import io.github.yol17.finalera.entity.Buitreraptor;
 import io.github.yol17.finalera.entity.Dinosaur;
+import io.github.yol17.finalera.entity.Patagopelta;
+import io.github.yol17.finalera.entity.Patagotitan;
 import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModDataComponents;
@@ -17,6 +20,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -83,6 +88,57 @@ public class EcosistemaTests {
         }
         List<? extends Dinosaur> born = helper.getEntities(ModEntities.GASPARINISAURA.get(), pos, 4.0);
         helper.assertTrue(born.size() == 1 && !born.getFirst().isClone() && born.getFirst().isBaby(), "Nació mal: " + born);
+        helper.succeed();
+    }
+
+    @GameTest(template = "prueba_grande", batch = "buscar", timeoutTicks = 600)
+    public static void elBuitreraptorTraeLoQueEncuentra(GameTestHelper helper) {
+        floor(helper);
+        helper.setDayTime(1000);
+        // Un jugador simulado no sirve de dueño: el juego lo busca entre los que están en el mundo.
+        net.minecraft.server.level.ServerPlayer owner = helper.makeMockServerPlayerInLevel();
+        owner.setGameMode(GameType.SURVIVAL);
+        BlockPos home = helper.absolutePos(new BlockPos(3, 1, 3));
+        owner.moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
+        Buitreraptor raptor = helper.spawn(ModEntities.BUITRERAPTOR.get(), new BlockPos(6, 1, 6));
+        raptor.becomeClone(100);
+        raptor.imprint(owner);
+        helper.spawnItem(net.minecraft.world.item.Items.DIAMOND, new BlockPos(8, 1, 14));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(owner.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) == 1, "No lo trajo");
+            owner.discard();
+            helper.getLevel().getServer().getPlayerList().remove(owner);
+        });
+    }
+
+    @GameTest(template = "prueba_vacia", batch = "coraza")
+    public static void elPatagopeltaAguantaAgachado(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(2, 0, 2), Blocks.STONE);
+        Patagopelta pelta = helper.spawnWithNoFreeWill(ModEntities.PATAGOPELTA.get(), new BlockPos(2, 1, 2));
+        Husk husk = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(3, 1, 2));
+        pelta.hurt(helper.getLevel().damageSources().mobAttack(husk), 8.0F);
+        float first = pelta.getMaxHealth() - pelta.getHealth();
+        helper.assertTrue(pelta.isBraced(), "No se agachó");
+        helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "Las espinas no lastimaron");
+        float before = pelta.getHealth();
+        pelta.invulnerableTime = 0;
+        pelta.hurt(helper.getLevel().damageSources().mobAttack(husk), 8.0F);
+        float second = before - pelta.getHealth();
+        helper.assertTrue(second > 0.0F && second < first * 0.5F, "Agachado recibe " + second + " y parado " + first);
+        helper.succeed();
+    }
+
+    @GameTest(template = "prueba_grande", batch = "hojas")
+    public static void elPatagotitanSeAbrePaso(GameTestHelper helper) {
+        floor(helper);
+        Patagotitan titan = helper.spawnWithNoFreeWill(ModEntities.PATAGOTITAN.get(), new BlockPos(8, 1, 10));
+        BlockPos leaves = new BlockPos(11, 2, 10);
+        BlockPos log = new BlockPos(11, 3, 10);
+        helper.setBlock(leaves, ModBlocks.ARAUCARIA_LEAVES.get());
+        helper.setBlock(log, ModBlocks.ARAUCARIA_LOG.get());
+        titan.clearLeaves();
+        helper.assertBlockNotPresent(ModBlocks.ARAUCARIA_LEAVES.get(), leaves);
+        helper.assertBlockPresent(ModBlocks.ARAUCARIA_LOG.get(), log);
         helper.succeed();
     }
 

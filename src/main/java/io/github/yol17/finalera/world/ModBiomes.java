@@ -1,21 +1,28 @@
 package io.github.yol17.finalera.world;
 
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.entity.Species;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 
-/** Tipos de paisaje. Cada época tiene su versión de cada uno. */
+/** Dos biomas por época, bien distintos, más el agua. */
 public final class ModBiomes {
-    public static final TagKey<Biome> FOREST = tag("past_forest");
-    public static final TagKey<Biome> PLAINS = tag("past_plains");
-    public static final TagKey<Biome> HIGHLANDS = tag("past_highlands");
-    /** Tierras rojas, como las arcillas donde anidaban los titanosaurios. */
-    public static final TagKey<Biome> RED_BEDS = tag("past_red_beds");
+    public static final ResourceKey<Biome> WET_FOREST = key("araucaria_forest");
+    public static final ResourceKey<Biome> RED_PLAIN = key("red_plain");
+    public static final ResourceKey<Biome> KAWAS_SEA = key("kawas_sea");
 
-    private static TagKey<Biome> tag(String path) {
-        return TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, path));
+    /** Dónde vive cada especie: ahí deja la grieta de su esqueleto. */
+    public static ResourceKey<Biome> home(Species species) {
+        return switch (species) {
+            case CARNOTAURUS, BUITRERAPTOR, PATAGOPELTA -> WET_FOREST;
+            case GASPARINISAURA, AMARGASAURUS, PATAGOTITAN -> RED_PLAIN;
+        };
+    }
+
+    private static ResourceKey<Biome> key(String path) {
+        return ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, path));
     }
 
     private ModBiomes() {

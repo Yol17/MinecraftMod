@@ -24,7 +24,7 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
-        Era era = Era.of(level.getLevel().dimension());
+        boolean forest = level.getBiome(context.origin()).is(ModBiomes.WET_FOREST);
         double radiusX = 4.5 + random.nextDouble() * 4.5;
         double radiusZ = 4.5 + random.nextDouble() * 4.5;
         BlockPos center = flattest(level, context.origin(), (int) Math.ceil(Math.max(radiusX, radiusZ)));
@@ -73,10 +73,7 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
                         level.setBlock(pos.set(x, y, z), (random.nextInt(3) == 0 ? Blocks.CLAY : Blocks.MUD).defaultBlockState(), 2);
                     }
                     if (random.nextInt(distance > 0.6 ? 4 : 12) == 0) {
-                        Block floating = floating(era, random);
-                        if (floating != null) {
-                            level.setBlock(pos.set(x, water + 1, z), floating.defaultBlockState(), 2);
-                        }
+                        level.setBlock(pos.set(x, water + 1, z), floating(forest, random).defaultBlockState(), 2);
                     }
                 } else if (distance < 1.35) {
                     // Orilla: tapa huecos de cuevas para que no se escape el agua.
@@ -99,8 +96,7 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
                     if (top <= water + 1) {
                         level.setBlock(pos.set(x, top, z), shore(distance, random).defaultBlockState(), 2);
                         if (random.nextInt(3) == 0 && level.isEmptyBlock(pos.move(0, 1, 0))) {
-                            // Las totoras son plantas con flor: solo en la época más nueva.
-                            level.setBlock(pos, (era == Era.COLONIA && random.nextInt(2) == 0 ? ModBlocks.CATTAIL : ModBlocks.HORSETAIL)
+                            level.setBlock(pos, (forest && random.nextInt(2) == 0 ? ModBlocks.CATTAIL : ModBlocks.HORSETAIL)
                                     .get().defaultBlockState(), 2);
                         }
                     }
@@ -110,11 +106,8 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
         return true;
     }
 
-    private static Block floating(Era era, RandomSource random) {
-        if (era == Era.AMARGA) {
-            return null;
-        }
-        return era == Era.COLONIA && random.nextInt(3) == 0 ? ModBlocks.LOTUS.get() : ModBlocks.AZOLLA.get();
+    private static Block floating(boolean forest, RandomSource random) {
+        return forest && random.nextInt(3) == 0 ? ModBlocks.LOTUS.get() : ModBlocks.AZOLLA.get();
     }
 
     /** De barro junto al agua a musgo y tierra más afuera. */

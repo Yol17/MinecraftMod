@@ -3,18 +3,22 @@ package io.github.yol17.finalera.rift;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import io.github.yol17.finalera.block.FossilBlock;
+import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.world.Era;
+import io.github.yol17.finalera.world.ModBiomes;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.DimensionTransition;
@@ -26,6 +30,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerSetSpawnEvent;
 public final class RiftTravel {
     private static final String ENTRY = "FinalEraEntry";
     private static final int SEARCH = 96;
+    private static final int HOME_SEARCH = 2048;
+    private static final int HOME_STEP = 48;
 
     public static DimensionTransition through(ServerLevel from, Entity entity, BlockPos rift) {
         RiftLinks links = RiftLinks.get(from.getServer());
@@ -34,14 +40,14 @@ public final class RiftTravel {
             BlockPos present = links.present(here, rift);
             return arrive(from.getServer().overworld(), present != null ? present : surface(from.getServer().overworld(), rift), entity);
         }
-        Era era = eraOf(from, rift);
+        Era era = Era.CRETACICO;
         ServerLevel past = from.getServer().getLevel(era.dimension);
         if (past == null) {
             return null;
         }
         BlockPos exit = links.past(era, rift);
         if (exit == null) {
-            exit = landing(past, rift);
+            exit = landing(past, home(past, rift, speciesAt(from, rift)));
             links.link(era, rift, exit);
         }
         // Si alguien la tapó, la grieta de vuelta se rehace.
@@ -54,14 +60,48 @@ public final class RiftTravel {
         return arrive(past, exit, entity);
     }
 
-    /** La época la define el esqueleto que está debajo de la grieta. */
-    public static Era eraOf(ServerLevel level, BlockPos rift) {
-        for (int depth = 1; depth <= 2; depth++) {
+    /** El animal cuyo esqueleto está debajo de la grieta. */
+    private static Species speciesAt(ServerLevel level, BlockPos rift) {
+        for (int depth = 1; depth <= 3; depth++) {
             if (level.getBlockState(rift.below(depth)).getBlock() instanceof FossilBlock fossil) {
-                return Era.of(fossil.species());
+                return fossil.species();
             }
         }
-        return Era.COLONIA;
+        return null;
+    }
+
+    /** El punto más cercano, en tierra firme, del bioma donde vive esa especie. */
+    private static BlockPos home(ServerLevel past, BlockPos rift, Species species) {
+        if (species == null) {
+            return rift;
+        }
+        ResourceKey<Biome> home = ModBiomes.home(species);
+        for (int radius = 0; radius <= HOME_SEARCH; radius += HOME_STEP) {
+            for (int dx = -radius; dx <= radius; dx += HOME_STEP) {
+                for (int dz = -radius; dz <= radius; dz += dx == -radius || dx == radius || radius == 0 ? HOME_STEP : radius * 2) {
+                    BlockPos spot = rift.offset(dx, 0, dz).atY(80);
+                    if (inside(past, spot, home) && baseHeight(past, spot) > past.getSeaLevel() + 1) {
+                        return spot;
+                    }
+                }
+            }
+        }
+        return rift;
+    }
+
+    /** Con el bioma también alrededor, para no aparecer justo en el borde. */
+    private static boolean inside(ServerLevel level, BlockPos pos, ResourceKey<Biome> biome) {
+        for (int[] step : new int[][] {{0, 0}, {40, 0}, {-40, 0}, {0, 40}, {0, -40}}) {
+            if (!level.getNoiseBiome(pos.getX() + step[0] >> 2, pos.getY() >> 2, pos.getZ() + step[1] >> 2).is(biome)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static int baseHeight(ServerLevel level, BlockPos pos) {
+        return level.getChunkSource().getGenerator().getBaseHeight(pos.getX(), pos.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, level,
+                level.getChunkSource().randomState());
     }
 
     private static DimensionTransition arrive(ServerLevel level, BlockPos near, Entity entity) {

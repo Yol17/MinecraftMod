@@ -3,9 +3,12 @@ package io.github.yol17.finalera.registry;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Amargasaurus;
 import io.github.yol17.finalera.entity.AncientAnimal;
+import io.github.yol17.finalera.entity.Buitreraptor;
 import io.github.yol17.finalera.entity.Carnotaurus;
 import io.github.yol17.finalera.entity.Dinosaur;
 import io.github.yol17.finalera.entity.Gasparinisaura;
+import io.github.yol17.finalera.entity.Patagopelta;
+import io.github.yol17.finalera.entity.Patagotitan;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -44,10 +47,25 @@ public final class ModEntities {
             () -> EntityType.Builder.of(AncientAnimal::new, MobCategory.CREATURE).sized(0.7F, 0.4F).eyeHeight(0.3F)
                     .clientTrackingRange(8).build(FinalEra.MOD_ID + ":yaminuechelys"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<Patagotitan>> PATAGOTITAN = ENTITIES.register("patagotitan",
+            () -> EntityType.Builder.of(Patagotitan::new, MobCategory.CREATURE).sized(4.2F, 6.0F).eyeHeight(5.6F).passengerAttachments(5.75F)
+                    .clientTrackingRange(10).build(FinalEra.MOD_ID + ":patagotitan"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Buitreraptor>> BUITRERAPTOR = ENTITIES.register("buitreraptor",
+            () -> EntityType.Builder.of(Buitreraptor::new, MobCategory.CREATURE).sized(0.4F, 0.7F).eyeHeight(0.62F)
+                    .clientTrackingRange(10).build(FinalEra.MOD_ID + ":buitreraptor"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Patagopelta>> PATAGOPELTA = ENTITIES.register("patagopelta",
+            () -> EntityType.Builder.of(Patagopelta::new, MobCategory.CREATURE).sized(0.95F, 0.85F).eyeHeight(0.55F)
+                    .clientTrackingRange(10).build(FinalEra.MOD_ID + ":patagopelta"));
+
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(GASPARINISAURA.get(), Gasparinisaura.createAttributes().build());
         event.put(AMARGASAURUS.get(), Amargasaurus.createAttributes().build());
         event.put(CARNOTAURUS.get(), Carnotaurus.createAttributes().build());
+        event.put(PATAGOTITAN.get(), Patagotitan.createAttributes().build());
+        event.put(BUITRERAPTOR.get(), Buitreraptor.createAttributes().build());
+        event.put(PATAGOPELTA.get(), Patagopelta.createAttributes().build());
         event.put(VINCELESTES.get(), AncientAnimal.mammal().build());
         event.put(PATAGONIAEMYS.get(), AncientAnimal.turtle().build());
         event.put(YAMINUECHELYS.get(), AncientAnimal.turtle().build());
@@ -59,6 +77,12 @@ public final class ModEntities {
         event.register(AMARGASAURUS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Dinosaur::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(CARNOTAURUS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Dinosaur::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(PATAGOTITAN.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Dinosaur::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(BUITRERAPTOR.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Dinosaur::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(PATAGOPELTA.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Dinosaur::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         for (EntityType<AncientAnimal> type : List.of(VINCELESTES.get(), PATAGONIAEMYS.get(), YAMINUECHELYS.get())) {
             event.register(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

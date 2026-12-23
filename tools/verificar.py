@@ -23,6 +23,7 @@ bloques = re.findall(r'register(?:Simple)?Block\(\s*"(\w+)"', (J / "registry/Mod
 objetos = re.findall(r'(?:registerSimpleItem|registerItem)\(\s*"(\w+?)"', items)
 huesos = re.findall(r'[A-Z]+\("(\w+)"\)', (J / "fossil/FossilBone.java").read_text())
 especies = re.findall(r'^    [A-Z]+\("(\w+)", 0x', (J / "entity/Species.java").read_text(), re.M)
+if len(especies) < 6: sys.exit("ERROR: faltan especies: " + ", ".join(especies))
 if not especies or not huesos: sys.exit("ERROR: no encontré las especies o los huesos")
 objetos = [o for o in objetos if not o.startswith("_")]
 for e in especies:

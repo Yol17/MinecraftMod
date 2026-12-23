@@ -2,7 +2,6 @@ package io.github.yol17.finalera.client.model;
 
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Dinosaur;
-import io.github.yol17.finalera.entity.Gasparinisaura;
 import java.util.List;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -10,7 +9,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
-public class GasparinisauraModel extends HierarchicalModel<Gasparinisaura> {
+public class GasparinisauraModel<T extends Dinosaur> extends HierarchicalModel<T> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "gasparinisaura"), "main");
     private static final float DEG = Mth.DEG_TO_RAD;
@@ -47,13 +46,13 @@ public class GasparinisauraModel extends HierarchicalModel<Gasparinisaura> {
     }
 
     @Override
-    public void setupAnim(Gasparinisaura entity, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
+    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
         // Los animales grandes dan pasos más largos y lentos.
         pose(entity, limbSwing * 1.3F, limbSwingAmount, age, headYaw, headPitch);
         PoseBlend.apply(entity, parts, age);
     }
 
-    private void pose(Gasparinisaura entity, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
+    private void pose(T entity, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
         // Las crías tienen la cabeza grande.
         float headScale = 1.0F + 0.4F * (1.0F - entity.getGrowth());

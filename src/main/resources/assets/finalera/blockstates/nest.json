@@ -35,6 +35,42 @@
     },
     "eggs=3,species=carnotaurus": {
       "model": "finalera:block/carnotaurus_nest_3"
+    },
+    "eggs=0,species=patagotitan": {
+      "model": "finalera:block/patagotitan_nest_0"
+    },
+    "eggs=1,species=patagotitan": {
+      "model": "finalera:block/patagotitan_nest_1"
+    },
+    "eggs=2,species=patagotitan": {
+      "model": "finalera:block/patagotitan_nest_2"
+    },
+    "eggs=3,species=patagotitan": {
+      "model": "finalera:block/patagotitan_nest_3"
+    },
+    "eggs=0,species=buitreraptor": {
+      "model": "finalera:block/buitreraptor_nest_0"
+    },
+    "eggs=1,species=buitreraptor": {
+      "model": "finalera:block/buitreraptor_nest_1"
+    },
+    "eggs=2,species=buitreraptor": {
+      "model": "finalera:block/buitreraptor_nest_2"
+    },
+    "eggs=3,species=buitreraptor": {
+      "model": "finalera:block/buitreraptor_nest_3"
+    },
+    "eggs=0,species=patagopelta": {
+      "model": "finalera:block/patagopelta_nest_0"
+    },
+    "eggs=1,species=patagopelta": {
+      "model": "finalera:block/patagopelta_nest_1"
+    },
+    "eggs=2,species=patagopelta": {
+      "model": "finalera:block/patagopelta_nest_2"
+    },
+    "eggs=3,species=patagopelta": {
+      "model": "finalera:block/patagopelta_nest_3"
     }
   }
 }

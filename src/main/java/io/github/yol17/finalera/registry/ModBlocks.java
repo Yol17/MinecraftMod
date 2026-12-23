@@ -75,6 +75,15 @@ public final class ModBlocks {
     public static final DeferredBlock<PrehistoricPlantBlock> DRY_FERN = BLOCKS.registerBlock("dry_fern", PrehistoricPlantBlock::new, plant());
     public static final DeferredBlock<PrehistoricPlantBlock> TREE_FERN = BLOCKS.registerBlock("tree_fern", PrehistoricPlantBlock::new, plant());
     public static final DeferredBlock<PrehistoricPlantBlock> CATTAIL = BLOCKS.registerBlock("cattail", PrehistoricPlantBlock::new, plant());
+    public static final DeferredBlock<RotatedPillarBlock> NOTHOFAGUS_LOG = BLOCKS.registerBlock("nothofagus_log", RotatedPillarBlock::new, wood(MapColor.COLOR_LIGHT_GRAY));
+    public static final DeferredBlock<Block> NOTHOFAGUS_PLANKS = BLOCKS.registerSimpleBlock("nothofagus_planks", wood(MapColor.COLOR_LIGHT_GRAY));
+    public static final DeferredBlock<LeavesBlock> NOTHOFAGUS_LEAVES = BLOCKS.registerBlock("nothofagus_leaves", LeavesBlock::new, leaves());
+    public static final DeferredBlock<RotatedPillarBlock> GINKGO_LOG = BLOCKS.registerBlock("ginkgo_log", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_YELLOW));
+    public static final DeferredBlock<Block> GINKGO_PLANKS = BLOCKS.registerSimpleBlock("ginkgo_planks", wood(MapColor.TERRACOTTA_YELLOW));
+    public static final DeferredBlock<LeavesBlock> GINKGO_LEAVES = BLOCKS.registerBlock("ginkgo_leaves", LeavesBlock::new, leaves());
+    public static final DeferredBlock<PrehistoricPlantBlock> GUNNERA = BLOCKS.registerBlock("gunnera", PrehistoricPlantBlock::new, plant());
+    public static final DeferredBlock<PrehistoricPlantBlock> BENNETTITE = BLOCKS.registerBlock("bennettite", PrehistoricPlantBlock::new, plant());
+    public static final DeferredBlock<PrehistoricPlantBlock> CLUBMOSS = BLOCKS.registerBlock("clubmoss", PrehistoricPlantBlock::new, plant());
     public static final DeferredBlock<FloatingPlantBlock> LOTUS = BLOCKS.registerBlock("lotus", FloatingPlantBlock::new, plant().noOcclusion());
     public static final DeferredBlock<FloatingPlantBlock> AZOLLA = BLOCKS.registerBlock("azolla", FloatingPlantBlock::new, plant().noOcclusion());
     public static final DeferredBlock<NestBlock> NEST = BLOCKS.registerBlock("nest", NestBlock::new,

@@ -11,6 +11,9 @@ public final class ModTags {
     public static final TagKey<Item> GASPARINISAURA_FOOD = TagKey.create(Registries.ITEM, id("gasparinisaura_food"));
     public static final TagKey<Item> AMARGASAURUS_FOOD = TagKey.create(Registries.ITEM, id("amargasaurus_food"));
     public static final TagKey<Item> CARNOTAURUS_FOOD = TagKey.create(Registries.ITEM, id("carnotaurus_food"));
+    public static final TagKey<Item> PATAGOTITAN_FOOD = TagKey.create(Registries.ITEM, id("patagotitan_food"));
+    public static final TagKey<Item> BUITRERAPTOR_FOOD = TagKey.create(Registries.ITEM, id("buitreraptor_food"));
+    public static final TagKey<Item> PATAGOPELTA_FOOD = TagKey.create(Registries.ITEM, id("patagopelta_food"));
     public static final TagKey<Block> GRAZEABLE = TagKey.create(Registries.BLOCK, id("grazeable"));
     /** Suelos donde aparecen y prefieren andar los dinosaurios. */
     public static final TagKey<Block> PAST_GROUND = TagKey.create(Registries.BLOCK, id("past_ground"));

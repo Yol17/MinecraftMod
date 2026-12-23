@@ -33,6 +33,12 @@
     ],
     "creature": [
       {
+        "type": "finalera:vincelestes",
+        "weight": 7,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
         "type": "finalera:patagoniaemys",
         "weight": 5,
         "minCount": 1,
@@ -70,15 +76,20 @@
     [],
     [],
     [
+      "finalera:boulder",
       "finalera:araucaria",
+      "finalera:nothofagus",
+      "finalera:nothofagus_grove",
       "finalera:palm",
       "finalera:fallen_log",
       "finalera:carcass",
       "finalera:tree_fern_patch",
+      "finalera:gunnera_patch",
       "finalera:large_fern_patch",
+      "finalera:clubmoss_patch",
       "finalera:fern_patch",
       "finalera:cycad_sparse",
-      "finalera:herd_carnotaurus"
+      "finalera:herd_forest"
     ],
     [
       "minecraft:freeze_top_layer"

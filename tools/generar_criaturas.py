@@ -94,6 +94,53 @@ CRIATURAS = {
                "right_shin": ("right_thigh", (0, 9, -1), .75, [(-2, -1, -2, 4, 11, 4)], "pata"),
                "right_ankle": ("right_shin", (0, 9.5, .5), -.65, [(-1.5, -1, -1.5, 3, 7, 3)], "pata"),
                "right_foot": ("right_ankle", (0, 5.5, 0), .25, [(-2.5, 0, -6, 5, 2, 8)], "pata")})}},
+"Patagotitan": {
+    "tam": (256, 256), "colores": {"lomo": (125, 114, 98), "raya": (96, 90, 82), "panza": (188, 172, 140), "garra": (62, 56, 48)},
+    "ritmo": (11, 2), "ojos": ("head", 0, 2, 1, 1),
+    "partes": {
+        "body": ("root", (0, -6, 0), 0, [(-10, -9, -18, 20, 20, 36), (-7, -11, -12, 14, 2, 24)], "cuerpo"),
+        "neck1": ("body", (0, -4, -15), -.62, [(-5.5, -5, -15, 11, 11, 18)], "cuello"),
+        "neck2": ("neck1", (0, 0, -14), -.2, [(-4.5, -4, -15, 9, 9, 16)], "cuello"),
+        "neck3": ("neck2", (0, 0, -14), .2, [(-3.5, -3, -14, 7, 7, 15)], "cuello"),
+        "head": ("neck3", (0, .5, -13), .6, [(-3.5, -4, -6, 7, 7, 8), (-3, -.5, -11, 6, 4, 6)], "cabeza"),
+        "tail1": ("body", (0, -3, 16), -.22, [(-6.5, -6, 0, 13, 13, 18)], "cola"),
+        "tail2": ("tail1", (0, 0, 17), -.04, [(-4.5, -4.5, 0, 9, 9, 18)], "cola"),
+        "tail3": ("tail2", (0, 0, 17), .1, [(-3, -3, 0, 6, 6, 18)], "cola"),
+        "tail4": ("tail3", (0, 0, 17), .1, [(-1.5, -1.5, 0, 3, 3, 18)], "cola"),
+        **par({"right_front_leg": ("root", (-7, 2, -12), 0, [(-3, -4, -3.5, 6, 14, 7)], "pata"),
+               "right_front_shin": ("right_front_leg", (0, 9.5, 0), 0, [(-2.5, 0, -3, 5, 11, 6), (-3, 10.5, -4, 6, 2, 7)], "pata"),
+               "right_hind_leg": ("root", (-6.5, 1, 12), 0, [(-3.5, -5, -4.5, 7, 16, 9)], "pata"),
+               "right_hind_shin": ("right_hind_leg", (0, 10.5, 0), 0, [(-2.5, 0, -3, 5, 11, 6), (-3, 10.5, -4, 6, 2, 7)], "pata")})}},
+"Buitreraptor": {
+    "tam": (64, 64), "colores": {"lomo": (154, 90, 52), "raya": (58, 48, 50), "panza": (226, 206, 172), "pluma": (58, 62, 78), "garra": (52, 44, 40)},
+    "ritmo": (4, 1), "ojos": ("head", 0, 1, 1, 1),
+    "partes": {
+        "body": ("root", (0, 15, 0), 0, [(-2, -2.5, -4, 4, 5, 8)], "cuerpo"),
+        "neck": ("body", (0, -1, -3.5), .5, [(-1, -6, -1, 2, 7, 2)], "cuello"),
+        # Hocico largo y fino, y una cresta corta de plumas.
+        "head": ("neck", (0, -5.5, 0), -.5, [(-1.5, -2.5, -2.5, 3, 3, 4), (-1, -1.5, -8, 2, 2, 6)], "cabeza"),
+        "crest": ("head", (0, -2, 1), .5, [(-.5, -2, 0, 1, 2, 4)], "pluma"),
+        "tail1": ("body", (0, -1.5, 3.5), -.05, [(-1, -1, 0, 2, 2, 7)], "cola"),
+        "tail2": ("tail1", (0, 0, 6.5), .03, [(-.5, -.5, 0, 1, 1, 8), (-2, 0, 2, 4, 1, 6)], "pluma"),
+        "tail3": ("tail2", (0, 0, 7.5), .03, [(-3, 0, 0, 6, 1, 7)], "pluma"),
+        "right_arm": ("body", (-2, -.5, -3), .5, [(-.5, 0, -.5, 1, 4, 1), (-1, 0, 0, 1, 5, 7)], "pluma"),
+        "left_arm": ("body", (2, -.5, -3), .5, [(-.5, 0, -.5, 1, 4, 1), (0, 0, 0, 1, 5, 7)], "pluma"),
+        **patas(1.6, 15, 24)}},
+"Patagopelta": {
+    "tam": (128, 64), "colores": {"lomo": (94, 106, 72), "raya": (70, 80, 54), "panza": (184, 168, 122),
+                                  "caparazon": (120, 104, 70), "cuerno": (206, 190, 148), "garra": (54, 46, 36)},
+    "ritmo": (50, 0), "ojos": ("head", 0, 2, 1, 1),
+    "partes": {
+        "body": ("root", (0, 16, 0), 0, [(-6, -3.5, -8, 12, 7, 16)], "cuerpo"),
+        "shield": ("body", (0, -3.5, 0), 0, [(-6.5, -1.5, -7.5, 13, 2, 15), (-4.5, -2.5, -6, 9, 1, 12)], "caparazon"),
+        # Espinas a los costados del cuello y los hombros, y dos hileras de placas en el lomo.
+        "spikes": ("body", (0, -2, 0), 0, [(s * 8 - 2 if s < 0 else 6, -1, z, 4, 2, 2) for s in (-1, 1) for z in (-7.5, -4, 1, 5)]
+                   + [(x, -4, z, 1, 2, 2) for x in (-3, 2) for z in (-5, -1, 3)], "cuerno"),
+        "head": ("body", (0, .5, -7.5), .15, [(-2.5, -2.5, -5, 5, 5, 6), (-1.5, 0, -6.5, 3, 2, 2)], "cabeza"),
+        "tail1": ("body", (0, -.5, 7.5), -.12, [(-3, -2, 0, 6, 5, 8)], "cola"),
+        "tail2": ("tail1", (0, .5, 7.5), -.05, [(-1.5, -1.5, 0, 3, 3, 9), (-3, -.5, 1, 6, 1, 2), (-2.5, -.5, 5, 5, 1, 2)], "cola"),
+        **par({"right_front_leg": ("root", (-4.3, 18.5, -5), 0, [(-1.5, 0, -1.5, 3, 5.5, 3)], "pata"),
+               "right_hind_leg": ("root", (-4.3, 18, 5), 0, [(-1.5, 0, -2, 3, 6, 4)], "pata")})}},
 # Fauna chica: comparten animaciones, así que comparten también los nombres de las partes.
 "Vincelestes": {
     "tam": (64, 64), "colores": {"lomo": (112, 90, 66), "raya": (78, 62, 46), "panza": (206, 184, 148), "garra": (196, 140, 124)},
@@ -165,6 +212,9 @@ def pintar(c, uv):
                             base = col["panza"] if cara == "down" or cara != "up" and h > 2 and y == ch - 1 else \
                                 tuple(int(t * (.66 if surco else 1 + .16 * ((x // 5 + y // 5) % 2))) for t in col["caparazon"])
                         elif zona == "garra": base = col["garra"]
+                        elif zona == "pluma":
+                            # Barbas: rayitas oscuras y la punta clara.
+                            base = tuple(int(v * (.8 if (x + y) % 3 == 0 else 1.08)) for v in col["pluma"]) if y < ch * .75 or ch < 3 else col["panza"]
                         elif zona in ("espina", "cuerno", "diente"):
                             base = col[zona]
                             if zona == "espina" and w == 1 and h == 4: base = tuple(int(t * .72) for t in base)

@@ -16,6 +16,7 @@ import io.github.yol17.finalera.rift.RiftLinks;
 import io.github.yol17.finalera.rift.RiftTravel;
 import io.github.yol17.finalera.rift.Skeleton;
 import io.github.yol17.finalera.world.Era;
+import io.github.yol17.finalera.world.ModBiomes;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -33,11 +34,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.progress.ChunkProgressListener;
@@ -114,7 +113,10 @@ public class PasadoTests {
     public static void elEsqueletoCompletoAbreLaGrieta(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         for (Species species : Species.values()) {
-            BlockPos skull = helper.absolutePos(new BlockPos(3, 1, 4 + species.ordinal() * 6));
+            BlockPos skull = helper.absolutePos(new BlockPos(2, 1, 12));
+            for (BlockPos old : BlockPos.betweenClosed(skull.offset(0, 0, -4), skull.offset(14, 5, 4))) {
+                level.setBlockAndUpdate(old, Blocks.AIR.defaultBlockState());
+            }
             BlockState state = ModBlocks.FOSSILS.get(species).get().defaultBlockState().setValue(FossilBlock.FACING, Direction.NORTH);
             Skeleton skeleton = Skeleton.of(state.setValue(FossilBlock.BONE, FossilBone.SKULL), skull);
             for (FossilBone bone : FossilBone.values()) {
@@ -136,12 +138,13 @@ public class PasadoTests {
                 past(helper, any);
             }
             DimensionTransition trip = RiftTravel.through(level, player, skeleton.riftPos());
-            Era era = Era.of(species);
+            Era era = Era.CRETACICO;
             helper.assertTrue(trip.newLevel() == past(helper, era), "No lleva a la época de " + species);
             BlockPos exit = RiftLinks.get(level.getServer()).past(era, skeleton.riftPos());
             helper.assertTrue(past(helper, era).getBlockState(exit).is(ModBlocks.RIFT.get()), "No hay grieta de vuelta");
             helper.assertTrue(trip.pos().distanceTo(exit.getCenter()) < 12.0, "Aparece lejos de la grieta");
-            helper.assertTrue(Math.abs(exit.getX() - skull.getX()) <= 104 && Math.abs(exit.getZ() - skull.getZ()) <= 104, "Otro lugar");
+helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), species + " llega a " + past(helper, era).getBiome(exit).getRegisteredName());
+            helper.assertTrue(exit.getY() > past(helper, era).getSeaLevel(), "Llega al agua");
 
             level.setBlockAndUpdate(skull, Blocks.AIR.defaultBlockState());
             helper.assertFalse(level.getBlockState(skeleton.riftPos()).is(ModBlocks.RIFT.get()), "Sin cráneo tendría que cerrarse");
@@ -177,15 +180,9 @@ public class PasadoTests {
         return total;
     }
 
-    private static final Map<Era, List<String>> BIOMES = Map.of(
-            Era.COLONIA, List.of("araucaria_forest", "dry_plains", "highlands", "kawas_sea"),
-            Era.AMARGA, List.of("amarga_woodland", "amarga_floodplain", "amarga_hills", "amarga_lake"),
-            Era.ANACLETO, List.of("anacleto_woodland", "anacleto_red_plain", "anacleto_hills", "anacleto_lake"));
-
-    private static BlockPos find(GameTestHelper helper, ServerLevel past, String name) {
-        ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, name));
+    private static BlockPos find(GameTestHelper helper, ServerLevel past, ResourceKey<Biome> key) {
         Pair<BlockPos, Holder<Biome>> found = past.findClosestBiome3d(biome -> biome.is(key), new BlockPos(0, 80, 0), 6400, 64, 64);
-        helper.assertTrue(found != null, "No aparece " + name);
+        helper.assertTrue(found != null, "No aparece " + key.location());
         BlockPos center = found.getFirst();
         // Un poco hacia adentro, para no medir el borde del bioma.
         for (int[] step : new int[][] {{96, 0}, {-96, 0}, {0, 96}, {0, -96}}) {
@@ -195,7 +192,7 @@ public class PasadoTests {
                 break;
             }
         }
-        if (name.endsWith("_lake") || name.endsWith("_sea")) {
+        if (key == ModBiomes.KAWAS_SEA) {
             return center;
         }
         // En los biomas de tierra, un lugar sin un río grande encima.
@@ -224,86 +221,74 @@ public class PasadoTests {
         return true;
     }
 
-    private static void biomes(GameTestHelper helper, Era era, String... drawn) throws Exception {
-        ServerLevel past = past(helper, era);
-        for (String name : BIOMES.get(era)) {
-            BlockPos center = find(helper, past, name);
+    @GameTest(template = "prueba_vacia", batch = "biomas", timeoutTicks = 4000)
+    public static void losBiomasDelCretacico(GameTestHelper helper) throws Exception {
+        ServerLevel past = past(helper, Era.CRETACICO);
+        for (ResourceKey<Biome> key : List.of(ModBiomes.WET_FOREST, ModBiomes.RED_PLAIN, ModBiomes.KAWAS_SEA)) {
+            String name = key.location().getPath();
+            BlockPos center = find(helper, past, key);
             Map<Block, Integer> count = count(past, center);
-            int trees = sum(count, ModBlocks.ARAUCARIA_LOG.get(), ModBlocks.CHEIROLEPIS_LOG.get(), ModBlocks.PALM_LOG.get());
-            int leaves = sum(count, ModBlocks.ARAUCARIA_LEAVES.get(), ModBlocks.CHEIROLEPIS_LEAVES.get(), ModBlocks.PALM_LEAVES.get());
-            int plants = sum(count, ModBlocks.CYCAD.get(), ModBlocks.HORSETAIL.get(), ModBlocks.DRY_FERN.get(), ModBlocks.TREE_FERN.get(),
-                    ModBlocks.CATTAIL.get(), Blocks.FERN, Blocks.LARGE_FERN);
-            System.out.println("BIOMA " + name + " " + center.toShortString() + " troncos=" + trees + " hojas=" + leaves + " plantas=" + plants
-                    + " agua=" + sum(count, Blocks.WATER) + " fondo=" + sum(count, Blocks.SEAGRASS, Blocks.TALL_SEAGRASS, Blocks.KELP_PLANT)
-                    + " flotantes=" + sum(count, ModBlocks.LOTUS.get(), ModBlocks.AZOLLA.get())
-                    + " resina=" + sum(count, ModBlocks.RESIN_LOG.get()) + " nidos=" + sum(count, ModBlocks.NEST.get()));
+            StringBuilder report = new StringBuilder("BIOMA " + name + " " + center.toShortString());
+            count.entrySet().stream().filter(entry -> BuiltInRegistries.BLOCK.getKey(entry.getKey()).getNamespace().equals(FinalEra.MOD_ID))
+                    .sorted(Map.Entry.<Block, Integer>comparingByValue().reversed())
+                    .forEach(entry -> report.append(' ').append(BuiltInRegistries.BLOCK.getKey(entry.getKey()).getPath()).append('=').append(entry.getValue()));
+            System.out.println(report);
             for (Block modern : MODERN) {
                 helper.assertTrue(sum(count, modern) == 0, "Hay " + modern + " en " + name);
             }
-            if (era == Era.AMARGA) {
-                helper.assertTrue(sum(count, ModBlocks.PALM_LOG.get(), ModBlocks.LOTUS.get(), ModBlocks.CATTAIL.get()) == 0,
-                        "Plantas con flor antes de tiempo en " + name);
+            if (key == ModBiomes.KAWAS_SEA) {
+                helper.assertTrue(sum(count, Blocks.SEAGRASS, Blocks.TALL_SEAGRASS, Blocks.KELP_PLANT) > 30, "Fondo vacío");
+                continue;
             }
-            if (name.equals(BIOMES.get(era).get(3))) {
-                helper.assertTrue(sum(count, Blocks.SEAGRASS, Blocks.TALL_SEAGRASS, Blocks.KELP_PLANT) > 30, "Fondo vacío en " + name);
+            if (key == ModBiomes.WET_FOREST) {
+                helper.assertTrue(sum(count, ModBlocks.ARAUCARIA_LOG.get()) > 60 && sum(count, ModBlocks.NOTHOFAGUS_LOG.get()) > 30
+                        && sum(count, ModBlocks.GUNNERA.get(), ModBlocks.CLUBMOSS.get()) > 5, "Bosque pobre: " + report);
+                helper.assertTrue(findLagoon(past, center) != null, "No hay ninguna laguna en el bosque");
+            } else {
+                helper.assertTrue(sum(count, ModBlocks.DRY_FERN.get()) > 100 && sum(count, Blocks.TERRACOTTA, Blocks.RED_SAND) > 100, "Llanura pobre: " + report);
             }
-            if (name.equals(BIOMES.get(era).get(0)) || name.equals("araucaria_forest")) {
-                if (era == Era.COLONIA) {
-                    BlockPos lagoon = findLagoon(past, center);
-                    helper.assertTrue(lagoon != null, "No hay ninguna laguna en el bosque");
-                    center = lagoon;
-                } else {
-                    helper.assertTrue(trees > 60 && leaves > 300 && plants > 50, "Bosque pobre: " + name + " " + trees + " " + leaves + " " + plants);
-                }
-            }
-            if (List.of(drawn).contains(name)) {
-                dump(past, center, name, 26);
-            }
+            dump(past, center, name, 34);
         }
         helper.succeed();
     }
 
-    @GameTest(template = "prueba_vacia", batch = "colonia", timeoutTicks = 4000)
-    public static void biomasDeLaColonia(GameTestHelper helper) throws Exception {
-        biomes(helper, Era.COLONIA, "araucaria_forest", "dry_plains");
-    }
-
-    @GameTest(template = "prueba_vacia", batch = "amarga", timeoutTicks = 4000)
-    public static void biomasDeLaAmarga(GameTestHelper helper) throws Exception {
-        biomes(helper, Era.AMARGA, "amarga_floodplain");
-    }
-
-    @GameTest(template = "prueba_vacia", batch = "anacleto", timeoutTicks = 4000)
-    public static void biomasDeAnacleto(GameTestHelper helper) throws Exception {
-        biomes(helper, Era.ANACLETO, "anacleto_red_plain");
-    }
-
-    /** Recorre un cuadrado grande de cada época: están, no se mezclan y no nacen encimados. */
-    @GameTest(template = "prueba_vacia", batch = "manadas", timeoutTicks = 6000)
-    public static void cadaEpocaTieneSuFaunaSinAmontonarse(GameTestHelper helper) {
-        for (Species species : Species.values()) {
-            ServerLevel past = past(helper, Era.of(species));
-            BlockPos center = find(helper, past, BIOMES.get(Era.of(species)).get(2));
-            int reach = 10;
+    /** Recorre un cuadrado grande de cada bioma: están las especies que tocan, sin mezclarse ni nacer encimadas. */
+    @GameTest(template = "prueba_vacia", batch = "manadas", timeoutTicks = 8000)
+    public static void cadaBiomaTieneSuFaunaSinAmontonarse(GameTestHelper helper) {
+        ServerLevel past = past(helper, Era.CRETACICO);
+        Map<Species, Integer> seen = new HashMap<>();
+        for (ResourceKey<Biome> key : List.of(ModBiomes.WET_FOREST, ModBiomes.RED_PLAIN)) {
+            BlockPos center = find(helper, past, key);
+            int reach = 14;
             for (int x = -reach; x <= reach; x++) {
                 for (int z = -reach; z <= reach; z++) {
                     past.getChunk((center.getX() >> 4) + x, (center.getZ() >> 4) + z);
                 }
             }
             List<Dinosaur> all = past.getEntitiesOfClass(Dinosaur.class, new AABB(center).inflate(reach * 16.0, 400.0, reach * 16.0));
-            double nearest = Double.MAX_VALUE;
+            double same = Double.MAX_VALUE;
+            double mixed = Double.MAX_VALUE;
+            Map<Species, Integer> here = new HashMap<>();
             for (Dinosaur one : all) {
-                helper.assertTrue(one.species() == species, one.species() + " no es de " + Era.of(species));
+                here.merge(one.species(), 1, Integer::sum);
+                seen.merge(one.species(), 1, Integer::sum);
                 for (Dinosaur other : all) {
-                    if (one != other) {
-                        nearest = Math.min(nearest, Math.sqrt(one.distanceToSqr(other)));
+                    double distance = Math.sqrt(one.distanceToSqr(other));
+                    if (one.species() != other.species()) {
+                        mixed = Math.min(mixed, distance);
+                    } else if (one != other) {
+                        same = Math.min(same, distance);
+                        double least = one.getBbWidth() + other.getBbWidth();
+                        helper.assertTrue(distance > least * 0.9 || one.isBaby() || other.isBaby(), "Encimados: " + one.species() + " a " + distance);
                     }
                 }
             }
-            System.out.println("BIOMA manadas de " + species + ": " + all.size() + " en 336x336, distancia menor " + nearest);
-            helper.assertTrue(!all.isEmpty() && all.size() <= 40, "Cantidad de " + species + ": " + all.size());
-            double least = species == Species.GASPARINISAURA ? 1.2 : species == Species.AMARGASAURUS ? 6.0 : 30.0;
-            helper.assertTrue(nearest > least, species + " a " + nearest + " bloques entre sí");
+            System.out.println("BIOMA fauna en 464x464 de " + key.location().getPath() + ": " + here + ", misma especie a " + Math.round(same)
+                    + ", distinta a " + Math.round(mixed));
+            helper.assertTrue(mixed > 20.0, "Especies distintas a " + mixed);
+        }
+        for (Species species : Species.values()) {
+            helper.assertTrue(seen.containsKey(species), "No apareció " + species + ": " + seen);
         }
         helper.succeed();
     }

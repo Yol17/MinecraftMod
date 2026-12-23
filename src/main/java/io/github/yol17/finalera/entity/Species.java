@@ -11,13 +11,16 @@ import net.minecraft.world.entity.EntityType;
 public enum Species implements StringRepresentable {
     GASPARINISAURA("gasparinisaura", 0x687A3E, 0xD6C896, 0.76F, 0.35F, 1, 20, () -> ModEntities.GASPARINISAURA.get()),
     AMARGASAURUS("amargasaurus", 0x5C7076, 0xCE6230, 1.34F, 0.15F, 2, 40, () -> ModEntities.AMARGASAURUS.get()),
-    CARNOTAURUS("carnotaurus", 0x844830, 0x522A20, 1.45F, 0.18F, 2, 40, () -> ModEntities.CARNOTAURUS.get());
+    CARNOTAURUS("carnotaurus", 0x844830, 0x522A20, 1.45F, 0.18F, 2, 40, () -> ModEntities.CARNOTAURUS.get()),
+    PATAGOTITAN("patagotitan", 0x7D7262, 0x4C5A58, 2.4F, 0.08F, 3, 60, () -> ModEntities.PATAGOTITAN.get()),
+    BUITRERAPTOR("buitreraptor", 0x9A5A34, 0x2E3440, 0.62F, 0.35F, 1, 20, () -> ModEntities.BUITRERAPTOR.get()),
+    PATAGOPELTA("patagopelta", 0x5E6A48, 0xC2A878, 1.0F, 0.3F, 1, 30, () -> ModEntities.PATAGOPELTA.get());
 
     public static final Codec<Species> CODEC = StringRepresentable.fromEnum(Species::values);
     private final String name;
     public final int eggColor;
     public final int spotColor;
-    /** Lleva el modelo a su largo real: 1,7 m, 9 m y 8 m. */
+    /** Lleva el modelo a su largo real. El Patagotitan queda en 24 m: con los 31 del animal no entraría entre los árboles. */
     public final float modelScale;
     /** Tamaño al nacer, como parte del adulto. */
     public final float hatchScale;

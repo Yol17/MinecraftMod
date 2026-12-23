@@ -12,6 +12,7 @@ import io.github.yol17.finalera.item.GrowthSerumItem;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModEntities;
 import io.github.yol17.finalera.registry.ModItems;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -45,7 +46,7 @@ public class GigantesTests {
             dino.addTrust(100);
             helper.assertFalse(dino.isRideable(), "Un clon de fósil no se monta: " + species);
             dino.becomeClone(100);
-            helper.assertTrue(dino.isRideable() == (species != Species.GASPARINISAURA), "Montura mal definida: " + species);
+            helper.assertTrue(dino.isRideable() == List.of(Species.AMARGASAURUS, Species.CARNOTAURUS, Species.PATAGOTITAN).contains(species), "Montura mal definida: " + species);
             dino.setBaby(true);
             helper.assertFalse(dino.isRideable(), "Una cría no se monta: " + species);
             dino.discard();

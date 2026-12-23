@@ -43,7 +43,7 @@ public class RiftLinks extends SavedData {
 
     /** La primera época guarda con el nombre que se usaba cuando era la única. */
     private static String key(Era era) {
-        return era == Era.COLONIA ? "Links" : "Links_" + era.id;
+        return era == Era.CRETACICO ? "Links" : "Links_" + era.id;
     }
 
     private static RiftLinks load(CompoundTag tag, HolderLookup.Provider registries) {

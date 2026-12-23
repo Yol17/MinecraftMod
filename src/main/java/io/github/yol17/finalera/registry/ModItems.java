@@ -45,6 +45,15 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> TREE_FERN = ITEMS.registerSimpleBlockItem(ModBlocks.TREE_FERN);
     public static final DeferredItem<BlockItem> CATTAIL = ITEMS.registerSimpleBlockItem(ModBlocks.CATTAIL);
     public static final DeferredItem<BlockItem> NEST = ITEMS.registerSimpleBlockItem(ModBlocks.NEST);
+    public static final DeferredItem<BlockItem> NOTHOFAGUS_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.NOTHOFAGUS_LOG);
+    public static final DeferredItem<BlockItem> NOTHOFAGUS_PLANKS = ITEMS.registerSimpleBlockItem(ModBlocks.NOTHOFAGUS_PLANKS);
+    public static final DeferredItem<BlockItem> NOTHOFAGUS_LEAVES = ITEMS.registerSimpleBlockItem(ModBlocks.NOTHOFAGUS_LEAVES);
+    public static final DeferredItem<BlockItem> GINKGO_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.GINKGO_LOG);
+    public static final DeferredItem<BlockItem> GINKGO_PLANKS = ITEMS.registerSimpleBlockItem(ModBlocks.GINKGO_PLANKS);
+    public static final DeferredItem<BlockItem> GINKGO_LEAVES = ITEMS.registerSimpleBlockItem(ModBlocks.GINKGO_LEAVES);
+    public static final DeferredItem<BlockItem> GUNNERA = ITEMS.registerSimpleBlockItem(ModBlocks.GUNNERA);
+    public static final DeferredItem<BlockItem> BENNETTITE = ITEMS.registerSimpleBlockItem(ModBlocks.BENNETTITE);
+    public static final DeferredItem<BlockItem> CLUBMOSS = ITEMS.registerSimpleBlockItem(ModBlocks.CLUBMOSS);
     public static final DeferredItem<PlaceOnWaterBlockItem> LOTUS = ITEMS.registerItem("lotus",
             properties -> new PlaceOnWaterBlockItem(ModBlocks.LOTUS.get(), properties));
     public static final DeferredItem<PlaceOnWaterBlockItem> AZOLLA = ITEMS.registerItem("azolla",

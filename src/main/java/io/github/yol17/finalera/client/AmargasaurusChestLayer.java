@@ -14,14 +14,14 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
 
 /** Dibuja las alforjas cuando lleva un cofre. */
-public class AmargasaurusChestLayer extends RenderLayer<Amargasaurus, AmargasaurusModel> {
+public class AmargasaurusChestLayer extends RenderLayer<Amargasaurus, AmargasaurusModel<Amargasaurus>> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "amargasaurus"), "chests");
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "textures/entity/amargasaurus_chests.png");
     private final ModelPart chests;
 
-    public AmargasaurusChestLayer(RenderLayerParent<Amargasaurus, AmargasaurusModel> parent, ModelPart root) {
+    public AmargasaurusChestLayer(RenderLayerParent<Amargasaurus, AmargasaurusModel<Amargasaurus>> parent, ModelPart root) {
         super(parent);
         chests = root.getChild("chests");
     }

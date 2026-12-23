@@ -140,6 +140,21 @@ public class YacimientoTests {
         siteGenerates(helper, Species.CARNOTAURUS, 256);
     }
 
+    @GameTest(template = "prueba_vacia", timeoutTicks = 200)
+    public static void yacimientoDePatagotitan(GameTestHelper helper) {
+        siteGenerates(helper, Species.PATAGOTITAN, 352);
+    }
+
+    @GameTest(template = "prueba_vacia", timeoutTicks = 200)
+    public static void yacimientoDeBuitreraptor(GameTestHelper helper) {
+        siteGenerates(helper, Species.BUITRERAPTOR, 448);
+    }
+
+    @GameTest(template = "prueba_vacia", timeoutTicks = 200)
+    public static void yacimientoDePatagopelta(GameTestHelper helper) {
+        siteGenerates(helper, Species.PATAGOPELTA, 544);
+    }
+
     private static void siteGenerates(GameTestHelper helper, Species species, int distance) {
         ServerLevel level = helper.getLevel();
         BlockPos center = helper.absolutePos(POS).offset(distance, 0, distance);

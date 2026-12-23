@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "item": "finalera:nothofagus_log"
+    }
+  ],
+  "result": {
+    "id": "finalera:nothofagus_planks",
+    "count": 4
+  }
+}

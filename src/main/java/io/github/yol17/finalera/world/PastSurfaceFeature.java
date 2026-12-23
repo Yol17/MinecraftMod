@@ -48,7 +48,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                     if (shore <= 0.05) {
                         fill(level, pos.below(), 2, Blocks.SAND.defaultBlockState());
                     }
-                } else if (biome.is(ModBiomes.HIGHLANDS) && floor > 108 + noise * 14 + random.nextInt(5)) {
+                } else if (biome.is(ModBiomes.WET_FOREST) && floor > 116 + noise * 14 + random.nextInt(5)) {
                     BlockState rock = noise > 0.35 ? Blocks.ANDESITE.defaultBlockState() : noise < -0.4 ? Blocks.TUFF.defaultBlockState()
                             : Blocks.STONE.defaultBlockState();
                     // Queda tierra en los huecos, donde se agarran las plantas.
@@ -60,7 +60,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                 } else if (isSoil(level.getBlockState(pos))) {
                     BlockState ground = ground(biome, noise, random);
                     level.setBlock(pos, ground, 2);
-                    if (biome.is(ModBiomes.RED_BEDS)) {
+                    if (biome.is(ModBiomes.RED_PLAIN)) {
                         for (int depth = 1; depth < 5; depth++) {
                             BlockPos below = pos.below(depth);
                             if (isSoil(level.getBlockState(below))) {
@@ -103,14 +103,11 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
 
     private static BlockState ground(Holder<Biome> biome, double noise, RandomSource random) {
         double patch = noise + (random.nextDouble() - 0.5) * 0.3;
-        if (biome.is(ModBiomes.RED_BEDS)) {
-            return (patch < -0.35 ? Blocks.TERRACOTTA : patch < -0.05 ? Blocks.RED_SAND : patch < 0.12 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK)
+        if (biome.is(ModBiomes.RED_PLAIN)) {
+            return (patch < -0.45 ? Blocks.TERRACOTTA : patch < -0.2 ? Blocks.RED_SAND : patch < -0.06 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK)
                     .defaultBlockState();
         }
-        if (biome.is(ModBiomes.PLAINS)) {
-            return (patch < -0.62 ? Blocks.ROOTED_DIRT : patch < -0.38 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState();
-        }
-        if (biome.is(ModBiomes.FOREST)) {
+        if (biome.is(ModBiomes.WET_FOREST)) {
             return (patch > 0.32 ? Blocks.MOSS_BLOCK : patch > -0.05 ? Blocks.GRASS_BLOCK : patch > -0.55 ? Blocks.PODZOL : Blocks.COARSE_DIRT)
                     .defaultBlockState();
         }

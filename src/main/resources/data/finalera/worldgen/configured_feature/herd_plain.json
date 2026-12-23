@@ -1,0 +1,34 @@
+{
+  "type": "finalera:herd",
+  "config": {
+    "biome": "finalera:red_plain",
+    "territory": 9,
+    "chance": 0.85,
+    "groups": [
+      {
+        "species": "patagotitan",
+        "weight": 3,
+        "min": 2,
+        "max": 3,
+        "spacing": 17,
+        "nest_chance": 0.3
+      },
+      {
+        "species": "amargasaurus",
+        "weight": 4,
+        "min": 2,
+        "max": 4,
+        "spacing": 13,
+        "nest_chance": 0.4
+      },
+      {
+        "species": "gasparinisaura",
+        "weight": 5,
+        "min": 3,
+        "max": 6,
+        "spacing": 5,
+        "nest_chance": 0.55
+      }
+    ]
+  }
+}

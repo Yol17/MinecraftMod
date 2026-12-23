@@ -5,7 +5,10 @@ import io.github.yol17.finalera.world.AraucariaFeature;
 import io.github.yol17.finalera.world.CarcassFeature;
 import io.github.yol17.finalera.world.CheirolepisFeature;
 import io.github.yol17.finalera.world.FallenLogFeature;
+import io.github.yol17.finalera.world.GinkgoFeature;
 import io.github.yol17.finalera.world.HerdFeature;
+import io.github.yol17.finalera.world.NestColonyFeature;
+import io.github.yol17.finalera.world.NothofagusFeature;
 import io.github.yol17.finalera.world.LagoonFeature;
 import io.github.yol17.finalera.world.PalmFeature;
 import io.github.yol17.finalera.world.PastSurfaceFeature;
@@ -25,6 +28,9 @@ public final class ModFeatures {
         FEATURES.register("palm", PalmFeature::new);
         FEATURES.register("carcass", CarcassFeature::new);
         FEATURES.register("herd", HerdFeature::new);
+        FEATURES.register("nothofagus", NothofagusFeature::new);
+        FEATURES.register("ginkgo", GinkgoFeature::new);
+        FEATURES.register("nest_colony", NestColonyFeature::new);
     }
 
     private ModFeatures() {

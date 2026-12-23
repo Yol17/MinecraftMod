@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "item": "finalera:ginkgo_log"
+    }
+  ],
+  "result": {
+    "id": "finalera:ginkgo_planks",
+    "count": 4
+  }
+}

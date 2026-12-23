@@ -1,17 +1,16 @@
 package io.github.yol17.finalera.world;
 
 import io.github.yol17.finalera.FinalEra;
-import io.github.yol17.finalera.entity.Species;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
-/** Las tres épocas. Cada grieta lleva a la del animal cuyo esqueleto la abrió. */
+/** Una dimensión por período. Dentro de cada una, el esqueleto decide a qué bioma se llega. */
 public enum Era {
-    // La primera conserva el nombre original de la dimensión, para no perder mundos ya empezados.
-    COLONIA("colonia", "past"), AMARGA("amarga", "past_amarga"), ANACLETO("anacleto", "past_anacleto");
+    // Conserva el nombre original de la dimensión, para no perder mundos ya empezados.
+    CRETACICO("cretacico", "past");
 
     public final String id;
     public final ResourceKey<Level> dimension;
@@ -19,14 +18,6 @@ public enum Era {
     Era(String id, String dimension) {
         this.id = id;
         this.dimension = ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, dimension));
-    }
-
-    public static Era of(Species species) {
-        return switch (species) {
-            case AMARGASAURUS -> AMARGA;
-            case GASPARINISAURA -> ANACLETO;
-            case CARNOTAURUS -> COLONIA;
-        };
     }
 
     /** La época de una dimensión, o nulo si es del presente. */

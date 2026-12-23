@@ -1,0 +1,19 @@
+{
+  "values": [
+    "minecraft:hay_block",
+    "minecraft:wheat",
+    "minecraft:melon_slice",
+    "minecraft:apple",
+    "#minecraft:leaves",
+    "finalera:cycad",
+    "finalera:horsetail",
+    "finalera:dry_fern",
+    "finalera:tree_fern",
+    "finalera:cattail",
+    "finalera:gunnera",
+    "finalera:bennettite",
+    "finalera:clubmoss",
+    "finalera:lotus",
+    "finalera:azolla"
+  ]
+}

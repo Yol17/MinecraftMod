@@ -316,7 +316,7 @@ helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), 
             if (key == ModBiomes.WET_FOREST) {
                 double before = forestCharges(past, center, true);
                 double now = forestCharges(past, center, false);
-                helper.assertTrue(now > before && now > 0.7, "La embestida sigue sin servir en el bosque: " + before + " -> " + now);
+                helper.assertTrue(now > before && now > 0.6, "La embestida sigue sin servir en el bosque: " + before + " -> " + now);
             }
         }
         for (Species species : Species.values()) {

@@ -113,8 +113,9 @@ public class PasadoTests {
     public static void elEsqueletoCompletoAbreLaGrieta(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         for (Species species : Species.values()) {
-            BlockPos skull = helper.absolutePos(new BlockPos(2, 1, 12));
-            for (BlockPos old : BlockPos.betweenClosed(skull.offset(0, 0, -4), skull.offset(14, 5, 4))) {
+            BlockPos skull = helper.absolutePos(new BlockPos(2, 1, 9 + species.ordinal()));
+            // Cada uno en otro bloque: la grieta recuerda a dónde llevó la primera vez.
+            for (BlockPos old : BlockPos.betweenClosed(skull.offset(-1, 0, -5), skull.offset(14, 5, 5))) {
                 level.setBlockAndUpdate(old, Blocks.AIR.defaultBlockState());
             }
             BlockState state = ModBlocks.FOSSILS.get(species).get().defaultBlockState().setValue(FossilBlock.FACING, Direction.NORTH);

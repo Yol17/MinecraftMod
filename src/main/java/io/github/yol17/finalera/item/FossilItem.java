@@ -18,13 +18,23 @@ public class FossilItem extends Item {
     @Nullable
     private final Species species;
 
-    public FossilItem(@Nullable Species species, Properties properties) {
+    @Nullable
+    private final FossilBone bone;
+
+    public FossilItem(@Nullable Species species, @Nullable FossilBone bone, Properties properties) {
         super(properties);
         this.species = species;
+        this.bone = bone;
     }
 
     public FossilItem(Properties properties) {
-        this(null, properties);
+        this(null, null, properties);
+    }
+
+    /** La pieza suelta que es, o nulo si está enyesada o rota. */
+    @Nullable
+    public FossilBone bone() {
+        return bone;
     }
 
     public Species speciesOf(ItemStack stack) {

@@ -41,6 +41,12 @@ jobs:
           m=$(grep -E 'required tests|GAME TESTS|tests are now' salida.log | tail -5 | cut -c1-300 || true)
           m="${m//$'\n'/%0A}"
           echo "::notice title=Pruebas::$m"
+      - name: Volcar los biomas
+        if: always()
+        shell: bash
+        run: |
+          grep -o 'BIOMA .*' salida.log | sort -u | while read -r l; do echo "::notice title=Bioma::$l"; done || true
+          grep -o 'MAPA .*' salida.log | cut -c1-63000 | while read -r l; do echo "::notice title=Mapa::$l"; done || true
       - uses: actions/upload-artifact@v4
         with:
           name: finalera

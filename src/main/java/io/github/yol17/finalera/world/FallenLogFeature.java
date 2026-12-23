@@ -1,0 +1,42 @@
+package io.github.yol17.finalera.world;
+
+import io.github.yol17.finalera.registry.ModBlocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+
+/** Tronco caído cubierto de musgo. */
+public class FallenLogFeature extends Feature<NoneFeatureConfiguration> {
+    public FallenLogFeature() {
+        super(NoneFeatureConfiguration.CODEC);
+    }
+
+    @Override
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        WorldGenLevel level = context.level();
+        RandomSource random = context.random();
+        Direction side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        int length = 4 + random.nextInt(4);
+        for (int i = 0; i < length; i++) {
+            BlockPos pos = context.origin().relative(side, i);
+            if (!level.getBlockState(pos).canBeReplaced() || !level.getFluidState(pos).isEmpty()
+                    || !level.getBlockState(pos.below()).isSolid()) {
+                return false;
+            }
+        }
+        for (int i = 0; i < length; i++) {
+            BlockPos pos = context.origin().relative(side, i);
+            level.setBlock(pos, ModBlocks.ARAUCARIA_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, side.getAxis()), 2);
+            if (random.nextInt(3) == 0 && level.isEmptyBlock(pos.above())) {
+                level.setBlock(pos.above(), Blocks.MOSS_CARPET.defaultBlockState(), 2);
+            }
+        }
+        return true;
+    }
+}

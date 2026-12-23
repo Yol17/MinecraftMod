@@ -1,0 +1,24 @@
+package io.github.yol17.finalera.registry;
+
+import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.world.AraucariaFeature;
+import io.github.yol17.finalera.world.FallenLogFeature;
+import io.github.yol17.finalera.world.LagoonFeature;
+import io.github.yol17.finalera.world.PastSurfaceFeature;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModFeatures {
+    public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, FinalEra.MOD_ID);
+
+    static {
+        FEATURES.register("past_surface", PastSurfaceFeature::new);
+        FEATURES.register("lagoon", LagoonFeature::new);
+        FEATURES.register("araucaria", AraucariaFeature::new);
+        FEATURES.register("fallen_log", FallenLogFeature::new);
+    }
+
+    private ModFeatures() {
+    }
+}

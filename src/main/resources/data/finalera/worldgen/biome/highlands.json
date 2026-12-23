@@ -1,0 +1,72 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.3,
+  "downfall": 0.5,
+  "effects": {
+    "sky_color": 9224422,
+    "fog_color": 13819104,
+    "water_color": 5145744,
+    "water_fog_color": 1522228,
+    "grass_color": 8820826,
+    "foliage_color": 8820826,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": [],
+    "creature": [
+      {
+        "type": "finalera:gasparinisaura",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "finalera:carnotaurus",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "creature_spawn_probability": 0.14,
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "features": [
+    [
+      "finalera:past_surface"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "finalera:araucaria_highlands",
+      "finalera:cycad_patch",
+      "finalera:fern_sparse"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ]
+}

@@ -3,11 +3,15 @@ package io.github.yol17.finalera.registry;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Amargasaurus;
 import io.github.yol17.finalera.entity.Carnotaurus;
+import io.github.yol17.finalera.entity.Dinosaur;
 import io.github.yol17.finalera.entity.Gasparinisaura;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -30,6 +34,15 @@ public final class ModEntities {
         event.put(GASPARINISAURA.get(), Gasparinisaura.createAttributes().build());
         event.put(AMARGASAURUS.get(), Amargasaurus.createAttributes().build());
         event.put(CARNOTAURUS.get(), Carnotaurus.createAttributes().build());
+    }
+
+    public static void registerSpawns(RegisterSpawnPlacementsEvent event) {
+        event.register(GASPARINISAURA.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Dinosaur::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(AMARGASAURUS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Dinosaur::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(CARNOTAURUS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Dinosaur::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private ModEntities() {

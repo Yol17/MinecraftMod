@@ -7,7 +7,9 @@ import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModCreativeTabs;
 import io.github.yol17.finalera.registry.ModDataComponents;
 import io.github.yol17.finalera.registry.ModEntities;
+import io.github.yol17.finalera.registry.ModFeatures;
 import io.github.yol17.finalera.registry.ModItems;
+import io.github.yol17.finalera.rift.RiftTravel;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -27,7 +29,11 @@ public class FinalEra {
         modBus.addListener(ModEntities::registerAttributes);
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
+        ModFeatures.FEATURES.register(modBus);
+        modBus.addListener(ModEntities::registerSpawns);
         NeoForge.EVENT_BUS.addListener(BrushHandler::onUseTick);
+        NeoForge.EVENT_BUS.addListener(RiftTravel::registerCommands);
+        NeoForge.EVENT_BUS.addListener(RiftTravel::onSetSpawn);
         LOGGER.info("Final Era cargado");
     }
 }

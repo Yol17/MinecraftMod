@@ -5,7 +5,11 @@ import io.github.yol17.finalera.fossil.BoneCondition;
 import io.github.yol17.finalera.fossil.FossilBone;
 import io.github.yol17.finalera.fossil.LayeredDig;
 import io.github.yol17.finalera.fossil.PlasterState;
+import io.github.yol17.finalera.item.FossilItem;
+import io.github.yol17.finalera.registry.ModBlocks;
+import io.github.yol17.finalera.registry.ModDataComponents;
 import io.github.yol17.finalera.registry.ModItems;
+import io.github.yol17.finalera.rift.Skeleton;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -105,6 +109,7 @@ public class FossilBlock extends Block implements LayeredDig {
         level.setBlock(pos, state.setValue(COVER, cover - 1), Block.UPDATE_ALL);
         if (cover == 1) {
             level.playSound(null, pos, SoundEvents.BRUSH_GRAVEL_COMPLETED, SoundSource.BLOCKS, 1.0F, 1.0F);
+            Skeleton.of(state, pos).check(level);
         }
         return true;
     }
@@ -122,11 +127,51 @@ public class FossilBlock extends Block implements LayeredDig {
             level.playSound(player, pos, SoundEvents.BONE_BLOCK_BREAK, SoundSource.BLOCKS, 1.0F, 0.7F);
         }
         level.setBlock(pos, result, Block.UPDATE_ALL);
+        if (level instanceof ServerLevel server) {
+            Skeleton.of(result, pos).check(server);
+        }
         return false;
+    }
+
+    public Species species() {
+        return species;
+    }
+
+    /** Usar un hueso suelto sobre cualquier pieza limpia lo acomoda en su lugar del esqueleto. */
+    private boolean addBone(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player) {
+        if (!(stack.getItem() instanceof FossilItem item) || item.bone() == null || item.speciesOf(stack) != species
+                || state.getValue(COVER) > 0) {
+            return false;
+        }
+        BlockPos place = Skeleton.of(state, pos).piece(item.bone());
+        BlockState current = level.getBlockState(place);
+        if (!current.canBeReplaced() && !current.is(ModBlocks.SEDIMENT.get()) && !current.is(ModBlocks.LOOSE_SEDIMENT.get())) {
+            return false;
+        }
+        if (level instanceof ServerLevel server) {
+            BlockState piece = state.setValue(BONE, item.bone()).setValue(PLASTER, PlasterState.NONE)
+                    .setValue(CONDITION, stack.getOrDefault(ModDataComponents.CONDITION.get(), BoneCondition.INTACT));
+            level.setBlock(place, piece, Block.UPDATE_ALL);
+            level.playSound(null, place, SoundEvents.BONE_BLOCK_PLACE, SoundSource.BLOCKS, 1.0F, 0.9F);
+            stack.consume(1, player);
+            Skeleton.of(piece, place).check(server);
+        }
+        return true;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!level.isClientSide && (!newState.is(this) || newState.getValue(PLASTER) != PlasterState.NONE)) {
+            Skeleton.of(state, pos).close(level);
+        }
+        super.onRemove(state, level, pos, newState, moved);
     }
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (addBone(stack, state, level, pos, player)) {
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!stack.is(ModItems.PLASTER.get()) || state.getValue(COVER) > 0 || state.getValue(PLASTER) != PlasterState.NONE
                 || state.getValue(CONDITION) == BoneCondition.BROKEN) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);

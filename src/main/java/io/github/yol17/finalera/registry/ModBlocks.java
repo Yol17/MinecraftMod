@@ -6,10 +6,15 @@ import io.github.yol17.finalera.block.FossilBlock;
 import io.github.yol17.finalera.block.IncubatorBlock;
 import io.github.yol17.finalera.block.LooseSedimentBlock;
 import io.github.yol17.finalera.block.PreparationTableBlock;
+import io.github.yol17.finalera.block.PrehistoricPlantBlock;
+import io.github.yol17.finalera.block.RiftBlock;
 import io.github.yol17.finalera.block.SedimentBlock;
 import io.github.yol17.finalera.entity.Species;
 import java.util.EnumMap;
 import java.util.Map;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -47,6 +52,26 @@ public final class ModBlocks {
     public static final DeferredBlock<IncubatorBlock> INCUBATOR = BLOCKS.registerBlock("incubator",
             IncubatorBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(2.5F)
                     .sound(SoundType.STONE).noOcclusion());
+
+    public static final DeferredBlock<RotatedPillarBlock> ARAUCARIA_LOG = BLOCKS.registerBlock("araucaria_log", RotatedPillarBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.0F).sound(SoundType.WOOD).ignitedByLava());
+    public static final DeferredBlock<Block> ARAUCARIA_PLANKS = BLOCKS.registerSimpleBlock("araucaria_planks",
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava());
+    public static final DeferredBlock<LeavesBlock> ARAUCARIA_LEAVES = BLOCKS.registerBlock("araucaria_leaves", LeavesBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion()
+                    .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)
+                    .ignitedByLava().pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<PrehistoricPlantBlock> CYCAD = BLOCKS.registerBlock("cycad", PrehistoricPlantBlock::new, plant());
+    public static final DeferredBlock<PrehistoricPlantBlock> HORSETAIL = BLOCKS.registerBlock("horsetail", PrehistoricPlantBlock::new, plant());
+
+    public static final DeferredBlock<RiftBlock> RIFT = BLOCKS.registerBlock("rift", RiftBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1.0F, 3600000.0F).noCollission().noLootTable()
+                    .lightLevel(state -> 12).sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK));
+
+    private static BlockBehaviour.Properties plant() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak().sound(SoundType.GRASS)
+                .ignitedByLava().pushReaction(PushReaction.DESTROY);
+    }
 
     private ModBlocks() {
     }

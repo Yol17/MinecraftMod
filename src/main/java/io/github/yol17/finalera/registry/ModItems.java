@@ -28,6 +28,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> INCUBATOR = ITEMS.registerSimpleBlockItem(ModBlocks.INCUBATOR);
     public static final DeferredItem<GrowthSerumItem> GROWTH_SERUM = ITEMS.registerItem("growth_serum", GrowthSerumItem::new);
 
+    public static final DeferredItem<BlockItem> ARAUCARIA_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.ARAUCARIA_LOG);
+    public static final DeferredItem<BlockItem> ARAUCARIA_PLANKS = ITEMS.registerSimpleBlockItem(ModBlocks.ARAUCARIA_PLANKS);
+    public static final DeferredItem<BlockItem> ARAUCARIA_LEAVES = ITEMS.registerSimpleBlockItem(ModBlocks.ARAUCARIA_LEAVES);
+    public static final DeferredItem<BlockItem> CYCAD = ITEMS.registerSimpleBlockItem(ModBlocks.CYCAD);
+    public static final DeferredItem<BlockItem> HORSETAIL = ITEMS.registerSimpleBlockItem(ModBlocks.HORSETAIL);
+
     /** Lo que queda de un hueso arruinado. */
     public static final DeferredItem<FossilItem> BONE_FRAGMENT = ITEMS.registerItem("bone_fragment", FossilItem::new);
     /** Guarda adentro qué hueso es y su estado. */
@@ -44,7 +50,7 @@ public final class ModItems {
             Map<FossilBone, DeferredItem<FossilItem>> bones = new EnumMap<>(FossilBone.class);
             for (FossilBone bone : FossilBone.values()) {
                 bones.put(bone, ITEMS.registerItem(id + "_" + bone.getSerializedName(),
-                        properties -> new FossilItem(species, properties)));
+                        properties -> new FossilItem(species, bone, properties)));
             }
             BONES.put(species, bones);
             DNA.put(species, ITEMS.registerItem(id + "_dna", properties -> new GeneticItem(species, properties)));

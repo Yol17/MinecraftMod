@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "item": "finalera:araucaria_log"
+    }
+  ],
+  "result": {
+    "id": "finalera:araucaria_planks",
+    "count": 4
+  }
+}

@@ -19,7 +19,7 @@ for f in (A / "blockstates").glob("*.json"):
     for r in re.findall(r'"model": "([^"]+)"', f.read_text()): existe("models", r)
 idiomas = {l: json.loads((A / f"lang/{l}.json").read_text(encoding="utf8")) for l in ("en_us", "es_es", "es_ar")}
 items = (J / "registry/ModItems.java").read_text()
-bloques = re.findall(r'registerBlock\(\s*"(\w+)"', (J / "registry/ModBlocks.java").read_text())
+bloques = re.findall(r'register(?:Simple)?Block\(\s*"(\w+)"', (J / "registry/ModBlocks.java").read_text())
 objetos = re.findall(r'(?:registerSimpleItem|registerItem)\(\s*"(\w+?)"', items)
 huesos = re.findall(r'[A-Z]+\("(\w+)"\)', (J / "fossil/FossilBone.java").read_text())
 especies = re.findall(r'^    [A-Z]+\("(\w+)", 0x', (J / "entity/Species.java").read_text(), re.M)

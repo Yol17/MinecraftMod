@@ -6,6 +6,8 @@
     "minecraft:carrot",
     "minecraft:wheat",
     "minecraft:fern",
-    "minecraft:melon_slice"
+    "minecraft:melon_slice",
+    "finalera:cycad",
+    "finalera:horsetail"
   ]
 }

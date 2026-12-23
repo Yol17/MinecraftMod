@@ -803,6 +803,207 @@ for e in ESPECIES:
            f"item.{MOD}.{e}_spawn_egg": f"Generar {N} salvaje", f"entity.{MOD}.{e}": N,
            f"message.{MOD}.hungry.{e}": f"Tiene hambre: dale {GUSTOS[e][1]} · Confianza: %s, obedece con %s",
            f"message.{MOD}.imprinted.{e}": f"Te miró apenas nació. Tiene hambre: dale {GUSTOS[e][1]}"}
+# ---------- el pasado: plantas y grieta ----------
+textura("araucaria_log", [(74, 60, 50), (88, 72, 60), (102, 84, 70), (116, 98, 82)], 201, .5)
+corteza = Image.open(ASSETS / "textures/block/araucaria_log.png").convert("RGBA")
+for y in range(16):
+    for x in range(16):
+        # Corteza en placas, como la de la araucaria.
+        if y % 4 == 3 or (x + (y // 4 % 2) * 3) % 6 == 0: corteza.putpixel((x, y), (54, 43, 36, 255))
+save(corteza, "block/araucaria_log")
+aro = Image.new("RGBA", (16, 16))
+for y in range(16):
+    for x in range(16):
+        d = max(abs(x - 7.5), abs(y - 7.5))
+        aro.putpixel((x, y), ((74, 60, 50) if d > 6.6 else (196, 160, 112) if int(d) % 2 else (180, 142, 96)) + (255,))
+save(aro, "block/araucaria_log_top")
+tabla = Image.new("RGBA", (16, 16)); rt = random.Random(202)
+for y in range(16):
+    for x in range(16):
+        k = (.78 if y % 4 == 3 or x == (y // 4 * 5 + 3) % 16 else 1) * rt.uniform(.95, 1.05)
+        tabla.putpixel((x, y), tuple(int(v * k) for v in (190, 150, 100)) + (255,))
+save(tabla, "block/araucaria_planks")
+hoja = Image.new("RGBA", (16, 16)); rh = random.Random(203)
+for y in range(16):
+    for x in range(16):
+        v = rh.random()
+        if v > .16: hoja.putpixel((x, y), [(28, 62, 44), (36, 78, 52), (46, 94, 60), (62, 114, 72)][min(3, int(v * v * 4.2))] + (255,))
+save(hoja, "block/araucaria_leaves")
+fronda = Image.new("RGBA", (16, 16)); rc = random.Random(204)
+for lado in (-1, 1):
+    for f, (alto, abre) in enumerate(((14, 3), (12, 6), (8, 7))):
+        for i in range(12):
+            t = i / 11; x, y = 7.5 + lado * abre * t, 15 - alto * (t * (1.75 - .85 * t))
+            for q in range(-1, 2):
+                X, Y = int(round(x + q * .6)), int(round(y + abs(q)))
+                if 0 <= X < 16 and 0 <= Y < 16: fronda.putpixel((X, Y), rc.choice([(72, 124, 52), (92, 146, 62), (58, 104, 46)]) + (255,))
+save(fronda, "block/cycad")
+cola = Image.new("RGBA", (16, 16)); rq = random.Random(205)
+for x, alto in ((2, 9), (5, 14), (8, 11), (10, 15), (13, 8)):
+    for y in range(alto):
+        nudo = y % 3 == 2
+        cola.putpixel((x, 15 - y), ((58, 96, 58) if nudo else (104, 158, 84)) + (255,))
+        if nudo and y < alto - 1:
+            for d in (-1, 1):
+                if 0 <= x + d < 16: cola.putpixel((x + d, 14 - y), (128, 176, 98, 255))
+save(cola, "block/horsetail")
+js(ASSETS / "models/block/araucaria_log.json", {"parent": "minecraft:block/cube_column",
+   "textures": {"end": f"{MOD}:block/araucaria_log_top", "side": f"{MOD}:block/araucaria_log"}})
+js(ASSETS / "models/block/araucaria_log_horizontal.json", {"parent": "minecraft:block/cube_column_horizontal",
+   "textures": {"end": f"{MOD}:block/araucaria_log_top", "side": f"{MOD}:block/araucaria_log"}})
+js(ASSETS / "blockstates/araucaria_log.json", {"variants": {
+    "axis=y": {"model": f"{MOD}:block/araucaria_log"}, "axis=x": {"model": f"{MOD}:block/araucaria_log_horizontal", "x": 90, "y": 90},
+    "axis=z": {"model": f"{MOD}:block/araucaria_log_horizontal", "x": 90}}})
+js(ASSETS / "models/block/araucaria_planks.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/araucaria_planks"}})
+js(ASSETS / "models/block/araucaria_leaves.json", {"parent": "minecraft:block/leaves", "render_type": "minecraft:cutout_mipped",
+   "textures": {"all": f"{MOD}:block/araucaria_leaves"}})
+
+
+def cruz(nombre, textura, ancho, base, alto, extra=(), **otros):
+    """Dos planos cruzados, más grandes que un bloque si hace falta."""
+    a, b = 8 - ancho / 2, 8 + ancho / 2
+    giro = {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": False}
+    cara = {f: {"texture": "#c", "uv": [0, 0, 16, 16]} for f in ("north", "south")}, {f: {"texture": "#c", "uv": [0, 0, 16, 16]} for f in ("west", "east")}
+    js(ASSETS / f"models/block/{nombre}.json", {"parent": "minecraft:block/block", "ambientocclusion": False,
+       "textures": {"c": f"{MOD}:block/{textura}", "t": f"{MOD}:block/araucaria_log", "particle": f"{MOD}:block/{textura}"}, **otros,
+       "elements": [{"from": [a, base, 8], "to": [b, base + alto, 8], "rotation": giro, "shade": False, "faces": cara[0]},
+                    {"from": [8, base, a], "to": [8, base + alto, b], "rotation": giro, "shade": False, "faces": cara[1]}] + list(extra)})
+
+
+cruz("cycad", "cycad", 26, 3, 20, [caja((5.5, 0, 5.5), (10.5, 5, 10.5), "t")], render_type="minecraft:cutout")
+cruz("horsetail", "horsetail", 14.4, 0, 16, render_type="minecraft:cutout")
+cruz("rift", "rift", 22, 0, 32, render_type="minecraft:translucent")
+grieta = Image.new("RGBA", (16, 32 * 8))
+for f in range(8):
+    for y in range(32):
+        t = y / 31; ancho = 5.2 * math.sin(math.pi * t) ** .8 * (.8 + .2 * math.sin(f * math.pi / 4 + y * .7))
+        eje = 7.5 + 1.6 * math.sin(y * .9 + 1) * math.sin(math.pi * t) + .7 * math.sin(f * math.pi / 4 + y * .5)
+        for x in range(16):
+            d = abs(x - eje)
+            if d < ancho * .45: col = (236, 255, 246, 235)
+            elif d < ancho * .75: col = (120, 232, 214, 205)
+            elif d < ancho: col = (44, 150, 170, 150)
+            elif d < ancho + 1.4 and (x + y + f) % 3 == 0: col = (240, 176, 72, 170)
+            else: continue
+            grieta.putpixel((x, y + 32 * f), col)
+save(grieta, "block/rift")
+js(ASSETS / "textures/block/rift.png.mcmeta", {"animation": {"frametime": 2, "width": 16, "height": 32}})
+for b in ("araucaria_planks", "araucaria_leaves", "cycad", "horsetail", "rift"):
+    js(ASSETS / f"blockstates/{b}.json", {"variants": {"": {"model": f"{MOD}:block/{b}"}}})
+for b in ("araucaria_log", "araucaria_planks", "araucaria_leaves"): js(ASSETS / f"models/item/{b}.json", {"parent": f"{MOD}:block/{b}"})
+for b in ("cycad", "horsetail"): js(ASSETS / f"models/item/{b}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:block/{b}"}})
+for b in ("araucaria_log", "araucaria_planks", "cycad", "horsetail"):
+    js(DATA / f"loot_table/blocks/{b}.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:{b}", sobrevive)]})
+tijera = {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}}
+js(DATA / "loot_table/blocks/araucaria_leaves.json", {"type": "minecraft:block", "pools": [
+    entrega(f"{MOD}:araucaria_leaves", [tijera]),
+    entrega("minecraft:stick", [{"condition": "minecraft:inverted", "term": tijera}, {"condition": "minecraft:random_chance", "chance": .04}])]})
+js(DATA / "recipe/araucaria_planks.json", {"type": "minecraft:crafting_shapeless", "category": "building", "group": "planks",
+   "ingredients": [{"item": f"{MOD}:araucaria_log"}], "result": {"id": f"{MOD}:araucaria_planks", "count": 4}})
+for tipo in ("block", "item"):
+    for etiqueta, b in (("logs_that_burn", "log"), ("logs", "log"), ("planks", "planks"), ("leaves", "leaves")):
+        js(RES / f"data/minecraft/tags/{tipo}/{etiqueta}.json", {"values": [f"{MOD}:araucaria_{b}"]})
+js(RES / "data/minecraft/tags/block/mineable/axe.json", {"values": [f"{MOD}:preparation_table", f"{MOD}:araucaria_log", f"{MOD}:araucaria_planks"]})
+js(RES / "data/minecraft/tags/block/mineable/hoe.json", {"values": [f"{MOD}:araucaria_leaves"]})
+js(DATA / "tags/block/past_ground.json", {"values": ["#minecraft:dirt", "#minecraft:sand", "minecraft:gravel", "minecraft:clay"]})
+for e in ("gasparinisaura", "amargasaurus"):
+    p = DATA / f"tags/item/{e}_food.json"; t = json.loads(p.read_text()); t["values"] += [f"{MOD}:cycad", f"{MOD}:horsetail"]; js(p, t)
+p = DATA / "tags/block/grazeable.json"; t = json.loads(p.read_text())
+t["values"] += ["minecraft:podzol", f"{MOD}:cycad", f"{MOD}:horsetail"]; js(p, t)
+
+# ---------- el pasado: dimensión y biomas ----------
+js(DATA / "dimension_type/past.json", {
+    "ultrawarm": False, "natural": True, "coordinate_scale": 1.0, "has_skylight": True, "has_ceiling": False, "ambient_light": 0.0,
+    "piglin_safe": False, "bed_works": True, "respawn_anchor_works": False, "has_raids": False, "logical_height": 384, "min_y": -64,
+    "height": 384, "infiniburn": "#minecraft:infiniburn_overworld", "effects": "minecraft:overworld",
+    "monster_spawn_light_level": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 7}, "monster_spawn_block_light_limit": 0})
+TODO = [-2.0, 2.0]
+def clima(cont=TODO, ero=TODO, hum=TODO):
+    return {"temperature": TODO, "humidity": hum, "continentalness": cont, "erosion": ero, "weirdness": TODO, "depth": TODO, "offset": 0.0}
+TIERRA_FIRME = [-0.19, 2.0]
+# Mismos ajustes de ruido que el mundo normal: con la misma semilla, el terreno coincide.
+js(DATA / "dimension/past.json", {"type": f"{MOD}:past", "generator": {
+    "type": "minecraft:noise", "settings": "minecraft:overworld", "biome_source": {"type": "minecraft:multi_noise", "biomes": [
+        {"biome": f"{MOD}:kawas_sea", "parameters": clima([-2.0, -0.19])},
+        {"biome": f"{MOD}:highlands", "parameters": clima(TIERRA_FIRME, [-2.0, -0.375])},
+        {"biome": f"{MOD}:dry_plains", "parameters": clima(TIERRA_FIRME, [-0.375, 2.0], [-2.0, -0.15])},
+        {"biome": f"{MOD}:araucaria_forest", "parameters": clima(TIERRA_FIRME, [-0.375, 2.0], [-0.15, 2.0])}]}}})
+
+
+def rasgo(nombre, colocacion, config=None):
+    js(DATA / f"worldgen/configured_feature/{nombre}.json", config or {"type": f"{MOD}:{nombre}", "config": {}})
+    js(DATA / f"worldgen/placed_feature/{nombre}.json", {"feature": f"{MOD}:{nombre}", "placement": colocacion})
+
+
+def variante(nombre, base, colocacion):
+    js(DATA / f"worldgen/placed_feature/{nombre}.json", {"feature": f"{MOD}:{base}", "placement": colocacion})
+
+
+def esparcir(cuantos=None, uno_cada=None, mapa="MOTION_BLOCKING"):
+    return ([{"type": "minecraft:count", "count": cuantos}] if cuantos else []) + \
+           ([{"type": "minecraft:rarity_filter", "chance": uno_cada}] if uno_cada else []) + \
+           [{"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": mapa}, {"type": "minecraft:biome"}]
+
+
+def mata(bloque, intentos, props=None):
+    estado = {"Name": bloque, **({"Properties": props} if props else {})}
+    return {"type": "minecraft:random_patch", "config": {"tries": intentos, "xz_spread": 6, "y_spread": 2, "feature": {
+        "feature": {"type": "minecraft:simple_block", "config": {"to_place": {"type": "minecraft:simple_state_provider", "state": estado}}},
+        "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:all_of", "predicates": [
+            {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"}, {"type": "minecraft:would_survive", "state": estado}]}}]}}}
+
+
+rasgo("past_surface", [])
+rasgo("lagoon", esparcir(uno_cada=6, mapa="WORLD_SURFACE_WG"))
+rasgo("araucaria", esparcir(7, mapa="OCEAN_FLOOR"))
+variante("araucaria_sparse", "araucaria", esparcir(uno_cada=3, mapa="OCEAN_FLOOR"))
+variante("araucaria_highlands", "araucaria", esparcir(2, mapa="OCEAN_FLOOR"))
+rasgo("fallen_log", esparcir(uno_cada=3))
+rasgo("fern_patch", esparcir(5), mata("minecraft:fern", 40))
+rasgo("large_fern_patch", esparcir(2), mata("minecraft:large_fern", 24, {"half": "lower"}))
+rasgo("cycad_patch", esparcir(uno_cada=2), mata(f"{MOD}:cycad", 10))
+variante("fern_sparse", "fern_patch", esparcir(uno_cada=2))
+
+
+def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7, lluvia=.6, llueve=True, lagunas=False):
+    hexa = lambda h: int(h, 16)
+    js(DATA / f"worldgen/biome/{nombre}.json", {
+        "has_precipitation": llueve, "temperature": temperatura, "downfall": lluvia,
+        "effects": {"sky_color": hexa(cielo), "fog_color": hexa(niebla), "water_color": hexa(agua), "water_fog_color": hexa("173a34"),
+                    "grass_color": hexa(pasto), "foliage_color": hexa(pasto),
+                    "mood_sound": {"sound": "minecraft:ambient.cave", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0}},
+        "spawners": {**{k: [] for k in ("monster", "ambient", "axolotls", "underground_water_creature", "water_creature", "water_ambient", "misc")},
+                     "creature": [{"type": f"{MOD}:{e}", "weight": p, "minCount": a, "maxCount": b} for e, p, a, b in fauna]},
+        "spawn_costs": {}, "creature_spawn_probability": .14,
+        "carvers": {"air": ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"]},
+        "features": [[f"{MOD}:past_surface"], [f"{MOD}:lagoon"] if lagunas else [], [], [], [], [], [], [], [],
+                     [f"{MOD}:{v}" for v in vegetacion], ["minecraft:freeze_top_layer"]]})
+
+
+bioma("araucaria_forest", "86c2e4", "c6dccb", "46806e", "6f9a4c", [("gasparinisaura", 10, 3, 6), ("amargasaurus", 6, 2, 4), ("carnotaurus", 1, 1, 1)],
+      ["araucaria", "fallen_log", "large_fern_patch", "fern_patch", "cycad_patch"], .75, .8, lagunas=True)
+bioma("dry_plains", "94cbe8", "e6dcbc", "5a8a7a", "b8a65a", [("amargasaurus", 8, 3, 5), ("gasparinisaura", 6, 2, 5), ("carnotaurus", 3, 1, 1)],
+      ["araucaria_sparse", "cycad_patch", "fern_sparse"], 1.1, .2)
+bioma("highlands", "8cc0e6", "d2dce0", "4e8490", "86985a", [("gasparinisaura", 8, 2, 4), ("carnotaurus", 1, 1, 1)],
+      ["araucaria_highlands", "cycad_patch", "fern_sparse"], .3, .5)
+bioma("kawas_sea", "8ac6ea", "cfe2e4", "3f8c94", "8a9c5a", [], ["fern_sparse"], .8, .5)
+
+EN |= {"block.finalera.araucaria_log": "Araucaria Log", "block.finalera.araucaria_planks": "Araucaria Planks",
+       "block.finalera.araucaria_leaves": "Araucaria Leaves", "block.finalera.cycad": "Cycad", "block.finalera.horsetail": "Horsetail",
+       "block.finalera.rift": "Rift", "biome.finalera.araucaria_forest": "Araucaria Forest", "biome.finalera.dry_plains": "Dry Plains",
+       "biome.finalera.highlands": "Highlands", "biome.finalera.kawas_sea": "Kawas Sea",
+       "bone.finalera.skull": "skull", "bone.finalera.spine": "spine", "bone.finalera.ribs": "ribs", "bone.finalera.leg": "leg", "bone.finalera.tail": "tail",
+       "message.finalera.skeleton_missing": "Still missing: %s. Use those bones on the skeleton to complete it",
+       "message.finalera.rift_open": "The complete skeleton has opened a rift", "message.finalera.welcome_past": "Patagonia, 70 million years ago",
+       "message.finalera.not_in_past": "You are already in the present"}
+ES |= {"block.finalera.araucaria_log": "Tronco de araucaria", "block.finalera.araucaria_planks": "Tablas de araucaria",
+       "block.finalera.araucaria_leaves": "Hojas de araucaria", "block.finalera.cycad": "Cícada", "block.finalera.horsetail": "Cola de caballo",
+       "block.finalera.rift": "Grieta", "biome.finalera.araucaria_forest": "Bosque de araucarias", "biome.finalera.dry_plains": "Llanura seca",
+       "biome.finalera.highlands": "Tierras altas", "biome.finalera.kawas_sea": "Mar de Kawas",
+       "bone.finalera.skull": "cráneo", "bone.finalera.spine": "columna", "bone.finalera.ribs": "costillas", "bone.finalera.leg": "pata", "bone.finalera.tail": "cola",
+       "message.finalera.skeleton_missing": "Falta: %s. Usá esos huesos sobre el esqueleto para completarlo",
+       "message.finalera.rift_open": "El esqueleto completo abrió una grieta", "message.finalera.welcome_past": "Patagonia, hace 70 millones de años",
+       "message.finalera.not_in_past": "Ya estás en el presente"}
 for l, t in (("en_us", EN), ("es_es", ES), ("es_ar", ES)):
     js(ASSETS / f"lang/{l}.json", t)
 

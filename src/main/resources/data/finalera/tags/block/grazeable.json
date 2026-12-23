@@ -5,6 +5,9 @@
     "minecraft:tall_grass",
     "minecraft:fern",
     "minecraft:large_fern",
-    "minecraft:moss_block"
+    "minecraft:moss_block",
+    "minecraft:podzol",
+    "finalera:cycad",
+    "finalera:horsetail"
   ]
 }

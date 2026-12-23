@@ -1,6 +1,8 @@
 package io.github.yol17.finalera.gametest;
 
+import com.google.gson.JsonParser;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.JsonOps;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.FossilBlock;
 import io.github.yol17.finalera.entity.Dinosaur;
@@ -15,9 +17,14 @@ import io.github.yol17.finalera.rift.RiftTravel;
 import io.github.yol17.finalera.rift.Skeleton;
 import io.github.yol17.finalera.world.ModBiomes;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.concurrent.Executor;
 import java.util.zip.GZIPOutputStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,16 +33,24 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.progress.ChunkProgressListener;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.storage.DerivedLevelData;
+import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -44,10 +59,49 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class PasadoTests {
+    /** El servidor de pruebas ignora las dimensiones de los mods, así que la arma con el mismo archivo que usa el juego. */
     private static ServerLevel past(GameTestHelper helper) {
-        ServerLevel past = helper.getLevel().getServer().getLevel(ModBiomes.PAST);
-        helper.assertTrue(past != null, "No existe la dimensión del pasado");
-        return past;
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerLevel existing = server.getLevel(ModBiomes.PAST);
+        if (existing != null) {
+            return existing;
+        }
+        try (Reader reader = new InputStreamReader(PasadoTests.class.getResourceAsStream("/data/finalera/dimension/past.json"))) {
+            LevelStem stem = LevelStem.CODEC.parse(server.registryAccess().createSerializationContext(JsonOps.INSTANCE),
+                    JsonParser.parseReader(reader)).getOrThrow();
+            ChunkProgressListener quiet = new ChunkProgressListener() {
+                @Override
+                public void updateSpawnPos(ChunkPos center) {
+                }
+
+                @Override
+                public void onStatusChange(ChunkPos pos, ChunkStatus status) {
+                }
+
+                @Override
+                public void start() {
+                }
+
+                @Override
+                public void stop() {
+                }
+            };
+            ServerLevel past = new ServerLevel(server, (Executor) field("executor").get(server),
+                    (LevelStorageSource.LevelStorageAccess) field("storageSource").get(server),
+                    new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()), ModBiomes.PAST, stem, quiet, false,
+                    BiomeManager.obfuscateSeed(server.overworld().getSeed()), List.of(), false, null);
+            server.forgeGetWorldMap().put(ModBiomes.PAST, past);
+            server.markWorldsDirty();
+            return past;
+        } catch (IOException | ReflectiveOperationException e) {
+            throw new IllegalStateException("No se pudo crear el pasado", e);
+        }
+    }
+
+    private static Field field(String name) throws ReflectiveOperationException {
+        Field field = MinecraftServer.class.getDeclaredField(name);
+        field.setAccessible(true);
+        return field;
     }
 
     @GameTest(template = "prueba_grande", batch = "grieta", timeoutTicks = 1200)

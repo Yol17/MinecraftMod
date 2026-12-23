@@ -1,0 +1,14 @@
+SONIDOS DEL CARNOTAURUS (Final Era)
+Hechos con generar_sonidos.py a partir de grabaciones Creative Commons 0 (CC0) de Freesound. CC0 no exige crédito; se agradece igual.
+Licencia comprobada en la página de Freesound de cada grabación el 23/12/2026.
+
+fuentes/toros              felix.blume  - Two bulls singing in the desert of Arizona               freesound.org/people/felix.blume/sounds/202111/
+fuentes/vaca_b, _c, _d     lolamadeus   - Distressed Mother Cow and Calves.wav                     freesound.org/people/lolamadeus/sounds/194899/
+fuentes/chancho_a, _b, _d  felix.blume  - A pig grunting, grumbling and falling asleep             freesound.org/people/felix.blume/sounds/158746/
+fuentes/chancho_grito      JarredGibb   - Pig - Scream 5 - 96kHz.wav                               freesound.org/people/JarredGibb/sounds/233151/
+fuentes/chancho_resoplido  tompallant   - Pig_Grunts_Snorts_Breathing_Hackney_City_Farm.wav        freesound.org/people/tompallant/sounds/257858/
+fuentes/cuervo             nigelcoop    - crow.wav                                                 freesound.org/people/nigelcoop/sounds/75162/
+
+Los recortes de 5 segundos se bajaron de github.com/karolpiczak/ESC-50, cuya lista de licencias marca estos clips como CC0.
+Ojo: ese conjunto de datos, tomado entero, se publica como CC BY-NC. Acá se usan solo clips sueltos marcados CC0.
+snap1 y snap2 (mordida) son sintetizados: no usan ninguna grabación.

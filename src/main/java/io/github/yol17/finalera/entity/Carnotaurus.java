@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.entity;
 
+import io.github.yol17.finalera.registry.ModSounds;
 import io.github.yol17.finalera.registry.ModTags;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
@@ -285,8 +286,8 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
                 localSound(SoundEvents.WARDEN_STEP, 0.55F * size * size, pitch);
             }
             case "scrape" -> localSound(getBlockStateOn().getSoundType().getBreakSound(), 0.7F * size, 0.8F * pitch);
-            case "snort" -> localSound(SoundEvents.HORSE_BREATHE, 0.6F * size, 0.7F * pitch);
-            case "snap" -> localSound(SoundEvents.EVOKER_FANGS_ATTACK, 0.6F * size, 1.1F * pitch);
+            case "snort" -> localSound(ModSounds.CARNOTAURUS_SNORT.get(), 0.7F * size, getVoicePitch());
+            case "snap" -> localSound(ModSounds.CARNOTAURUS_SNAP.get(), 0.8F * size, getVoicePitch());
             case "thud" -> localSound(SoundEvents.WARDEN_STEP, size, 0.8F * pitch);
             default -> {
             }
@@ -314,7 +315,7 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
         chargeCooldown = CHARGE_COOLDOWN;
         navigation.stop();
         setAction(Action.CHARGE);
-        playSound(SoundEvents.RAVAGER_ROAR, 1.4F, 0.8F);
+        playSound(ModSounds.CARNOTAURUS_ROAR.get(), 1.8F, getVoicePitch() * 1.1F);
     }
 
     private void stun() {
@@ -324,7 +325,7 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
         navigation.stop();
         setTarget(null);
         setAction(Action.STUN);
-        playSound(SoundEvents.RAVAGER_STUNNED, 1.4F, 0.9F);
+        playSound(ModSounds.CARNOTAURUS_STUNNED.get(), 1.4F, getVoicePitch());
     }
 
     /** Aturdido no piensa ni se mueve. */
@@ -340,7 +341,7 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
         }
         if (level() instanceof ServerLevel server) {
             if (roarDelay > 0 && --roarDelay == 0 && getAction() == Action.WARN) {
-                playSound(SoundEvents.RAVAGER_ROAR, 1.6F, getVoicePitch());
+                playSound(ModSounds.CARNOTAURUS_ROAR.get(), 2.5F, getVoicePitch());
             }
             if (stunTicks > 0) {
                 if (stunTicks % 10 == 0) {
@@ -542,7 +543,7 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
     public void handleStartJump(int power) {
         beginRiderCharge();
         setAction(Action.CHARGE);
-        playSound(SoundEvents.RAVAGER_ROAR, 1.2F, 0.8F);
+        playSound(ModSounds.CARNOTAURUS_ROAR.get(), 1.6F, getVoicePitch() * 1.1F);
     }
 
     @Override
@@ -589,21 +590,22 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return isSleeping() || isStunned() ? null : isBaby() ? SoundEvents.FOX_AMBIENT : SoundEvents.RAVAGER_AMBIENT;
+        return isSleeping() || isStunned() ? null : isBaby() ? ModSounds.CARNOTAURUS_BABY.get() : ModSounds.CARNOTAURUS_AMBIENT.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.RAVAGER_HURT;
+        return isBaby() ? ModSounds.CARNOTAURUS_BABY.get() : ModSounds.CARNOTAURUS_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.RAVAGER_DEATH;
+        return isBaby() ? ModSounds.CARNOTAURUS_BABY.get() : ModSounds.CARNOTAURUS_DEATH.get();
     }
 
     @Override
     public float getVoicePitch() {
-        return super.getVoicePitch() * 0.85F;
+        // Las grabaciones ya tienen el tono de un adulto; mientras crece suena más agudo.
+        return (isBaby() ? 1.0F : 1.3F - 0.3F * getGrowth()) * (0.95F + random.nextFloat() * 0.1F);
     }
 }

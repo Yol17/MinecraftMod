@@ -1,0 +1,57 @@
+{
+  "carnotaurus.ambient": {
+    "subtitle": "subtitles.finalera.carnotaurus.ambient",
+    "sounds": [
+      "finalera:carnotaurus/ambient1",
+      "finalera:carnotaurus/ambient2",
+      "finalera:carnotaurus/ambient3"
+    ]
+  },
+  "carnotaurus.baby": {
+    "subtitle": "subtitles.finalera.carnotaurus.baby",
+    "sounds": [
+      "finalera:carnotaurus/baby1",
+      "finalera:carnotaurus/baby2"
+    ]
+  },
+  "carnotaurus.death": {
+    "subtitle": "subtitles.finalera.carnotaurus.death",
+    "sounds": [
+      "finalera:carnotaurus/death1"
+    ]
+  },
+  "carnotaurus.hurt": {
+    "subtitle": "subtitles.finalera.carnotaurus.hurt",
+    "sounds": [
+      "finalera:carnotaurus/hurt1",
+      "finalera:carnotaurus/hurt2"
+    ]
+  },
+  "carnotaurus.roar": {
+    "subtitle": "subtitles.finalera.carnotaurus.roar",
+    "sounds": [
+      "finalera:carnotaurus/roar1",
+      "finalera:carnotaurus/roar2"
+    ]
+  },
+  "carnotaurus.snap": {
+    "subtitle": "subtitles.finalera.carnotaurus.snap",
+    "sounds": [
+      "finalera:carnotaurus/snap1",
+      "finalera:carnotaurus/snap2"
+    ]
+  },
+  "carnotaurus.snort": {
+    "subtitle": "subtitles.finalera.carnotaurus.snort",
+    "sounds": [
+      "finalera:carnotaurus/snort1",
+      "finalera:carnotaurus/snort2"
+    ]
+  },
+  "carnotaurus.stunned": {
+    "subtitle": "subtitles.finalera.carnotaurus.stunned",
+    "sounds": [
+      "finalera:carnotaurus/stunned1"
+    ]
+  }
+}

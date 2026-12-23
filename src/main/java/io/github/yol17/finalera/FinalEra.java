@@ -9,6 +9,7 @@ import io.github.yol17.finalera.registry.ModDataComponents;
 import io.github.yol17.finalera.registry.ModEntities;
 import io.github.yol17.finalera.registry.ModFeatures;
 import io.github.yol17.finalera.registry.ModItems;
+import io.github.yol17.finalera.registry.ModSounds;
 import io.github.yol17.finalera.rift.RiftTravel;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -30,6 +31,7 @@ public class FinalEra {
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         ModFeatures.FEATURES.register(modBus);
+        ModSounds.SOUNDS.register(modBus);
         modBus.addListener(ModEntities::registerSpawns);
         NeoForge.EVENT_BUS.addListener(BrushHandler::onUseTick);
         NeoForge.EVENT_BUS.addListener(RiftTravel::registerCommands);

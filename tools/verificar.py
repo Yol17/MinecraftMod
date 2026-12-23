@@ -69,6 +69,9 @@ for b in re.findall(r'"finalera:(\w+)"', "".join(f.read_text() for f in D.rglob(
 for l, t in idiomas.items():
     mal += [f"{l}: falta {c}" for c in claves if c not in t]
     if set(t) != set(idiomas["en_us"]): mal.append(f"{l}: no tiene las mismas claves que en_us")
+# Sonidos: los registrados y los del archivo tienen que ser los mismos
+pedidos = set(re.findall(r'sound\("([\w.]+)"\)', (J / "registry/ModSounds.java").read_text()))
+if pedidos != set(json.loads((A / "sounds.json").read_text())): mal.append("ModSounds.java y sounds.json no coinciden")
 # GeckoLib: lo que pide el código tiene que existir en los archivos
 for f in (A / "animations/entity").glob("*.animation.json"):
     n = f.name.split(".")[0]

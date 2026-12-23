@@ -160,5 +160,13 @@
   "message.finalera.nest_taken": "You took an egg",
   "message.finalera.nest_seen": "They saw you take the egg!",
   "message.finalera.wild_hatched": "It hatched wild: it will not recognize you",
-  "tooltip.finalera.wild": "Wild egg: it cannot be tamed"
+  "tooltip.finalera.wild": "Wild egg: it cannot be tamed",
+  "subtitles.finalera.carnotaurus.ambient": "Carnotaurus growls",
+  "subtitles.finalera.carnotaurus.baby": "Carnotaurus chick squeaks",
+  "subtitles.finalera.carnotaurus.death": "Carnotaurus dies",
+  "subtitles.finalera.carnotaurus.hurt": "Carnotaurus hurts",
+  "subtitles.finalera.carnotaurus.roar": "Carnotaurus roars",
+  "subtitles.finalera.carnotaurus.snap": "Carnotaurus bites",
+  "subtitles.finalera.carnotaurus.snort": "Carnotaurus snorts",
+  "subtitles.finalera.carnotaurus.stunned": "Carnotaurus is stunned"
 }

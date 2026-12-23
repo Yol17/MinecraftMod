@@ -160,5 +160,13 @@
   "message.finalera.nest_taken": "Te llevaste un huevo",
   "message.finalera.nest_seen": "¡Te vieron sacar el huevo!",
   "message.finalera.wild_hatched": "Nació salvaje: no te va a reconocer",
-  "tooltip.finalera.wild": "Huevo salvaje: no se domestica"
+  "tooltip.finalera.wild": "Huevo salvaje: no se domestica",
+  "subtitles.finalera.carnotaurus.ambient": "Carnotaurus gruñe",
+  "subtitles.finalera.carnotaurus.baby": "Carnotaurus (cría) chilla",
+  "subtitles.finalera.carnotaurus.death": "Carnotaurus muere",
+  "subtitles.finalera.carnotaurus.hurt": "Carnotaurus se queja de dolor",
+  "subtitles.finalera.carnotaurus.roar": "Carnotaurus ruge",
+  "subtitles.finalera.carnotaurus.snap": "Carnotaurus muerde",
+  "subtitles.finalera.carnotaurus.snort": "Carnotaurus resopla",
+  "subtitles.finalera.carnotaurus.stunned": "Carnotaurus queda aturdido"
 }

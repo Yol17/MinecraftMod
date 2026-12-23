@@ -1,8 +1,10 @@
 package io.github.yol17.finalera.rift;
 
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import io.github.yol17.finalera.block.FossilBlock;
 import io.github.yol17.finalera.registry.ModBlocks;
-import io.github.yol17.finalera.world.ModBiomes;
+import io.github.yol17.finalera.world.Era;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -27,18 +29,20 @@ public final class RiftTravel {
 
     public static DimensionTransition through(ServerLevel from, Entity entity, BlockPos rift) {
         RiftLinks links = RiftLinks.get(from.getServer());
-        if (from.dimension() == ModBiomes.PAST) {
-            BlockPos present = links.present(rift);
+        Era here = Era.of(from.dimension());
+        if (here != null) {
+            BlockPos present = links.present(here, rift);
             return arrive(from.getServer().overworld(), present != null ? present : surface(from.getServer().overworld(), rift), entity);
         }
-        ServerLevel past = from.getServer().getLevel(ModBiomes.PAST);
+        Era era = eraOf(from, rift);
+        ServerLevel past = from.getServer().getLevel(era.dimension);
         if (past == null) {
             return null;
         }
-        BlockPos exit = links.past(rift);
+        BlockPos exit = links.past(era, rift);
         if (exit == null) {
             exit = landing(past, rift);
-            links.link(rift, exit);
+            links.link(era, rift, exit);
         }
         // Si alguien la tapó, la grieta de vuelta se rehace.
         if (!past.getBlockState(exit).is(ModBlocks.RIFT.get())) {
@@ -50,11 +54,21 @@ public final class RiftTravel {
         return arrive(past, exit, entity);
     }
 
+    /** La época la define el esqueleto que está debajo de la grieta. */
+    public static Era eraOf(ServerLevel level, BlockPos rift) {
+        for (int depth = 1; depth <= 2; depth++) {
+            if (level.getBlockState(rift.below(depth)).getBlock() instanceof FossilBlock fossil) {
+                return Era.of(fossil.species());
+            }
+        }
+        return Era.COLONIA;
+    }
+
     private static DimensionTransition arrive(ServerLevel level, BlockPos near, Entity entity) {
         return new DimensionTransition(level, Vec3.atBottomCenterOf(safeSpot(level, near)), Vec3.ZERO, entity.getYRot(), entity.getXRot(),
                 DimensionTransition.PLAY_PORTAL_SOUND.then(DimensionTransition.PLACE_PORTAL_TICKET).then(traveler -> {
-                    if (traveler instanceof Player player && level.dimension() == ModBiomes.PAST) {
-                        player.displayClientMessage(Component.translatable("message.finalera.welcome_past"), true);
+                    if (traveler instanceof Player player && Era.of(level.dimension()) != null) {
+                        player.displayClientMessage(Era.of(level.dimension()).welcome(), true);
                     }
                 }));
     }
@@ -121,12 +135,20 @@ public final class RiftTravel {
     public static void registerCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("finalera")
                 .then(Commands.literal("volver").executes(RiftTravel::goBack))
-                .then(Commands.literal("pasado").requires(source -> source.hasPermission(2)).executes(RiftTravel::goToPast)));
+                .then(eraCommands()));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> eraCommands() {
+        LiteralArgumentBuilder<CommandSourceStack> past = Commands.literal("pasado").requires(source -> source.hasPermission(2));
+        for (Era era : Era.values()) {
+            past.then(Commands.literal(era.id).executes(context -> goToPast(context, era)));
+        }
+        return past;
     }
 
     private static int goBack(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        if (player.level().dimension() != ModBiomes.PAST) {
+        if (Era.of(player.level().dimension()) == null) {
             context.getSource().sendFailure(Component.translatable("message.finalera.not_in_past"));
             return 0;
         }
@@ -138,13 +160,16 @@ public final class RiftTravel {
         return 1;
     }
 
-    private static int goToPast(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    private static int goToPast(CommandContext<CommandSourceStack> context, Era era) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        ServerLevel past = player.server.getLevel(ModBiomes.PAST);
+        ServerLevel past = player.server.getLevel(era.dimension);
         if (past == null || player.level() == past) {
             return 0;
         }
-        player.getPersistentData().putLong(ENTRY, player.blockPosition().asLong());
+        // Saltar de una época a otra no cambia el punto de regreso.
+        if (Era.of(player.level().dimension()) == null) {
+            player.getPersistentData().putLong(ENTRY, player.blockPosition().asLong());
+        }
         player.stopRiding();
         player.changeDimension(arrive(past, landing(past, player.blockPosition()), player));
         return 1;
@@ -152,7 +177,7 @@ public final class RiftTravel {
 
     /** En el pasado se puede dormir, pero al morir siempre se vuelve al presente. */
     public static void onSetSpawn(PlayerSetSpawnEvent event) {
-        if (event.getSpawnLevel() == ModBiomes.PAST) {
+        if (Era.of(event.getSpawnLevel()) != null) {
             event.setCanceled(true);
         }
     }

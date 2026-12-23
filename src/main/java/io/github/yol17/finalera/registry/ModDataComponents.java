@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.registry;
 
+import com.mojang.serialization.Codec;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.fossil.BoneCondition;
@@ -31,6 +32,10 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GENOME =
             COMPONENTS.registerComponentType("genome", builder -> builder.persistent(ExtraCodecs.intRange(0, 100))
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Huevo puesto por un animal salvaje: lo que nace no es un clon y no se domestica. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> WILD =
+            COMPONENTS.registerComponentType("wild", builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
     private ModDataComponents() {
     }

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "item": "finalera:cheirolepis_log"
+    }
+  ],
+  "result": {
+    "id": "finalera:cheirolepis_planks",
+    "count": 4
+  }
+}

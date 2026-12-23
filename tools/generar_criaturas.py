@@ -93,7 +93,41 @@ CRIATURAS = {
         **par({"right_thigh": ("root", (-5.5, 0, 3), -.35, [(-3, -4, -4.5, 6, 14, 9)], "pata"),
                "right_shin": ("right_thigh", (0, 9, -1), .75, [(-2, -1, -2, 4, 11, 4)], "pata"),
                "right_ankle": ("right_shin", (0, 9.5, .5), -.65, [(-1.5, -1, -1.5, 3, 7, 3)], "pata"),
-               "right_foot": ("right_ankle", (0, 5.5, 0), .25, [(-2.5, 0, -6, 5, 2, 8)], "pata")})}}}
+               "right_foot": ("right_ankle", (0, 5.5, 0), .25, [(-2.5, 0, -6, 5, 2, 8)], "pata")})}},
+# Fauna chica: comparten animaciones, así que comparten también los nombres de las partes.
+"Vincelestes": {
+    "tam": (64, 64), "colores": {"lomo": (112, 90, 66), "raya": (78, 62, 46), "panza": (206, 184, 148), "garra": (196, 140, 124)},
+    "ritmo": (50, 0), "ojos": ("head", 0, 1, 1, 1),
+    "partes": {
+        "body": ("root", (0, 19, 0), 0, [(-2.5, -2.5, -5, 5, 5, 6), (-3, -3, 0, 6, 6, 5)], "cuerpo"),
+        "head": ("body", (0, -1, -4.5), .1, [(-2, -2, -4, 4, 4, 4), (-1, 0, -6.5, 2, 2, 3)], "cabeza"),
+        "ears": ("head", (0, -2, -1), 0, [(-2.5, -1.5, 0, 2, 2, 1), (.5, -1.5, 0, 2, 2, 1)], "garra"),
+        "tail": ("body", (0, -1, 4.5), -.25, [(-1, -1, 0, 2, 2, 5), (-.5, -.5, 5, 1, 1, 5)], "cola"),
+        **par({"right_front_leg": ("root", (-2, 20.5, -3.5), 0, [(-1, 0, -1, 2, 3.5, 2)], "pata"),
+               "right_hind_leg": ("root", (-2.3, 20, 3), 0, [(-1, 0, -1.5, 2, 4, 3)], "pata")})}},
+"Patagoniaemys": {
+    "tam": (128, 64), "colores": {"lomo": (112, 98, 66), "raya": (74, 62, 42), "panza": (176, 160, 112),
+                                  "caparazon": (106, 84, 52), "garra": (52, 44, 34)},
+    "ritmo": (50, 0), "ojos": ("head", 0, 2, 2, 1),
+    "partes": {
+        "body": ("root", (0, 18, 0), 0, [(-7, -4, -8, 14, 6, 16), (-5, -7, -6, 10, 3, 12)], "caparazon"),
+        # La cabeza ancha con puntas es la marca de las tortugas con cuernos de su grupo.
+        "head": ("body", (0, 0, -7), 0, [(-2, -1.5, -3, 4, 4, 4), (-3, -3, -8, 6, 5, 6)], "cabeza"),
+        "horns": ("head", (0, -3, -3), 0, [(-4, -1, -1, 2, 2, 2), (2, -1, -1, 2, 2, 2)], "garra"),
+        "tail": ("body", (0, 0, 7.5), -.2, [(-1.5, -1, 0, 3, 3, 6)], "cola"),
+        **par({"right_front_leg": ("root", (-5.5, 18.5, -5.5), 0, [(-2, 0, -2, 4, 5.5, 4)], "pata"),
+               "right_hind_leg": ("root", (-5.5, 18.5, 5.5), 0, [(-2, 0, -2, 4, 5.5, 4)], "pata")})}},
+"Yaminuechelys": {
+    "tam": (64, 64), "colores": {"lomo": (74, 98, 70), "raya": (196, 188, 104), "panza": (198, 188, 130),
+                                 "caparazon": (58, 74, 54), "garra": (46, 50, 38)},
+    "ritmo": (3, 0), "ojos": ("head", 0, 1, 1, 1),
+    "partes": {
+        "body": ("root", (0, 21, 0), 0, [(-5, -2, -6, 10, 3, 12), (-3, -3, -4, 6, 1, 8)], "caparazon"),
+        # Cuello largo, de las que lo esconden de costado.
+        "head": ("body", (0, 0, -5.5), -.12, [(-1, -1, -6, 2, 2, 6), (-1.5, -1.5, -9, 3, 2, 4)], "cuello"),
+        "tail": ("body", (0, 0, 5.5), -.1, [(-.5, -.5, 0, 1, 1, 3)], "cola"),
+        **par({"right_front_leg": ("root", (-4.5, 21.5, -4), 0, [(-2.5, 0, -1.5, 3, 2.5, 3)], "pata"),
+               "right_hind_leg": ("root", (-4.5, 21.5, 4), 0, [(-2.5, 0, -1.5, 3, 2.5, 3)], "pata")})}}}
 
 
 def empaquetar(c):
@@ -125,7 +159,13 @@ def pintar(c, uv):
                     for x in range(cw):
                         largo = {"up": y, "down": y, "west": x, "east": cw - 1 - x}.get(cara, 0)
                         k = 0 if cara == "up" else 1 if cara == "down" else (y + .5) / ch
-                        if zona in ("espina", "cuerno", "diente"):
+                        if zona == "caparazon":
+                            # Placas: surcos oscuros cada tanto y panza clara abajo.
+                            surco = cara == "up" and (x % 5 == 4 or (y + (x // 5) % 2 * 2) % 5 == 4) or cara != "up" and x % 5 == 4
+                            base = col["panza"] if cara == "down" or cara != "up" and h > 2 and y == ch - 1 else \
+                                tuple(int(t * (.66 if surco else 1 + .16 * ((x // 5 + y // 5) % 2))) for t in col["caparazon"])
+                        elif zona == "garra": base = col["garra"]
+                        elif zona in ("espina", "cuerno", "diente"):
                             base = col[zona]
                             if zona == "espina" and w == 1 and h == 4: base = tuple(int(t * .72) for t in base)
                             elif zona != "diente": base = tuple(int(t * (1.12 - .4 * k)) for t in base)

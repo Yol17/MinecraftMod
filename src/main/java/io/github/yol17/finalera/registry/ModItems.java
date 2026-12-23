@@ -12,6 +12,7 @@ import java.util.Map;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PlaceOnWaterBlockItem;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -33,6 +34,27 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> ARAUCARIA_LEAVES = ITEMS.registerSimpleBlockItem(ModBlocks.ARAUCARIA_LEAVES);
     public static final DeferredItem<BlockItem> CYCAD = ITEMS.registerSimpleBlockItem(ModBlocks.CYCAD);
     public static final DeferredItem<BlockItem> HORSETAIL = ITEMS.registerSimpleBlockItem(ModBlocks.HORSETAIL);
+    public static final DeferredItem<BlockItem> RESIN_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.RESIN_LOG);
+    public static final DeferredItem<BlockItem> CHEIROLEPIS_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.CHEIROLEPIS_LOG);
+    public static final DeferredItem<BlockItem> CHEIROLEPIS_PLANKS = ITEMS.registerSimpleBlockItem(ModBlocks.CHEIROLEPIS_PLANKS);
+    public static final DeferredItem<BlockItem> CHEIROLEPIS_LEAVES = ITEMS.registerSimpleBlockItem(ModBlocks.CHEIROLEPIS_LEAVES);
+    public static final DeferredItem<BlockItem> PALM_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.PALM_LOG);
+    public static final DeferredItem<BlockItem> PALM_PLANKS = ITEMS.registerSimpleBlockItem(ModBlocks.PALM_PLANKS);
+    public static final DeferredItem<BlockItem> PALM_LEAVES = ITEMS.registerSimpleBlockItem(ModBlocks.PALM_LEAVES);
+    public static final DeferredItem<BlockItem> DRY_FERN = ITEMS.registerSimpleBlockItem(ModBlocks.DRY_FERN);
+    public static final DeferredItem<BlockItem> TREE_FERN = ITEMS.registerSimpleBlockItem(ModBlocks.TREE_FERN);
+    public static final DeferredItem<BlockItem> CATTAIL = ITEMS.registerSimpleBlockItem(ModBlocks.CATTAIL);
+    public static final DeferredItem<BlockItem> NEST = ITEMS.registerSimpleBlockItem(ModBlocks.NEST);
+    public static final DeferredItem<PlaceOnWaterBlockItem> LOTUS = ITEMS.registerItem("lotus",
+            properties -> new PlaceOnWaterBlockItem(ModBlocks.LOTUS.get(), properties));
+    public static final DeferredItem<PlaceOnWaterBlockItem> AZOLLA = ITEMS.registerItem("azolla",
+            properties -> new PlaceOnWaterBlockItem(ModBlocks.AZOLLA.get(), properties));
+    public static final DeferredItem<DeferredSpawnEggItem> VINCELESTES_SPAWN_EGG = ITEMS.registerItem("vincelestes_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.VINCELESTES, 0x6E5A44, 0xC9B08A, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> PATAGONIAEMYS_SPAWN_EGG = ITEMS.registerItem("patagoniaemys_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.PATAGONIAEMYS, 0x6B5B3A, 0xA89A62, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> YAMINUECHELYS_SPAWN_EGG = ITEMS.registerItem("yaminuechelys_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.YAMINUECHELYS, 0x3F5A46, 0xB7B06A, properties));
 
     /** Lo que queda de un hueso arruinado. */
     public static final DeferredItem<FossilItem> BONE_FRAGMENT = ITEMS.registerItem("bone_fragment", FossilItem::new);

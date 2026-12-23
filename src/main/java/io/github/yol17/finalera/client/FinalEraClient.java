@@ -3,10 +3,14 @@ package io.github.yol17.finalera.client;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.client.model.AmargasaurusMesh;
 import io.github.yol17.finalera.client.model.AmargasaurusModel;
+import io.github.yol17.finalera.client.model.AncientAnimalModel;
 import io.github.yol17.finalera.client.model.CarnotaurusMesh;
 import io.github.yol17.finalera.client.model.CarnotaurusModel;
 import io.github.yol17.finalera.client.model.GasparinisauraMesh;
 import io.github.yol17.finalera.client.model.GasparinisauraModel;
+import io.github.yol17.finalera.client.model.PatagoniaemysMesh;
+import io.github.yol17.finalera.client.model.VincelestesMesh;
+import io.github.yol17.finalera.client.model.YaminuechelysMesh;
 import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.registry.ModEntities;
 import net.neoforged.api.distmarker.Dist;
@@ -32,6 +36,9 @@ public class FinalEraClient {
         });
         event.registerEntityRenderer(ModEntities.CARNOTAURUS.get(), context -> new DinosaurRenderer<>(context,
                 new CarnotaurusModel(context.bakeLayer(CarnotaurusModel.LAYER)), Species.CARNOTAURUS, 0.9F));
+        event.registerEntityRenderer(ModEntities.VINCELESTES.get(), context -> new AncientAnimalRenderer(context, "vincelestes", 0.6F));
+        event.registerEntityRenderer(ModEntities.PATAGONIAEMYS.get(), context -> new AncientAnimalRenderer(context, "patagoniaemys", 1.2F));
+        event.registerEntityRenderer(ModEntities.YAMINUECHELYS.get(), context -> new AncientAnimalRenderer(context, "yaminuechelys", 0.75F));
     }
 
     private static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
@@ -39,5 +46,8 @@ public class FinalEraClient {
         event.registerLayerDefinition(AmargasaurusModel.LAYER, AmargasaurusMesh::create);
         event.registerLayerDefinition(AmargasaurusChestLayer.LAYER, AmargasaurusModel::createChests);
         event.registerLayerDefinition(CarnotaurusModel.LAYER, CarnotaurusMesh::create);
+        event.registerLayerDefinition(AncientAnimalModel.layer("vincelestes"), VincelestesMesh::create);
+        event.registerLayerDefinition(AncientAnimalModel.layer("patagoniaemys"), PatagoniaemysMesh::create);
+        event.registerLayerDefinition(AncientAnimalModel.layer("yaminuechelys"), YaminuechelysMesh::create);
     }
 }

@@ -65,9 +65,10 @@ public class Gasparinisaura extends Dinosaur {
         goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Carnotaurus.class, 14.0F, 1.3, 1.7, hunter -> !isFamily(hunter)));
         goalSelector.addGoal(4, new BreedGoal(this, 1.0));
         goalSelector.addGoal(5, new FollowGoal(1.2, 6.0F, 2.5F));
+        goalSelector.addGoal(6, new PersonalSpaceGoal(2.2, 1.0));
         goalSelector.addGoal(6, new SleepGoal());
         goalSelector.addGoal(7, new GrazeGoal(ModTags.GRAZEABLE));
-        goalSelector.addGoal(8, new HerdGoal(7.0));
+        goalSelector.addGoal(8, new HerdGoal(9.0));
         goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal(this, 1.0));
         goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(11, new RandomLookAroundGoal(this));

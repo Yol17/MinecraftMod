@@ -24,6 +24,10 @@ public class GeneticItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        if (stack.getOrDefault(ModDataComponents.WILD.get(), false)) {
+            tooltip.add(Component.translatable("tooltip.finalera.wild").withStyle(ChatFormatting.GOLD));
+            return;
+        }
         int genome = stack.getOrDefault(ModDataComponents.GENOME.get(), 0);
         tooltip.add(Component.translatable("tooltip.finalera.genome", genome)
                 .withStyle(genome >= 100 ? ChatFormatting.GREEN : ChatFormatting.GOLD));

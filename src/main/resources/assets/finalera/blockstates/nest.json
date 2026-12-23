@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "eggs=0,species=gasparinisaura": {
+      "model": "finalera:block/gasparinisaura_nest_0"
+    },
+    "eggs=1,species=gasparinisaura": {
+      "model": "finalera:block/gasparinisaura_nest_1"
+    },
+    "eggs=2,species=gasparinisaura": {
+      "model": "finalera:block/gasparinisaura_nest_2"
+    },
+    "eggs=3,species=gasparinisaura": {
+      "model": "finalera:block/gasparinisaura_nest_3"
+    },
+    "eggs=0,species=amargasaurus": {
+      "model": "finalera:block/amargasaurus_nest_0"
+    },
+    "eggs=1,species=amargasaurus": {
+      "model": "finalera:block/amargasaurus_nest_1"
+    },
+    "eggs=2,species=amargasaurus": {
+      "model": "finalera:block/amargasaurus_nest_2"
+    },
+    "eggs=3,species=amargasaurus": {
+      "model": "finalera:block/amargasaurus_nest_3"
+    },
+    "eggs=0,species=carnotaurus": {
+      "model": "finalera:block/carnotaurus_nest_0"
+    },
+    "eggs=1,species=carnotaurus": {
+      "model": "finalera:block/carnotaurus_nest_1"
+    },
+    "eggs=2,species=carnotaurus": {
+      "model": "finalera:block/carnotaurus_nest_2"
+    },
+    "eggs=3,species=carnotaurus": {
+      "model": "finalera:block/carnotaurus_nest_3"
+    }
+  }
+}

@@ -8,6 +8,11 @@
     "minecraft:moss_block",
     "minecraft:podzol",
     "finalera:cycad",
-    "finalera:horsetail"
+    "finalera:horsetail",
+    "finalera:dry_fern",
+    "finalera:tree_fern",
+    "finalera:cattail",
+    "finalera:lotus",
+    "finalera:azolla"
   ]
 }

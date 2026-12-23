@@ -150,7 +150,7 @@
         "plaster": "wet"
       },
       "apply": {
-        "model": "finalera:block/fossil/plaster_wet"
+        "model": "finalera:block/fossil/plaster_wet_large"
       }
     },
     {
@@ -159,7 +159,7 @@
         "plaster": "dry"
       },
       "apply": {
-        "model": "finalera:block/fossil/plaster_dry"
+        "model": "finalera:block/fossil/plaster_dry_large"
       }
     },
     {
@@ -299,7 +299,7 @@
         "plaster": "wet"
       },
       "apply": {
-        "model": "finalera:block/fossil/plaster_wet",
+        "model": "finalera:block/fossil/plaster_wet_large",
         "y": 90
       }
     },
@@ -309,7 +309,7 @@
         "plaster": "dry"
       },
       "apply": {
-        "model": "finalera:block/fossil/plaster_dry",
+        "model": "finalera:block/fossil/plaster_dry_large",
         "y": 90
       }
     },
@@ -450,7 +450,7 @@
         "plaster": "wet"
       },
       "apply": {
-        "model": "finalera:block/fossil/plaster_wet",
+        "model": "finalera:block/fossil/plaster_wet_large",
         "y": 180
       }
     },
@@ -460,7 +460,7 @@
         "plaster": "dry"
       },
       "apply": {
-        "model": "finalera:block/fossil/plaster_dry",
+        "model": "finalera:block/fossil/plaster_dry_large",
         "y": 180
       }
     },
@@ -601,7 +601,7 @@
         "plaster": "wet"
       },
       "apply": {
-        "model": "finalera:block/fossil/plaster_wet",
+        "model": "finalera:block/fossil/plaster_wet_large",
         "y": 270
       }
     },
@@ -611,7 +611,7 @@
         "plaster": "dry"
       },
       "apply": {
-        "model": "finalera:block/fossil/plaster_dry",
+        "model": "finalera:block/fossil/plaster_dry_large",
         "y": 270
       }
     }

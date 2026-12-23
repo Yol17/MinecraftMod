@@ -28,42 +28,90 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = startX; x < startX + 16; x++) {
             for (int z = startZ; z < startZ + 16; z++) {
-                pos.set(x, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1, z);
-                BlockState current = level.getBlockState(pos);
-                if (!current.getFluidState().isEmpty() || current.isAir()) {
+                int top = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
+                int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1;
+                // Dos escalas sumadas: manchas grandes con el borde deshilachado.
+                double noise = Biome.BIOME_INFO_NOISE.getValue(x / 26.0, z / 26.0, false) * 0.8
+                        + Biome.BIOME_INFO_NOISE.getValue(x / 7.0 + 300.0, z / 7.0, false) * 0.3;
+                pos.set(x, floor, z);
+                Holder<Biome> biome = level.getBiome(pos.atY(Math.max(top, 63)));
+                if (floor < top) {
+                    if (isSoil(level.getBlockState(pos))) {
+                        level.setBlock(pos, bed(noise), 2);
+                    }
                     continue;
                 }
-                double noise = Biome.BIOME_INFO_NOISE.getValue(x / 24.0, z / 24.0, false);
-                Holder<Biome> biome = level.getBiome(pos);
-                if (biome.is(ModBiomes.HIGHLANDS) && pos.getY() > 112 + noise * 14 + random.nextInt(4)) {
-                    BlockState rock = noise > 0.35 ? Blocks.ANDESITE.defaultBlockState() : noise < -0.4 ? Blocks.TUFF.defaultBlockState()
-                            : random.nextInt(6) == 0 ? Blocks.GRAVEL.defaultBlockState() : Blocks.STONE.defaultBlockState();
-                    for (int depth = 0; depth < 4; depth++) {
-                        if (level.getBlockState(pos).is(BlockTags.DIRT)) {
-                            level.setBlock(pos, rock.is(Blocks.GRAVEL) && depth > 0 ? Blocks.STONE.defaultBlockState() : rock, 2);
-                        }
-                        pos.move(0, -1, 0);
+                if (floor <= 63 && isSoil(level.getBlockState(pos))) {
+                    level.setBlock(pos, (noise > 0.25 ? Blocks.MUD : noise > -0.1 ? Blocks.COARSE_DIRT : Blocks.SAND).defaultBlockState(), 2);
+                    if (noise <= -0.1) {
+                        fill(level, pos.below(), 2, Blocks.SAND.defaultBlockState());
                     }
-                } else if (current.is(BlockTags.DIRT)) {
-                    level.setBlock(pos, ground(biome, noise, random), 2);
+                } else if (biome.is(ModBiomes.HIGHLANDS) && floor > 108 + noise * 14 + random.nextInt(5)) {
+                    BlockState rock = noise > 0.35 ? Blocks.ANDESITE.defaultBlockState() : noise < -0.4 ? Blocks.TUFF.defaultBlockState()
+                            : Blocks.STONE.defaultBlockState();
+                    // Queda tierra en los huecos, donde se agarran las plantas.
+                    if (random.nextInt(7) != 0) {
+                        fill(level, pos, 4, rock);
+                    } else if (isSoil(level.getBlockState(pos))) {
+                        level.setBlock(pos, Blocks.COARSE_DIRT.defaultBlockState(), 2);
+                    }
+                } else if (isSoil(level.getBlockState(pos))) {
+                    BlockState ground = ground(biome, noise, random);
+                    level.setBlock(pos, ground, 2);
+                    if (biome.is(ModBiomes.RED_BEDS)) {
+                        for (int depth = 1; depth < 5; depth++) {
+                            BlockPos below = pos.below(depth);
+                            if (isSoil(level.getBlockState(below))) {
+                                level.setBlock(below, strata(below.getY()), 2);
+                            }
+                        }
+                    }
                 }
             }
         }
         return true;
     }
 
-    private static BlockState ground(Holder<Biome> biome, double noise, RandomSource random) {
-        if (biome.is(ModBiomes.DRY_PLAINS)) {
-            // Manchones grandes de tierra pelada, con el borde apenas irregular.
-            double patch = noise + (random.nextDouble() - 0.5) * 0.12;
-            if (patch < -0.55) {
-                return Blocks.GRAVEL.defaultBlockState();
+    private static boolean isSoil(BlockState state) {
+        return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(Blocks.GRAVEL);
+    }
+
+    private static void fill(WorldGenLevel level, BlockPos top, int depth, BlockState state) {
+        for (int i = 0; i < depth; i++) {
+            if (isSoil(level.getBlockState(top.below(i)))) {
+                level.setBlock(top.below(i), state, 2);
             }
-            return patch < -0.12 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
         }
-        if (noise > 0.3) {
-            return Blocks.MOSS_BLOCK.defaultBlockState();
+    }
+
+    /** Fondo del agua. */
+    private static BlockState bed(double noise) {
+        return (noise > 0.4 ? Blocks.CLAY : noise > 0.0 ? Blocks.SAND : noise > -0.4 ? Blocks.MUD : Blocks.GRAVEL).defaultBlockState();
+    }
+
+    /** Capas de arcilla que se ven en los barrancos. */
+    private static BlockState strata(int y) {
+        return switch (Math.floorMod(y, 7)) {
+            case 0 -> Blocks.WHITE_TERRACOTTA.defaultBlockState();
+            case 1, 2 -> Blocks.ORANGE_TERRACOTTA.defaultBlockState();
+            case 4 -> Blocks.RED_TERRACOTTA.defaultBlockState();
+            default -> Blocks.TERRACOTTA.defaultBlockState();
+        };
+    }
+
+    private static BlockState ground(Holder<Biome> biome, double noise, RandomSource random) {
+        double patch = noise + (random.nextDouble() - 0.5) * 0.3;
+        if (biome.is(ModBiomes.RED_BEDS)) {
+            return (patch < -0.35 ? Blocks.TERRACOTTA : patch < -0.05 ? Blocks.RED_SAND : patch < 0.12 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK)
+                    .defaultBlockState();
         }
-        return noise < -0.5 || random.nextInt(14) == 0 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.PODZOL.defaultBlockState();
+        if (biome.is(ModBiomes.PLAINS)) {
+            return (patch < -0.62 ? Blocks.ROOTED_DIRT : patch < -0.38 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState();
+        }
+        if (biome.is(ModBiomes.FOREST)) {
+            return (patch > 0.32 ? Blocks.MOSS_BLOCK : patch > -0.05 ? Blocks.GRASS_BLOCK : patch > -0.55 ? Blocks.PODZOL : Blocks.COARSE_DIRT)
+                    .defaultBlockState();
+        }
+        return (patch < -0.45 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState();
     }
 }

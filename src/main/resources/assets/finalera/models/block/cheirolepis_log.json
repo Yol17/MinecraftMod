@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "finalera:block/cheirolepis_log_top",
+    "side": "finalera:block/cheirolepis_log"
+  }
+}

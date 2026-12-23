@@ -1,7 +1,12 @@
 {
   "values": [
     "finalera:preparation_table",
+    "finalera:resin_log",
     "finalera:araucaria_log",
-    "finalera:araucaria_planks"
+    "finalera:araucaria_planks",
+    "finalera:cheirolepis_log",
+    "finalera:cheirolepis_planks",
+    "finalera:palm_log",
+    "finalera:palm_planks"
   ]
 }

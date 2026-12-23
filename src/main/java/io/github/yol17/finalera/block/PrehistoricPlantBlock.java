@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Cícadas y colas de caballo. */
+/** Cícadas, helechos, colas de caballo y totoras. */
 public class PrehistoricPlantBlock extends BushBlock {
     public static final MapCodec<PrehistoricPlantBlock> CODEC = simpleCodec(PrehistoricPlantBlock::new);
     private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 14, 14);
@@ -32,6 +32,6 @@ public class PrehistoricPlantBlock extends BushBlock {
 
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-        return super.mayPlaceOn(state, level, pos) || state.is(BlockTags.SAND) || state.is(Blocks.CLAY) || state.is(Blocks.GRAVEL);
+        return super.mayPlaceOn(state, level, pos) || state.is(BlockTags.SAND) || state.is(BlockTags.TERRACOTTA) || state.is(Blocks.CLAY) || state.is(Blocks.GRAVEL);
     }
 }

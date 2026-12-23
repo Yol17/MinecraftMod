@@ -22,25 +22,12 @@
     "axolotls": [],
     "underground_water_creature": [],
     "water_creature": [],
-    "water_ambient": [],
     "misc": [],
-    "creature": [
-      {
-        "type": "finalera:gasparinisaura",
-        "weight": 8,
-        "minCount": 2,
-        "maxCount": 4
-      },
-      {
-        "type": "finalera:carnotaurus",
-        "weight": 1,
-        "minCount": 1,
-        "maxCount": 1
-      }
-    ]
+    "water_ambient": [],
+    "creature": []
   },
   "spawn_costs": {},
-  "creature_spawn_probability": 0.08,
+  "creature_spawn_probability": 0.07,
   "carvers": {
     "air": [
       "minecraft:cave",
@@ -61,9 +48,13 @@
     [],
     [],
     [
-      "finalera:araucaria_highlands",
-      "finalera:cycad_patch",
-      "finalera:fern_sparse"
+      "finalera:boulder",
+      "finalera:araucaria_few",
+      "finalera:cheirolepis_sparse",
+      "finalera:carcass",
+      "finalera:fern_sparse",
+      "finalera:dry_fern_sparse",
+      "finalera:herd_carnotaurus"
     ],
     [
       "minecraft:freeze_top_layer"

@@ -9,6 +9,11 @@
     "minecraft:large_fern",
     "#minecraft:leaves",
     "finalera:cycad",
-    "finalera:horsetail"
+    "finalera:horsetail",
+    "finalera:dry_fern",
+    "finalera:tree_fern",
+    "finalera:cattail",
+    "finalera:lotus",
+    "finalera:azolla"
   ]
 }

@@ -1,0 +1,214 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "y": "finalera:block/plaster_wet",
+    "particle": "finalera:block/plaster_wet"
+  },
+  "elements": [
+    {
+      "from": [
+        -8,
+        1,
+        -2
+      ],
+      "to": [
+        24,
+        13,
+        18
+      ],
+      "faces": {
+        "down": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -6,
+        3,
+        -6
+      ],
+      "to": [
+        22,
+        9,
+        22
+      ],
+      "faces": {
+        "down": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -4,
+        13,
+        2
+      ],
+      "to": [
+        20,
+        16.0,
+        14
+      ],
+      "faces": {
+        "down": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            16,
+            12
+          ]
+        },
+        "north": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            16,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            16,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            12,
+            3.0
+          ]
+        },
+        "east": {
+          "texture": "#y",
+          "uv": [
+            0,
+            0,
+            12,
+            3.0
+          ]
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

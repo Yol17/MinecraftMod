@@ -27,6 +27,7 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -52,6 +53,7 @@ public abstract class Dinosaur extends TamableAnimal {
     public static final int COMPLETE_GENOME = 100;
     /** Cada cuánto suma confianza una caricia. */
     public static final int PET_COOLDOWN = 600;
+    private static final int MAX_HERD = 7;
     private static final int TICKS_PER_HUNGER = 240;
     private static final int TICKS_PER_NEGLECT = 1200;
 
@@ -589,17 +591,22 @@ public abstract class Dinosaur extends TamableAnimal {
                 return false;
             }
             leader = Dinosaur.this;
-            for (Dinosaur other : level().getEntitiesOfClass(Dinosaur.class, getBoundingBox().inflate(distance * 2.5, 8.0, distance * 2.5))) {
-                if (other.getType() == getType() && other.getId() < leader.getId() && other.isClone() == isClone()) {
-                    leader = other;
+            int company = 0;
+            for (Dinosaur other : level().getEntitiesOfClass(Dinosaur.class, getBoundingBox().inflate(distance * 2.0, 8.0, distance * 2.0))) {
+                if (other.getType() == getType() && other.isClone() == isClone()) {
+                    company++;
+                    if (other.getId() < leader.getId()) {
+                        leader = other;
+                    }
                 }
             }
-            return leader != Dinosaur.this && distanceToSqr(leader) > distance * distance;
+            // Dos grupos que se cruzan no se funden en uno.
+            return company <= MAX_HERD && leader != Dinosaur.this && distanceToSqr(leader) > distance * distance;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return leader.isAlive() && distanceToSqr(leader) > distance * distance / 3.0 && !navigation.isDone();
+            return leader.isAlive() && distanceToSqr(leader) > distance * distance * 0.5 && !navigation.isDone();
         }
 
         @Override
@@ -611,6 +618,60 @@ public abstract class Dinosaur extends TamableAnimal {
         public void stop() {
             leader = null;
         }
+    }
+
+    /** Nadie se amontona: si otro de su especie está encima, busca lugar. Las crías sí van pegadas a los adultos. */
+    protected class PersonalSpaceGoal extends Goal {
+        private final double distance;
+        private final double speed;
+        private Vec3 target;
+
+        public PersonalSpaceGoal(double distance, double speed) {
+            this.distance = distance;
+            this.speed = speed;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (isBaby() || isVehicle() || isInLove() || getTarget() != null || random.nextInt(reducedTickDelay(20)) != 0) {
+                return false;
+            }
+            Dinosaur crowding = null;
+            double nearest = distance * distance;
+            for (Dinosaur other : level().getEntitiesOfClass(Dinosaur.class, getBoundingBox().inflate(distance))) {
+                // Se corre uno solo de los dos, para que no se empujen en círculos.
+                if (other.getType() == getType() && other.getId() < getId() && !other.isBaby() && distanceToSqr(other) < nearest) {
+                    nearest = distanceToSqr(other);
+                    crowding = other;
+                }
+            }
+            target = crowding == null ? null : DefaultRandomPos.getPosAway(Dinosaur.this, (int) Math.ceil(distance * 1.3) + 2, 5, crowding.position());
+            return target != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !navigation.isDone();
+        }
+
+        @Override
+        public void start() {
+            navigation.moveTo(target.x, target.y, target.z, speed);
+        }
+    }
+
+    /** Reacciona a quien le toca el nido. Devuelve si va a defenderlo. */
+    public boolean defendNest(Player thief) {
+        if (thief.isCreative() || isBaby() || getAttribute(Attributes.ATTACK_DAMAGE) == null) {
+            return false;
+        }
+        if (isSleeping()) {
+            setAction(Action.NONE);
+        }
+        playWarningSound();
+        setTarget(thief);
+        return true;
     }
 
     /** Un salvaje grande avisa antes de atacar: si te alejás a tiempo, no pasa nada. */

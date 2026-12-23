@@ -32,11 +32,39 @@ for b in bloques: existe("blockstates", f"finalera:{b}")
 con_objeto = [c.lower() for c in re.findall(r"registerSimpleBlockItem\(ModBlocks\.(\w+)\)", items)]
 for o in objetos + con_objeto: existe("models", f"finalera:item/{o}")
 codigo = "".join(p.read_text(encoding="utf8") for p in J.rglob("*.java"))
-claves = [f"item.finalera.{o}" for o in objetos] + [f"block.finalera.{b}" for b in bloques]
+claves = [f"item.finalera.{o}" for o in objetos if o not in bloques] + [f"block.finalera.{b}" for b in bloques]
 claves += re.findall(r'"(message\.finalera\.\w+)"', codigo)
 for e in especies:
     claves += [f"entity.finalera.{e}", f"message.finalera.hungry.{e}", f"message.finalera.imprinted.{e}"]
     existe("textures", f"finalera:entity/{e}")
+epocas = re.findall(r'[A-Z]+\("(\w+)", "past', (J / "world/Era.java").read_text())
+claves += [f"message.finalera.welcome.{e}" for e in epocas]
+D = Path("src/main/resources/data/finalera")
+fauna = re.findall(r'ENTITIES\.register\("(\w+)"', (J / "registry/ModEntities.java").read_text())
+for a in fauna:
+    claves.append(f"entity.finalera.{a}"); existe("textures", f"finalera:entity/{a}")
+rasgos = re.findall(r'FEATURES\.register\("(\w+)"', (J / "registry/ModFeatures.java").read_text())
+for f in (D / "worldgen/configured_feature").glob("*.json"):
+    for r in re.findall(r'"type": "finalera:(\w+)"', f.read_text()):
+        if r not in rasgos: mal.append(f"{f.name}: no existe el rasgo {r}")
+usados = set()
+for e in (D / "dimension").glob("*.json"):
+    orden = []
+    for b in dict.fromkeys(re.findall(r'"biome": "finalera:(\w+)"', e.read_text())):
+        usados.add(b); claves.append(f"biome.finalera.{b}")
+        pasos = json.loads((D / f"worldgen/biome/{b}.json").read_text())["features"]
+        orden.append([f for f in sum(pasos, []) if f.startswith("finalera:")])
+        for f in orden[-1]:
+            if not (D / f"worldgen/placed_feature/{f[9:]}.json").exists(): mal.append(f"{b}: falta el rasgo {f}")
+    # Minecraft no carga el mundo si dos biomas de la misma dimensión ordenan distinto sus rasgos.
+    for i in range(len(orden)):
+        for k in range(i):
+            c = [f for f in orden[i] if f in orden[k]]
+            if c != [f for f in orden[k] if f in orden[i]]: mal.append(f"{e.name}: rasgos en distinto orden")
+for f in (D / "worldgen/biome").glob("*.json"):
+    if f.stem not in usados: mal.append(f"el bioma {f.stem} no se usa")
+for b in re.findall(r'"finalera:(\w+)"', "".join(f.read_text() for f in D.rglob("*.json") if "loot_table" in f.parts or "tags/block" in f.as_posix())):
+    if b not in bloques + objetos + [c.lower() for c in con_objeto]: mal.append(f"datos: no existe {b}")
 for l, t in idiomas.items():
     mal += [f"{l}: falta {c}" for c in claves if c not in t]
     if set(t) != set(idiomas["en_us"]): mal.append(f"{l}: no tiene las mismas claves que en_us")

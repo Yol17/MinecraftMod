@@ -1,0 +1,12 @@
+{
+  "type": "finalera:herd",
+  "config": {
+    "species": "amargasaurus",
+    "min": 2,
+    "max": 4,
+    "territory": 13,
+    "chance": 0.85,
+    "spacing": 13,
+    "nest_chance": 0.4
+  }
+}

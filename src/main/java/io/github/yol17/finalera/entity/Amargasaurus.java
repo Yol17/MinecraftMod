@@ -94,9 +94,10 @@ public class Amargasaurus extends Dinosaur {
         goalSelector.addGoal(3, new WarnGoal(8.0));
         goalSelector.addGoal(4, new BreedGoal(this, 1.0));
         goalSelector.addGoal(5, new FollowGoal(1.3, 11.0F, 5.0F));
+        goalSelector.addGoal(6, new PersonalSpaceGoal(8.0, 1.0));
         goalSelector.addGoal(6, new SleepGoal());
         goalSelector.addGoal(7, new GrazeGoal(ModTags.GRAZEABLE));
-        goalSelector.addGoal(8, new HerdGoal(14.0));
+        goalSelector.addGoal(8, new HerdGoal(20.0));
         goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal(this, 0.9));
         goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 10.0F));
         goalSelector.addGoal(11, new RandomLookAroundGoal(this));

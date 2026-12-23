@@ -4,6 +4,7 @@ import io.github.yol17.finalera.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -23,6 +24,7 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
+        Era era = Era.of(level.getLevel().dimension());
         double radiusX = 4.5 + random.nextDouble() * 4.5;
         double radiusZ = 4.5 + random.nextDouble() * 4.5;
         BlockPos center = flattest(level, context.origin(), (int) Math.ceil(Math.max(radiusX, radiusZ)));
@@ -70,8 +72,11 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
                     for (int y = floor; y > floor - 2; y--) {
                         level.setBlock(pos.set(x, y, z), (random.nextInt(3) == 0 ? Blocks.CLAY : Blocks.MUD).defaultBlockState(), 2);
                     }
-                    if (random.nextInt(distance > 0.6 ? 6 : 14) == 0) {
-                        level.setBlock(pos.set(x, water + 1, z), Blocks.LILY_PAD.defaultBlockState(), 2);
+                    if (random.nextInt(distance > 0.6 ? 4 : 12) == 0) {
+                        Block floating = floating(era, random);
+                        if (floating != null) {
+                            level.setBlock(pos.set(x, water + 1, z), floating.defaultBlockState(), 2);
+                        }
                     }
                 } else if (distance < 1.35) {
                     // Orilla: tapa huecos de cuevas para que no se escape el agua.
@@ -92,15 +97,30 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
                         top = slope;
                     }
                     if (top <= water + 1) {
-                        level.setBlock(pos.set(x, top, z), (random.nextInt(4) == 0 ? Blocks.MOSS_BLOCK : Blocks.MUD).defaultBlockState(), 2);
+                        level.setBlock(pos.set(x, top, z), shore(distance, random).defaultBlockState(), 2);
                         if (random.nextInt(3) == 0 && level.isEmptyBlock(pos.move(0, 1, 0))) {
-                            level.setBlock(pos, ModBlocks.HORSETAIL.get().defaultBlockState(), 2);
+                            // Las totoras son plantas con flor: solo en la época más nueva.
+                            level.setBlock(pos, (era == Era.COLONIA && random.nextInt(2) == 0 ? ModBlocks.CATTAIL : ModBlocks.HORSETAIL)
+                                    .get().defaultBlockState(), 2);
                         }
                     }
                 }
             }
         }
         return true;
+    }
+
+    private static Block floating(Era era, RandomSource random) {
+        if (era == Era.AMARGA) {
+            return null;
+        }
+        return era == Era.COLONIA && random.nextInt(3) == 0 ? ModBlocks.LOTUS.get() : ModBlocks.AZOLLA.get();
+    }
+
+    /** De barro junto al agua a musgo y tierra más afuera. */
+    private static Block shore(double distance, RandomSource random) {
+        double wet = distance + (random.nextDouble() - 0.5) * 0.3;
+        return wet < 1.08 ? Blocks.MUD : wet < 1.2 ? Blocks.COARSE_DIRT : Blocks.MOSS_BLOCK;
     }
 
     /** El punto más llano del chunk. */

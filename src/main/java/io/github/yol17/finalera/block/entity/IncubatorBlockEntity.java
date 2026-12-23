@@ -109,11 +109,16 @@ public class IncubatorBlockEntity extends BlockEntity {
         }
         baby.setBaby(true);
         baby.moveTo(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, level.random.nextFloat() * 360.0F, 0.0F);
-        baby.becomeClone(genome);
+        boolean wild = hatching.getOrDefault(ModDataComponents.WILD.get(), false);
+        if (!wild) {
+            baby.becomeClone(genome);
+        }
         baby.setPersistenceRequired();
         level.addFreshEntity(baby);
         Player witness = level.getNearestPlayer(baby, IMPRINT_RANGE);
-        if (witness != null) {
+        if (witness != null && wild) {
+            witness.displayClientMessage(Component.translatable("message.finalera.wild_hatched"), true);
+        } else if (witness != null) {
             baby.imprint(witness);
             witness.displayClientMessage(Component.translatable("message.finalera.imprinted." + item.species().getSerializedName()), true);
         }

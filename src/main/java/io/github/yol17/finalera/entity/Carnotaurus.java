@@ -89,6 +89,8 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping {
         goalSelector.addGoal(4, new WarnGoal(14.0));
         goalSelector.addGoal(5, new BreedGoal(this, 1.0));
         goalSelector.addGoal(6, new FollowGoal(1.3, 11.0F, 5.0F));
+        // Solitario: mantiene lejos a los otros de su especie.
+        goalSelector.addGoal(7, new PersonalSpaceGoal(18.0, 1.1));
         goalSelector.addGoal(7, new SleepGoal());
         goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 0.9));
         goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 12.0F));

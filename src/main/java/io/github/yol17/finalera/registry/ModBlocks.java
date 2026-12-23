@@ -2,11 +2,14 @@ package io.github.yol17.finalera.registry;
 
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.DnaExtractorBlock;
+import io.github.yol17.finalera.block.FloatingPlantBlock;
 import io.github.yol17.finalera.block.FossilBlock;
 import io.github.yol17.finalera.block.IncubatorBlock;
 import io.github.yol17.finalera.block.LooseSedimentBlock;
+import io.github.yol17.finalera.block.NestBlock;
 import io.github.yol17.finalera.block.PreparationTableBlock;
 import io.github.yol17.finalera.block.PrehistoricPlantBlock;
+import io.github.yol17.finalera.block.ResinLogBlock;
 import io.github.yol17.finalera.block.RiftBlock;
 import io.github.yol17.finalera.block.SedimentBlock;
 import io.github.yol17.finalera.entity.Species;
@@ -57,16 +60,39 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.0F).sound(SoundType.WOOD).ignitedByLava());
     public static final DeferredBlock<Block> ARAUCARIA_PLANKS = BLOCKS.registerSimpleBlock("araucaria_planks",
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava());
-    public static final DeferredBlock<LeavesBlock> ARAUCARIA_LEAVES = BLOCKS.registerBlock("araucaria_leaves", LeavesBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion()
-                    .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)
-                    .ignitedByLava().pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<LeavesBlock> ARAUCARIA_LEAVES = BLOCKS.registerBlock("araucaria_leaves", LeavesBlock::new, leaves());
     public static final DeferredBlock<PrehistoricPlantBlock> CYCAD = BLOCKS.registerBlock("cycad", PrehistoricPlantBlock::new, plant());
     public static final DeferredBlock<PrehistoricPlantBlock> HORSETAIL = BLOCKS.registerBlock("horsetail", PrehistoricPlantBlock::new, plant());
+
+    /** Herida con resina endurecida: guarda ámbar. */
+    public static final DeferredBlock<ResinLogBlock> RESIN_LOG = BLOCKS.registerBlock("resin_log", ResinLogBlock::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<RotatedPillarBlock> CHEIROLEPIS_LOG = BLOCKS.registerBlock("cheirolepis_log", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_ORANGE));
+    public static final DeferredBlock<Block> CHEIROLEPIS_PLANKS = BLOCKS.registerSimpleBlock("cheirolepis_planks", wood(MapColor.TERRACOTTA_ORANGE));
+    public static final DeferredBlock<LeavesBlock> CHEIROLEPIS_LEAVES = BLOCKS.registerBlock("cheirolepis_leaves", LeavesBlock::new, leaves());
+    public static final DeferredBlock<RotatedPillarBlock> PALM_LOG = BLOCKS.registerBlock("palm_log", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<Block> PALM_PLANKS = BLOCKS.registerSimpleBlock("palm_planks", wood(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<LeavesBlock> PALM_LEAVES = BLOCKS.registerBlock("palm_leaves", LeavesBlock::new, leaves());
+    public static final DeferredBlock<PrehistoricPlantBlock> DRY_FERN = BLOCKS.registerBlock("dry_fern", PrehistoricPlantBlock::new, plant());
+    public static final DeferredBlock<PrehistoricPlantBlock> TREE_FERN = BLOCKS.registerBlock("tree_fern", PrehistoricPlantBlock::new, plant());
+    public static final DeferredBlock<PrehistoricPlantBlock> CATTAIL = BLOCKS.registerBlock("cattail", PrehistoricPlantBlock::new, plant());
+    public static final DeferredBlock<FloatingPlantBlock> LOTUS = BLOCKS.registerBlock("lotus", FloatingPlantBlock::new, plant().noOcclusion());
+    public static final DeferredBlock<FloatingPlantBlock> AZOLLA = BLOCKS.registerBlock("azolla", FloatingPlantBlock::new, plant().noOcclusion());
+    public static final DeferredBlock<NestBlock> NEST = BLOCKS.registerBlock("nest", NestBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.8F).sound(SoundType.GRASS).noOcclusion().randomTicks());
 
     public static final DeferredBlock<RiftBlock> RIFT = BLOCKS.registerBlock("rift", RiftBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1.0F, 3600000.0F).noCollission().noLootTable()
                     .lightLevel(state -> 12).sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK));
+
+    private static BlockBehaviour.Properties wood(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava();
+    }
+
+    private static BlockBehaviour.Properties leaves() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion()
+                .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)
+                .ignitedByLava().pushReaction(PushReaction.DESTROY);
+    }
 
     private static BlockBehaviour.Properties plant() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak().sound(SoundType.GRASS)

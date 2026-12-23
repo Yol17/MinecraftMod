@@ -108,11 +108,6 @@ public class AncientAnimal extends Animal {
     }
 
     @Override
-    public boolean canBreatheUnderwater() {
-        return getType() == ModEntities.YAMINUECHELYS.get();
-    }
-
-    @Override
     public boolean isFood(ItemStack stack) {
         return false;
     }

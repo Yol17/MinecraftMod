@@ -1057,6 +1057,7 @@ for tipo in ("block", "item"):
 js(RES / "data/minecraft/tags/block/mineable/axe.json",
    {"values": [f"{MOD}:preparation_table", f"{MOD}:resin_log"] + [f"{MOD}:{n}_{q}" for n in MADERAS for q in ("log", "planks")]})
 js(RES / "data/minecraft/tags/block/mineable/hoe.json", {"values": [f"{MOD}:{n}_leaves" for n in MADERAS]})
+js(RES / "data/minecraft/tags/entity_type/can_breathe_under_water.json", {"values": [f"{MOD}:yaminuechelys"]})
 js(DATA / "tags/block/past_ground.json", {"values": ["#minecraft:dirt", "#minecraft:sand", "#minecraft:terracotta", "minecraft:gravel",
                                                       "minecraft:clay", "minecraft:stone", "minecraft:andesite", "minecraft:tuff"]})
 for e in ("gasparinisaura", "amargasaurus"):

@@ -9,9 +9,9 @@ import net.minecraft.world.entity.EntityType;
 
 /** Cada especie que se puede desenterrar y clonar. */
 public enum Species implements StringRepresentable {
-    GASPARINISAURA("gasparinisaura", 0x687A3E, 0xD6C896, 0.76F, 0.35F, 1, () -> ModEntities.GASPARINISAURA.get()),
-    AMARGASAURUS("amargasaurus", 0x5C7076, 0xCE6230, 1.34F, 0.15F, 2, () -> ModEntities.AMARGASAURUS.get()),
-    CARNOTAURUS("carnotaurus", 0x844830, 0x522A20, 1.45F, 0.18F, 2, () -> ModEntities.CARNOTAURUS.get());
+    GASPARINISAURA("gasparinisaura", 0x687A3E, 0xD6C896, 0.76F, 0.35F, 1, 20, () -> ModEntities.GASPARINISAURA.get()),
+    AMARGASAURUS("amargasaurus", 0x5C7076, 0xCE6230, 1.34F, 0.15F, 2, 40, () -> ModEntities.AMARGASAURUS.get()),
+    CARNOTAURUS("carnotaurus", 0x844830, 0x522A20, 1.45F, 0.18F, 2, 40, () -> ModEntities.CARNOTAURUS.get());
 
     public static final Codec<Species> CODEC = StringRepresentable.fromEnum(Species::values);
     private final String name;
@@ -23,15 +23,18 @@ public enum Species implements StringRepresentable {
     public final float hatchScale;
     /** Bloques que ocupa cada pieza del esqueleto a lo largo. */
     public final int fossilStep;
+    /** Lo que tarda en llegar a adulto. */
+    public final int growthTicks;
     private final Supplier<EntityType<? extends Dinosaur>> type;
 
-    Species(String name, int eggColor, int spotColor, float modelScale, float hatchScale, int fossilStep, Supplier<EntityType<? extends Dinosaur>> type) {
+    Species(String name, int eggColor, int spotColor, float modelScale, float hatchScale, int fossilStep, int growthMinutes, Supplier<EntityType<? extends Dinosaur>> type) {
         this.name = name;
         this.eggColor = eggColor;
         this.spotColor = spotColor;
         this.modelScale = modelScale;
         this.hatchScale = hatchScale;
         this.fossilStep = fossilStep;
+        this.growthTicks = growthMinutes * 60 * 20;
         this.type = type;
     }
 

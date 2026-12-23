@@ -58,7 +58,6 @@ public abstract class Dinosaur extends TamableAnimal {
     /** Crecimiento en veinteavos: 20 es adulto. */
     private static final EntityDataAccessor<Integer> GROWTH = SynchedEntityData.defineId(Dinosaur.class, EntityDataSerializers.INT);
     private static final int GROWTH_STEPS = 20;
-    private static final int GROWTH_TICKS = 24000;
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(Dinosaur.class, EntityDataSerializers.INT);
 
     /** 0 es muerto de hambre y 100, satisfecho. */
@@ -96,11 +95,17 @@ public abstract class Dinosaur extends TamableAnimal {
     public void setAge(int age) {
         super.setAge(age);
         if (!level().isClientSide) {
-            int steps = age >= 0 ? GROWTH_STEPS : Mth.clamp((GROWTH_TICKS + age) * GROWTH_STEPS / GROWTH_TICKS, 0, GROWTH_STEPS - 1);
+            int steps = age >= 0 ? GROWTH_STEPS : Mth.clamp((species().growthTicks + age) * GROWTH_STEPS / species().growthTicks, 0, GROWTH_STEPS - 1);
             if (entityData.get(GROWTH) != steps) {
                 entityData.set(GROWTH, steps);
             }
         }
+    }
+
+    /** Cada especie nace con su propio tiempo por delante. */
+    @Override
+    public void setBaby(boolean baby) {
+        setAge(baby ? -species().growthTicks : 0);
     }
 
     /** De 0 al nacer a 1 de adulto. */

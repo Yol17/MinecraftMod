@@ -8,6 +8,7 @@ import io.github.yol17.finalera.entity.Dinosaur;
 import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.fossil.BoneCondition;
 import io.github.yol17.finalera.fossil.FossilBone;
+import io.github.yol17.finalera.item.GrowthSerumItem;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModEntities;
 import io.github.yol17.finalera.registry.ModItems;
@@ -57,13 +58,20 @@ public class GigantesTests {
         for (Species species : Species.values()) {
             Dinosaur dino = helper.spawnWithNoFreeWill(species.type(), POS);
             float adult = dino.getBbHeight();
-            dino.setAge(-24000);
+            dino.setBaby(true);
             float hatchling = dino.getBbHeight();
-            dino.setAge(-12000);
+            dino.setAge(-species.growthTicks / 2);
             float young = dino.getBbHeight();
             helper.assertTrue(Math.abs(hatchling - adult * species.hatchScale) < 0.05F, species + " nace de " + hatchling);
             helper.assertTrue(young > hatchling * 1.2F && young < adult * 0.8F, species + " joven mide " + young + " de " + adult);
-            dino.setAge(0);
+            dino.setBaby(true);
+            dino.becomeClone(100);
+            for (int i = 1; i <= 4; i++) {
+                helper.assertTrue(dino.isBaby(), species + " llegó a adulto con " + (i - 1) + " sueros");
+                GrowthSerumItem.apply(dino, false);
+            }
+            GrowthSerumItem.apply(dino, false);
+            helper.assertTrue(dino.getTrust() == Dinosaur.MAX_TRUST, species + " no completó la confianza");
             helper.assertTrue(dino.getBbHeight() == adult && !dino.isBaby(), species + " no llegó a adulto");
             dino.discard();
         }

@@ -6,6 +6,7 @@ import io.github.yol17.finalera.fossil.BoneCondition;
 import io.github.yol17.finalera.fossil.FossilBone;
 import io.github.yol17.finalera.item.FossilItem;
 import io.github.yol17.finalera.item.GeneticItem;
+import io.github.yol17.finalera.item.GrowthSerumItem;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.world.item.BlockItem;
@@ -25,6 +26,8 @@ public final class ModItems {
 
     public static final DeferredItem<BlockItem> DNA_EXTRACTOR = ITEMS.registerSimpleBlockItem(ModBlocks.DNA_EXTRACTOR);
     public static final DeferredItem<BlockItem> INCUBATOR = ITEMS.registerSimpleBlockItem(ModBlocks.INCUBATOR);
+    public static final DeferredItem<GrowthSerumItem> GROWTH_SERUM = ITEMS.registerItem("growth_serum", GrowthSerumItem::new);
+
     /** Lo que queda de un hueso arruinado. */
     public static final DeferredItem<FossilItem> BONE_FRAGMENT = ITEMS.registerItem("bone_fragment", FossilItem::new);
     /** Guarda adentro qué hueso es y su estado. */

@@ -53,6 +53,7 @@ public final class Fotografo {
     private static final List<Carnotaurus> CAST = new ArrayList<>();
     private static boolean started;
     private static int ticks;
+    private static int arrived;
 
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) throws Exception {
@@ -129,22 +130,29 @@ public final class Fotografo {
         }
         NotebookScreen book = new NotebookScreen();
         if (SCENE.equals("maquina")) {
-            if (ticks == 120) {
+            if (ticks == 90) {
+                ClientScreens.openTimeMachine(machine);
+            }
+            if (ticks == 110) {
+                shoot(mc, "maquina_linea");
+                mc.setScreen(null);
+            }
+            if (ticks == 130) {
                 shoot(mc, "maquina_a");
                 mc.getSingleplayerServer().execute(() -> {
                     ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
                     ((TimeMachineBlockEntity) player.serverLevel().getBlockEntity(machine)).start(player, Era.LLANURA);
                 });
             }
-            if (ticks == 180) {
+            if (ticks == 195) {
                 shoot(mc, "maquina_b");
             }
-            if (ticks == 420) {
-                shoot(mc, "maquina_llegada");
-                ClientScreens.openTimeMachine(machine);
+            arrived += Era.of(mc.level.dimension()) != null ? 1 : 0;
+            if (arrived == 1) {
+                System.out.println("FOTO llegó en " + (ticks - 130) + " ticks");
             }
-            if (ticks == 440) {
-                shoot(mc, "maquina_linea");
+            if (arrived == 500) {
+                shoot(mc, "maquina_llegada");
             }
         } else {
             if (ticks == 100) {
@@ -169,7 +177,7 @@ public final class Fotografo {
                 shoot(mc, "cuaderno_d");
             }
         }
-        if (ticks == 450) {
+        if (SCENE.equals("cuaderno") && ticks == 150 || arrived == 510 || ticks == 3000) {
             System.out.println("FOTO listo");
             mc.stop();
         }

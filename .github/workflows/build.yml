@@ -78,7 +78,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libgl1 libglx-mesa0 > /dev/null
           pip install --quiet pillow --break-system-packages
-          mkdir -p run && printf 'onboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\nsoundCategory_master:0.0\n' > run/options.txt
+          mkdir -p run && printf 'onboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\nsoundCategory_master:0.0\nlang:es_ar\n' > run/options.txt
       - name: Sacar las fotos
         shell: bash
         env:

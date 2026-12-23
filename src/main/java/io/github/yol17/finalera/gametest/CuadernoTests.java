@@ -62,7 +62,7 @@ public class CuadernoTests {
         helper.succeed();
     }
 
-    @GameTest(template = "prueba_vacia", timeoutTicks = 140)
+    @GameTest(template = "prueba_vacia", timeoutTicks = 700)
     public static void laMaquinaRespetaElCuaderno(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 1, 2);
         helper.setBlock(pos, ModBlocks.TIME_MACHINE.get());
@@ -71,10 +71,7 @@ public class CuadernoTests {
         helper.assertFalse(machine.start(player, Era.COSTA), "Dejó ir a una época cerrada");
         helper.assertTrue(machine.start(player, Era.LLANURA) && machine.isCharging(), "No arranca hacia la primera época");
         helper.assertFalse(machine.start(player, Era.LLANURA), "Arrancó dos veces");
-        helper.runAfterDelay(TimeMachineBlockEntity.CHARGE_TICKS + 5, () -> {
-            helper.assertFalse(machine.isCharging(), "No terminó de cargar");
-            helper.succeed();
-        });
+        helper.runAfterDelay(TimeMachineBlockEntity.CHARGE_TICKS + 5, () -> helper.succeedWhen(() -> helper.assertFalse(machine.isCharging(), "No terminó de cargar")));
     }
 
     /** La receta dibujada en el capítulo 1 es la de verdad. */

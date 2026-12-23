@@ -33,6 +33,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 /** Junta velocidad durante cuatro segundos y se lleva a los que estén cerca, con sus dinosaurios. */
 public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntity {
     public static final int CHARGE_TICKS = 80;
+    private static final int MAX_WAIT = 400;
     private static final double REACH = 4.5;
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation TRAVEL = RawAnimation.begin().thenPlay("travel");
@@ -40,6 +41,9 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     private final AnimatableInstanceCache animations = GeckoLibUtil.createInstanceCache(this);
     private Era target;
     private int charge;
+    /** Lugar de llegada que se está generando, y cuánto más se lo espera. */
+    private BlockPos arrival;
+    private int patience;
 
     public TimeMachineBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TIME_MACHINE.get(), pos, state);
@@ -56,6 +60,8 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         }
         target = era;
         charge = CHARGE_TICKS;
+        patience = MAX_WAIT;
+        arrival = level instanceof ServerLevel server ? RiftTravel.prepare(server, worldPosition, era) : null;
         triggerAnim("rings", "travel");
         level.playSound(null, worldPosition, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.4F, 0.6F);
         level.playSound(null, worldPosition, SoundEvents.PORTAL_TRIGGER, SoundSource.BLOCKS, 0.7F, 0.8F);
@@ -66,7 +72,10 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         if (!machine.isCharging() || !(level instanceof ServerLevel server)) {
             return;
         }
-        machine.charge--;
+        // Con todo girando, espera a que el otro lado esté listo.
+        if (machine.charge > 1 || machine.isReady(server) || --machine.patience <= 0) {
+            machine.charge--;
+        }
         double progress = 1.0 - machine.charge / (double) CHARGE_TICKS;
         Vec3 core = Vec3.atBottomCenterOf(pos).add(0.0, 1.95, 0.0);
         // Un remolino que se cierra sobre el núcleo.
@@ -85,7 +94,13 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         }
     }
 
+    private boolean isReady(ServerLevel server) {
+        ServerLevel past = server.getServer().getLevel(target.dimension);
+        return past == null || arrival == null || past.hasChunk(arrival.getX() >> 4, arrival.getZ() >> 4);
+    }
+
     private void travel(ServerLevel server) {
+        stopTriggeredAnim("rings", "travel");
         AABB area = new AABB(worldPosition).inflate(REACH, 3.0, REACH);
         List<Entity> travelers = new ArrayList<>(server.getEntitiesOfClass(ServerPlayer.class, area, player -> !player.isSpectator()));
         if (travelers.isEmpty()) {

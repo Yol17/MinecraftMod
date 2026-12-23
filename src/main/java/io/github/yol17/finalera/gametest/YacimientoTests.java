@@ -149,6 +149,12 @@ public class YacimientoTests {
             }
         }
         helper.runAfterDelay(60, () -> {
+            // Espera de verdad a que la zona esté cargada: con el servidor ocupado, 60 ticks pueden no alcanzar.
+            for (int x = -3; x <= 3; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    level.getChunk((center.getX() >> 4) + x, (center.getZ() >> 4) + z);
+                }
+            }
             level.getServer().getCommands().performPrefixedCommand(
                     level.getServer().createCommandSourceStack().withLevel(level),
                     "place structure finalera:" + species.getSerializedName() + "_site " + center.getX() + " " + center.getY() + " " + center.getZ());

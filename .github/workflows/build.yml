@@ -45,7 +45,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          grep -o 'BIOMA .*' salida.log | sort -u | while read -r l; do echo "::notice title=Bioma::$l"; done || true
+          m=$(grep -o 'BIOMA .*' salida.log | sort -u | cut -c7- || true); echo "::notice title=Biomas::${m//$'\n'/%0A}"
           grep -o 'MAPA .*' salida.log | tr '\n' '|' | fold -w 3900 > mapa.txt || true
       - name: Mapa 1
         if: always()

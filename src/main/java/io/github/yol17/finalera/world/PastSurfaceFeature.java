@@ -7,6 +7,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -39,6 +40,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                     if (isSoil(level.getBlockState(pos))) {
                         level.setBlock(pos, bed(noise), 2);
                     }
+                    dropPlants(level, pos);
                     continue;
                 }
                 double shore = noise + (random.nextDouble() - 0.5) * 0.3;
@@ -69,9 +71,21 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                         }
                     }
                 }
+                dropPlants(level, new BlockPos(x, floor, z));
             }
         }
         return true;
+    }
+
+    /** Un chunk vecino pudo plantar acá antes de que cambiara el suelo: saca lo que ya no tiene dónde crecer. */
+    private static void dropPlants(WorldGenLevel level, BlockPos ground) {
+        for (int i = 1; i <= 2; i++) {
+            BlockPos above = ground.above(i);
+            BlockState plant = level.getBlockState(above);
+            if (plant.getBlock() instanceof BushBlock && !plant.canSurvive(level, above)) {
+                level.setBlock(above, plant.getFluidState().createLegacyBlock(), 2);
+            }
+        }
     }
 
     private static boolean isSoil(BlockState state) {

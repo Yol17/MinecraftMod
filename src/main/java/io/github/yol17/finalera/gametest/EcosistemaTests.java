@@ -164,7 +164,9 @@ public class EcosistemaTests {
                 helper.assertTrue(sunk < 1.0, "Cayó de golpe: " + sunk);
             }
             // Primero se hunde y después intenta salir.
-            husk.setJumping(ticks[0] > 120);
+            if (ticks[0] > 120) {
+                husk.getJumpControl().jump();
+            }
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(ticks[0] > 120 && deepest[0] > 1.0, "No se hundió: " + deepest[0]);

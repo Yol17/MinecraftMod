@@ -175,7 +175,7 @@ public class YacimientoTests {
                     "place structure finalera:" + species.getSerializedName() + "_site " + center.getX() + " " + center.getY() + " " + center.getZ());
             int fossils = 0;
             int exposed = 0;
-            for (BlockPos pos : BlockPos.betweenClosed(center.offset(-24, -12, -24), center.offset(24, 12, 24))) {
+            for (BlockPos pos : BlockPos.betweenClosed(center.offset(-44, -12, -44), center.offset(44, 12, 44))) {
                 BlockState state = level.getBlockState(pos);
                 if (!state.is(ModBlocks.FOSSILS.get(species).get())) {
                     continue;

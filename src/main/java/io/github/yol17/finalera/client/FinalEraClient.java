@@ -15,6 +15,7 @@ import io.github.yol17.finalera.client.model.VincelestesMesh;
 import io.github.yol17.finalera.client.model.YaminuechelysMesh;
 import io.github.yol17.finalera.entity.Amargasaurus;
 import io.github.yol17.finalera.entity.Species;
+import io.github.yol17.finalera.registry.ModBlockEntities;
 import io.github.yol17.finalera.registry.ModEntities;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -29,6 +30,7 @@ public class FinalEraClient {
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.TIME_MACHINE.get(), context -> new TimeMachineRenderer());
         event.registerEntityRenderer(ModEntities.GASPARINISAURA.get(), context -> new DinosaurRenderer<>(context,
                 new GasparinisauraModel<>(context.bakeLayer(GasparinisauraModel.LAYER)), Species.GASPARINISAURA, 0.35F));
         event.registerEntityRenderer(ModEntities.AMARGASAURUS.get(), context -> {

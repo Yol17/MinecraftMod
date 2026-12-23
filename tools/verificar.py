@@ -73,6 +73,18 @@ for l, t in idiomas.items():
 # Sonidos: los registrados y los del archivo tienen que ser los mismos
 pedidos = set(re.findall(r'sound\("([\w.]+)"\)', (J / "registry/ModSounds.java").read_text()))
 if pedidos != set(json.loads((A / "sounds.json").read_text())): mal.append("ModSounds.java y sounds.json no coinciden")
+# Cuaderno: cada página con su título y un texto que entre en la hoja
+paginas = [p.lower() for p in re.findall(r"^    ([A-Z_0-9]+)\(Era", (J / "notebook/Page.java").read_text(), re.M)]
+hojas = int(re.search(r"SHEETS = (\d+)", (J / "client/screen/NotebookScreen.java").read_text())[1])
+import textwrap
+for p in paginas + [f"sheet{i}" for i in range(hojas)]:
+    for l, t in idiomas.items():
+        for c in (f"notebook.finalera.{p}", f"notebook.finalera.{p}.text"):
+            if c not in t: mal.append(f"{l}: falta {c}")
+        largo = len(textwrap.wrap(t.get(f"notebook.finalera.{p}.text", ""), 25))
+        if largo > (6 if p == "sheet3" else 15 if p[:5] == "sheet" else 10): mal.append(f"{l}: {p} tiene {largo} renglones")
+claves += re.findall(r'"(screen\.finalera\.\w+)"', codigo) + [f"era.finalera.{e}{s}" for e in epocas for s in ("", ".text")]
+for l, t in idiomas.items(): mal += [f"{l}: falta {c}" for c in claves if c not in t]
 # GeckoLib: lo que pide el código tiene que existir en los archivos
 for f in (A / "animations/entity").glob("*.animation.json"):
     n = f.name.split(".")[0]

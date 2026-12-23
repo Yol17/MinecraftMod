@@ -143,10 +143,12 @@ public class PasadoTests {
             for (Era any : Era.values()) {
                 past(helper, any);
             }
-            DimensionTransition trip = RiftTravel.through(level, player, skeleton.riftPos());
+            helper.assertTrue(RiftTravel.through(level, player, skeleton.riftPos()) == null, "La grieta del esqueleto no se sostiene sola");
+            BlockPos machine = skeleton.riftPos();
+            DimensionTransition trip = RiftTravel.travel(level, player, machine, Era.of(species));
             Era era = Era.of(species);
             helper.assertTrue(trip.newLevel() == past(helper, era), "No lleva a la época de " + species);
-            BlockPos exit = RiftLinks.get(level.getServer()).past(era, skeleton.riftPos());
+            BlockPos exit = RiftLinks.get(level.getServer()).past(era, machine);
             helper.assertTrue(past(helper, era).getBlockState(exit).is(ModBlocks.RIFT.get()), "No hay grieta de vuelta");
             helper.assertTrue(trip.pos().distanceTo(exit.getCenter()) < 12.0, "Aparece lejos de la grieta");
             helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), species + " llega a " + past(helper, era).getBiome(exit).getRegisteredName());
@@ -156,7 +158,7 @@ public class PasadoTests {
             helper.assertFalse(level.getBlockState(skeleton.riftPos()).is(ModBlocks.RIFT.get()), "Sin cráneo tendría que cerrarse");
             DimensionTransition back = RiftTravel.through(past(helper, era), player, exit);
             helper.assertTrue(back.newLevel() == level && back.pos().distanceTo(skeleton.riftPos().getCenter()) < 12.0,
-                    "La vuelta no depende del esqueleto");
+                    "La vuelta no lleva a la máquina");
         }
         helper.succeed();
     }

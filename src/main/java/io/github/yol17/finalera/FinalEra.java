@@ -2,6 +2,9 @@ package io.github.yol17.finalera;
 
 import com.mojang.logging.LogUtils;
 import io.github.yol17.finalera.fossil.BrushHandler;
+import io.github.yol17.finalera.network.TravelPayload;
+import io.github.yol17.finalera.notebook.Observer;
+import io.github.yol17.finalera.registry.ModAttachments;
 import io.github.yol17.finalera.registry.ModBlockEntities;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModCreativeTabs;
@@ -32,7 +35,10 @@ public class FinalEra {
         ModCreativeTabs.TABS.register(modBus);
         ModFeatures.FEATURES.register(modBus);
         ModSounds.SOUNDS.register(modBus);
+        ModAttachments.TYPES.register(modBus);
         modBus.addListener(ModEntities::registerSpawns);
+        modBus.addListener(TravelPayload::register);
+        NeoForge.EVENT_BUS.addListener(Observer::onTick);
         NeoForge.EVENT_BUS.addListener(BrushHandler::onUseTick);
         NeoForge.EVENT_BUS.addListener(RiftTravel::registerCommands);
         NeoForge.EVENT_BUS.addListener(RiftTravel::onSetSpawn);

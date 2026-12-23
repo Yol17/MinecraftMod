@@ -4,6 +4,7 @@ import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.fossil.BoneCondition;
 import io.github.yol17.finalera.fossil.FossilBone;
+import io.github.yol17.finalera.item.FieldNotebookItem;
 import io.github.yol17.finalera.item.FossilItem;
 import io.github.yol17.finalera.item.GeneticItem;
 import io.github.yol17.finalera.item.GrowthSerumItem;
@@ -27,6 +28,8 @@ public final class ModItems {
 
     public static final DeferredItem<BlockItem> DNA_EXTRACTOR = ITEMS.registerSimpleBlockItem(ModBlocks.DNA_EXTRACTOR);
     public static final DeferredItem<BlockItem> INCUBATOR = ITEMS.registerSimpleBlockItem(ModBlocks.INCUBATOR);
+    public static final DeferredItem<FieldNotebookItem> FIELD_NOTEBOOK = ITEMS.registerItem("field_notebook", FieldNotebookItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<BlockItem> TIME_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.TIME_MACHINE);
     public static final DeferredItem<GrowthSerumItem> GROWTH_SERUM = ITEMS.registerItem("growth_serum", GrowthSerumItem::new);
 
     public static final DeferredItem<BlockItem> ARAUCARIA_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.ARAUCARIA_LOG);

@@ -2,9 +2,17 @@ package io.github.yol17.finalera.gametest;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
+import io.github.yol17.finalera.client.screen.ClientScreens;
+import io.github.yol17.finalera.client.screen.NotebookScreen;
 import io.github.yol17.finalera.entity.Carnotaurus;
 import io.github.yol17.finalera.entity.Dinosaur.Action;
+import io.github.yol17.finalera.notebook.FieldNotes;
+import io.github.yol17.finalera.notebook.Page;
+import io.github.yol17.finalera.registry.ModAttachments;
+import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModEntities;
+import io.github.yol17.finalera.registry.ModItems;
 import io.github.yol17.finalera.world.Era;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -19,6 +28,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -66,6 +76,10 @@ public final class Fotografo {
         }
         ticks++;
         mc.options.hideGui = true;
+        if (SCENE.equals("maquina") || SCENE.equals("cuaderno")) {
+            screens(mc);
+            return;
+        }
         if (!SCENE.equals("carnotaurus")) {
             landscape(mc);
             return;
@@ -85,6 +99,77 @@ public final class Fotografo {
             shoot(mc, "foto" + ticks);
         }
         if (ticks == 200) {
+            System.out.println("FOTO listo");
+            mc.stop();
+        }
+    }
+
+    /** La máquina puesta en el mundo y las pantallas, con el cuaderno a medio llenar. */
+    private static void screens(Minecraft mc) throws Exception {
+        BlockPos machine = new BlockPos(0, -60, 0);
+        if (ticks == 40) {
+            mc.getSingleplayerServer().execute(() -> {
+                ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+                player.setGameMode(GameType.SURVIVAL);
+                player.serverLevel().setDayTime(4000);
+                player.serverLevel().setBlockAndUpdate(machine, ModBlocks.TIME_MACHINE.get().defaultBlockState());
+                player.connection.teleport(1.9, -60.0, -2.9, 28.0F, 3.0F);
+                player.setItemInHand(InteractionHand.MAIN_HAND, ModItems.FIELD_NOTEBOOK.toStack());
+                FieldNotes notes = FieldNotes.EMPTY;
+                for (Page page : Page.values()) {
+                    if (page.era == Era.LLANURA || page.era == Era.BOSQUE && page.ordinal() % 3 != 0) {
+                        notes = notes.with(page);
+                    }
+                }
+                player.setData(ModAttachments.FIELD_NOTES, notes);
+            });
+        }
+        if (ticks == 60) {
+            mc.setScreen(null);
+        }
+        NotebookScreen book = new NotebookScreen();
+        if (SCENE.equals("maquina")) {
+            if (ticks == 120) {
+                shoot(mc, "maquina_a");
+                mc.getSingleplayerServer().execute(() -> {
+                    ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+                    ((TimeMachineBlockEntity) player.serverLevel().getBlockEntity(machine)).start(player, Era.LLANURA);
+                });
+            }
+            if (ticks == 180) {
+                shoot(mc, "maquina_b");
+            }
+            if (ticks == 420) {
+                shoot(mc, "maquina_llegada");
+                ClientScreens.openTimeMachine(machine);
+            }
+            if (ticks == 440) {
+                shoot(mc, "maquina_linea");
+            }
+        } else {
+            if (ticks == 100) {
+                mc.setScreen(book);
+            }
+            if (ticks == 110) {
+                shoot(mc, "cuaderno_a");
+                book.openChapter(2);
+                mc.setScreen(book);
+            }
+            if (ticks == 120) {
+                shoot(mc, "cuaderno_b");
+                book.openEpisode(Era.LLANURA, Page.AMARGASAURUS);
+                mc.setScreen(book);
+            }
+            if (ticks == 130) {
+                shoot(mc, "cuaderno_c");
+                book.openEpisode(Era.BOSQUE, Page.PATAGOTITAN);
+                mc.setScreen(book);
+            }
+            if (ticks == 140) {
+                shoot(mc, "cuaderno_d");
+            }
+        }
+        if (ticks == 450) {
             System.out.println("FOTO listo");
             mc.stop();
         }

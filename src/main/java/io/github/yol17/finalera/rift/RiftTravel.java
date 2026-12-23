@@ -2,11 +2,8 @@ package io.github.yol17.finalera.rift;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import io.github.yol17.finalera.block.FossilBlock;
-import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.world.Era;
-import io.github.yol17.finalera.world.ModBiomes;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -33,50 +30,43 @@ public final class RiftTravel {
     private static final int HOME_SEARCH = 3072;
     private static final int HOME_STEP = 48;
 
+    /** La grieta que queda en el pasado trae de vuelta. La que abre un esqueleto en el presente no se sostiene sola. */
     public static DimensionTransition through(ServerLevel from, Entity entity, BlockPos rift) {
-        RiftLinks links = RiftLinks.get(from.getServer());
         Era here = Era.of(from.dimension());
-        if (here != null) {
-            BlockPos present = links.present(here, rift);
-            return arrive(from.getServer().overworld(), present != null ? present : surface(from.getServer().overworld(), rift), entity);
+        if (here == null) {
+            if (entity instanceof Player player) {
+                player.displayClientMessage(Component.translatable("message.finalera.rift_unstable"), true);
+            }
+            return null;
         }
-        Species species = speciesAt(from, rift);
-        Era era = species == null ? Era.LLANURA : Era.of(species);
+        BlockPos present = RiftLinks.get(from.getServer()).present(here, rift);
+        return arrive(from.getServer().overworld(), present != null ? present : surface(from.getServer().overworld(), rift), entity);
+    }
+
+    /** Viaje con la máquina. Cada máquina llega siempre al mismo punto de cada época, y ahí deja una grieta para volver. */
+    public static DimensionTransition travel(ServerLevel from, Entity entity, BlockPos machine, Era era) {
+        RiftLinks links = RiftLinks.get(from.getServer());
         ServerLevel past = from.getServer().getLevel(era.dimension);
         if (past == null) {
             return null;
         }
-        BlockPos exit = links.past(era, rift);
+        BlockPos exit = links.past(era, machine);
         if (exit == null) {
-            exit = landing(past, home(past, rift, species));
-            links.link(era, rift, exit);
+            exit = landing(past, home(past, machine, era.biomes.getFirst()));
+            links.link(era, machine, exit);
         }
         // Si alguien la tapó, la grieta de vuelta se rehace.
         if (!past.getBlockState(exit).is(ModBlocks.RIFT.get())) {
             past.setBlockAndUpdate(exit, ModBlocks.RIFT.get().defaultBlockState());
         }
         if (entity instanceof Player) {
-            entity.getPersistentData().putLong(ENTRY, rift.asLong());
+            entity.getPersistentData().putLong(ENTRY, machine.asLong());
         }
         return arrive(past, exit, entity);
     }
 
-    /** El animal cuyo esqueleto está debajo de la grieta. */
-    private static Species speciesAt(ServerLevel level, BlockPos rift) {
-        for (int depth = 1; depth <= 3; depth++) {
-            if (level.getBlockState(rift.below(depth)).getBlock() instanceof FossilBlock fossil) {
-                return fossil.species();
-            }
-        }
-        return null;
-    }
-
-    /** El punto más cercano, en tierra firme, del bioma donde vive esa especie. */
-    private static BlockPos home(ServerLevel past, BlockPos rift, Species species) {
-        if (species == null) {
-            return rift;
-        }
-        ResourceKey<Biome> home = ModBiomes.home(species);
+    /** El punto más cercano, en tierra firme, de ese bioma. */
+    private static BlockPos home(ServerLevel past, BlockPos rift, ResourceKey<Biome> home) {
         for (int radius = 0; radius <= HOME_SEARCH; radius += HOME_STEP) {
             for (int dx = -radius; dx <= radius; dx += HOME_STEP) {
                 for (int dz = -radius; dz <= radius; dz += dx == -radius || dx == radius || radius == 0 ? HOME_STEP : radius * 2) {

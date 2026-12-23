@@ -1,0 +1,157 @@
+package io.github.yol17.finalera.notebook;
+
+import io.github.yol17.finalera.block.FossilBlock;
+import io.github.yol17.finalera.entity.Species;
+import io.github.yol17.finalera.fossil.FossilBone;
+import io.github.yol17.finalera.fossil.BoneCondition;
+import io.github.yol17.finalera.registry.ModBlocks;
+import io.github.yol17.finalera.registry.ModEntities;
+import io.github.yol17.finalera.registry.ModItems;
+import io.github.yol17.finalera.world.Era;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** Las páginas que se descubren. Cada una pertenece a un episodio, que es una parada de la línea de tiempo. */
+public enum Page {
+    PLACE_125(Era.LLANURA, () -> Blocks.RED_SAND),
+    AMARGASAURUS(Era.LLANURA, ModEntities.AMARGASAURUS::get, () -> ModItems.egg(Species.AMARGASAURUS, 100)),
+    AMARGASAURUS_FOSSIL(Era.LLANURA, Species.AMARGASAURUS),
+    VINCELESTES(Era.LLANURA, ModEntities.VINCELESTES::get, () -> ModItems.VINCELESTES_SPAWN_EGG.toStack()),
+    CHEIROLEPIS(Era.LLANURA, ModBlocks.CHEIROLEPIS_LEAVES, ModBlocks.CHEIROLEPIS_LOG, ModBlocks.CHEIROLEPIS_WOOD),
+    GINKGO(Era.LLANURA, ModBlocks.GINKGO_LEAVES, ModBlocks.GINKGO_LOG, ModBlocks.GINKGO_WOOD),
+    BENNETTITE(Era.LLANURA, ModBlocks.BENNETTITE),
+    TAR(Era.LLANURA, ModBlocks.TAR),
+    NEST(Era.LLANURA, ModBlocks.NEST),
+
+    PLACE_100(Era.BOSQUE, () -> Blocks.MOSS_BLOCK),
+    PATAGOTITAN(Era.BOSQUE, ModEntities.PATAGOTITAN::get, () -> ModItems.egg(Species.PATAGOTITAN, 100)),
+    PATAGOTITAN_FOSSIL(Era.BOSQUE, Species.PATAGOTITAN),
+    GASPARINISAURA(Era.BOSQUE, ModEntities.GASPARINISAURA::get, () -> ModItems.egg(Species.GASPARINISAURA, 100)),
+    GASPARINISAURA_FOSSIL(Era.BOSQUE, Species.GASPARINISAURA),
+    PATAGONIAEMYS(Era.BOSQUE, ModEntities.PATAGONIAEMYS::get, () -> ModItems.PATAGONIAEMYS_SPAWN_EGG.toStack()),
+    ARAUCARIA(Era.BOSQUE, ModBlocks.ARAUCARIA_LEAVES, ModBlocks.ARAUCARIA_LOG, ModBlocks.ARAUCARIA_WOOD),
+    TREE_FERN(Era.BOSQUE, ModBlocks.TREE_FERN),
+    CLUBMOSS(Era.BOSQUE, ModBlocks.CLUBMOSS),
+    HORSETAIL(Era.BOSQUE, ModBlocks.HORSETAIL),
+    RESIN(Era.BOSQUE, ModBlocks.RESIN_LOG),
+
+    PLACE_95(Era.DESIERTO, () -> Blocks.SAND),
+    BUITRERAPTOR(Era.DESIERTO, ModEntities.BUITRERAPTOR::get, () -> ModItems.egg(Species.BUITRERAPTOR, 100)),
+    BUITRERAPTOR_FOSSIL(Era.DESIERTO, Species.BUITRERAPTOR),
+    PETRIFIED_LOG(Era.DESIERTO, ModBlocks.PETRIFIED_LOG),
+    BONES(Era.DESIERTO, () -> Blocks.BONE_BLOCK, () -> Blocks.SUSPICIOUS_SAND),
+    OASIS(Era.DESIERTO, ModBlocks.CHEIROLEPIS_LEAVES, ModBlocks.CHEIROLEPIS_LOG, ModBlocks.CHEIROLEPIS_WOOD, ModBlocks.HORSETAIL, ModBlocks.AZOLLA),
+
+    PLACE_70(Era.COSTA, () -> Blocks.WATER),
+    CARNOTAURUS(Era.COSTA, ModEntities.CARNOTAURUS::get, () -> ModItems.egg(Species.CARNOTAURUS, 100)),
+    CARNOTAURUS_FOSSIL(Era.COSTA, Species.CARNOTAURUS),
+    PATAGOPELTA(Era.COSTA, ModEntities.PATAGOPELTA::get, () -> ModItems.egg(Species.PATAGOPELTA, 100)),
+    PATAGOPELTA_FOSSIL(Era.COSTA, Species.PATAGOPELTA),
+    YAMINUECHELYS(Era.COSTA, ModEntities.YAMINUECHELYS::get, () -> ModItems.YAMINUECHELYS_SPAWN_EGG.toStack()),
+    NOTHOFAGUS(Era.COSTA, ModBlocks.NOTHOFAGUS_LEAVES, ModBlocks.NOTHOFAGUS_LOG, ModBlocks.NOTHOFAGUS_WOOD),
+    PALM(Era.COSTA, ModBlocks.PALM_CROWN, ModBlocks.PALM_TRUNK),
+    GUNNERA(Era.COSTA, ModBlocks.GUNNERA),
+    LOTUS(Era.COSTA, ModBlocks.LOTUS),
+    COQUINA(Era.COSTA, ModBlocks.COQUINA);
+
+    public enum Kind { PLACE, ANIMAL, FOSSIL, THING }
+
+    public final Era era;
+    public final Kind kind;
+    private final Supplier<ItemStack> icon;
+    private final Supplier<? extends EntityType<?>> animal;
+    private final Species fossil;
+    private final List<Supplier<? extends Block>> blocks;
+
+    Page(Era era, Kind kind, Supplier<ItemStack> icon, Supplier<? extends EntityType<?>> animal, Species fossil, List<Supplier<? extends Block>> blocks) {
+        this.era = era;
+        this.kind = kind;
+        this.icon = icon;
+        this.animal = animal;
+        this.fossil = fossil;
+        this.blocks = blocks;
+    }
+
+    /** El lugar: se escribe sola al llegar. */
+    Page(Era era, Supplier<ItemLike> icon) {
+        this(era, Kind.PLACE, () -> icon.get() == Blocks.WATER ? new ItemStack(Items.WATER_BUCKET) : new ItemStack(icon.get()), null, null, List.of());
+    }
+
+    Page(Era era, Supplier<? extends EntityType<?>> animal, Supplier<ItemStack> icon) {
+        this(era, Kind.ANIMAL, icon, animal, null, List.of());
+    }
+
+    Page(Era era, Species fossil) {
+        this(era, Kind.FOSSIL, () -> ModItems.bone(fossil, FossilBone.SKULL, BoneCondition.INTACT), null, fossil, List.of());
+    }
+
+    @SafeVarargs
+    Page(Era era, net.neoforged.neoforge.registries.DeferredBlock<? extends Block>... blocks) {
+        this(era, Kind.THING, () -> new ItemStack(blocks[0].get()), null, null, List.of(blocks));
+    }
+
+    Page(Era era, Supplier<Block> icon, Supplier<Block> other) {
+        this(era, Kind.THING, () -> new ItemStack(icon.get()), null, null, List.of(icon, other));
+    }
+
+    public ItemStack icon() {
+        return icon.get();
+    }
+
+    /** El tipo de animal que la ilustra, o nulo. */
+    public EntityType<?> animal() {
+        return animal == null ? null : animal.get();
+    }
+
+    public String id() {
+        return name().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    public Component title() {
+        return Component.translatable("notebook.finalera." + id());
+    }
+
+    public Component text() {
+        return Component.translatable("notebook.finalera." + id() + ".text");
+    }
+
+    public static List<Page> of(Era era) {
+        return java.util.Arrays.stream(values()).filter(page -> page.era == era).toList();
+    }
+
+    /** Los fósiles valen en cualquier lado; lo demás, solo si se lo ve en su época. */
+    public static Page seen(BlockState state, Era here) {
+        if (state.getBlock() instanceof FossilBlock block) {
+            for (Page page : values()) {
+                if (page.fossil == block.species() && state.getValue(FossilBlock.COVER) == 0) {
+                    return page;
+                }
+            }
+            return null;
+        }
+        for (Page page : values()) {
+            if (page.era == here && page.blocks.stream().anyMatch(block -> state.is(block.get()))) {
+                return page;
+            }
+        }
+        return null;
+    }
+
+    public static Page seen(Entity entity, Era here) {
+        for (Page page : values()) {
+            if (page.era == here && page.animal != null && page.animal.get() == entity.getType()) {
+                return page;
+            }
+        }
+        return null;
+    }
+}

@@ -738,7 +738,7 @@ js(DATA / "tags/block/grazeable.json",
 js(DATA / "tags/block/incubator_heat.json",
    {"values": ["#minecraft:campfires", "#minecraft:fire"]
               + [f"minecraft:{i}" for i in ("magma_block", "lava", "furnace", "blast_furnace", "smoker")]})
-js(RES / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:petrified_log", f"{MOD}:coquina", f"{MOD}:dna_extractor", f"{MOD}:incubator"]})
+js(RES / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:time_machine", f"{MOD}:petrified_log", f"{MOD}:coquina", f"{MOD}:dna_extractor", f"{MOD}:incubator"]})
 js(RES / "data/minecraft/tags/block/mineable/shovel.json",
    {"values": [f"{MOD}:sediment", f"{MOD}:loose_sediment", f"{MOD}:tar"] + [f"{MOD}:{e}_fossil" for e in ESPECIES]})
 js(RES / "data/minecraft/tags/block/mineable/axe.json", {"values": [f"{MOD}:preparation_table"]})
@@ -1012,6 +1012,12 @@ for cx, cy, tono in ((3, 3, (246, 238, 222)), (10, 2, (232, 206, 184)), (14, 7, 
 save(conchas, "block/coquina")
 js(ASSETS / "blockstates/coquina.json", {"variants": {"": {"model": f"{MOD}:block/coquina"}}})
 js(ASSETS / "models/block/coquina.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/coquina"}})
+js(DATA / "loot_table/blocks/time_machine.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:time_machine", sobrevive)]})
+js(DATA / "recipe/time_machine.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["CKC", "RAR", "CIC"], "key": {
+    "C": {"item": "minecraft:copper_block"}, "K": {"item": "minecraft:clock"}, "R": {"item": "minecraft:redstone_block"}, "A": {"item": f"{MOD}:amber"}, "I": {"item": "minecraft:iron_block"}},
+    "result": {"id": f"{MOD}:time_machine"}})
+js(DATA / "recipe/field_notebook.json", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": "minecraft:book"}, {"item": "minecraft:feather"}],
+    "result": {"id": f"{MOD}:field_notebook"}})
 for b in ("petrified_log", "coquina"):
     js(ASSETS / f"models/item/{b}.json", {"parent": f"{MOD}:block/{b}"})
     js(DATA / f"loot_table/blocks/{b}.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:{b}", sobrevive)]})
@@ -1583,6 +1589,8 @@ TEXTOS = {
 "message.nest_taken": ("You took an egg", "Te llevaste un huevo"), "message.nest_seen": ("They saw you take the egg!", "¡Te vieron sacar el huevo!"),
 "message.wild_hatched": ("It hatched wild: it will not recognize you", "Nació salvaje: no te va a reconocer"),
 "tooltip.wild": ("Wild egg: it cannot be tamed", "Huevo salvaje: no se domestica")}
+from textos_cuaderno import TEXTOS as TEXTOS_CUADERNO
+TEXTOS |= TEXTOS_CUADERNO
 for k, (en, es) in TEXTOS.items():
     tipo, resto = k.split(".", 1); EN[f"{tipo}.{MOD}.{resto}"] = en; ES[f"{tipo}.{MOD}.{resto}"] = es
 for e in ("vincelestes", "patagoniaemys", "yaminuechelys"): js(ASSETS / f"models/item/{e}_spawn_egg.json", {"parent": "minecraft:item/template_spawn_egg"})

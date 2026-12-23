@@ -54,6 +54,14 @@ public enum Era {
         throw new IllegalArgumentException("Ninguna época tiene " + biome.location());
     }
 
+    public Component title() {
+        return Component.translatable("era.finalera." + millions);
+    }
+
+    public Component description() {
+        return Component.translatable("era.finalera." + millions + ".text");
+    }
+
     public Component welcome() {
         return Component.translatable("message.finalera.welcome." + millions);
     }

@@ -41,6 +41,9 @@ jobs:
           m=$(grep -E 'required tests|GAME TESTS|tests are now' salida.log | tail -5 | cut -c1-300 || true)
           m="${m//$'\n'/%0A}"
           echo "::notice title=Pruebas::$m"
+      - name: Contenido del archivo
+        run: |
+          echo "::notice title=Archivo::$(ls build/libs | tr '\n' ' ') $(unzip -l build/libs/finalera-*.jar | grep -E 'jarjar/.*jar|carnotaurus' | awk '{print $1, $4}' | tr '\n' ' ')"
       - name: Volcar los biomas
         if: always()
         shell: bash

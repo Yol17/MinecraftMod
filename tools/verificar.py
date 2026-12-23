@@ -69,5 +69,13 @@ for b in re.findall(r'"finalera:(\w+)"', "".join(f.read_text() for f in D.rglob(
 for l, t in idiomas.items():
     mal += [f"{l}: falta {c}" for c in claves if c not in t]
     if set(t) != set(idiomas["en_us"]): mal.append(f"{l}: no tiene las mismas claves que en_us")
+# GeckoLib: lo que pide el código tiene que existir en los archivos
+for f in (A / "animations/entity").glob("*.animation.json"):
+    n = f.name.split(".")[0]
+    anims = json.loads(f.read_text())["animations"]
+    huesos = {b["name"] for b in json.loads((A / f"geo/entity/{n}.geo.json").read_text())["minecraft:geometry"][0]["bones"]}
+    java = (J / f"entity/{n.capitalize()}.java").read_text()
+    mal += [f"{n}: falta la animación {a}" for a in re.findall(r'\.then\w+\("(\w+)"\)', java) if a not in anims]
+    mal += [f"{n}: {a} mueve un hueso que no existe: {h}" for a, x in anims.items() for h in x["bones"] if h not in huesos]
 print(f"{len(objetos) + len(con_objeto)} objetos y {len(bloques)} bloques revisados")
 if mal: sys.exit("\n".join(["ERROR de recursos:"] + ["ERROR " + m for m in sorted(set(mal))]))

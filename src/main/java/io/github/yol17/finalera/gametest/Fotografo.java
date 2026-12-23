@@ -99,7 +99,7 @@ public final class Fotografo {
         ServerPlayer player = level.getServer().getPlayerList().getPlayers().getFirst();
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
-        player.connection.teleport(0.0, y + 6.0, 21.0, 180.0F, 20.0F);
+        player.connection.teleport(0.0, y + 3.5, 18.0, 180.0F, 14.0F);
     }
 
     private static void shoot(Minecraft mc, String name) throws Exception {

@@ -38,7 +38,8 @@ claves += re.findall(r'"(message\.finalera\.\w+)"', codigo)
 for e in especies:
     claves += [f"entity.finalera.{e}", f"message.finalera.hungry.{e}", f"message.finalera.imprinted.{e}"]
     existe("textures", f"finalera:entity/{e}")
-epocas = re.findall(r'[A-Z]+\("(\w+)", "past', (J / "world/Era.java").read_text())
+epocas = re.findall(r'^    [A-Z]+\((\d+), "', (J / "world/Era.java").read_text(), re.M)
+assert len(epocas) == 4
 claves += [f"message.finalera.welcome.{e}" for e in epocas]
 D = Path("src/main/resources/data/finalera")
 fauna = re.findall(r'ENTITIES\.register\("(\w+)"', (J / "registry/ModEntities.java").read_text())

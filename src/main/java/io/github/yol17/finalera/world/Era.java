@@ -1,23 +1,33 @@
 package io.github.yol17.finalera.world;
 
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.entity.Species;
+import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 
-/** Una dimensión por período. Dentro de cada una, el esqueleto decide a qué bioma se llega. */
+/** Las paradas de la línea de tiempo, de la más antigua a la más nueva. Cada una es su propia dimensión, sobre el mismo relieve. */
 public enum Era {
-    // Conserva el nombre original de la dimensión, para no perder mundos ya empezados.
-    CRETACICO("cretacico", "past");
+    LLANURA(125, "cretaceous_125", List.of(ModBiomes.RED_PLAIN, ModBiomes.ANCIENT_SEA)),
+    BOSQUE(100, "cretaceous_100", List.of(ModBiomes.WET_FOREST, ModBiomes.ANCIENT_SEA)),
+    DESIERTO(95, "cretaceous_95", List.of(ModBiomes.KOKORKOM, ModBiomes.ANCIENT_SEA)),
+    // Conserva el nombre de la primera dimensión, para no perder mundos ya empezados.
+    COSTA(70, "past", List.of(ModBiomes.KAWAS_COAST, ModBiomes.KAWAS_FOREST, ModBiomes.KAWAS_SEA));
 
-    public final String id;
+    /** Hace cuántos millones de años fue. También la nombra en los comandos y en los archivos guardados. */
+    public final int millions;
     public final ResourceKey<Level> dimension;
+    /** El primero es el que la define. */
+    public final List<ResourceKey<Biome>> biomes;
 
-    Era(String id, String dimension) {
-        this.id = id;
+    Era(int millions, String dimension, List<ResourceKey<Biome>> biomes) {
+        this.millions = millions;
         this.dimension = ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, dimension));
+        this.biomes = biomes;
     }
 
     /** La época de una dimensión, o nulo si es del presente. */
@@ -30,7 +40,21 @@ public enum Era {
         return null;
     }
 
+    /** La época en la que vivió ese animal. */
+    public static Era of(Species species) {
+        return with(ModBiomes.home(species));
+    }
+
+    public static Era with(ResourceKey<Biome> biome) {
+        for (Era era : values()) {
+            if (era.biomes.contains(biome)) {
+                return era;
+            }
+        }
+        throw new IllegalArgumentException("Ninguna época tiene " + biome.location());
+    }
+
     public Component welcome() {
-        return Component.translatable("message.finalera.welcome." + id);
+        return Component.translatable("message.finalera.welcome." + millions);
     }
 }

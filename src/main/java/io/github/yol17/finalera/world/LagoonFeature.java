@@ -26,8 +26,8 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
-        // Las plantas con flor recién aparecen en la costa, el bioma más joven.
-        boolean flowers = level.getBiome(context.origin()).is(ModBiomes.KAWAS_COAST);
+        // Las plantas con flor recién aparecen en la última época.
+        boolean flowers = level.getBiome(context.origin()).is(ModBiomes.KAWAS_COAST) || level.getBiome(context.origin()).is(ModBiomes.KAWAS_FOREST);
         boolean oasis = level.getBiome(context.origin()).is(ModBiomes.KOKORKOM);
         double radiusX = oasis ? 3.5 + random.nextDouble() * 2.5 : 4.5 + random.nextDouble() * 4.5;
         double radiusZ = oasis ? 3.5 + random.nextDouble() * 2.5 : 4.5 + random.nextDouble() * 4.5;

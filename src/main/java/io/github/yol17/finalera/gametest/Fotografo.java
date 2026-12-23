@@ -112,8 +112,8 @@ public final class Fotografo {
 
     /** Vuela al bioma pedido, un poco adentro del borde. */
     private static void visit(MinecraftServer server) {
-        ServerLevel past = server.getLevel(Era.CRETACICO.dimension);
         ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, SCENE));
+        ServerLevel past = server.getLevel(Era.with(key).dimension);
         ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
         past.setDayTime(3500);
         for (int ring = 0; ring < 80; ring++) {

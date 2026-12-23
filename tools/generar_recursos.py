@@ -1413,17 +1413,17 @@ TODO = [-2.0, 2.0]
 def clima(cont=TODO, ero=TODO, hum=TODO):
     return {"temperature": TODO, "humidity": hum, "continentalness": cont, "erosion": ero, "weirdness": TODO, "depth": TODO, "offset": 0.0}
 # Mismos ajustes de ruido que el mundo normal: con la misma semilla, el relieve coincide.
-# El Cretácico en cuatro momentos: la costa bordea el mar y, tierra adentro, la humedad va del desierto a la llanura y al bosque.
-# Así el desierto nunca toca el bosque. Los cerros son relieve adentro de cada uno.
-COSTA, SECO, HUMEDO = .02, -.17, .1
-for d in ("past",):
+# El Cretácico en cuatro paradas, de la más antigua a la más nueva. Cada una es un mundo aparte con el mismo relieve,
+# para que se puedan ir abriendo de a una sin que se llegue caminando a la siguiente.
+MAR = [-2.0, -0.19]; ORILLA = [-0.19, .05]; ADENTRO = [.05, 2.0]; TIERRA = [-0.19, 2.0]
+EPOCAS = {"cretaceous_125": {"ancient_sea": MAR, "red_plain": TIERRA},
+          "cretaceous_100": {"ancient_sea": MAR, "araucaria_forest": TIERRA},
+          "cretaceous_95": {"ancient_sea": MAR, "kokorkom": TIERRA},
+          "past": {"kawas_sea": MAR, "kawas_coast": ORILLA, "kawas_forest": ADENTRO}}  # hace 70 millones de años
+for d, zonas in EPOCAS.items():
     js(DATA / f"dimension/{d}.json", {"type": f"{MOD}:past", "generator": {
         "type": "minecraft:noise", "settings": "minecraft:overworld", "biome_source": {"type": "minecraft:multi_noise", "biomes": [
-            {"biome": f"{MOD}:kawas_sea", "parameters": clima([-2.0, -0.19])},
-            {"biome": f"{MOD}:kawas_coast", "parameters": clima([-0.19, COSTA])},
-            {"biome": f"{MOD}:kokorkom", "parameters": clima([COSTA, 2.0], TODO, [-2.0, SECO])},
-            {"biome": f"{MOD}:red_plain", "parameters": clima([COSTA, 2.0], TODO, [SECO, HUMEDO])},
-            {"biome": f"{MOD}:araucaria_forest", "parameters": clima([COSTA, 2.0], TODO, [HUMEDO, 2.0])}]}}})
+            {"biome": f"{MOD}:{b}", "parameters": clima(cont)} for b, cont in zonas.items()]}}})
 
 
 def rasgo(nombre, colocacion, config=None):
@@ -1502,7 +1502,8 @@ manadas("herd_forest", "araucaria_forest", [("patagotitan", 4, 2, 3, 17, .3), ("
 manadas("herd_plain", "red_plain", [("amargasaurus", 1, 2, 5, 13, .4)])
 manadas("herd_desert", "kokorkom", [("buitreraptor", 1, 3, 5, 5, .5)])
 manadas("herd_coast", "kawas_coast", [("carnotaurus", 3, 1, 1, 0, .4), ("patagopelta", 4, 1, 3, 6, .35)])
-ORDEN += ["herd_forest", "herd_plain", "herd_desert", "herd_coast"]
+manadas("herd_kawas_forest", "kawas_forest", [("carnotaurus", 3, 1, 1, 0, .4), ("patagopelta", 4, 1, 3, 6, .35)])
+ORDEN += ["herd_forest", "herd_plain", "herd_desert", "herd_coast", "herd_kawas_forest"]
 
 
 def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7, lluvia=.6, lagunas=None, mar=(), peces=0, polvo=None):
@@ -1525,7 +1526,7 @@ def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7,
 
 
 MAMIFERO, TORTUGA, TORTUGA_DE_AGUA = ("vincelestes", 7, 1, 3), ("patagoniaemys", 5, 1, 2), ("yaminuechelys", 7, 1, 3)
-# Cada bioma lleva las plantas de su momento: las que tienen flor (haya austral, palmera, nalca, loto) recién están en la costa, el más joven.
+# Cada bioma lleva las plantas de su momento: las que tienen flor (haya austral, palmera, nalca, loto) recién están en la última época.
 bioma("red_plain", "9ecbe0", "f0d4ac", "6a8c70", "b8a452", [MAMIFERO],
       ["boulder", "araucaria_grove", "cheirolepis", "ginkgo", "ginkgo_sparse", "carcass", "tar_pit", "nest_colony", "bennettite_patch", "dry_fern_patch",
        "cycad_sparse", "herd_plain"], 1.2, .2, "lagoon_rare")
@@ -1537,13 +1538,17 @@ bioma("kokorkom", "a8cfe6", "f4e2bc", "4fa39a", "a8a65a", [MAMIFERO],
       polvo={"type": "minecraft:dust", "color": [.91, .82, .6], "scale": .7})
 bioma("kawas_coast", "8ac6ea", "d3e6e6", "3f8c94", "7fa352", [TORTUGA_DE_AGUA, MAMIFERO],
       ["nothofagus_grove", "palm", "carcass", "gunnera_patch", "fern_patch", "clubmoss_patch", "cycad_sparse", "herd_coast"], .8, .7, "lagoon", peces=1)
+bioma("kawas_forest", "86c2e4", "c6dccb", "46806e", "6f9a4c", [TORTUGA_DE_AGUA, MAMIFERO],
+      ["boulder", "araucaria", "nothofagus", "nothofagus_grove", "palm_sparse", "fallen_log", "carcass", "tree_fern_patch", "gunnera_patch",
+       "large_fern_patch", "clubmoss_patch", "fern_patch", "cycad_sparse", "herd_kawas_forest"], .75, .8, "lagoon_common", peces=1)
+bioma("ancient_sea", "92c8e2", "d8e4dc", "3c8a86", "8a9c5a", [], ["dry_fern_sparse", "fern_sparse"], .8, .5, mar=["seagrass_normal", "kelp_cold"], peces=1)
 bioma("kawas_sea", "8ac6ea", "cfe2e4", "3f8c94", "8a9c5a", [TORTUGA_DE_AGUA], ["palm_sparse", "dry_fern_sparse", "fern_sparse"], .8, .5,
       mar=["seagrass_normal", "kelp_cold"], peces=1)
 
 EN |= {"block.finalera.araucaria_log": "Araucaria Log", "block.finalera.araucaria_planks": "Araucaria Planks",
        "block.finalera.araucaria_leaves": "Araucaria Leaves", "block.finalera.cycad": "Cycad", "block.finalera.horsetail": "Horsetail",
        "block.finalera.rift": "Rift", "biome.finalera.araucaria_forest": "Flooded Forest", "biome.finalera.red_plain": "Red Plain",
-       "biome.finalera.kokorkom": "Kokorkom Desert", "biome.finalera.kawas_coast": "Kawas Coast",
+       "biome.finalera.kokorkom": "Kokorkom Desert", "biome.finalera.kawas_coast": "Kawas Coast", "biome.finalera.kawas_forest": "Kawas Forest", "biome.finalera.ancient_sea": "Ancient Sea",
        "biome.finalera.kawas_sea": "Kawas Sea",
        "bone.finalera.skull": "skull", "bone.finalera.spine": "spine", "bone.finalera.ribs": "ribs", "bone.finalera.leg": "leg", "bone.finalera.tail": "tail",
        "message.finalera.skeleton_missing": "Still missing: %s. Use those bones on the skeleton to complete it",
@@ -1552,7 +1557,7 @@ EN |= {"block.finalera.araucaria_log": "Araucaria Log", "block.finalera.araucari
 ES |= {"block.finalera.araucaria_log": "Tronco de araucaria", "block.finalera.araucaria_planks": "Tablas de araucaria",
        "block.finalera.araucaria_leaves": "Hojas de araucaria", "block.finalera.cycad": "Cícada", "block.finalera.horsetail": "Cola de caballo",
        "block.finalera.rift": "Grieta", "biome.finalera.araucaria_forest": "Bosque inundable", "biome.finalera.red_plain": "Llanura roja",
-       "biome.finalera.kokorkom": "Desierto de Kokorkom", "biome.finalera.kawas_coast": "Costa de Kawas",
+       "biome.finalera.kokorkom": "Desierto de Kokorkom", "biome.finalera.kawas_coast": "Costa de Kawas", "biome.finalera.kawas_forest": "Bosque de Kawas", "biome.finalera.ancient_sea": "Mar antiguo",
        "biome.finalera.kawas_sea": "Mar de Kawas",
        "bone.finalera.skull": "cráneo", "bone.finalera.spine": "columna", "bone.finalera.ribs": "costillas", "bone.finalera.leg": "pata", "bone.finalera.tail": "cola",
        "message.finalera.skeleton_missing": "Falta: %s. Usá esos huesos sobre el esqueleto para completarlo",
@@ -1570,12 +1575,11 @@ TEXTOS = {
 **{f"block.{n}_wood": (f"{n.capitalize()} Wood", f"Corteza de {'haya austral' if n == 'nothofagus' else n}") for n in CORTEZAS},
 "block.palm_trunk": ("Palm Trunk", "Tronco de palmera viva"), "block.palm_crown": ("Palm Crown", "Copa de palmera"), "block.tar": ("Tar", "Brea"),
 "block.gunnera": ("Gunnera", "Nalca"), "block.bennettite": ("Bennettite", "Bennettital"), "block.clubmoss": ("Clubmoss", "Licopodio"),
-"message.welcome.cretacico": ("Patagonia, Cretaceous", "Patagonia, período Cretácico"),
 "block.petrified_log": ("Petrified Log", "Tronco petrificado"), "block.coquina": ("Coquina", "Coquina"),
-"message.biome.red_plain": ("Red Plain · about 125 million years ago", "Llanura roja · hace unos 125 millones de años"),
-"message.biome.araucaria_forest": ("Flooded Forest · about 100 million years ago", "Bosque inundable · hace unos 100 millones de años"),
-"message.biome.kokorkom": ("Kokorkom Desert · about 95 million years ago", "Desierto de Kokorkom · hace unos 95 millones de años"),
-"message.biome.kawas_coast": ("Kawas Coast · about 70 million years ago", "Costa de Kawas · hace unos 70 millones de años"),
+"message.welcome.125": ("Red Plain · about 125 million years ago", "Llanura roja · hace unos 125 millones de años"),
+"message.welcome.100": ("Flooded Forest · about 100 million years ago", "Bosque inundable · hace unos 100 millones de años"),
+"message.welcome.95": ("Kokorkom Desert · about 95 million years ago", "Desierto de Kokorkom · hace unos 95 millones de años"),
+"message.welcome.70": ("Kawas Coast · about 70 million years ago", "Costa de Kawas · hace unos 70 millones de años"),
 "message.nest_taken": ("You took an egg", "Te llevaste un huevo"), "message.nest_seen": ("They saw you take the egg!", "¡Te vieron sacar el huevo!"),
 "message.wild_hatched": ("It hatched wild: it will not recognize you", "Nació salvaje: no te va a reconocer"),
 "tooltip.wild": ("Wild egg: it cannot be tamed", "Huevo salvaje: no se domestica")}

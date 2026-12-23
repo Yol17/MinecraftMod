@@ -144,13 +144,13 @@ public class PasadoTests {
                 past(helper, any);
             }
             DimensionTransition trip = RiftTravel.through(level, player, skeleton.riftPos());
-            Era era = Era.CRETACICO;
+            Era era = Era.of(species);
             helper.assertTrue(trip.newLevel() == past(helper, era), "No lleva a la época de " + species);
             BlockPos exit = RiftLinks.get(level.getServer()).past(era, skeleton.riftPos());
             helper.assertTrue(past(helper, era).getBlockState(exit).is(ModBlocks.RIFT.get()), "No hay grieta de vuelta");
             helper.assertTrue(trip.pos().distanceTo(exit.getCenter()) < 12.0, "Aparece lejos de la grieta");
-helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), species + " llega a " + past(helper, era).getBiome(exit).getRegisteredName());
-            helper.assertTrue(exit.getY() > past(helper, era).getSeaLevel(), "Llega al agua");
+            helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), species + " llega a " + past(helper, era).getBiome(exit).getRegisteredName());
+            helper.assertTrue(exit.getY() >= past(helper, era).getSeaLevel() && past(helper, era).getFluidState(exit.below()).isEmpty(), "Llega al agua");
 
             level.setBlockAndUpdate(skull, Blocks.AIR.defaultBlockState());
             helper.assertFalse(level.getBlockState(skeleton.riftPos()).is(ModBlocks.RIFT.get()), "Sin cráneo tendría que cerrarse");
@@ -229,9 +229,8 @@ helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), 
 
     @GameTest(template = "prueba_vacia", batch = "biomas", timeoutTicks = 4000)
     public static void losBiomasDelCretacico(GameTestHelper helper) throws Exception {
-        ServerLevel past = past(helper, Era.CRETACICO);
-        climate(helper, past);
-        for (ResourceKey<Biome> key : List.of(ModBiomes.WET_FOREST, ModBiomes.RED_PLAIN, ModBiomes.KOKORKOM, ModBiomes.KAWAS_COAST, ModBiomes.KAWAS_SEA)) {
+        for (ResourceKey<Biome> key : List.of(ModBiomes.WET_FOREST, ModBiomes.RED_PLAIN, ModBiomes.KOKORKOM, ModBiomes.KAWAS_COAST, ModBiomes.KAWAS_FOREST, ModBiomes.KAWAS_SEA)) {
+            ServerLevel past = past(helper, Era.with(key));
             String name = key.location().getPath();
             BlockPos center = find(helper, past, key);
             Map<Block, Integer> count = count(past, center);
@@ -268,9 +267,9 @@ helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), 
     /** Recorre un cuadrado grande de cada bioma: están las especies que tocan, sin mezclarse ni nacer encimadas. */
     @GameTest(template = "prueba_vacia", batch = "manadas", timeoutTicks = 8000)
     public static void cadaBiomaTieneSuFaunaSinAmontonarse(GameTestHelper helper) {
-        ServerLevel past = past(helper, Era.CRETACICO);
         Map<Species, Integer> seen = new HashMap<>();
         for (ResourceKey<Biome> key : ModBiomes.LAND) {
+            ServerLevel past = past(helper, Era.with(key));
             BlockPos center = find(helper, past, key);
             int reach = 14;
             for (int x = -reach; x <= reach; x++) {
@@ -317,7 +316,7 @@ helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), 
             System.out.println("BIOMA fauna en 464x464 de " + key.location().getPath() + ": " + here + ", misma especie a " + Math.round(same)
                     + ", distinta a " + Math.round(mixed));
             helper.assertTrue(mixed > 20.0, "Especies distintas a " + mixed);
-            if (key == ModBiomes.WET_FOREST) {
+            if (key == ModBiomes.KAWAS_FOREST) {
                 double before = forestCharges(past, center, true);
                 double now = forestCharges(past, center, false);
                 helper.assertTrue(now > before && now > 0.6, "La embestida sigue sin servir en el bosque: " + before + " -> " + now);
@@ -343,7 +342,7 @@ helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), 
             float yaw = random.nextFloat() * 360.0F;
             dino.moveTo(x + 0.5, past.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, yaw, 0.0F);
             // El lugar de salida se elige con la caja grande, para que las dos versiones salgan de los mismos.
-            if (!past.getBiome(dino.blockPosition()).is(ModBiomes.WET_FOREST) || !past.noCollision(dino, new AABB(dino.position(), dino.position()).inflate(1.05, 0.0, 1.05).expandTowards(0.0, 3.6, 0.0).move(0.0, 0.01, 0.0))
+            if (!past.getBiome(dino.blockPosition()).is(ModBiomes.KAWAS_FOREST) || !past.noCollision(dino, new AABB(dino.position(), dino.position()).inflate(1.05, 0.0, 1.05).expandTowards(0.0, 3.6, 0.0).move(0.0, 0.01, 0.0))
                     || !past.getFluidState(dino.blockPosition()).isEmpty()) {
                 continue;
             }
@@ -440,41 +439,5 @@ helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), 
             }
         }
         return best;
-    }
-
-    /** Reparto de los biomas, y a cuánto queda el más cercano de cada uno desde un lugar cualquiera. */
-    private static void climate(GameTestHelper helper, ServerLevel past) {
-        int side = 200;
-        int step = 48;
-        List<ResourceKey<Biome>> map = new ArrayList<>();
-        Map<ResourceKey<Biome>, Integer> count = new HashMap<>();
-        for (int i = 0; i < side * side; i++) {
-            ResourceKey<Biome> key = past.getNoiseBiome((i % side - side / 2) * step >> 2, 20, (i / side - side / 2) * step >> 2).unwrapKey().orElseThrow();
-            map.add(key);
-            count.merge(key, 1, Integer::sum);
-        }
-        for (ResourceKey<Biome> key : count.keySet()) {
-            double total = 0.0;
-            double worst = 0.0;
-            int points = 0;
-            for (int px = 50; px < side - 50; px += 10) {
-                for (int pz = 50; pz < side - 50; pz += 10) {
-                    double nearest = 9999.0;
-                    for (int i = 0; i < map.size(); i++) {
-                        if (map.get(i) == key) {
-                            nearest = Math.min(nearest, Math.hypot(i % side - px, i / side - pz) * step);
-                        }
-                    }
-                    total += nearest;
-                    worst = Math.max(worst, nearest);
-                    points++;
-                }
-            }
-            System.out.println("BIOMA reparto " + key.location().getPath() + ": " + count.get(key) * 100 / (side * side) + "%, el más cercano a "
-                    + Math.round(total / points) + " bloques en promedio y " + Math.round(worst) + " en el peor caso");
-        }
-        for (ResourceKey<Biome> key : ModBiomes.LAND) {
-            helper.assertTrue(count.getOrDefault(key, 0) > side * side / 20, "Casi no hay " + key.location());
-        }
     }
 }

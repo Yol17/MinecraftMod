@@ -40,14 +40,15 @@ public final class RiftTravel {
             BlockPos present = links.present(here, rift);
             return arrive(from.getServer().overworld(), present != null ? present : surface(from.getServer().overworld(), rift), entity);
         }
-        Era era = Era.CRETACICO;
+        Species species = speciesAt(from, rift);
+        Era era = species == null ? Era.LLANURA : Era.of(species);
         ServerLevel past = from.getServer().getLevel(era.dimension);
         if (past == null) {
             return null;
         }
         BlockPos exit = links.past(era, rift);
         if (exit == null) {
-            exit = landing(past, home(past, rift, speciesAt(from, rift)));
+            exit = landing(past, home(past, rift, species));
             links.link(era, rift, exit);
         }
         // Si alguien la tapó, la grieta de vuelta se rehace.
@@ -181,7 +182,7 @@ public final class RiftTravel {
     private static LiteralArgumentBuilder<CommandSourceStack> eraCommands() {
         LiteralArgumentBuilder<CommandSourceStack> past = Commands.literal("pasado").requires(source -> source.hasPermission(2));
         for (Era era : Era.values()) {
-            past.then(Commands.literal(era.id).executes(context -> goToPast(context, era)));
+            past.then(Commands.literal(String.valueOf(era.millions)).executes(context -> goToPast(context, era)));
         }
         return past;
     }

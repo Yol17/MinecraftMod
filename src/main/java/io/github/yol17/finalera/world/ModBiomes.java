@@ -18,10 +18,14 @@ public final class ModBiomes {
     public static final ResourceKey<Biome> KOKORKOM = key("kokorkom");
     /** Hace unos 70 millones de años. */
     public static final ResourceKey<Biome> KAWAS_COAST = key("kawas_coast");
+    /** Tierra adentro de la misma época que la costa. */
+    public static final ResourceKey<Biome> KAWAS_FOREST = key("kawas_forest");
     public static final ResourceKey<Biome> KAWAS_SEA = key("kawas_sea");
+    /** El mar de las épocas anteriores. */
+    public static final ResourceKey<Biome> ANCIENT_SEA = key("ancient_sea");
 
     /** Los de tierra firme. */
-    public static final List<ResourceKey<Biome>> LAND = List.of(RED_PLAIN, WET_FOREST, KOKORKOM, KAWAS_COAST);
+    public static final List<ResourceKey<Biome>> LAND = List.of(RED_PLAIN, WET_FOREST, KOKORKOM, KAWAS_COAST, KAWAS_FOREST);
 
     /** Dónde vive cada especie: ahí deja la grieta de su esqueleto. */
     public static ResourceKey<Biome> home(Species species) {

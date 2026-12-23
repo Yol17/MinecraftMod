@@ -54,12 +54,12 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
 
     private static BlockState ground(Holder<Biome> biome, double noise, RandomSource random) {
         if (biome.is(ModBiomes.DRY_PLAINS)) {
-            if (Math.abs(noise) < 0.03) {
-                // Cauces secos que cruzan la llanura.
+            // Manchones grandes de tierra pelada, con el borde apenas irregular.
+            double patch = noise + (random.nextDouble() - 0.5) * 0.12;
+            if (patch < -0.55) {
                 return Blocks.GRAVEL.defaultBlockState();
             }
-            return (noise < -0.25 ? random.nextInt(5) > 0 : noise < 0.25 && random.nextInt(3) == 0)
-                    ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
+            return patch < -0.12 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
         }
         if (noise > 0.3) {
             return Blocks.MOSS_BLOCK.defaultBlockState();

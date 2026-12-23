@@ -192,9 +192,44 @@ public class PasadoTests {
                 helper.assertTrue(count.logs > 100 && count.leaves > 500, "Pocas araucarias: " + count);
                 helper.assertTrue(count.ground > 2000 && count.plants > 50, "Suelo o plantas: " + count);
             }
+            if (key == ModBiomes.ARAUCARIA_FOREST) {
+                BlockPos lagoon = findLagoon(past, center);
+                helper.assertTrue(lagoon != null, "No hay ninguna laguna en el bosque");
+                System.out.println("BIOMA laguna " + lagoon.toShortString());
+                center = lagoon;
+            }
             dump(past, center, key.location().getPath(), key == ModBiomes.ARAUCARIA_FOREST ? 32 : 24);
         }
         helper.succeed();
+    }
+
+    /** Las lagunas se reconocen por el fondo de barro. */
+    private static BlockPos findLagoon(ServerLevel past, BlockPos center) {
+        for (int ring = 0; ring <= 12; ring++) {
+            for (int cx = -ring; cx <= ring; cx++) {
+                for (int cz = -ring; cz <= ring; cz++) {
+                    if (Math.max(Math.abs(cx), Math.abs(cz)) != ring) {
+                        continue;
+                    }
+                    BlockPos corner = center.offset(cx * 16, 0, cz * 16);
+                    past.getChunk(corner);
+                    int mud = 0;
+                    for (int x = 0; x < 16; x++) {
+                        for (int z = 0; z < 16; z++) {
+                            int floor = past.getHeight(Heightmap.Types.OCEAN_FLOOR, corner.getX() + x, corner.getZ() + z) - 1;
+                            BlockState state = past.getBlockState(new BlockPos(corner.getX() + x, floor, corner.getZ() + z));
+                            if ((state.is(Blocks.MUD) || state.is(Blocks.CLAY)) && past.getBlockState(new BlockPos(corner.getX() + x, floor + 1, corner.getZ() + z)).is(Blocks.WATER)) {
+                                mud++;
+                            }
+                        }
+                    }
+                    if (mud > 40) {
+                        return corner.offset(8, 0, 8);
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /** Vuelca un pedazo de mundo al registro para poder dibujarlo afuera del juego. */

@@ -27,7 +27,7 @@
     "creature": []
   },
   "spawn_costs": {},
-  "creature_spawn_probability": 0.14,
+  "creature_spawn_probability": 0.08,
   "carvers": {
     "air": [
       "minecraft:cave",

@@ -954,14 +954,14 @@ def mata(bloque, intentos, props=None):
 
 
 rasgo("past_surface", [])
-rasgo("lagoon", esparcir(uno_cada=6, mapa="WORLD_SURFACE_WG"))
+rasgo("lagoon", esparcir(uno_cada=4, mapa="WORLD_SURFACE_WG"))
 rasgo("araucaria", esparcir(7, mapa="OCEAN_FLOOR"))
 variante("araucaria_sparse", "araucaria", esparcir(uno_cada=3, mapa="OCEAN_FLOOR"))
 variante("araucaria_highlands", "araucaria", esparcir(2, mapa="OCEAN_FLOOR"))
 rasgo("fallen_log", esparcir(uno_cada=3))
-rasgo("fern_patch", esparcir(5), mata("minecraft:fern", 40))
+rasgo("fern_patch", esparcir(7), mata("minecraft:fern", 40))
 rasgo("large_fern_patch", esparcir(2), mata("minecraft:large_fern", 24, {"half": "lower"}))
-rasgo("cycad_patch", esparcir(uno_cada=2), mata(f"{MOD}:cycad", 10))
+rasgo("cycad_patch", esparcir(1), mata(f"{MOD}:cycad", 10))
 variante("fern_sparse", "fern_patch", esparcir(uno_cada=2))
 
 
@@ -974,7 +974,7 @@ def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7,
                     "mood_sound": {"sound": "minecraft:ambient.cave", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0}},
         "spawners": {**{k: [] for k in ("monster", "ambient", "axolotls", "underground_water_creature", "water_creature", "water_ambient", "misc")},
                      "creature": [{"type": f"{MOD}:{e}", "weight": p, "minCount": a, "maxCount": b} for e, p, a, b in fauna]},
-        "spawn_costs": {}, "creature_spawn_probability": .14,
+        "spawn_costs": {}, "creature_spawn_probability": .08,
         "carvers": {"air": ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"]},
         "features": [[f"{MOD}:past_surface"], [f"{MOD}:lagoon"] if lagunas else [], [], [], [], [], [], [], [],
                      [f"{MOD}:{v}" for v in vegetacion], ["minecraft:freeze_top_layer"]]})

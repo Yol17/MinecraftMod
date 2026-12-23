@@ -314,7 +314,7 @@ public class PasadoTests {
                 }
             }
             System.out.println("BIOMA fauna en 464x464 de " + key.location().getPath() + ": " + here + ", misma especie a " + Math.round(same)
-                    + ", distinta a " + Math.round(mixed));
+                    + ", distinta a " + (mixed == Double.MAX_VALUE ? "-" : Math.round(mixed)));
             helper.assertTrue(mixed > 20.0, "Especies distintas a " + mixed);
             if (key == ModBiomes.KAWAS_FOREST) {
                 double before = forestCharges(past, center, true);

@@ -1501,8 +1501,8 @@ poner("cycad_sparse", esparcir(uno_cada=3), base="cycad_patch")
 manadas("herd_forest", "araucaria_forest", [("patagotitan", 4, 2, 3, 17, .3), ("gasparinisaura", 5, 3, 6, 5, .55)])
 manadas("herd_plain", "red_plain", [("amargasaurus", 1, 2, 5, 13, .4)])
 manadas("herd_desert", "kokorkom", [("buitreraptor", 1, 3, 5, 5, .5)])
-manadas("herd_coast", "kawas_coast", [("carnotaurus", 3, 1, 1, 0, .4), ("patagopelta", 4, 1, 3, 6, .35)])
-manadas("herd_kawas_forest", "kawas_forest", [("carnotaurus", 3, 1, 1, 0, .4), ("patagopelta", 4, 1, 3, 6, .35)])
+manadas("herd_coast", "kawas_coast", [("carnotaurus", 4, 1, 1, 0, .4), ("patagopelta", 3, 1, 3, 6, .35)])
+manadas("herd_kawas_forest", "kawas_forest", [("carnotaurus", 4, 1, 1, 0, .4), ("patagopelta", 3, 1, 3, 6, .35)])
 ORDEN += ["herd_forest", "herd_plain", "herd_desert", "herd_coast", "herd_kawas_forest"]
 
 

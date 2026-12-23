@@ -48,7 +48,7 @@ public enum Page {
     BUITRERAPTOR(Era.DESIERTO, ModEntities.BUITRERAPTOR::get, () -> ModItems.egg(Species.BUITRERAPTOR, 100)),
     BUITRERAPTOR_FOSSIL(Era.DESIERTO, Species.BUITRERAPTOR),
     PETRIFIED_LOG(Era.DESIERTO, ModBlocks.PETRIFIED_LOG),
-    BONES(Era.DESIERTO, () -> Blocks.BONE_BLOCK, () -> Blocks.SUSPICIOUS_SAND),
+    BONES(Era.DESIERTO, Blocks.BONE_BLOCK, Blocks.SUSPICIOUS_SAND),
     OASIS(Era.DESIERTO, ModBlocks.CHEIROLEPIS_LEAVES, ModBlocks.CHEIROLEPIS_LOG, ModBlocks.CHEIROLEPIS_WOOD, ModBlocks.HORSETAIL, ModBlocks.AZOLLA),
 
     PLACE_70(Era.COSTA, () -> Blocks.WATER),
@@ -99,8 +99,8 @@ public enum Page {
         this(era, Kind.THING, () -> new ItemStack(blocks[0].get()), null, null, List.of(blocks));
     }
 
-    Page(Era era, Supplier<Block> icon, Supplier<Block> other) {
-        this(era, Kind.THING, () -> new ItemStack(icon.get()), null, null, List.of(icon, other));
+    Page(Era era, Block icon, Block other) {
+        this(era, Kind.THING, () -> new ItemStack(icon), null, null, List.of(() -> icon, () -> other));
     }
 
     public ItemStack icon() {

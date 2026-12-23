@@ -109,7 +109,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
         }
         for (int i = 1; i <= dune; i++) {
             BlockPos pos = base.above(i);
-            if (level.getBlockState(pos).canBeReplaced()) {
+            if (level.getBlockState(pos).canBeReplaced() || level.getBlockState(pos).getBlock() instanceof BushBlock) {
                 level.setBlock(pos, Blocks.SAND.defaultBlockState(), 2);
             }
         }

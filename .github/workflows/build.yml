@@ -93,7 +93,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          m=$(grep -nE 'FOTO|error: |finalera.*Exception' foto.log | cut -c1-260 | head -40 || true)
+          m=$(grep -nE 'FOTO |java:[0-9]+: error|finalera.*Exception' foto.log | cut -c1-260 | head -40 || true)
           m="${m//'%'/%25}"; m="${m//$'\n'/%0A}"; echo "::notice title=Foto::$m"
           python3 - <<'EOF'
           import base64, glob, io

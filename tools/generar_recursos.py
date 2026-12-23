@@ -996,7 +996,7 @@ corte = Image.new("RGBA", (16, 16))
 for y in range(16):
     for x in range(16):
         d = math.hypot(x - 7, y - 8) + rp.uniform(-.35, .35); borde = max(abs(x - 7.5), abs(y - 7.5)) > 7
-        corte.putpixel((x, y), (tuple(int(v * rp.uniform(.94, 1.05)) for v in ((112, 96, 90) if borde else [(196, 116, 74), (222, 184, 142), (164, 74, 54), (208, 196, 186)][int(d / 1.7) % 4])) + (255,)))
+        corte.putpixel((x, y), (tuple(int(v * rp.uniform(.94, 1.05)) for v in ((112, 96, 90) if borde else [(172, 122, 96), (188, 148, 122), (156, 104, 84), (180, 156, 140)][int(d / 1.5) % 4])) + (255,)))
 save(corte, "block/petrified_log_top")
 for sufijo, padre in (("", "cube_column"), ("_horizontal", "cube_column_horizontal")):
     js(ASSETS / f"models/block/petrified_log{sufijo}.json", {"parent": f"minecraft:block/{padre}", "textures": {"end": f"{MOD}:block/petrified_log_top", "side": f"{MOD}:block/petrified_log"}})

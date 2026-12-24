@@ -11,6 +11,8 @@ import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModDataComponents;
 import io.github.yol17.finalera.registry.ModItems;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -170,14 +172,19 @@ public class YacimientoTests {
                     level.getChunk((center.getX() >> 4) + x, (center.getZ() >> 4) + z);
                 }
             }
+            // Puede haber un yacimiento natural al lado: sus huesos no cuentan.
+            BlockPos from = center.offset(-44, -12, -44);
+            BlockPos to = center.offset(44, 12, 44);
+            Set<BlockPos> others = BlockPos.betweenClosedStream(from, to).filter(pos -> level.getBlockState(pos).is(ModBlocks.FOSSILS.get(species).get()))
+                    .map(BlockPos::immutable).collect(Collectors.toSet());
             level.getServer().getCommands().performPrefixedCommand(
                     level.getServer().createCommandSourceStack().withLevel(level),
                     "place structure finalera:" + species.getSerializedName() + "_site " + center.getX() + " " + center.getY() + " " + center.getZ());
             int fossils = 0;
             int exposed = 0;
-            for (BlockPos pos : BlockPos.betweenClosed(center.offset(-44, -12, -44), center.offset(44, 12, 44))) {
+            for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
                 BlockState state = level.getBlockState(pos);
-                if (!state.is(ModBlocks.FOSSILS.get(species).get())) {
+                if (!state.is(ModBlocks.FOSSILS.get(species).get()) || others.contains(pos)) {
                     continue;
                 }
                 fossils++;

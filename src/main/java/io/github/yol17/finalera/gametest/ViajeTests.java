@@ -126,7 +126,7 @@ public class ViajeTests {
             }
         }
         helper.assertTrue(gaps == 0, "Quedó flotando en " + target + ": " + gaps);
-        System.out.println("BIOMA viaje a " + (target == null ? "casa" : target.millions) + ": " + now.pos().toShortString() + " " + there.getBiome(now.pos()).getRegisteredName()
+        System.out.println("BIOMA aa viaje a " + (target == null ? "casa" : target.millions) + ": " + now.pos().toShortString() + " " + there.getBiome(now.pos()).getRegisteredName()
                 + ", lado " + arrived.bubble().side() + ", desnivel " + slope(there, arrived.bubble()) + ", " + (System.nanoTime() - start) / 1000000 + " ms");
         // En una partida, los jugadores mantienen cargada la zona.
         Landing.load(there, now.pos());
@@ -135,6 +135,7 @@ public class ViajeTests {
             helper.assertTrue(chest != null && chest.getItem(0).is(Items.DIAMOND) && chest.getItem(0).getCount() == 7, "Se perdió lo del cofre en " + target);
             helper.assertTrue(there.getBlockState(now.pos().offset(-4, 1, 4)).is(Blocks.WALL_TORCH) && there.getBlockState(now.pos().offset(4, 1, 4)).is(Blocks.TORCH), "Se cayeron las antorchas en " + target);
             List<Dinosaur> close = there.getEntitiesOfClass(Dinosaur.class, new AABB(now.pos().offset(2, 0, 3)).inflate(3.0));
+            System.out.println("BIOMA aa " + target + " a los 60 ticks: " + there.getEntity(pet));
             helper.assertTrue(close.stream().anyMatch(one -> one.getUUID().equals(pet)), "El dinosaurio no llegó a " + target + ": " + close);
             helper.assertTrue(level.getEntity(pet) == null, "Quedó otro dinosaurio atrás");
             if (target != null) {

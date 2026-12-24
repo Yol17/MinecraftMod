@@ -55,6 +55,7 @@ public final class Voyage {
             if (there != null) {
                 arrived.add(there);
             }
+            System.out.println("BIOMA aa mudanza " + traveler + " -> " + there + " removido " + (there == null ? "-" : there.getRemovalReason() + " encontrado " + to.getEntity(there.getUUID())));
         }
         for (Piece piece : pieces) {
             BlockPos pos = old.core().offset(piece.offset);

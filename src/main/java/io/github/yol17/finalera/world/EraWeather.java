@@ -27,7 +27,7 @@ public class EraWeather extends DerivedLevelData {
         return switch (era) {
             case PANTANO -> new Climate(0.85, 0.55, 112.0F, 70.0F, 0x8F9E8C);
             // El clima se secó: llueve poco, y lo que hay son tormentas que prenden fuego.
-            case QUEMADO -> new Climate(0.2, 0.12, 0.0F, 0.0F, 0);
+            case QUEMADO -> new Climate(0.12, 0.1, 150.0F, 110.0F, 0xC4AE88);
             case CENIZA -> new Climate(0.35, 0.12, 170.0F, 110.0F, 0xB9B6AC);
             case SALINA -> new Climate(0.1, 0.03, 0.0F, 0.0F, 0);
             case POLAR -> new Climate(0.5, 0.05, 135.0F, 90.0F, 0x9FB0B4);

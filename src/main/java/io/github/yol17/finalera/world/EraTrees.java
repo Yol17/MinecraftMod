@@ -17,6 +17,52 @@ public final class EraTrees {
         return Dunes.noise(x / 75.0 + 900.0, z / 75.0) > 0.22;
     }
 
+    /** Los pedazos de bosque húmedo que quedaron, cada vez más chicos y más lejos uno del otro. */
+    static boolean island(int x, int z) {
+        return Dunes.noise(x / 95.0 - 400.0, z / 95.0 + 250.0) > 0.28;
+    }
+
+    /** En la época del derrumbe, si esa planta de lugares húmedos puede estar ahí. */
+    static boolean canLiveIn(WorldGenLevel level, BlockPos pos) {
+        return !level.getBiome(pos).is(ModBiomes.BURNT_UPLAND) || island(pos.getX(), pos.getZ()) && !burnt(pos.getX(), pos.getZ());
+    }
+
+    /** El bosque de árboles de escamas, muerto de pie. */
+    public static class Dead extends TreeShape {
+        public Dead() {
+            super(ModBlocks.LEPIDODENDRON_LOG, ModBlocks.LEPIDODENDRON_WOOD, ModBlocks.LEPIDODENDRON_LEAVES);
+        }
+
+        @Override
+        protected int height(RandomSource random) {
+            return random.nextInt(4) == 0 ? 2 + random.nextInt(3) : 6 + random.nextInt(12);
+        }
+
+        @Override
+        public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+            int x = context.origin().getX();
+            int z = context.origin().getZ();
+            return !island(x, z) && !burnt(x, z) && super.place(context);
+        }
+
+        @Override
+        protected void grow(Plan plan, int height) {
+            plan.trunk(height);
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                if (plan.random.nextBoolean()) {
+                    plan.root(plan.base.relative(side));
+                }
+            }
+            if (height > 9) {
+                double turn = plan.random.nextDouble() * Math.PI;
+                for (int i = 0; i < 1 + plan.random.nextInt(2); i++) {
+                    plan.branch(plan.base.above(height - 1), turn + i * Math.PI, 2 + plan.random.nextInt(2), 2);
+                }
+            }
+            plan.foliage.clear();
+        }
+    }
+
     private abstract static class Alive extends TreeShape {
         Alive(Supplier<? extends Block> log, Supplier<? extends Block> wood, Supplier<? extends Block> leaves) {
             super(log, wood, leaves);
@@ -26,6 +72,10 @@ public final class EraTrees {
         public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
             WorldGenLevel level = context.level();
             BlockPos pos = context.origin();
+            // En el valle de ceniza, solo donde hay tierra: nada crece arriba de un hongo de piedra.
+            if (level.getBiome(pos).is(ModBiomes.ASH_VALLEY) && level.getBlockState(pos.below()).is(net.minecraft.tags.BlockTags.TERRACOTTA)) {
+                return false;
+            }
             return !(level.getBiome(pos).is(ModBiomes.BURNT_UPLAND) && burnt(pos.getX(), pos.getZ())) && super.place(context);
         }
     }

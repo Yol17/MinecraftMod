@@ -80,6 +80,9 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     /** Falso en las máquinas de versiones viejas, que no anotaban. */
     private boolean tracked;
 
+    /** Recién llegada: cuánto falta para terminar de avisar cómo quedó la luz. */
+    private int relight;
+
     /** A dónde va; nulo es el presente. */
     private Era target;
     private int charge;
@@ -245,6 +248,9 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TimeMachineBlockEntity machine) {
+        if (machine.relight > 0 && level instanceof ServerLevel here && --machine.relight % 40 == 0) {
+            Landing.sendLight(here, machine.bubble());
+        }
         if (!machine.isCharging() || !(level instanceof ServerLevel server)) {
             return;
         }
@@ -352,6 +358,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             machine.ship = id;
             machine.origin = origin;
             machine.tracked = true;
+            machine.relight = 201;
             machine.half = half;
             machine.sync();
         }
@@ -377,6 +384,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             machine.half = wider;
             machine.placed = cargo.memory();
             machine.tracked = true;
+            machine.relight = 201;
             machine.free |= target == null;
             java.util.Arrays.fill(machine.loaded, 0);
             machine.sync();

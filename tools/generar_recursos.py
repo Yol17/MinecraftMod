@@ -1723,11 +1723,14 @@ poner("calamites", esparcir(1, mapa=SUELO))
 poner("psaronius", esparcir(2, mapa=SUELO))
 poner("basalt_columns", esparcir(uno_cada=5, mapa=SUELO))
 poner("hot_spring", esparcir(uno_cada=7, mapa="WORLD_SURFACE"))
-poner("hoodoo", esparcir(uno_cada=2, mapa=SUELO))
+poner("hoodoo", esparcir(uno_cada=3, mapa=SUELO))
 poner("spheres", esparcir(uno_cada=4, mapa=SUELO))
 poner("walchia", esparcir(4, mapa=SUELO))
+poner("walchia_sparse", esparcir(1, mapa=SUELO), base="walchia")
+poner("dead_lepidodendron", esparcir(6, mapa=SUELO))
 poner("charred_tree", esparcir(9, mapa=SUELO))
-poner("dicroidium", monte(2, 5))
+poner("psaronius_grove", esparcir(7, mapa=SUELO), base="psaronius")
+poner("dicroidium", monte(4, 5))
 poner("podocarp", esparcir(6, mapa=SUELO))
 poner("sequoia", monte(5, 6))
 poner("nothofagus", esparcir(2, mapa=SUELO))
@@ -1801,8 +1804,8 @@ MAMIFERO, TORTUGA, TORTUGA_DE_AGUA = ("vincelestes", 7, 1, 3), ("patagoniaemys",
 bioma("coal_swamp", "9db8a4", "a9b894", "4c5a34", "5f7f3a", [],
       ["lepidodendron", "sigillaria", "cordaites", "calamites", "psaronius", "medullosa_patch", "fallen_log", "tree_fern_thicket", "large_fern_patch", "clubmoss_patch", "fern_patch", "horsetail_patch"], .9, .95,
       "lagoon_common", polvo={"type": "minecraft:spore_blossom_air"})
-bioma("burnt_upland", "b4c4c8", "dccdb0", "5a7058", "98984c", [],
-      ["walchia", "charred_tree", "cordaites", "psaronius", "medullosa_patch", "fallen_log", "large_fern_patch", "fern_patch", "dry_fern_patch"], 1.0, .3, "lagoon_rare",
+bioma("burnt_upland", "b8b49c", "d2bf98", "5c6244", "a39a55", [],
+      ["dead_lepidodendron", "charred_tree", "walchia_sparse", "cordaites", "psaronius_grove", "medullosa_patch", "fallen_log", "large_fern_patch", "fern_patch", "dry_fern_patch"], 1.0, .3, "lagoon_rare",
       polvo={"type": "minecraft:ash"})
 bioma("ash_valley", "c0d0d8", "d8d6cc", "6a8c8a", "8f9a5c", [],
       ["hoodoo", "spheres", "dicroidium", "horsetail_patch", "large_fern_patch", "fern_patch", "cycad_sparse", "dry_fern_sparse"], 1.1, .5, "lagoon")
@@ -1837,7 +1840,7 @@ bioma("kawas_sea", "8ac6ea", "cfe2e4", "3f8c94", "8a9c5a", [TORTUGA_DE_AGUA], ["
 EN |= {"block.finalera.araucaria_log": "Araucaria Log", "block.finalera.araucaria_planks": "Araucaria Planks",
        "block.finalera.araucaria_leaves": "Araucaria Leaves", "block.finalera.cycad": "Cycad", "block.finalera.horsetail": "Horsetail",
        "block.finalera.rift": "Rift", "biome.finalera.araucaria_forest": "Flooded Forest", "biome.finalera.red_plain": "Red Plain",
-       "biome.finalera.coal_lagoon": "Black Lagoon", "biome.finalera.burnt_upland": "Burnt Upland", "biome.finalera.ash_valley": "Ash Valley", "biome.finalera.gypsum_flats": "Gypsum Flats", "biome.finalera.polar_forest": "Polar Forest", "biome.finalera.fern_savanna": "Fern Savanna", "biome.finalera.primeval_sea": "Primeval Sea", "biome.finalera.coal_swamp": "Coal Swamp", "biome.finalera.kokorkom": "Kokorkom Desert", "biome.finalera.kawas_coast": "Kawas Coast", "biome.finalera.kawas_forest": "Kawas Forest", "biome.finalera.ancient_sea": "Ancient Sea",
+       "biome.finalera.coal_lagoon": "Black Lagoon", "biome.finalera.burnt_upland": "Dead Forest", "biome.finalera.ash_valley": "Ash Valley", "biome.finalera.gypsum_flats": "Gypsum Flats", "biome.finalera.polar_forest": "Polar Forest", "biome.finalera.fern_savanna": "Fern Savanna", "biome.finalera.primeval_sea": "Primeval Sea", "biome.finalera.coal_swamp": "Coal Swamp", "biome.finalera.kokorkom": "Kokorkom Desert", "biome.finalera.kawas_coast": "Kawas Coast", "biome.finalera.kawas_forest": "Kawas Forest", "biome.finalera.ancient_sea": "Ancient Sea",
        "biome.finalera.kawas_sea": "Kawas Sea",
        "bone.finalera.skull": "skull", "bone.finalera.spine": "spine", "bone.finalera.ribs": "ribs", "bone.finalera.leg": "leg", "bone.finalera.tail": "tail",
        "message.finalera.skeleton_missing": "Still missing: %s. Use those bones on the skeleton to complete it",
@@ -1846,7 +1849,7 @@ EN |= {"block.finalera.araucaria_log": "Araucaria Log", "block.finalera.araucari
 ES |= {"block.finalera.araucaria_log": "Tronco de araucaria", "block.finalera.araucaria_planks": "Tablas de araucaria",
        "block.finalera.araucaria_leaves": "Hojas de araucaria", "block.finalera.cycad": "Cícada", "block.finalera.horsetail": "Cola de caballo",
        "block.finalera.rift": "Grieta", "biome.finalera.araucaria_forest": "Bosque inundable", "biome.finalera.red_plain": "Llanura roja",
-       "biome.finalera.coal_lagoon": "Laguna negra", "biome.finalera.burnt_upland": "Bosque quemado", "biome.finalera.ash_valley": "Valle de ceniza", "biome.finalera.gypsum_flats": "Salina roja", "biome.finalera.polar_forest": "Bosque polar", "biome.finalera.fern_savanna": "Sabana de helechos", "biome.finalera.primeval_sea": "Mar primitivo", "biome.finalera.coal_swamp": "Pantano de carbón", "biome.finalera.kokorkom": "Desierto de Kokorkom", "biome.finalera.kawas_coast": "Costa de Kawas", "biome.finalera.kawas_forest": "Bosque de Kawas", "biome.finalera.ancient_sea": "Mar antiguo",
+       "biome.finalera.coal_lagoon": "Laguna negra", "biome.finalera.burnt_upland": "Bosque muerto", "biome.finalera.ash_valley": "Valle de ceniza", "biome.finalera.gypsum_flats": "Salina roja", "biome.finalera.polar_forest": "Bosque polar", "biome.finalera.fern_savanna": "Sabana de helechos", "biome.finalera.primeval_sea": "Mar primitivo", "biome.finalera.coal_swamp": "Pantano de carbón", "biome.finalera.kokorkom": "Desierto de Kokorkom", "biome.finalera.kawas_coast": "Costa de Kawas", "biome.finalera.kawas_forest": "Bosque de Kawas", "biome.finalera.ancient_sea": "Mar antiguo",
        "biome.finalera.kawas_sea": "Mar de Kawas",
        "bone.finalera.skull": "cráneo", "bone.finalera.spine": "columna", "bone.finalera.ribs": "costillas", "bone.finalera.leg": "pata", "bone.finalera.tail": "cola",
        "message.finalera.skeleton_missing": "Falta: %s. Usá esos huesos sobre el esqueleto para completarlo",
@@ -1866,7 +1869,7 @@ TEXTOS = {
 "block.gunnera": ("Gunnera", "Nalca"), "block.bennettite": ("Bennettite", "Bennettital"), "block.clubmoss": ("Clubmoss", "Licopodio"),
 "block.petrified_log": ("Petrified Log", "Tronco petrificado"), "block.coquina": ("Coquina", "Coquina"),
 "message.welcome.310": ("Coal Swamp · about 310 million years ago", "Pantano de carbón · hace unos 310 millones de años"),
-"message.welcome.305": ("Burnt Upland · about 305 million years ago", "Bosque quemado · hace unos 305 millones de años"),
+"message.welcome.305": ("Dead Forest · about 305 million years ago", "Bosque muerto · hace unos 305 millones de años"),
 "message.welcome.230": ("Ash Valley · about 230 million years ago", "Valle de ceniza · hace unos 230 millones de años"),
 "message.welcome.205": ("Gypsum Flats · about 205 million years ago", "Salina roja · hace unos 205 millones de años"),
 "message.welcome.190": ("Polar Forest · about 190 million years ago", "Bosque polar · hace unos 190 millones de años"),

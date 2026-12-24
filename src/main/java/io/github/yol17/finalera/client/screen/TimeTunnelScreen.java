@@ -39,7 +39,7 @@ public class TimeTunnelScreen extends ReceivingLevelScreen {
         this.received = received;
         this.from = from;
         this.to = to;
-        this.crash = from == 0 && to == Era.PANTANO.millions;
+        this.crash = from == 0 && to == Era.PANTANO.millions && TravelEffects.takeAccident();
         this.length = crash ? 150 : 80;
     }
 

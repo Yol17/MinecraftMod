@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.protocol.game.ClientboundLightUpdatePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.BlockTags;
@@ -162,8 +163,60 @@ public final class Landing {
                 level.setBlock(pos, below, Voyage.QUIET);
             }
         }
+        slope(level, core, columns, top, below, trunks);
         fell(level, trunks);
         return top;
+    }
+
+    /** Alrededor el terreno baja o sube de a un bloque, en vez de quedar un pozo con paredes. */
+    private static void slope(ServerLevel level, BlockPos core, Set<BlockPos> columns, BlockState top, BlockState below, Set<BlockPos> trunks) {
+        Set<BlockPos> done = new HashSet<>(columns);
+        Set<BlockPos> edge = columns;
+        for (int step = 1; step <= 5; step++) {
+            Set<BlockPos> next = new HashSet<>();
+            for (BlockPos column : edge) {
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    BlockPos near = column.relative(side);
+                    if (done.add(near)) {
+                        next.add(near);
+                    }
+                }
+            }
+            for (BlockPos column : next) {
+                BlockPos ground = ground(level, core.getX() + column.getX(), core.getZ() + column.getZ());
+                int highest = core.getY() - 1 + step;
+                int lowest = core.getY() - 1 - step;
+                if (ground.getY() > highest && ground.getY() < highest + 24) {
+                    for (int y = ground.getY() + 2; y > highest; y--) {
+                        BlockState state = level.getBlockState(ground.atY(y));
+                        if (isTrunk(state)) {
+                            trunks.add(ground.atY(y));
+                        } else if (!state.isAir()) {
+                            level.setBlock(ground.atY(y), Blocks.AIR.defaultBlockState(), Voyage.QUIET);
+                        }
+                    }
+                    level.setBlock(ground.atY(highest), top, Voyage.QUIET);
+                } else if (ground.getY() < lowest && ground.getY() > lowest - 10 && level.getFluidState(ground.above()).isEmpty()) {
+                    for (int y = ground.getY(); y <= lowest; y++) {
+                        level.setBlock(ground.atY(y), y == lowest ? top : below, Voyage.QUIET);
+                    }
+                }
+            }
+            edge = next;
+        }
+    }
+
+    /** El que acaba de llegar puede haber recibido la zona antes de que se calculara la luz: se la manda de nuevo. */
+    public static void sendLight(ServerLevel level, Bubble bubble) {
+        int reach = bubble.half() + 16;
+        ChunkPos from = new ChunkPos(bubble.core().offset(-reach, 0, -reach));
+        ChunkPos to = new ChunkPos(bubble.core().offset(reach, 0, reach));
+        ChunkPos.rangeClosed(from, to).forEach(chunk -> {
+            if (level.getChunkSource().getChunkNow(chunk.x, chunk.z) != null) {
+                level.getChunkSource().chunkMap.getPlayers(chunk, false).forEach(player ->
+                        player.connection.send(new ClientboundLightUpdatePacket(chunk, level.getLightEngine(), null, null)));
+            }
+        });
     }
 
     private static boolean isTrunk(BlockState state) {

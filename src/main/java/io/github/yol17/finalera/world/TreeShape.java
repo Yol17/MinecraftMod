@@ -115,7 +115,7 @@ public abstract class TreeShape extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel level = context.level();
         BlockPos base = context.origin();
         BlockState soil = level.getBlockState(base.below());
-        if (!(soil.is(BlockTags.DIRT) || soil.is(BlockTags.SAND) || soil.is(BlockTags.TERRACOTTA)) || !level.getFluidState(base).isEmpty()) {
+        if (!(soil.is(BlockTags.DIRT) || soil.is(BlockTags.SAND) || soil.is(BlockTags.TERRACOTTA) || soil.is(net.minecraft.world.level.block.Blocks.PACKED_MUD)) || !level.getFluidState(base).isEmpty()) {
             return false;
         }
         int height = height(context.random());

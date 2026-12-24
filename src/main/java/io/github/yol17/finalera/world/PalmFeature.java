@@ -25,6 +25,9 @@ public class PalmFeature extends Feature<NoneFeatureConfiguration> {
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        if (!EraTrees.canLiveIn(context.level(), context.origin())) {
+            return false;
+        }
         RandomSource random = context.random();
         int palms = 1 + random.nextInt(3);
         boolean placed = grow(context.level(), context.origin(), 6 + random.nextInt(5));

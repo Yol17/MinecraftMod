@@ -3,12 +3,12 @@
   "temperature": 1.0,
   "downfall": 0.3,
   "effects": {
-    "sky_color": 11846856,
-    "fog_color": 14470576,
-    "water_color": 5927000,
+    "sky_color": 12104860,
+    "fog_color": 13811608,
+    "water_color": 6054468,
     "water_fog_color": 1522228,
-    "grass_color": 10000460,
-    "foliage_color": 10000460,
+    "grass_color": 10721877,
+    "foliage_color": 10721877,
     "particle": {
       "options": {
         "type": "minecraft:ash"
@@ -78,9 +78,10 @@
     [],
     [
       "finalera:cordaites",
-      "finalera:psaronius",
-      "finalera:walchia",
+      "finalera:walchia_sparse",
+      "finalera:dead_lepidodendron",
       "finalera:charred_tree",
+      "finalera:psaronius_grove",
       "finalera:fallen_log",
       "finalera:medullosa_patch",
       "finalera:large_fern_patch",

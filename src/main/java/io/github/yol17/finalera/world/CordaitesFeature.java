@@ -3,11 +3,18 @@ package io.github.yol17.finalera.world;
 import io.github.yol17.finalera.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /** Abuelo de las coníferas, de los lugares más secos: tronco derecho y ramas con hojas anchas como cintas. */
 public class CordaitesFeature extends TreeShape {
     public CordaitesFeature() {
         super(ModBlocks.CORDAITES_LOG, ModBlocks.CORDAITES_WOOD, ModBlocks.CORDAITES_LEAVES);
+    }
+
+    @Override
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        return EraTrees.canLiveIn(context.level(), context.origin()) && super.place(context);
     }
 
     @Override

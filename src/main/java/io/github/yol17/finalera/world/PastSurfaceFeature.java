@@ -78,7 +78,8 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                         level.setBlock(pos, Blocks.COARSE_DIRT.defaultBlockState(), 2);
                     }
                 } else if (isSoil(level.getBlockState(pos))) {
-                    BlockState ground = biome.is(ModBiomes.BURNT_UPLAND) && EraTrees.burnt(x, z) ? burnt(noise, random) : ground(biome, noise, random);
+                    BlockState ground = biome.is(ModBiomes.BURNT_UPLAND) && EraTrees.burnt(x, z) ? burnt(noise, random)
+                            : biome.is(ModBiomes.BURNT_UPLAND) && EraTrees.island(x, z) ? island(noise, random) : ground(biome, noise, random);
                     level.setBlock(pos, ground, 2);
                     if (biome.is(ModBiomes.ASH_VALLEY) || biome.is(ModBiomes.FERN_SAVANNA)) {
                         // Se ve en los barrancos.
@@ -211,6 +212,12 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
         };
     }
 
+    /** Lo último que queda del pantano. */
+    private static BlockState island(double noise, RandomSource random) {
+        double patch = noise + (random.nextDouble() - 0.5) * 0.4;
+        return (patch > 0.3 ? Blocks.MOSS_BLOCK : patch > 0.0 ? Blocks.PODZOL : patch > -0.35 ? Blocks.MUD : Blocks.GRASS_BLOCK).defaultBlockState();
+    }
+
     /** Ceniza y tierra negra, con algún brote. */
     private static BlockState burnt(double noise, RandomSource random) {
         double patch = noise + (random.nextDouble() - 0.5) * 0.5;
@@ -221,9 +228,8 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
     static BlockState ashStrata(int y) {
         return (switch (Math.floorMod(y, 11)) {
             case 0, 1 -> Blocks.WHITE_TERRACOTTA;
-            case 3 -> Blocks.PURPLE_TERRACOTTA;
-            case 4, 5, 6 -> Blocks.CYAN_TERRACOTTA;
-            case 8 -> Blocks.MAGENTA_TERRACOTTA;
+            case 4 -> Blocks.CYAN_TERRACOTTA;
+            case 5, 6, 9 -> ModBlocks.ASH.get();
             default -> Blocks.LIGHT_GRAY_TERRACOTTA;
         }).defaultBlockState();
     }
@@ -246,10 +252,12 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                     .defaultBlockState();
         }
         if (biome.is(ModBiomes.BURNT_UPLAND)) {
-            return (patch > 0.4 ? Blocks.PODZOL : patch < -0.55 ? Blocks.RED_SAND : patch < -0.3 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState();
+            // Barro de pantano seco, con algo de pasto quemado por el sol.
+            return (patch > 0.5 ? Blocks.GRASS_BLOCK : patch > 0.28 ? Blocks.COARSE_DIRT : patch > -0.3 ? Blocks.PACKED_MUD : patch > -0.5 ? Blocks.MUD : Blocks.COARSE_DIRT)
+                    .defaultBlockState();
         }
         if (biome.is(ModBiomes.ASH_VALLEY)) {
-            return (patch > 0.32 ? Blocks.GRASS_BLOCK : patch > 0.1 ? Blocks.COARSE_DIRT : patch > -0.25 ? ModBlocks.ASH.get() : patch > -0.5 ? Blocks.LIGHT_GRAY_TERRACOTTA
+            return (patch > 0.12 ? Blocks.GRASS_BLOCK : patch > -0.05 ? Blocks.COARSE_DIRT : patch > -0.45 ? ModBlocks.ASH.get() : patch > -0.65 ? Blocks.LIGHT_GRAY_TERRACOTTA
                     : Blocks.WHITE_TERRACOTTA).defaultBlockState();
         }
         if (biome.is(ModBiomes.GYPSUM_FLATS)) {

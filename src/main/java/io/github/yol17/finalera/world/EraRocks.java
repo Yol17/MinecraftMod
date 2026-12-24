@@ -37,11 +37,11 @@ public final class EraRocks {
         public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
             WorldGenLevel level = context.level();
             RandomSource random = context.random();
-            for (int i = 1 + random.nextInt(4); i > 0; i--) {
-                int x = context.origin().getX() + random.nextInt(9) - 4;
-                int z = context.origin().getZ() + random.nextInt(9) - 4;
+            for (int i = 1 + random.nextInt(2); i > 0; i--) {
+                int x = context.origin().getX() + random.nextInt(15) - 7;
+                int z = context.origin().getZ() + random.nextInt(15) - 7;
                 int floor = top(level, x, z);
-                if (floor < 63 || !level.getFluidState(new BlockPos(x, floor + 1, z)).isEmpty()) {
+                if (floor < 63 || !isOpen(level, x, floor, z) || !level.getFluidState(new BlockPos(x, floor + 1, z)).isEmpty()) {
                     continue;
                 }
                 int height = 3 + random.nextInt(6);
@@ -62,6 +62,20 @@ public final class EraRocks {
             }
             return true;
         }
+    }
+
+    /** En lo llano y lejos de otro: si no, se montan unos arriba de otros. */
+    private static boolean isOpen(WorldGenLevel level, int x, int floor, int z) {
+        for (int dx = -8; dx <= 8; dx += 2) {
+            for (int dz = -8; dz <= 8; dz += 2) {
+                int y = top(level, x + dx, z + dz);
+                if (level.getBlockState(new BlockPos(x + dx, y, z + dz)).is(Blocks.BROWN_TERRACOTTA)
+                        || Math.max(Math.abs(dx), Math.abs(dz)) <= 4 && Math.abs(y - floor) > 2) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** Bochas: piedras casi redondas que quedan cuando el viento se lleva lo de alrededor. */

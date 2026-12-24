@@ -308,7 +308,7 @@ public class PasadoTests {
             var first = io.github.yol17.finalera.ship.Supply.of(era).getFirst();
             helper.assertTrue(sum(count, Block.byItem(first.item().asItem())) > first.count(), "No alcanza " + first + ": " + report);
             helper.assertTrue(sum(count, ModBlocks.PEAT.get(), ModBlocks.CALAMITES.get(), ModBlocks.NOTHOFAGUS_LOG.get(), ModBlocks.PALM_TRUNK.get(), ModBlocks.GUNNERA.get(),
-                    Blocks.SEAGRASS) == 0, "Plantas de otra época: " + report);
+                    ModBlocks.LEPIDODENDRON_LEAVES.get(), Blocks.SEAGRASS) == 0, "Plantas de otra época: " + report);
         }
         helper.succeed();
     }

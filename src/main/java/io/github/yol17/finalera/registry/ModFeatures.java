@@ -43,6 +43,7 @@ public final class ModFeatures {
         FEATURES.register("palm", () -> new PalmFeature(ModBlocks.PALM_TRUNK, ModBlocks.PALM_CROWN));
         FEATURES.register("psaronius", () -> new PalmFeature(ModBlocks.PSARONIUS_TRUNK, ModBlocks.PSARONIUS_CROWN));
         FEATURES.register("walchia", EraTrees.Walchia::new);
+        FEATURES.register("dead_lepidodendron", EraTrees.Dead::new);
         FEATURES.register("charred_tree", EraTrees.Charred::new);
         FEATURES.register("dicroidium", EraTrees.Dicroidium::new);
         FEATURES.register("podocarp", EraTrees.Podocarp::new);

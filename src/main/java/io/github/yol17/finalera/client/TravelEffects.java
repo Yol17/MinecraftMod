@@ -35,6 +35,7 @@ public final class TravelEffects {
     private static float oldFlash;
     private static float wanted;
     private static int time;
+    private static boolean accident;
 
     public static void register(IEventBus modBus, IEventBus gameBus) {
         modBus.addListener(TravelEffects::tunnels);
@@ -68,6 +69,7 @@ public final class TravelEffects {
         }
         double distance = Math.sqrt(mc.player.distanceToSqr(machine.getBlockPos().getCenter()));
         if (progress > 0.0F) {
+            accident = !machine.isShip();
             // El accidente sacude mucho más que un viaje normal.
             // Si se está viendo el final de la época, la niebla violeta espera al último momento.
             float strength = machine.showsEnding() ? (float) Math.pow(progress, 14.0) * 0.8F : machine.isShip() ? progress * 0.55F : progress * progress;
@@ -105,6 +107,13 @@ public final class TravelEffects {
                 level.addParticle(AMBER, x, y, z, 0.0, 0.02, 0.0);
             }
         }
+    }
+
+    /** Si el viaje que empieza es el primero, el que sale mal. Se pregunta una sola vez. */
+    public static boolean takeAccident() {
+        boolean answer = accident;
+        accident = false;
+        return answer;
     }
 
     /** Al salir del túnel: destello, golpe y un temblor que se va apagando. */

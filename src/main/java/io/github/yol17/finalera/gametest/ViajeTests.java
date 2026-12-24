@@ -9,6 +9,7 @@ import io.github.yol17.finalera.rift.RiftTravel;
 import io.github.yol17.finalera.ship.Bubble;
 import io.github.yol17.finalera.ship.Fleet;
 import io.github.yol17.finalera.ship.Landing;
+import io.github.yol17.finalera.ship.Shell;
 import io.github.yol17.finalera.ship.Supply;
 import io.github.yol17.finalera.world.Era;
 import java.util.List;
@@ -83,6 +84,7 @@ public class ViajeTests {
         Dinosaur pet = ModEntities.GASPARINISAURA.get().create(here);
         pet.moveTo(core.getX() + 2.5, core.getY(), core.getZ() + 3.5);
         pet.setNoAi(true);
+        pet.setInvulnerable(true);
         pet.setPersistenceRequired();
         here.addFreshEntity(pet);
 
@@ -105,6 +107,11 @@ public class ViajeTests {
     private static void hop(GameTestHelper helper, ServerLevel level, TimeMachineBlockEntity machine, UUID id, UUID pet, int stop, Player player) {
         Era target = stop < Era.values().length ? Era.values()[stop] : null;
         helper.assertTrue(machine.start(player, target), "No arranca hacia " + target);
+        // Mientras los aros giran, el otro lado se va cargando.
+        helper.runAfterDelay(TimeMachineBlockEntity.CHARGE_TICKS - 15, () -> jump(helper, level, machine, id, pet, stop, target));
+    }
+
+    private static void jump(GameTestHelper helper, ServerLevel level, TimeMachineBlockEntity machine, UUID id, UUID pet, int stop, Era target) {
         Bubble old = machine.bubble();
         BlockState[] before = copy(level, old);
         long start = System.nanoTime();
@@ -135,9 +142,9 @@ public class ViajeTests {
             helper.assertTrue(chest != null && chest.getItem(0).is(Items.DIAMOND) && chest.getItem(0).getCount() == 7, "Se perdió lo del cofre en " + target);
             helper.assertTrue(there.getBlockState(now.pos().offset(-4, 1, 4)).is(Blocks.WALL_TORCH) && there.getBlockState(now.pos().offset(4, 1, 4)).is(Blocks.TORCH), "Se cayeron las antorchas en " + target);
             List<Dinosaur> close = there.getEntitiesOfClass(Dinosaur.class, new AABB(now.pos().offset(2, 0, 3)).inflate(3.0));
-            System.out.println("BIOMA aa " + target + " a los 60 ticks: " + there.getEntity(pet));
             helper.assertTrue(close.stream().anyMatch(one -> one.getUUID().equals(pet)), "El dinosaurio no llegó a " + target + ": " + close);
             helper.assertTrue(level.getEntity(pet) == null, "Quedó otro dinosaurio atrás");
+            helper.assertTrue(there.getEntitiesOfClass(Dinosaur.class, Shell.room(now.pos())).isEmpty(), "Un animal quedó metido en la casita, en " + target);
             if (target != null) {
                 hop(helper, there, arrived, id, pet, stop + 1, helper.makeMockPlayer(GameType.CREATIVE));
                 return;

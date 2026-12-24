@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.phys.AABB;
 
 /** La casita: una concha de amonite parada, con el núcleo adentro y la boca de puerta. */
 public final class Shell {
@@ -25,6 +26,11 @@ public final class Shell {
         "LDLDDDL",
         ".DLLLL.",
         "..DDD.."};
+
+    /** El lugar de adentro. */
+    public static AABB room(BlockPos core) {
+        return new AABB(core).inflate(1.5, 0.0, 0.5).expandTowards(0.0, 1.5, 0.0);
+    }
 
     public static void build(ServerLevel level, BlockPos core) {
         BlockState shell = ModBlocks.AMMONITE_SHELL.get().defaultBlockState();

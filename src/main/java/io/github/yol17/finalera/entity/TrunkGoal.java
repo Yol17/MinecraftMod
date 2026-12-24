@@ -111,6 +111,12 @@ public class TrunkGoal extends Goal {
             if (x * x + z * z < (flies ? 1.0 : 0.5) && level) {
                 animal.getNavigation().stop();
                 animal.setClinging(true);
+            } else if (x * x + z * z < 6.0 && animal.getNavigation().isDone() && Math.abs(animal.getY() - spot.y) < 2.0) {
+                // El camino termina a un bloque del tronco: los últimos pasos van derecho.
+                animal.getMoveControl().setWantedPosition(spot.x, spot.y, spot.z, 1.2);
+                if (ticks > 300) {
+                    trunk = null;
+                }
             } else if (animal.getNavigation().isDone()) {
                 // No llegó por su cuenta: un par de intentos y lo deja.
                 if (ticks % 20 == 0) {

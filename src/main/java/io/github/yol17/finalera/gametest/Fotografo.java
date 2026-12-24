@@ -384,7 +384,7 @@ public final class Fotografo {
                 for (int i = 0; i < cast.size(); i++) {
                     net.minecraft.world.entity.Mob one = cast.get(i).create(level);
                     boolean trunk = turn == 4;
-                    double x = trunk ? 0.5 + (i == 0 ? 0.0 : 0.85) : turn == 5 ? i * 3.2 - 1.2 : (i - 1) * gap;
+                    double x = trunk ? 0.5 + (i == 0 ? 0.0 : 0.85) : turn == 5 ? i * 3.2 - 1.2 : wet && i == 0 ? -2.8 : (i - 1) * gap;
                     one.moveTo(x, trunk ? -58.5 : wet ? -58.8 : turn == 2 && i == 2 ? -59.2 : -60.0, trunk ? (i == 0 ? 1.2 : 0.5) : 0.0, trunk ? (i == 0 ? 180.0F : 90.0F) : turn == 5 ? 20.0F : 55.0F, 0.0F);
                     one.yBodyRot = one.yHeadRot = one.getYRot();
                     one.goalSelector.removeAllGoals(goal -> true);

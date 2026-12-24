@@ -47,7 +47,7 @@ public class Orthacanthus extends WaterFauna {
             navigation.moveTo(retreat.x, retreat.y, retreat.z, 1.2);
         }
         LivingEntity target = getTarget();
-        if (target != null && !target.isInWater()) {
+        if (target != null && !target.isInWater() && level().getFluidState(target.blockPosition()).isEmpty()) {
             setTarget(null);
         }
     }

@@ -144,6 +144,10 @@ public class CarboniferoTests {
                 player[0] = visitor(helper, at.getX() + 0.5, 1.0, at.getZ() - 1.5);
             }
             helper.assertTrue(player[0] != null, "Nunca se escondió");
+            // Recién llegado, el jugador es inmune un momento: si la araña se fue, se le vuelve a acercar.
+            if (spider.isLow() && spider.distanceTo(player[0]) > 4.0F) {
+                player[0].moveTo(spider.getX(), spider.getY(), spider.getZ() - 2.0);
+            }
             helper.assertTrue(player[0].getHealth() < player[0].getMaxHealth(), "No atacó: a " + spider.distanceTo(player[0]) + ", objetivo " + spider.getTarget() + ", escondida " + spider.isLow()
                     + ", inmune " + player[0].isInvulnerable() + player[0].getAbilities().invulnerable + ", lo ve " + spider.hasLineOfSight(player[0]) + ", dificultad " + helper.getLevel().getDifficulty());
             leave(helper, player[0]);

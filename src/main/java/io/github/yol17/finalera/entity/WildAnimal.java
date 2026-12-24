@@ -72,7 +72,7 @@ public abstract class WildAnimal extends Animal implements Wildlife {
 
     /** Un jugador que lo asustaría: agachado se puede acercar. */
     protected static boolean scary(LivingEntity entity) {
-        return entity instanceof Player player && !player.isCreative() && !player.isSpectator() && !player.isCrouching();
+        return entity instanceof Player player && !player.getAbilities().instabuild && !player.isSpectator() && !player.isCrouching();
     }
 
     @Override

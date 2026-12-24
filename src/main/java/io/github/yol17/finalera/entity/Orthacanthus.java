@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.entity;
 
+import net.minecraft.world.phys.AABB;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -31,7 +32,7 @@ public class Orthacanthus extends WaterFauna {
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.5, true));
+        goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.9, true));
         goalSelector.addGoal(5, new RandomSwimmingGoal(this, 1.0, 10));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
@@ -49,6 +50,12 @@ public class Orthacanthus extends WaterFauna {
         if (target != null && !target.isInWater()) {
             setTarget(null);
         }
+    }
+
+    /** Muerde lo que tiene adelante del hocico, también un poco más arriba o más abajo. */
+    @Override
+    protected AABB getAttackBoundingBox() {
+        return super.getAttackBoundingBox().inflate(0.2, 0.6, 0.2);
     }
 
     @Override

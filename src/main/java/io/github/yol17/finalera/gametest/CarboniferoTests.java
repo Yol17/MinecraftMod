@@ -98,11 +98,11 @@ public class CarboniferoTests {
     public static void laArthropleuraSeEnrosca(GameTestHelper helper) {
         floor(helper);
         Arthropleura giant = helper.spawn(ModEntities.ARTHROPLEURA.get(), new BlockPos(8, 1, 12));
-        giant.hurt(helper.getLevel().damageSources().generic(), 40.0F);
+        giant.hurt(helper.getLevel().damageSources().cactus(), 28.0F);
         helper.assertTrue(giant.isAlive() && giant.isLow(), "No se enroscó con " + giant.getHealth());
         float before = giant.getHealth();
         giant.invulnerableTime = 0;
-        giant.hurt(helper.getLevel().damageSources().generic(), 10.0F);
+        giant.hurt(helper.getLevel().damageSources().cactus(), 10.0F);
         helper.assertTrue(before - giant.getHealth() < 2.0F, "Enroscada perdió " + (before - giant.getHealth()));
         helper.succeedWhen(() -> helper.assertFalse(giant.isLow(), "Sigue enroscada"));
     }

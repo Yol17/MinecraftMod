@@ -12,6 +12,7 @@ import io.github.yol17.finalera.ship.Landing;
 import io.github.yol17.finalera.ship.Shell;
 import io.github.yol17.finalera.ship.Supply;
 import io.github.yol17.finalera.ship.Voyage;
+import io.github.yol17.finalera.world.Ending;
 import io.github.yol17.finalera.world.Era;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
@@ -191,7 +192,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             return false;
         }
         target = isShip() ? era : Era.PANTANO;
-        charge = isShip() ? CHARGE_TICKS : ACCIDENT_TICKS;
+        charge = length();
         patience = MAX_WAIT;
         if (level instanceof ServerLevel server) {
             ServerLevel there = destination(server);
@@ -230,8 +231,17 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         return arrival;
     }
 
+    /** La primera vez que se deja una época, los aros tardan más y se ve cómo termina. */
+    private int length() {
+        return !isShip() ? ACCIDENT_TICKS : showsEnding() ? Ending.of(here()).ticks() : CHARGE_TICKS;
+    }
+
+    public boolean showsEnding() {
+        return isShip() && !free && here() != null;
+    }
+
     private double progress() {
-        return 1.0 - charge / (double) (isShip() ? CHARGE_TICKS : ACCIDENT_TICKS);
+        return 1.0 - charge / (double) length();
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TimeMachineBlockEntity machine) {
@@ -248,6 +258,9 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             machine.keepLoading(server);
         }
         double progress = machine.progress();
+        if (machine.showsEnding() && machine.charge == 80) {
+            machine.triggerAnim("rings", "frenzy");
+        }
         Vec3 core = Vec3.atBottomCenterOf(pos).add(0.0, 1.95, 0.0);
         double reach = machine.isShip() ? machine.half : REACH;
         // Un remolino que se cierra sobre el núcleo.
@@ -265,7 +278,8 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         }
         if (machine.charge == 0) {
             server.sendParticles(ParticleTypes.FLASH, core.x, core.y, core.z, 1, 0.0, 0.0, 0.0, 0.0);
-            machine.stopTriggeredAnim("rings", machine.isShip() ? "travel" : "frenzy");
+            machine.stopTriggeredAnim("rings", "travel");
+            machine.stopTriggeredAnim("rings", "frenzy");
             if (there == null || machine.arrival == null) {
                 server.players().stream().filter(player -> player.blockPosition().closerThan(pos, 16.0))
                         .forEach(player -> player.displayClientMessage(Component.translatable("message.finalera.machine_broken"), true));

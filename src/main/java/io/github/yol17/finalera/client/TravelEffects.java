@@ -43,6 +43,7 @@ public final class TravelEffects {
         gameBus.addListener(TravelEffects::tint);
         gameBus.addListener(TravelEffects::close);
         gameBus.addListener(TravelEffects::blind);
+        gameBus.addListener(EndingScene::paint);
     }
 
     /** Entre épocas se ve el túnel en lugar de la pantalla de carga. */
@@ -67,7 +68,11 @@ public final class TravelEffects {
         double distance = Math.sqrt(mc.player.distanceToSqr(machine.getBlockPos().getCenter()));
         if (progress > 0.0F) {
             // El accidente sacude mucho más que un viaje normal.
-            float strength = machine.isShip() ? progress * 0.55F : progress * progress;
+            // Si se está viendo el final de la época, la niebla violeta espera al último momento.
+            float strength = machine.showsEnding() ? (float) Math.pow(progress, 14.0) * 0.8F : machine.isShip() ? progress * 0.55F : progress * progress;
+            if (machine.showsEnding() && distance < 60.0) {
+                EndingScene.feed(machine.here(), progress, machine.bubble().area());
+            }
             wanted = Math.max(wanted, strength * (float) Mth.clamp(1.4 - distance / 28.0, 0.0, 1.0));
         }
         if (machine.isShip() && distance < 56.0) {
@@ -109,8 +114,14 @@ public final class TravelEffects {
         mc.getSoundManager().play(SimpleSoundInstance.forUI(crash ? SoundEvents.GENERIC_EXPLODE.value() : SoundEvents.TRIDENT_RETURN, crash ? 0.5F : 0.6F, crash ? 0.8F : 1.0F));
     }
 
+    /** Un destello de esa fuerza, de 0 a 1. */
+    static void dazzle(float amount) {
+        flash = Math.max(flash, amount);
+    }
+
     private static void tick(ClientTickEvent.Post event) {
         time++;
+        EndingScene.tick();
         oldPower = power;
         oldFlash = flash;
         power = wanted > power ? power + (wanted - power) * 0.25F : Math.max(wanted, power * 0.93F - 0.002F);
@@ -128,7 +139,7 @@ public final class TravelEffects {
     }
 
     private static void shake(ViewportEvent.ComputeCameraAngles event) {
-        float amount = power(event.getPartialTick()) * comfort();
+        float amount = Math.max(power(event.getPartialTick()), EndingScene.shaking() * 0.7F) * comfort();
         if (amount > 0.01F) {
             double t = time + event.getPartialTick();
             float size = amount * amount * 5.0F;
@@ -161,6 +172,13 @@ public final class TravelEffects {
             event.setGreen(Mth.lerp(0.65F, event.getGreen(), (climate.mist() >> 8 & 255) / 255.0F * light));
             event.setBlue(Mth.lerp(0.65F, event.getBlue(), (climate.mist() >> 0 & 255) / 255.0F * light));
         }
+        float scene = EndingScene.weight((float) event.getPartialTick());
+        if (scene > 0.0F && event.getCamera().getFluidInCamera() == FogType.NONE) {
+            int color = EndingScene.fogColor();
+            event.setRed(Mth.lerp(scene, event.getRed(), (color >> 16 & 255) / 255.0F));
+            event.setGreen(Mth.lerp(scene, event.getGreen(), (color >> 8 & 255) / 255.0F));
+            event.setBlue(Mth.lerp(scene, event.getBlue(), (color & 255) / 255.0F));
+        }
         float amount = power(event.getPartialTick()) * 0.85F;
         event.setRed(Mth.lerp(amount, event.getRed(), 0.62F));
         event.setGreen(Mth.lerp(amount, event.getGreen(), 0.3F));
@@ -180,6 +198,11 @@ public final class TravelEffects {
                 far = sight;
             }
         }
+        float scene = EndingScene.weight((float) event.getPartialTick());
+        if (scene > 0.0F && EndingScene.sight() > 0.0F && event.getType() == FogType.NONE && EndingScene.sight() < far) {
+            near = Mth.lerp(scene, near, 1.0F);
+            far = Mth.lerp(scene, far, EndingScene.sight());
+        }
         float amount = power(event.getPartialTick());
         if (amount > 0.05F) {
             near = Mth.lerp(amount, near, 2.0F);
@@ -193,6 +216,7 @@ public final class TravelEffects {
     }
 
     private static void blind(RenderGuiEvent.Post event) {
+        EndingScene.caption(event);
         float amount = Mth.clamp(Mth.lerp(event.getPartialTick().getGameTimeDeltaPartialTick(true), oldFlash, flash), 0.0F, 1.0F);
         if (amount > 0.01F) {
             event.getGuiGraphics().fill(0, 0, event.getGuiGraphics().guiWidth(), event.getGuiGraphics().guiHeight(), (int) (amount * 255.0F) << 24 | 0xFFF4DC);

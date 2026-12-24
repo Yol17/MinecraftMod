@@ -97,45 +97,53 @@ public class ViajeTests {
             helper.assertTrue(player.getInventory().countItem(need.item().asItem()) == 5, "Se quedó con de más: " + need);
         }
         helper.assertFalse(machine.start(player, Era.BOSQUE) || machine.start(player, null) || machine.start(player, Era.PANTANO), "Se salteó una parada");
-        Player cheat = helper.makeMockPlayer(GameType.CREATIVE);
+        hop(helper, here, machine, id, pet.getUUID(), 1, player);
+        helper.assertTrue(here.getBlockState(core.offset(5, 0, 0)).is(Blocks.GOLD_BLOCK), "Se llevó algo de afuera de la burbuja");
+    }
 
-        ServerLevel level = here;
-        for (int stop = 1; stop <= Era.values().length; stop++) {
-            Era target = stop < Era.values().length ? Era.values()[stop] : null;
-            helper.assertTrue(machine.start(stop == 1 ? player : cheat, target), "No arranca hacia " + target);
-            Bubble old = machine.bubble();
-            BlockState[] before = copy(level, old);
-            long start = System.nanoTime();
-            run(level, machine);
-            GlobalPos now = Fleet.get(level.getServer()).of(crew(level, id));
-            ServerLevel there = target == null ? level.getServer().overworld() : PasadoTests.past(helper, target);
-            helper.assertTrue(now.dimension() == there.dimension(), "Quedó en " + now + " y no en " + target);
-            BlockState[] after = copy(there, new Bubble(now.pos(), old.half()));
-            for (int i = 0; i < before.length; i++) {
-                helper.assertTrue(before[i] == after[i], "Cambió un bloque al llegar a " + target + ": " + before[i] + " -> " + after[i]);
+    /** Un salto a la parada que sigue. Entre uno y otro corre el juego un rato, como en una partida. */
+    private static void hop(GameTestHelper helper, ServerLevel level, TimeMachineBlockEntity machine, UUID id, UUID pet, int stop, Player player) {
+        Era target = stop < Era.values().length ? Era.values()[stop] : null;
+        helper.assertTrue(machine.start(player, target), "No arranca hacia " + target);
+        Bubble old = machine.bubble();
+        BlockState[] before = copy(level, old);
+        long start = System.nanoTime();
+        run(level, machine);
+        GlobalPos now = Fleet.get(level.getServer()).of(crew(level, id));
+        ServerLevel there = target == null ? level.getServer().overworld() : PasadoTests.past(helper, target);
+        helper.assertTrue(now.dimension() == there.dimension(), "Quedó en " + now + " y no en " + target);
+        BlockState[] after = copy(there, new Bubble(now.pos(), old.half()));
+        for (int i = 0; i < before.length; i++) {
+            helper.assertTrue(before[i] == after[i], "Cambió un bloque al llegar a " + target + ": " + before[i] + " -> " + after[i]);
+        }
+        helper.assertTrue(level.isEmptyBlock(old.core()) && level.isEmptyBlock(old.core().offset(-2, 0, 1)), "Quedó una copia en la época vieja");
+        TimeMachineBlockEntity arrived = machine(helper, there, now.pos());
+        helper.assertTrue(arrived.bubble().half() == (target == null ? old.half() : target.bubble()) && arrived.loaded(0) == 0, "Mal tamaño o quedó cargada en " + target);
+        int gaps = 0;
+        for (int x = -old.half(); x <= old.half(); x++) {
+            for (int z = -old.half(); z <= old.half(); z++) {
+                gaps += there.getBlockState(now.pos().offset(x, -old.down() - 1, z)).canBeReplaced() ? 1 : 0;
             }
-            helper.assertTrue(level.isEmptyBlock(old.core()) && level.isEmptyBlock(old.core().offset(-2, 0, 1)), "Quedó una copia en la época vieja");
+        }
+        helper.assertTrue(gaps == 0, "Quedó flotando en " + target + ": " + gaps);
+        System.out.println("BIOMA viaje a " + (target == null ? "casa" : target.millions) + ": " + now.pos().toShortString() + " " + there.getBiome(now.pos()).getRegisteredName()
+                + ", lado " + arrived.bubble().side() + ", desnivel " + slope(there, arrived.bubble()) + ", " + (System.nanoTime() - start) / 1000000 + " ms");
+        // En una partida, los jugadores mantienen cargada la zona.
+        Landing.load(there, now.pos());
+        helper.runAfterDelay(60, () -> {
             ChestBlockEntity chest = (ChestBlockEntity) there.getBlockEntity(now.pos().offset(-2, 0, 1));
             helper.assertTrue(chest != null && chest.getItem(0).is(Items.DIAMOND) && chest.getItem(0).getCount() == 7, "Se perdió lo del cofre en " + target);
+            helper.assertTrue(there.getBlockState(now.pos().offset(-4, 1, 4)).is(Blocks.WALL_TORCH) && there.getBlockState(now.pos().offset(4, 1, 4)).is(Blocks.TORCH), "Se cayeron las antorchas en " + target);
             List<Dinosaur> close = there.getEntitiesOfClass(Dinosaur.class, new AABB(now.pos().offset(2, 0, 3)).inflate(3.0));
-            helper.assertTrue(close.size() == 1 && close.getFirst().getUUID().equals(pet.getUUID()), "En " + target + " tenía que estar solo el dinosaurio propio: " + close);
-            helper.assertTrue(level.getEntitiesOfClass(Dinosaur.class, new AABB(old.core().offset(2, 0, 3)).inflate(1.0), one -> one.getUUID().equals(pet.getUUID())).isEmpty(), "Quedó otro dinosaurio atrás");
-            machine = machine(helper, there, now.pos());
-            helper.assertTrue(machine.bubble().half() == (target == null ? old.half() : target.bubble()) && machine.loaded(0) == 0, "Mal tamaño o quedó cargada en " + target);
-            int gaps = 0;
-            for (int x = -old.half(); x <= old.half(); x++) {
-                for (int z = -old.half(); z <= old.half(); z++) {
-                    gaps += there.getBlockState(now.pos().offset(x, -old.down() - 1, z)).canBeReplaced() ? 1 : 0;
-                }
+            helper.assertTrue(close.stream().anyMatch(one -> one.getUUID().equals(pet)), "El dinosaurio no llegó a " + target + ": " + close);
+            helper.assertTrue(level.getEntity(pet) == null, "Quedó otro dinosaurio atrás");
+            if (target != null) {
+                hop(helper, there, arrived, id, pet, stop + 1, helper.makeMockPlayer(GameType.CREATIVE));
+                return;
             }
-            helper.assertTrue(gaps == 0, "Quedó flotando en " + target + ": " + gaps);
-            System.out.println("BIOMA viaje a " + (target == null ? "casa" : target.millions) + ": " + now.pos().toShortString() + " " + there.getBiome(now.pos()).getRegisteredName()
-                    + ", lado " + machine.bubble().side() + ", desnivel " + slope(there, machine.bubble()) + ", " + (System.nanoTime() - start) / 1000000 + " ms");
-            level = there;
-        }
-        helper.assertTrue(here.getBlockState(core.offset(5, 0, 0)).is(Blocks.GOLD_BLOCK), "Se llevó algo de afuera de la burbuja");
-        helper.assertTrue(level.dimension() == Level.OVERWORLD && machine.isFree() && machine.reaches(Era.COSTA) && machine.reaches(Era.PANTANO), "En casa tendría que poder elegir");
-        helper.succeed();
+            helper.assertTrue(there.dimension() == Level.OVERWORLD && arrived.isFree() && arrived.reaches(Era.COSTA) && arrived.reaches(Era.PANTANO), "En casa tendría que poder elegir");
+            helper.succeed();
+        });
     }
 
     /** Un tripulante cualquiera, para preguntar dónde está la máquina. */

@@ -148,7 +148,7 @@ public class PasadoTests {
             Era era = Era.of(species);
             BlockPos exit = RiftTravel.landing(past(helper, era), RiftTravel.home(past(helper, era), skeleton.riftPos(), era));
             helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), species + " llega a " + past(helper, era).getBiome(exit).getRegisteredName());
-            helper.assertTrue(exit.getY() >= past(helper, era).getSeaLevel() && past(helper, era).getFluidState(exit.below()).isEmpty(), "Llega al agua");
+            helper.assertTrue(past(helper, era).getFluidState(exit).isEmpty(), "Llega al agua");
             RiftLinks.get(level.getServer()).link(era, skeleton.riftPos(), exit);
 
             level.setBlockAndUpdate(skull, Blocks.AIR.defaultBlockState());

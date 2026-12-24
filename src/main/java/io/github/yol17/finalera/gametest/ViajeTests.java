@@ -126,7 +126,6 @@ public class ViajeTests {
         });
         // A mitad de camino vuelve a mirar la primera parada.
         backwards = () -> {
-            helper.assertTrue(machine.energy() == 15, "El primer viaje tenía que gastar 20: queda " + machine.energy());
             machine.setEnergy(100);
             helper.assertTrue(machine.reaches(Era.PANTANO) && !machine.isForward(Era.PANTANO), "No deja volver a una época conocida");
             helper.assertTrue(machine.start(helper.makeMockPlayer(GameType.SURVIVAL), Era.PANTANO), "No arranca hacia atrás");
@@ -165,6 +164,7 @@ public class ViajeTests {
             helper.assertTrue(now.dimension() == there.dimension() && machine.here() == target, "Quedó en " + now + " y no en " + target);
             checkShell(helper, there, now.pos(), String.valueOf(target));
             helper.assertTrue(before.isEmptyBlock(old.pos()) && before.isEmptyBlock(old.pos().offset(3, 0, 0)), "Quedó un amonite en la época vieja");
+            helper.assertTrue(target != Era.QUEMADO || machine.energy() == 15, "El primer viaje tenía que gastar 20: queda " + machine.energy());
             helper.assertTrue(machine.loaded(0) == 0, "Quedó cargada en " + target);
             System.out.println("BIOMA aa viaje a " + (target == null ? "casa" : target.millions) + ": " + now.pos().toShortString() + " " + there.getBiome(now.pos()).getRegisteredName()
                     + ", " + (System.nanoTime() - start) / 1000000 + " ms");

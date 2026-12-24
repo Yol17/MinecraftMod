@@ -237,6 +237,20 @@ public final class Fotografo {
             shoot(mc, "viaje_4");
             onServer(mc, player -> Interior.enter(player, Fleet.get(player.server).shipOf(player.getUUID())));
         }
+        if (settled && arrived == 495) {
+            onServer(mc, player -> {
+                stand(player, 4.0, 1.5, 3.0, 128.0F, 32.0F);
+                machine(player).setEnergy(65);
+            });
+        }
+        if (settled && arrived == 520) {
+            shoot(mc, "viaje_6");
+            ClientScreens.openTimeMachine(Interior.centerOf(mc.player.blockPosition()));
+        }
+        if (settled && arrived == 535) {
+            shoot(mc, "viaje_7");
+            mc.setScreen(null);
+        }
         if (settled && arrived == 540) {
             onServer(mc, player -> {
                 stand(player, -4.0, 0.0, 0.5, -90.0F, -2.0F);
@@ -261,6 +275,7 @@ public final class Fotografo {
     }
 
     private static boolean passed;
+    private static final java.util.Set<Era> taken = new java.util.HashSet<>();
     private static boolean settled;
     private static int inside;
 
@@ -276,7 +291,7 @@ public final class Fotografo {
 
     /** Las fuentes de varias épocas, una atrás de otra. */
     private static void sources(Minecraft mc) throws Exception {
-        List<Era> eras = SCENE.endsWith("1") ? List.of(Era.PANTANO, Era.QUEMADO, Era.CENIZA, Era.SALINA) : List.of(Era.POLAR, Era.SABANA, Era.DESIERTO);
+        List<Era> eras = SCENE.endsWith("1") ? List.of(Era.PANTANO, Era.QUEMADO, Era.CENIZA, Era.SALINA) : List.of(Era.POLAR, Era.SABANA);
         int turn = (ticks - 40) / 1500;
         int step = (ticks - 40) % 1500;
         if (ticks < 40) {
@@ -293,7 +308,7 @@ public final class Fotografo {
         if (step == 0) {
             onServer(mc, player -> {
                 ServerLevel past = player.server.getLevel(era.dimension);
-                past.setDayTime(era == Era.POLAR ? 16500 : 3500);
+                player.server.overworld().setDayTime(era == Era.POLAR ? 16500 : 3500);
                 BlockPos ship = io.github.yol17.finalera.rift.RiftTravel.home(past, new BlockPos(0, 80, 0), era);
                 Sources all = Sources.get(player.server);
                 while (!all.ensure(past, era, ship)) {
@@ -317,7 +332,8 @@ public final class Fotografo {
                 player.teleportTo(past, focus.getX() + 24.5, Math.max(base + 4, focus.getY() + 5), focus.getZ() + 10.5, 113.0F, era == Era.POLAR ? 4.0F : 12.0F);
             });
         }
-        if (step == 1470) {
+        if (step >= 1470 && !taken.contains(era) && (era != Era.SABANA || mc.getSingleplayerServer().getTickCount() % 200 > 185)) {
+            taken.add(era);
             shoot(mc, "f_" + era.millions);
         }
     }

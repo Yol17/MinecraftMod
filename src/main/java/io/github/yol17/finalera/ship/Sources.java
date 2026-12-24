@@ -182,7 +182,8 @@ public class Sources extends SavedData {
                 }
                 case AURORA -> {
                     double hill = 5.0 * Math.sin(Math.PI * Math.clamp((r - 7.5) / 7.0, 0.0, 1.0)) + Math.sin(angle * 5.0) * 0.8;
-                    if (r < 7.5) {
+                    // Dos entradas, para no tener que trepar.
+                    if (r < 7.5 || Math.abs(z) < 2 && r < 14.0) {
                         put(level, foot.below(), r < 2.5 ? Blocks.SEA_LANTERN : pick(random, Blocks.PACKED_ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE));
                     } else {
                         pile(level, foot, (int) Math.round(hill), () -> pick(random, Blocks.SNOW_BLOCK, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE));

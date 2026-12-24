@@ -217,14 +217,14 @@ public class TimeMachineScreen extends Screen {
             return;
         }
         List<Supply> needs = Supply.of(core.here());
-        int y = top() + HEIGHT - 44;
+        int y = top() + HEIGHT - 47;
         for (int i = 0; i < needs.size(); i++) {
             Supply need = needs.get(i);
             boolean full = core.loaded(i) >= need.count();
-            Component text = Component.literal(core.loaded(i) + "/" + need.count() + " ").append(need.stack().getHoverName());
-            int x = width / 2 - PANEL / 2 + 4 + i * PANEL / 2;
-            graphics.renderItem(need.stack(), x, y);
-            graphics.drawString(font, font.plainSubstrByWidth(text.getString(), PANEL / 2 - 26), x + 20, y + 4, full ? 0xFF8FCB6A : 0xFFE8DCC8);
+            int x = width / 2 - PANEL / 2 + 14 + i * PANEL / 2;
+            graphics.renderItem(need.stack(), x, y + 1);
+            graphics.drawString(font, core.loaded(i) + "/" + need.count(), x + 21, y, full ? 0xFF8FCB6A : 0xFFFFE2A0);
+            graphics.drawString(font, font.plainSubstrByWidth(need.stack().getHoverName().getString(), PANEL / 2 - 36), x + 21, y + 10, 0xFFC8C8D0);
         }
     }
 

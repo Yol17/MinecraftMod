@@ -6,6 +6,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -98,8 +100,21 @@ public final class Landing {
         return false;
     }
 
+    /** Los animales que ya estaban ahí se corren para afuera, o quedarían metidos en las paredes. */
+    private static void shoo(ServerLevel level, Bubble bubble) {
+        BlockPos core = bubble.core();
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, bubble.area().inflate(1.0))) {
+            double away = bubble.half() + 3.0 + mob.getBbWidth();
+            boolean alongX = Math.abs(mob.getX() - core.getX()) > Math.abs(mob.getZ() - core.getZ());
+            double x = alongX ? core.getX() + 0.5 + (mob.getX() < core.getX() ? -away : away) : mob.getX();
+            double z = alongX ? mob.getZ() : core.getZ() + 0.5 + (mob.getZ() < core.getZ() ? -away : away);
+            mob.moveTo(x, ground(level, Mth.floor(x), Mth.floor(z)).getY() + 1.0, z);
+        }
+    }
+
     /** Saca los árboles de encima y rellena abajo, para que la base no quede flotando. */
     public static void clear(ServerLevel level, Bubble bubble) {
+        shoo(level, bubble);
         BlockPos core = bubble.core();
         int reach = bubble.half() + 2;
         BlockState filling = level.getBlockState(ground(level, core.getX(), core.getZ()));

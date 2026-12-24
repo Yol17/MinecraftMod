@@ -181,7 +181,7 @@ public final class Fotografo {
         if (mc.screen instanceof TimeTunnelScreen) {
             tunnel++;
             if (tunnel == 55 || tunnel == 125) {
-                shoot(mc, "viaje_tunel" + tunnel);
+                shoot(mc, "a_tunel" + tunnel);
             }
             return;
         }
@@ -229,7 +229,7 @@ public final class Fotografo {
             onServer(mc, player -> look(player, 14.0, 7.0, 12.0));
         }
         if (arrived == 1100) {
-            shoot(mc, "viaje_5");
+            shoot(mc, "b_llegada");
         }
     }
 

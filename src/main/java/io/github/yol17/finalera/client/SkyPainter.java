@@ -168,6 +168,29 @@ final class SkyPainter {
         BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 
+    /** Una cortina de luz que flota y ondula, como una aurora. */
+    void curtain(float bearing, float spread, float low, float high, int bottom, int top, float strength, float time) {
+        BufferBuilder lower = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+        BufferBuilder upper = null;
+        for (int part = 0; part < 2; part++) {
+            BufferBuilder buffer = part == 0 ? lower : upper;
+            for (int i = 0; i <= 80; i++) {
+                float along = i / 40.0F - 1.0F;
+                float wave = Mth.sin(along * 5.0F + time * 0.01F) * 6.0F + Mth.sin(along * 11.0F - time * 0.017F) * 2.5F;
+                float ray = (1.0F - along * along) * (0.6F + 0.4F * Mth.sin(along * 37.0F + time * 0.03F + Mth.sin(along * 9.0F) * 3.0F));
+                float angle = bearing + along * spread;
+                float base = low + wave;
+                float edge = base + (high - low) * 0.12F;
+                vertex(buffer, at(angle, part == 0 ? base : edge), alpha(bottom, part == 0 ? 0.0F : strength * ray));
+                vertex(buffer, at(angle, part == 0 ? edge : base + (high - low) * (0.7F + 0.3F * ray)), alpha(part == 0 ? bottom : top, part == 0 ? strength * ray : 0.0F));
+            }
+            BufferUploader.drawWithShader(buffer.buildOrThrow());
+            if (part == 0) {
+                upper = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+            }
+        }
+    }
+
     /** Una pared en el horizonte, con el borde de arriba irregular: arena, agua o fuego. */
     void wall(float bearing, float spread, float height, int bottom, int top, float strength, float rough, float time) {
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);

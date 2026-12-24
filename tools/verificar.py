@@ -66,7 +66,7 @@ for e in (D / "dimension").glob("*.json"):
 for f in (D / "worldgen/biome").glob("*.json"):
     if f.stem not in usados: mal.append(f"el bioma {f.stem} no se usa")
 for b in re.findall(r'"finalera:(\w+)"', "".join(f.read_text() for f in D.rglob("*.json") if "loot_table" in f.parts or "tags/block" in f.as_posix())):
-    if b not in bloques + objetos + [c.lower() for c in con_objeto]: mal.append(f"datos: no existe {b}")
+    if b != "charge" and b not in bloques + objetos + [c.lower() for c in con_objeto]: mal.append(f"datos: no existe {b}")
 for l, t in idiomas.items():
     mal += [f"{l}: falta {c}" for c in claves if c not in t]
     if set(t) != set(idiomas["en_us"]): mal.append(f"{l}: no tiene las mismas claves que en_us")
@@ -87,6 +87,9 @@ claves += re.findall(r'"(screen\.finalera\.\w+)"', codigo) + [f"era.finalera.{e}
 salas = re.findall(r'^    [A-Z]+\("(\w+)".*?new int\[\] \{([\d, ]+)\}', (J / "ship/Room.java").read_text(), re.M)
 assert len(salas) == 5
 claves += [f"room.finalera.{s}" for s, _ in salas] + [f"room.finalera.{s}.{n + 1}" for s, r in salas if s != "titans" for n in range(len(r.split(",")))]
+fuentes = re.findall(r'^    [A-Z]+\("(\w+)", \d+\)', (J / "world/Source.java").read_text(), re.M)
+assert len(fuentes) == 7
+claves += [f"source.finalera.{f}" for f in fuentes]
 for l, t in idiomas.items(): mal += [f"{l}: falta {c}" for c in claves if c not in t]
 # GeckoLib: lo que pide el código tiene que existir en los archivos
 for f in (A / "animations/entity").glob("*.animation.json"):

@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.client;
 
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import io.github.yol17.finalera.client.screen.DoorScreen;
 import io.github.yol17.finalera.ship.Interior;
 import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
@@ -42,6 +43,7 @@ public final class TravelEffects {
         gameBus.addListener(TravelEffects::close);
         gameBus.addListener(TravelEffects::blind);
         gameBus.addListener(EndingScene::paint);
+        gameBus.addListener(TravelEffects::aurora);
         gameBus.addListener(TunnelView::paint);
         gameBus.addListener(TunnelView::caption);
     }
@@ -92,6 +94,26 @@ public final class TravelEffects {
             // Desde cualquier sala se siente; en la calle, solo cerca.
             wanted = Math.max(wanted, strength * (float) (machine.isShip() ? 1.0 : Mth.clamp(1.4 - distance / 28.0, 0.0, 1.0)));
         }
+    }
+
+    /** En la época del polo sur, las noches tienen aurora. */
+    private static void aurora(RenderLevelStageEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || era(mc) != Era.POLAR || TunnelView.isOpen()) {
+            return;
+        }
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float night = Mth.clamp(-Mth.cos(mc.level.getTimeOfDay(partial) * Mth.TWO_PI) * 2.5F + 0.4F, 0.0F, 1.0F) * (1.0F - 0.6F * mc.level.getRainLevel(partial));
+        if (night <= 0.0F) {
+            return;
+        }
+        float t = mc.level.getGameTime() % 240000L + partial;
+        SkyPainter sky = new SkyPainter(event.getModelViewMatrix());
+        sky.shine();
+        sky.curtain(-90.0F, 75.0F, 22.0F, 62.0F, 0x4CFFA0, 0x8A5CFF, night * 0.75F, t);
+        sky.curtain(-110.0F, 60.0F, 34.0F, 80.0F, 0x3CE8C0, 0xE060C0, night * 0.45F, t * 0.8F + 400.0F);
+        sky.curtain(70.0F, 65.0F, 26.0F, 58.0F, 0x5CFF8C, 0x6A70FF, night * 0.5F, t * 1.1F + 900.0F);
+        sky.done();
     }
 
     /** La máquina en la que se está, o nulo. */

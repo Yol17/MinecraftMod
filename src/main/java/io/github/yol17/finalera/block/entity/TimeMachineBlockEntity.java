@@ -1,5 +1,9 @@
 package io.github.yol17.finalera.block.entity;
 
+import io.github.yol17.finalera.block.ChargeLightBlock;
+import io.github.yol17.finalera.registry.ModItems;
+import io.github.yol17.finalera.registry.ModBlocks;
+import io.github.yol17.finalera.item.RiftCellItem;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.GlobalPos;
@@ -94,6 +98,11 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     /** Lo que falta de túnel, y de qué año salió. */
     private int transit;
     private int leaving;
+    /** La batería, de 0 a 100, y lo que falta descontar del viaje en curso. */
+    private int energy;
+    private int owed;
+    /** Las de antes no conocían las celdas: hay que darle las primeras. */
+    private boolean equipped = true;
     private final Lookout lookout = new Lookout();
 
     public TimeMachineBlockEntity(BlockPos pos, BlockState state) {
@@ -131,6 +140,50 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
 
     public int leaving() {
         return leaving;
+    }
+
+    public int energy() {
+        return energy;
+    }
+
+    /** Más lejos, más gasta. Desde el presente la grieta tira sola para atrás y no cuesta nada. */
+    public int cost(Era to) {
+        if (era == null) {
+            return 0;
+        }
+        int stop = to == null ? Era.values().length : to.ordinal();
+        return 15 + 5 * Math.abs(stop - era.ordinal());
+    }
+
+    public boolean affords(Era to) {
+        return energy >= cost(to);
+    }
+
+    public void setEnergy(int energy) {
+        this.energy = Math.clamp(energy, 0, 100);
+        sync();
+    }
+
+    /** Vacía una celda en la batería. Lo que no entra queda en la celda. */
+    public void feed(Player player, ItemStack cell) {
+        int moved = Math.min(RiftCellItem.charge(cell), 100 - energy);
+        if (moved > 0) {
+            RiftCellItem.setCharge(cell, RiftCellItem.charge(cell) - moved);
+            setEnergy(energy + moved);
+            level.playSound(null, worldPosition, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1.0F, 0.7F + energy * 0.006F);
+        }
+        player.displayClientMessage(Component.translatable(moved > 0 ? "message.finalera.fed" : energy >= 100 ? "message.finalera.battery_full" : "message.finalera.cell_empty", energy), true);
+    }
+
+    /** Las diez luces del piso. */
+    private void gauge(ServerLevel inside) {
+        for (int i = 0; i < 10; i++) {
+            BlockState light = ModBlocks.CHARGE_LIGHT.get().defaultBlockState().setValue(ChargeLightBlock.LIT, energy > i * 10);
+            BlockPos pos = Interior.gauge(worldPosition, i);
+            if (inside.getBlockState(pos) != light) {
+                inside.setBlock(pos, light, 2);
+            }
+        }
     }
 
     public Lookout lookout() {
@@ -229,7 +282,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
 
     /** Empieza el viaje, si se puede. En creativo no hace falta cargarla. */
     public boolean start(Player player, Era era) {
-        if (!isLit() || isBusy() || !reaches(era) || isForward(era) && !isSupplied() && !player.isCreative()) {
+        if (!isLit() || isBusy() || !reaches(era) || !player.isCreative() && (isForward(era) && !isSupplied() || isShip() && !affords(era))) {
             return false;
         }
         forward = isForward(era);
@@ -427,7 +480,23 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     private void live(ServerLevel inside) {
         if (inside.players().stream().noneMatch(player -> Interior.area(worldPosition).contains(player.position()))) {
             transit = 0;
+            energy -= owed;
+            owed = 0;
             return;
+        }
+        if (!equipped) {
+            equipped = true;
+            Interior.give(inside, worldPosition, ModItems.RIFT_CELL.toStack());
+            Interior.give(inside, worldPosition, ModItems.RIFT_CELL.toStack());
+            setEnergy(Math.max(energy, 20));
+        }
+        // La carga se va gastando durante el túnel, como una pila.
+        if (owed > 0 && inside.getGameTime() % 3L == 0L) {
+            owed--;
+            setEnergy(energy - 1);
+        }
+        if (inside.getGameTime() % 5L == 0L) {
+            gauge(inside);
         }
         GlobalPos place = Fleet.get(inside.getServer()).at(ship);
         ServerLevel outside = place == null ? null : inside.getServer().getLevel(place.dimension());
@@ -489,6 +558,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             free |= target == null;
             java.util.Arrays.fill(loaded, 0);
         }
+        owed = Math.min(energy, cost(target));
         era = target;
         forward = false;
         transit = TRANSIT_TICKS;
@@ -525,6 +595,9 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             tag.putLongArray("Places", places);
             tag.putIntArray("Loaded", loaded);
             tag.putBoolean("Free", free);
+            tag.putInt("Energy", energy);
+            tag.putInt("Owed", owed);
+            tag.putBoolean("Equipped", equipped);
         }
     }
 
@@ -535,6 +608,9 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         era = Era.at(tag.getInt("Era"));
         farthest = tag.getInt("Farthest");
         free = tag.getBoolean("Free");
+        energy = tag.getInt("Energy");
+        owed = tag.getInt("Owed");
+        equipped = tag.getBoolean("Equipped");
         long[] spots = tag.getLongArray("Places");
         for (int i = 0; i < places.length; i++) {
             places[i] = i < spots.length ? spots[i] : 0L;

@@ -37,6 +37,11 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> WILD =
             COMPONENTS.registerComponentType("wild", builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** Cuánta fuerza guarda una celda, de 0 a 100. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHARGE =
+            COMPONENTS.registerComponentType("charge", builder -> builder.persistent(ExtraCodecs.intRange(0, 100))
+                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+
     private ModDataComponents() {
     }
 }

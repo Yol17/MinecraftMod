@@ -1,5 +1,6 @@
 package io.github.yol17.finalera;
 
+import io.github.yol17.finalera.ship.Sources;
 import io.github.yol17.finalera.registry.ModMenus;
 import com.mojang.logging.LogUtils;
 import io.github.yol17.finalera.fossil.BrushHandler;
@@ -53,6 +54,7 @@ public class FinalEra {
         NeoForge.EVENT_BUS.addListener(Shell::onBreak);
         NeoForge.EVENT_BUS.addListener(Shell::onExplosion);
         NeoForge.EVENT_BUS.addListener(Interior::onServerTick);
+        NeoForge.EVENT_BUS.addListener(Sources::onServerTick);
         NeoForge.EVENT_BUS.addListener(Interior::onSpawns);
         NeoForge.EVENT_BUS.addListener(Interior::onJoin);
         NeoForge.EVENT_BUS.addListener(EraWeather::onLoad);

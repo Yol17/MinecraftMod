@@ -68,6 +68,12 @@ public final class RiftTravel {
         return height > 1 && (era != Era.PANTANO || height < 6);
     }
 
+    /** Tierra firme del bioma que define la época, sin generar nada todavía. */
+    public static boolean isDry(ServerLevel past, BlockPos pos, Era era) {
+        BlockPos spot = pos.atY(80);
+        return inside(past, spot, era.biomes.getFirst()) && baseHeight(past, spot) - past.getSeaLevel() > 1;
+    }
+
     /** Con el bioma también alrededor, para no aparecer justo en el borde. */
     private static boolean inside(ServerLevel level, BlockPos pos, ResourceKey<Biome> biome) {
         for (int[] step : new int[][] {{0, 0}, {40, 0}, {-40, 0}, {0, 40}, {0, -40}}) {

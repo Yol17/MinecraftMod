@@ -94,6 +94,12 @@ public class TimeMachineBlock extends BaseEntityBlock {
     /** Poner el ámbar con la grieta adentro la enciende. */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (state.getValue(LIT) && stack.is(ModItems.RIFT_CELL.get()) && level.getBlockEntity(pos) instanceof TimeMachineBlockEntity machine && machine.isShip()) {
+            if (!level.isClientSide) {
+                machine.feed(player, stack);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (state.getValue(LIT) || !stack.is(ModItems.RIFT_AMBER.get())) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }

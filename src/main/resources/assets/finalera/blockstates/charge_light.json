@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "finalera:block/charge_light"
+    },
+    "lit=true": {
+      "model": "finalera:block/charge_light_on"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.item.RiftCellItem;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.fossil.BoneCondition;
@@ -64,6 +65,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> BONE_CHEST = ITEMS.registerSimpleBlockItem(ModBlocks.BONE_CHEST);
     public static final DeferredItem<BlockItem> SEQUOIA_CHEST = ITEMS.registerSimpleBlockItem(ModBlocks.SEQUOIA_CHEST);
     public static final DeferredItem<BlockItem> EXUVIA = ITEMS.registerSimpleBlockItem(ModBlocks.EXUVIA);
+    public static final DeferredItem<RiftCellItem> RIFT_CELL = ITEMS.registerItem("rift_cell", properties -> new RiftCellItem(ModBlocks.RIFT_CELL.get(), properties), new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> CHITIN = ITEMS.registerSimpleItem("chitin");
     public static final DeferredItem<BlockItem> DRY_FERN = ITEMS.registerSimpleBlockItem(ModBlocks.DRY_FERN);
     public static final DeferredItem<BlockItem> TREE_FERN = ITEMS.registerSimpleBlockItem(ModBlocks.TREE_FERN);

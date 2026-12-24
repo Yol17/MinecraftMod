@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.gametest;
 
+import io.github.yol17.finalera.ship.Sources;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.GlobalPos;
 import io.github.yol17.finalera.block.entity.RoomConsoleBlockEntity;
@@ -88,6 +89,10 @@ public final class Fotografo {
         mc.options.hideGui = !EndingScene.isPlaying();
         if (SCENE.equals("maquina") || SCENE.equals("cuaderno")) {
             screens(mc);
+            return;
+        }
+        if (SCENE.startsWith("fuentes")) {
+            sources(mc);
             return;
         }
         if (SCENE.equals("salas")) {
@@ -267,6 +272,54 @@ public final class Fotografo {
     private static void stand(ServerPlayer player, double x, double y, double z, float yaw, float pitch) {
         BlockPos center = Interior.centerOf(player.blockPosition());
         player.connection.teleport(center.getX() + 0.5 + x, center.getY() + y, center.getZ() + 0.5 + z, yaw, pitch);
+    }
+
+    /** Las fuentes de varias épocas, una atrás de otra. */
+    private static void sources(Minecraft mc) throws Exception {
+        List<Era> eras = SCENE.endsWith("1") ? List.of(Era.PANTANO, Era.QUEMADO, Era.CENIZA, Era.SALINA) : List.of(Era.POLAR, Era.SABANA, Era.DESIERTO);
+        int turn = (ticks - 40) / 1500;
+        int step = (ticks - 40) % 1500;
+        if (ticks < 40) {
+            return;
+        }
+        if (turn == eras.size()) {
+            System.out.println("FOTO listo");
+            Runtime.getRuntime().halt(0);
+        }
+        if (mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen)) {
+            mc.setScreen(null);
+        }
+        Era era = eras.get(turn);
+        if (step == 0) {
+            onServer(mc, player -> {
+                ServerLevel past = player.server.getLevel(era.dimension);
+                past.setDayTime(era == Era.POLAR ? 16500 : 3500);
+                BlockPos ship = io.github.yol17.finalera.rift.RiftTravel.home(past, new BlockPos(0, 80, 0), era);
+                Sources all = Sources.get(player.server);
+                while (!all.ensure(past, era, ship)) {
+                    BlockPos spot = all.planned(era);
+                    for (int x = -4; x <= 4; x++) {
+                        for (int z = -4; z <= 4; z++) {
+                            past.getChunk((spot.getX() >> 4) + x, (spot.getZ() >> 4) + z);
+                        }
+                    }
+                }
+                BlockPos focus = all.near(era, ship, 600);
+                player.setGameMode(GameType.CREATIVE);
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+                BlockPos cell = focus.offset(6, 0, 3);
+                while (past.isEmptyBlock(cell.below())) {
+                    cell = cell.below();
+                }
+                past.setBlockAndUpdate(cell, ModBlocks.RIFT_CELL.get().defaultBlockState().setValue(io.github.yol17.finalera.block.RiftCellBlock.FILL, 3));
+                int base = io.github.yol17.finalera.ship.Landing.ground(past, focus.getX() + 26, focus.getZ() + 10).getY();
+                player.teleportTo(past, focus.getX() + 24.5, Math.max(base + 4, focus.getY() + 5), focus.getZ() + 10.5, 113.0F, era == Era.POLAR ? 4.0F : 12.0F);
+            });
+        }
+        if (step == 1470) {
+            shoot(mc, "f_" + era.millions);
+        }
     }
 
     /** Todas las salas, ya crecidas. */

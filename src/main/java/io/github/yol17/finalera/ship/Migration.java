@@ -49,6 +49,8 @@ public final class Migration {
         TimeMachineBlockEntity machine = Interior.build(inside, center);
         machine.launch(id, era, old.isFree() || era == null ? Era.values().length - 1 : era.ordinal(), old.isFree(), old.origin(), core);
         machine.inherit(old.cargo());
+        Interior.stock(inside, center);
+        machine.setEnergy(20);
         Interior.store(inside, center, kept);
         List<ServerPlayer> crew = level.getEntitiesOfClass(ServerPlayer.class, new AABB(core).inflate(4.0, 3.0, 3.0));
         for (BlockPos pos : BlockPos.betweenClosed(core.offset(-3, 0, -2), core.offset(4, 6, 2))) {

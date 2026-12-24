@@ -1,5 +1,7 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.block.ChargeLightBlock;
+import io.github.yol17.finalera.block.RiftCellBlock;
 import net.minecraft.world.level.block.TransparentBlock;
 import io.github.yol17.finalera.block.EraChestBlock;
 import io.github.yol17.finalera.block.HotStoneOvenBlock;
@@ -200,6 +202,10 @@ public final class ModBlocks {
     /** La muda de una Arthropleura: el caparazón que dejó al crecer. */
     public static final DeferredBlock<PrehistoricPlantBlock> EXUVIA = BLOCKS.registerBlock("exuvia", PrehistoricPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).noCollission().instabreak().sound(SoundType.NETHER_WART).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<RiftCellBlock> RIFT_CELL = BLOCKS.registerBlock("rift_cell", RiftCellBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.8F, 1200.0F).sound(SoundType.COPPER).noOcclusion().lightLevel(state -> state.getValue(RiftCellBlock.FILL) * 3));
+    /** Una de las diez luces que rodean el núcleo. */
+    public static final DeferredBlock<ChargeLightBlock> CHARGE_LIGHT = BLOCKS.registerBlock("charge_light", ChargeLightBlock::new, inner(MapColor.COLOR_ORANGE).lightLevel(state -> state.getValue(ChargeLightBlock.LIT) ? 10 : 0));
     public static final DeferredBlock<RiftBlock> RIFT = BLOCKS.registerBlock("rift", RiftBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1.0F, 3600000.0F).noCollission().noLootTable()
                     .lightLevel(state -> 12).sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK));

@@ -38,7 +38,7 @@ public class NotebookScreen extends Screen {
     private static final int CELL = 24;
     /** Hojas del capítulo 1. */
     /** Las dos últimas hojas se escriben después de la caída. */
-    private static final int SHEETS = 8;
+    private static final int SHEETS = 9;
 
     private final Map<Page, LivingEntity> models = new HashMap<>();
     private final List<Link> links = new ArrayList<>();
@@ -90,7 +90,7 @@ public class NotebookScreen extends Screen {
         if (episode != null) {
             renderEpisode(graphics, notes, left, right, top, mouseX, mouseY);
         } else if (sheet >= 0) {
-            int sheets = notes.visited(Era.PANTANO) ? SHEETS : SHEETS - 2;
+            int sheets = notes.visited(Era.PANTANO) ? SHEETS : SHEETS - 3;
             renderSheet(graphics, sheet, left, top);
             if (sheet + 1 < sheets) {
                 renderSheet(graphics, sheet + 1, right, top);

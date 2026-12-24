@@ -118,9 +118,9 @@ public class TimeMachineScreen extends Screen {
         }
         boolean still = !core.isCharging() && !core.isInTransit();
         boolean ready = core.isSupplied() || minecraft.player.isCreative();
-        travel.active = still && isOpen(stop) && (ready || !core.isForward(Era.at(stop)));
+        travel.active = still && isOpen(stop) && (minecraft.player.isCreative() || !core.isShip() || core.affords(Era.at(stop))) && (ready || !core.isForward(Era.at(stop)));
         if (goHome != null) {
-            goHome.active = still && (ready || !core.isForward(null));
+            goHome.active = still && (minecraft.player.isCreative() || core.affords(null)) && (ready || !core.isForward(null));
         }
         if (load != null) {
             load.active = still && !core.isSupplied();
@@ -220,6 +220,26 @@ public class TimeMachineScreen extends Screen {
             graphics.drawCenteredString(font, row, width / 2, y, 0xFFC8C8D0);
         }
         renderSupplies(graphics);
+        renderEnergy(graphics);
+    }
+
+    /** La batería, con lo que se llevaría el viaje elegido en otro color. */
+    private void renderEnergy(GuiGraphics graphics) {
+        TimeMachineBlockEntity core = machine();
+        if (core == null || !core.isShip()) {
+            return;
+        }
+        int y = top() + HEIGHT + 2;
+        int x = width / 2 - 100;
+        Era chosen = Era.at(stop);
+        int cost = chosen == null || !isOpen(stop) ? 0 : core.cost(chosen);
+        boolean enough = core.energy() >= cost;
+        graphics.fill(x - 1, y - 1, x + 201, y + 6, 0xFFB4703C);
+        graphics.fill(x, y, x + 200, y + 5, 0xFF1A141E);
+        graphics.fill(x, y, x + core.energy() * 2, y + 5, 0xFFFFB040);
+        graphics.fill(x + Math.max(0, core.energy() - cost) * 2, y, x + core.energy() * 2, y + 5, enough ? 0xFFB05A20 : 0xFFC03A28);
+        Component text = cost > 0 ? Component.translatable(enough ? "screen.finalera.energy_cost" : "screen.finalera.energy_short", core.energy(), cost) : Component.translatable("screen.finalera.energy", core.energy());
+        graphics.drawCenteredString(font, text, width / 2, y + 7, enough ? 0xFFFFE2A0 : 0xFFFF8A70);
     }
 
     /** Lo que falta juntar para salir de esta época. */

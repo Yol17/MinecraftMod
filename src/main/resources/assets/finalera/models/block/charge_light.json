@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "finalera:block/charge_light",
+    "bottom": "finalera:block/nacre_floor",
+    "side": "finalera:block/nacre_floor"
+  }
+}

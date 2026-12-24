@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.block.entity.RiftCellBlockEntity;
 import io.github.yol17.finalera.block.entity.EraChestBlockEntity;
 import io.github.yol17.finalera.block.entity.HotStoneOvenBlockEntity;
 import io.github.yol17.finalera.block.entity.EraFurnaceBlockEntity;
@@ -32,6 +33,9 @@ public final class ModBlockEntities {
             () -> BlockEntityType.Builder.of(HotStoneOvenBlockEntity::new, ModBlocks.HOT_STONE_OVEN.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EraChestBlockEntity>> ERA_CHEST = TYPES.register("era_chest",
             () -> BlockEntityType.Builder.of(EraChestBlockEntity::new, ModBlocks.CHITIN_CHEST.get(), ModBlocks.BONE_CHEST.get(), ModBlocks.SEQUOIA_CHEST.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RiftCellBlockEntity>> RIFT_CELL = TYPES.register("rift_cell",
+            () -> BlockEntityType.Builder.of(RiftCellBlockEntity::new, ModBlocks.RIFT_CELL.get()).build(null));
 
     private ModBlockEntities() {
     }

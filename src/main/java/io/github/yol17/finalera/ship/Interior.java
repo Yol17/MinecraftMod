@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.ship;
 
+import io.github.yol17.finalera.registry.ModItems;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.TimeMachineBlock;
 import io.github.yol17.finalera.block.entity.RoomConsoleBlockEntity;
@@ -346,10 +347,29 @@ public final class Interior {
         return (ChestBlockEntity) level.getBlockEntity(center.offset(-6, 0, 5));
     }
 
+    /** Dónde va cada luz del medidor, en ronda alrededor del núcleo. */
+    public static BlockPos gauge(BlockPos center, int light) {
+        double angle = Math.PI * 0.2 * light;
+        return center.offset((int) Math.round(Math.cos(angle) * 3.0), -1, (int) Math.round(Math.sin(angle) * 3.0));
+    }
+
+    /** Deja algo en el cofre del corazón, o al lado del núcleo si el cofre no está o no tiene lugar. */
+    public static void give(ServerLevel level, BlockPos center, ItemStack stack) {
+        if (level.getBlockEntity(center.offset(-6, 0, 5)) instanceof ChestBlockEntity chest) {
+            for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+                if (chest.getItem(slot).isEmpty()) {
+                    chest.setItem(slot, stack);
+                    return;
+                }
+            }
+        }
+        Block.popResource(level, center.offset(2, 0, 2), stack);
+    }
+
     /** Lo que queda en el cofre después de la caída. */
     public static void stock(ServerLevel level, BlockPos center) {
         ItemStack[] kit = {new ItemStack(Items.STONE_AXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_SHOVEL),
-            new ItemStack(Items.BREAD, 12), new ItemStack(Items.TORCH, 16)};
+            new ItemStack(Items.BREAD, 12), new ItemStack(Items.TORCH, 16), ModItems.RIFT_CELL.toStack(), ModItems.RIFT_CELL.toStack()};
         for (int i = 0; i < kit.length; i++) {
             chest(level, center).setItem(11 + i, kit[i]);
         }

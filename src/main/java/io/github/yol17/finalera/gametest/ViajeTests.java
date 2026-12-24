@@ -1,5 +1,10 @@
 package io.github.yol17.finalera.gametest;
 
+import io.github.yol17.finalera.block.entity.RiftCellBlockEntity;
+import io.github.yol17.finalera.world.Source;
+import io.github.yol17.finalera.ship.Sources;
+import io.github.yol17.finalera.registry.ModItems;
+import io.github.yol17.finalera.item.RiftCellItem;
 import io.github.yol17.finalera.block.entity.RoomConsoleBlockEntity;
 import io.github.yol17.finalera.ship.Room;
 import io.github.yol17.finalera.ship.Lookout;
@@ -102,6 +107,11 @@ public class ViajeTests {
             player.getInventory().add(new ItemStack(need.item(), need.count() + 5));
         }
         helper.assertTrue(machine.load(player) && machine.isSupplied(), "No se cargó");
+        helper.assertFalse(machine.start(player, Era.QUEMADO), "Salió sin batería");
+        ItemStack cell = ModItems.RIFT_CELL.toStack();
+        RiftCellItem.setCharge(cell, 35);
+        machine.feed(player, cell);
+        helper.assertTrue(machine.energy() == 35 && RiftCellItem.charge(cell) == 0 && machine.cost(Era.QUEMADO) == 20, "La celda no cargó la batería: " + machine.energy());
         for (Supply need : Supply.of(Era.PANTANO)) {
             helper.assertTrue(player.getInventory().countItem(need.item().asItem()) == 5, "Se quedó con de más: " + need);
         }
@@ -116,6 +126,8 @@ public class ViajeTests {
         });
         // A mitad de camino vuelve a mirar la primera parada.
         backwards = () -> {
+            helper.assertTrue(machine.energy() == 15, "El primer viaje tenía que gastar 20: queda " + machine.energy());
+            machine.setEnergy(100);
             helper.assertTrue(machine.reaches(Era.PANTANO) && !machine.isForward(Era.PANTANO), "No deja volver a una época conocida");
             helper.assertTrue(machine.start(helper.makeMockPlayer(GameType.SURVIVAL), Era.PANTANO), "No arranca hacia atrás");
             wait(helper, inside, machine, here, () -> {
@@ -391,6 +403,53 @@ public class ViajeTests {
             helper.assertTrue(box.countItem(Items.EMERALD) == 5, "El cofre no juntó lo del piso");
             helper.succeed();
         });
+    }
+
+    /** Cada época tiene su fuente, se puede llegar y llena la celda hasta donde le toca. */
+    @GameTest(template = "prueba_vacia", batch = "fuentes", timeoutTicks = 12000)
+    public static void cadaEpocaTieneSuFuente(GameTestHelper helper) {
+        StringBuilder report = new StringBuilder();
+        for (Era era : Era.values()) {
+            ServerLevel past = PasadoTests.past(helper, era);
+            BlockPos ship = RiftTravel.home(past, new BlockPos(-6000, 80, 6000), era);
+            Sources sources = Sources.get(past.getServer());
+            if (!sources.ensure(past, era, ship)) {
+                BlockPos spot = sources.planned(era);
+                for (int x = -4; x <= 4; x++) {
+                    for (int z = -4; z <= 4; z++) {
+                        past.getChunk((spot.getX() >> 4) + x, (spot.getZ() >> 4) + z);
+                    }
+                }
+                helper.assertTrue(sources.ensure(past, era, ship), "No se armó la fuente de " + era);
+            }
+            BlockPos focus = sources.near(era, ship, 600);
+            Source source = Source.of(era);
+            helper.assertTrue(focus != null && Math.hypot(focus.getX() - ship.getX(), focus.getZ() - ship.getZ()) > 60.0, "La fuente quedó mal ubicada en " + era);
+            // Un lugar cualquiera donde apoyarla, al aire libre.
+            BlockPos place = null;
+            for (BlockPos pos : BlockPos.betweenClosed(focus.offset(-8, -9, -8), focus.offset(8, 5, 8))) {
+                if (past.isEmptyBlock(pos) && past.canSeeSky(pos) && past.getBlockState(pos.below()).isFaceSturdy(past, pos.below(), Direction.UP) && Sources.at(past, pos) == source) {
+                    place = pos.immutable();
+                }
+            }
+            helper.assertTrue(place != null, "No hay dónde apoyar la celda en " + era);
+            past.setBlockAndUpdate(place, ModBlocks.RIFT_CELL.get().defaultBlockState());
+            RiftCellBlockEntity cell = (RiftCellBlockEntity) past.getBlockEntity(place);
+            for (int i = 0; i < 20 * 70; i++) {
+                RiftCellBlockEntity.serverTick(past, place, past.getBlockState(place), cell);
+            }
+            helper.assertTrue(source == Source.STORM ? cell.charge() == 0 : cell.charge() == source.limit, "La celda se cargó mal en " + era + ": " + cell.charge());
+            for (int i = 0; i < 40 && source == Source.STORM; i++) {
+                Sources.strike(past, focus);
+            }
+            helper.assertTrue(cell.charge() == source.limit, "Los rayos no cargan en " + era + ": " + cell.charge());
+            var drops = net.minecraft.world.level.block.Block.getDrops(past.getBlockState(place), past, place, cell);
+            helper.assertTrue(drops.size() == 1 && RiftCellItem.charge(drops.getFirst()) == source.limit, "La celda pierde la carga al levantarla: " + drops);
+            past.removeBlock(place, false);
+            report.append(era.millions).append(' ').append(source.id).append(" a ").append((int) Math.hypot(focus.getX() - ship.getX(), focus.getZ() - ship.getZ())).append("; ");
+        }
+        System.out.println("BIOMA ad fuentes: " + report);
+        helper.succeed();
     }
 
     /** El que muere durante el viaje revive adentro de la máquina, no en el presente. */

@@ -170,6 +170,38 @@ def generar(prestado):
     g.receta("bone_chest", ["HYH", "HCH", "HYH"], {"H": "minecraft:bone_block", "Y": m("gypsum"), "C": m("chitin_chest")})
     g.receta("sequoia_chest", ["TAT", "TCT", "TAT"], {"T": m("sequoia_log"), "A": m("amber"), "C": m("bone_chest")})
 
+    # ---------- la carga ----------
+    rp = random.Random(450)
+    def metal(x, y): return por((198, 122, 78), (1.15 if y % 8 == 0 else .82 if y % 8 == 7 else 1) * rp.uniform(.95, 1.05))
+    save(pintar(metal), "block/rift_cell_copper")
+    save(pintar(lambda x, y: por((52, 48, 50), rp.uniform(.8, 1.25))), "block/rift_cell_coal")
+    save(pintar(lambda x, y: (210, 226, 224, 150) if x in (0, 15) or y in (0, 15) else (214, 232, 230, 54 if (x - y) % 11 else 120)), "block/rift_cell_glass")
+    save(pintar(lambda x, y: mezcla((255, 226, 130), (238, 146, 34), y / 15 + .1 * math.sin(x * 1.3))), "block/rift_cell_glow")
+    def cubo(a, b, t, caras=("up", "down", "north", "south", "east", "west"), **k):
+        return {"from": a, "to": b, **k, "faces": {c: {"texture": t, "uv": [a[0], a[2], b[0], b[2]] if c in ("up", "down") else [a[0], 16 - b[1], b[0], 16 - a[1]]} for c in caras}}
+    for n in range(5):
+        partes = [cubo([4, 0, 4], [12, 2, 12], "#c"), cubo([4, 11, 4], [12, 12.5, 12], "#c"), cubo([7, 12.5, 7], [9, 13.5, 9], "#c"),
+                  cubo([6, 2, 7.4], [7.2, 11, 8.6], "#k"), cubo([8.8, 2, 7.4], [10, 11, 8.6], "#k"), cubo([4.6, 2, 4.6], [11.4, 11, 11.4], "#g", ("north", "south", "east", "west"))]
+        if n: partes.insert(5, cubo([5.2, 2, 5.2], [10.8, 2 + 2.2 * n, 10.8], "#l", ("up", "north", "south", "east", "west"), shade=False))
+        js(ASSETS / f"models/block/rift_cell_{n}.json", {"parent": "minecraft:block/block", "render_type": "minecraft:translucent", "textures": {"c": m("block/rift_cell_copper"), "k": m("block/rift_cell_coal"),
+            "g": m("block/rift_cell_glass"), "l": m("block/rift_cell_glow"), "particle": m("block/rift_cell_copper")}, "elements": partes})
+    js(ASSETS / "blockstates/rift_cell.json", {"variants": {f"fill={n}": {"model": m(f"block/rift_cell_{n}")} for n in range(5)}})
+    js(ASSETS / "models/item/rift_cell.json", {"parent": m("block/rift_cell_2")})
+    js(DATA / "loot_table/blocks/rift_cell.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": m("rift_cell"), "functions": [
+        {"function": "minecraft:copy_components", "source": "block_entity", "include": [m("charge")]}]}]}]})
+    g.receta("rift_cell", ["CCC", "KKK", "CCC"], {"C": "minecraft:copper_ingot", "K": "minecraft:coal"})
+    def luz(encendida):
+        def f(x, y):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d > 6.2: return por(piso(x, y), .95)
+            if d > 4.8: return por((186, 118, 72), rp.uniform(.94, 1.05))
+            return mezcla((255, 240, 180), (244, 156, 44), d / 4.8) if encendida else por((58, 44, 40), 1.2 - d * .08)
+        return f
+    for n, on in (("charge_light", False), ("charge_light_on", True)):
+        save(pintar(luz(on)), f"block/{n}")
+        js(ASSETS / f"models/block/{n}.json", {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": m(f"block/{n}"), "bottom": m("block/nacre_floor"), "side": m("block/nacre_floor")}})
+    js(ASSETS / "blockstates/charge_light.json", {"variants": {"lit=false": {"model": m("block/charge_light")}, "lit=true": {"model": m("block/charge_light_on")}}})
+
     # ---------- muda de Arthropleura ----------
     rq = random.Random(440)
     def muda(x, y):

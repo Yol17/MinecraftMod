@@ -207,30 +207,32 @@ public final class Fotografo {
         if (arrived == 1) {
             System.out.println("FOTO cae en el tick " + ticks);
         }
-        if (arrived == 170) {
+        if (arrived == 2) {
             onServer(mc, player -> stand(player, 7.0, 0.0, 3.5, 118.0F, 2.0F));
         }
-        if (arrived == 260) {
+        if (arrived == 600 && !settled) {
+            settled = true;
             shoot(mc, "viaje_2");
+            arrived = 260;
             onServer(mc, player -> stand(player, -4.0, 0.0, 0.5, -90.0F, -2.0F));
         }
-        if (arrived == 320) {
+        if (settled && arrived == 320) {
             shoot(mc, "viaje_3");
             onServer(mc, player -> {
                 GlobalPos ship = Fleet.get(player.server).of(player.getUUID());
                 ServerLevel past = player.server.getLevel(ship.dimension());
-                Vec3 spot = Vec3.atBottomCenterOf(ship.pos().offset(12, 3, 7));
+                Vec3 spot = Vec3.atBottomCenterOf(ship.pos().offset(11, 2, 5));
                 player.setGameMode(GameType.CREATIVE);
                 player.getAbilities().flying = true;
                 player.onUpdateAbilities();
-                player.teleportTo(past, spot.x, spot.y, spot.z, 120.0F, 12.0F);
+                player.teleportTo(past, spot.x, spot.y, spot.z, 116.0F, 2.0F);
             });
         }
-        if (arrived == 480) {
+        if (settled && arrived == 480) {
             shoot(mc, "viaje_4");
             onServer(mc, player -> Interior.enter(player, Fleet.get(player.server).shipOf(player.getUUID())));
         }
-        if (arrived == 540) {
+        if (settled && arrived == 540) {
             onServer(mc, player -> {
                 stand(player, -4.0, 0.0, 0.5, -90.0F, -2.0F);
                 machine(player).start(player, Era.QUEMADO);
@@ -254,6 +256,8 @@ public final class Fotografo {
     }
 
     private static boolean passed;
+    private static boolean settled;
+    private static int inside;
 
     private static TimeMachineBlockEntity machine(ServerPlayer player) {
         return Interior.machine(player.server, Fleet.get(player.server).shipOf(player.getUUID()));
@@ -308,21 +312,21 @@ public final class Fotografo {
         if (ticks > 60 && mc.screen != null && ticks % 60 != 59 && !(mc.screen instanceof io.github.yol17.finalera.client.screen.RoomScreen)) {
             mc.setScreen(null);
         }
-        if (ticks < 300) {
+        // Armar todo de golpe lleva su tiempo, y dibujarlo sin placa de video, más.
+        if (mc.level.dimension() != Interior.LEVEL || ++inside < 1200) {
             return;
         }
-        int turn = (ticks - 300) / 100;
-        int step = (ticks - 300) % 100;
+        int turn = (inside - 1200) / 260;
+        int step = Math.max(0, (inside - 1200) % 260 - 160);
         if (turn == views.size()) {
             System.out.println("FOTO listo");
-            mc.stop();
-            return;
+            Runtime.getRuntime().halt(0);
         }
         View view = views.get(turn);
-        if (step == 0) {
+        if ((inside - 1200) % 260 == 0) {
             onServer(mc, player -> stand(player, view.x, view.y, view.z, view.yaw, view.pitch));
         }
-        if (step == 80 && view.name.equals("s6_consola")) {
+        if (step == 80 && mc.screen == null && view.name.equals("s6_consola")) {
             mc.options.hideGui = false;
             BlockPos console = Interior.console(Interior.centerOf(mc.player.blockPosition()), Room.CORRAL);
             onServer(mc, player -> {

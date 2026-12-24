@@ -442,7 +442,10 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         if (charge > 0 && charge < 55) {
             lookout.dissolve();
         }
-        lookout.tick(inside, worldPosition, outside, place.pos());
+        // Primero se ve el túnel; el paisaje nuevo aparece al final.
+        if (transit < 62) {
+            lookout.tick(inside, worldPosition, outside, place.pos());
+        }
         // No llega hasta que se vea algo por la ventana.
         if (transit > 1 || transit == 1 && (lookout.isFull() || --patience <= 0)) {
             transit--;

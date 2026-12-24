@@ -130,6 +130,12 @@ public final class Landing {
         Set<BlockPos> columns = new HashSet<>();
         int reach = bubble.half() + 1;
         BlockPos.betweenClosed(-reach, 0, -reach, reach, 0, reach).forEach(pos -> columns.add(pos.immutable()));
+        // Delante de la puerta queda un claro: se sale sin chocar con un árbol y por la ventana se ve lejos.
+        BlockPos.betweenClosed(reach, 0, -5, reach + 9, 0, 5).forEach(pos -> {
+            if (Math.abs(pos.getZ()) < 6 - (pos.getX() - reach) / 3) {
+                columns.add(pos.immutable());
+            }
+        });
         level(level, bubble.core(), columns, bubble.up());
     }
 

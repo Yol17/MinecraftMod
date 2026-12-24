@@ -52,7 +52,7 @@ public class ViajeTests {
     }
 
     private static ServerLevel inside(GameTestHelper helper) {
-        ServerLevel inside = Interior.level(helper.getLevel().getServer());
+        ServerLevel inside = PasadoTests.world(helper, Interior.LEVEL);
         inside.resetEmptyTime();
         return inside;
     }
@@ -79,6 +79,7 @@ public class ViajeTests {
 
     @GameTest(template = "prueba_vacia", batch = "viaje", timeoutTicks = 12000)
     public static void deEpocaEnEpocaHastaCasa(GameTestHelper helper) {
+        PasadoTests.world(helper, Interior.LEVEL);
         for (Era era : Era.values()) {
             PasadoTests.past(helper, era);
         }
@@ -259,6 +260,7 @@ public class ViajeTests {
     /** Lo que se ve por la ventana es lo que hay afuera, animales incluidos. */
     @GameTest(template = "prueba_vacia", batch = "ventana", timeoutTicks = 4000)
     public static void laVentanaMuestraLoDeAfuera(GameTestHelper helper) {
+        PasadoTests.world(helper, Interior.LEVEL);
         ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
         UUID id = UUID.randomUUID();
         BlockPos origin = new BlockPos(-9000, 80, 3000);
@@ -313,6 +315,7 @@ public class ViajeTests {
     /** Una partida de una versión anterior, con la casita afuera. */
     @GameTest(template = "prueba_vacia", batch = "mudanza", timeoutTicks = 4000)
     public static void laMaquinaViejaSeMuda(GameTestHelper helper) {
+        PasadoTests.world(helper, Interior.LEVEL);
         ServerLevel past = PasadoTests.past(helper, Era.QUEMADO);
         UUID id = UUID.randomUUID();
         BlockPos core = RiftTravel.home(past, new BlockPos(5000, 80, -5000), Era.QUEMADO);
@@ -378,6 +381,7 @@ public class ViajeTests {
     /** El que muere durante el viaje revive adentro de la máquina, no en el presente. */
     @GameTest(template = "prueba_vacia", batch = "viaje_muerte", timeoutTicks = 4000)
     public static void seReviveEnLaMaquina(GameTestHelper helper) {
+        PasadoTests.world(helper, Interior.LEVEL);
         ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
         UUID id = UUID.randomUUID();
         BlockPos origin = new BlockPos(-4000, 80, 0);

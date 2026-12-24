@@ -43,7 +43,7 @@ def generar(prestado):
         fila = y // 8
         u = (x + 8 * fila) % 16 - 7.5
         borde = math.hypot(u, (y % 8) - 0.5)
-        if 7.0 < borde <= 8.0: return por((186, 118, 72), r.uniform(.94, 1.04))
+        if 7.0 < borde <= 8.0: return por((138, 94, 70), r.uniform(.96, 1.03))
         return por(mezcla((92, 68, 58), (116, 88, 74), n4(x, y)), (1.05 if borde < 7 else .9) * r.uniform(.98, 1.02))
     save(pintar(piso), "block/nacre_floor")
     def lampara(x, y):
@@ -57,9 +57,7 @@ def generar(prestado):
         return (255, 176, 64) if q < .035 else (226, 98, 30) if q < .08 else por((62, 56, 60), r.uniform(.9, 1.1))
     save(pintar(tibio), "block/warm_floor")
     def vidrio(x, y):
-        if (x in (0, 15)) and (y in (0, 1, 14, 15)) or (y in (0, 15)) and (x in (1, 14)): return (226, 200, 186, 255)
-        if (x, y) in ((3, 5), (4, 4), (5, 3), (10, 12), (11, 11)): return (255, 246, 240, 255)
-        return (0, 0, 0, 0)
+        return (255, 236, 228, 16 if (x + y) % 16 > 2 else 34)
     save(pintar(vidrio), "block/nacre_glass")
     # Puerta: un velo que ondula.
     cuadros = 16
@@ -74,7 +72,7 @@ def generar(prestado):
     (ASSETS / "textures/block/shell_door.png.mcmeta").write_text('{"animation": {"frametime": 3, "interpolate": true}}\n')
     for b in ("nacre", "nacre_rib", "nacre_floor", "nacre_lamp", "warm_floor"):
         js(ASSETS / f"models/block/{b}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/{b}"}})
-    js(ASSETS / "models/block/nacre_glass.json", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:cutout", "textures": {"all": f"{MOD}:block/nacre_glass"}})
+    js(ASSETS / "models/block/nacre_glass.json", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:translucent", "textures": {"all": f"{MOD}:block/nacre_glass"}})
     js(ASSETS / "models/block/shell_door.json", {"parent": "minecraft:block/block", "render_type": "minecraft:translucent", "textures": {"t": f"{MOD}:block/shell_door", "particle": f"{MOD}:block/nacre"},
         "elements": [{"from": [7, 0, 0], "to": [9, 16, 16], "shade": False, "faces": {c: {"texture": "#t", "uv": [0, 0, 16, 16]} for c in ("east", "west")}}]})
     for b in ("nacre", "nacre_rib", "nacre_floor", "nacre_lamp", "warm_floor", "nacre_glass", "shell_door", "room_console"):

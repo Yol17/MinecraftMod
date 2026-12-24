@@ -23,7 +23,6 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.lang.reflect.Field;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,12 +70,16 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class PasadoTests {
     /** El servidor de pruebas ignora las dimensiones de los mods, así que la arma con el mismo archivo que usa el juego. */
     static ServerLevel past(GameTestHelper helper, Era era) {
+        return world(helper, era.dimension);
+    }
+
+    static ServerLevel world(GameTestHelper helper, ResourceKey<net.minecraft.world.level.Level> dimension) {
         MinecraftServer server = helper.getLevel().getServer();
-        ServerLevel existing = server.getLevel(era.dimension);
+        ServerLevel existing = server.getLevel(dimension);
         if (existing != null) {
             return existing;
         }
-        try (Reader reader = new InputStreamReader(PasadoTests.class.getResourceAsStream("/data/finalera/dimension/" + era.dimension.location().getPath() + ".json"))) {
+        try (Reader reader = new InputStreamReader(PasadoTests.class.getResourceAsStream("/data/finalera/dimension/" + dimension.location().getPath() + ".json"))) {
             LevelStem stem = LevelStem.CODEC.parse(server.registryAccess().createSerializationContext(JsonOps.INSTANCE),
                     JsonParser.parseReader(reader)).getOrThrow();
             ChunkProgressListener quiet = new ChunkProgressListener() {
@@ -98,9 +101,9 @@ public class PasadoTests {
             };
             ServerLevel past = new ServerLevel(server, (Executor) field("executor").get(server),
                     (LevelStorageSource.LevelStorageAccess) field("storageSource").get(server),
-                    new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()), era.dimension, stem, quiet, false,
+                    new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()), dimension, stem, quiet, false,
                     BiomeManager.obfuscateSeed(server.overworld().getSeed()), List.of(), false, null);
-            server.forgeGetWorldMap().put(era.dimension, past);
+            server.forgeGetWorldMap().put(dimension, past);
             server.markWorldsDirty();
             return past;
         } catch (IOException | ReflectiveOperationException e) {

@@ -225,7 +225,7 @@ public final class Fotografo {
         if (arrived == 580) {
             shoot(mc, "viaje_4");
             mc.setScreen(null);
-            onServer(mc, player -> ((TimeMachineBlockEntity) player.serverLevel().getBlockEntity(core)).start(player, Era.LLANURA));
+            onServer(mc, player -> ((TimeMachineBlockEntity) player.serverLevel().getBlockEntity(core)).start(player, Era.QUEMADO));
         }
         if (arrived >= 700 && here == Era.PANTANO) {
             arrived = 700;

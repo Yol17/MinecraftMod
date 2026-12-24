@@ -25,7 +25,10 @@ public enum Page {
     PLACE_310(Era.PANTANO, () -> Blocks.MUD),
     LEPIDODENDRON(Era.PANTANO, ModBlocks.LEPIDODENDRON_LOG, ModBlocks.LEPIDODENDRON_LEAVES, ModBlocks.LEPIDODENDRON_WOOD),
     CALAMITES(Era.PANTANO, ModBlocks.CALAMITES),
-    GIANT_FERN(Era.PANTANO, ModBlocks.TREE_FERN),
+    SIGILLARIA(Era.PANTANO, ModBlocks.SIGILLARIA_LOG, ModBlocks.SIGILLARIA_LEAVES, ModBlocks.SIGILLARIA_WOOD),
+    CORDAITES(Era.PANTANO, ModBlocks.CORDAITES_LEAVES, ModBlocks.CORDAITES_LOG, ModBlocks.CORDAITES_WOOD),
+    GIANT_FERN(Era.PANTANO, ModBlocks.PSARONIUS_CROWN, ModBlocks.PSARONIUS_TRUNK, ModBlocks.TREE_FERN),
+    MEDULLOSA(Era.PANTANO, ModBlocks.MEDULLOSA),
     PEAT(Era.PANTANO, ModBlocks.PEAT),
     AMMONITE(Era.PANTANO, ModBlocks.AMMONITE_RIB, ModBlocks.AMMONITE_SHELL),
 
@@ -36,7 +39,7 @@ public enum Page {
     CHEIROLEPIS(Era.LLANURA, ModBlocks.CHEIROLEPIS_LEAVES, ModBlocks.CHEIROLEPIS_LOG, ModBlocks.CHEIROLEPIS_WOOD),
     GINKGO(Era.LLANURA, ModBlocks.GINKGO_LEAVES, ModBlocks.GINKGO_LOG, ModBlocks.GINKGO_WOOD),
     BENNETTITE(Era.LLANURA, ModBlocks.BENNETTITE),
-    TAR(Era.LLANURA, ModBlocks.TAR),
+    TAR(Era.LLANURA, () -> ModItems.TAR.toStack(), ModBlocks.TAR),
     NEST(Era.LLANURA, ModBlocks.NEST),
 
     PLACE_100(Era.BOSQUE, () -> Blocks.MOSS_BLOCK),
@@ -104,6 +107,11 @@ public enum Page {
     @SafeVarargs
     Page(Era era, net.neoforged.neoforge.registries.DeferredBlock<? extends Block>... blocks) {
         this(era, Kind.THING, () -> new ItemStack(blocks[0].get()), null, null, List.of(blocks));
+    }
+
+    /** Un bloque que no se puede tener en la mano, con otro dibujo. */
+    Page(Era era, Supplier<ItemStack> icon, net.neoforged.neoforge.registries.DeferredBlock<? extends Block> block) {
+        this(era, Kind.THING, icon, null, null, List.of(block));
     }
 
     Page(Era era, Block icon, Block other) {

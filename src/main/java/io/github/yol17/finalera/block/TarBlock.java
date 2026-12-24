@@ -9,17 +9,18 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
+import io.github.yol17.finalera.registry.ModFluids;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 
 /** Brea: uno se hunde y queda pegado. Se sale trepando despacio, manteniendo el salto. */
-public class TarBlock extends Block {
+public class TarBlock extends LiquidBlock {
     private static final Vec3 STICKY = new Vec3(0.3, 0.2, 0.3);
 
     public TarBlock(Properties properties) {
-        super(properties);
+        super(ModFluids.TAR.get(), properties);
     }
 
     @Override

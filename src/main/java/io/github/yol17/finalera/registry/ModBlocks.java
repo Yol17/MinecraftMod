@@ -98,6 +98,18 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> LEPIDODENDRON_PLANKS = BLOCKS.registerSimpleBlock("lepidodendron_planks", wood(MapColor.COLOR_GRAY));
     public static final DeferredBlock<LeavesBlock> LEPIDODENDRON_LEAVES = BLOCKS.registerBlock("lepidodendron_leaves", LeavesBlock::new, leaves());
     public static final DeferredBlock<RotatedPillarBlock> LEPIDODENDRON_WOOD = BLOCKS.registerBlock("lepidodendron_wood", RotatedPillarBlock::new, wood(MapColor.COLOR_GRAY));
+    public static final DeferredBlock<RotatedPillarBlock> SIGILLARIA_LOG = BLOCKS.registerBlock("sigillaria_log", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_GREEN));
+    public static final DeferredBlock<Block> SIGILLARIA_PLANKS = BLOCKS.registerSimpleBlock("sigillaria_planks", wood(MapColor.TERRACOTTA_GREEN));
+    public static final DeferredBlock<LeavesBlock> SIGILLARIA_LEAVES = BLOCKS.registerBlock("sigillaria_leaves", LeavesBlock::new, leaves());
+    public static final DeferredBlock<RotatedPillarBlock> SIGILLARIA_WOOD = BLOCKS.registerBlock("sigillaria_wood", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_GREEN));
+    public static final DeferredBlock<RotatedPillarBlock> CORDAITES_LOG = BLOCKS.registerBlock("cordaites_log", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<Block> CORDAITES_PLANKS = BLOCKS.registerSimpleBlock("cordaites_planks", wood(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<LeavesBlock> CORDAITES_LEAVES = BLOCKS.registerBlock("cordaites_leaves", LeavesBlock::new, leaves());
+    public static final DeferredBlock<RotatedPillarBlock> CORDAITES_WOOD = BLOCKS.registerBlock("cordaites_wood", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_BROWN));
+    /** Helecho del alto de un árbol: el tronco es una maraña de raíces. */
+    public static final DeferredBlock<PalmTrunkBlock> PSARONIUS_TRUNK = BLOCKS.registerBlock("psaronius_trunk", PalmTrunkBlock::new, wood(MapColor.COLOR_BROWN).noOcclusion());
+    public static final DeferredBlock<PalmCrownBlock> PSARONIUS_CROWN = BLOCKS.registerBlock("psaronius_crown", PalmCrownBlock::new, fixedPlant());
+    public static final DeferredBlock<PrehistoricPlantBlock> MEDULLOSA = BLOCKS.registerBlock("medullosa", PrehistoricPlantBlock::new, plant());
     /** Cola de caballo gigante. Un bloque por cada nudo del tallo. */
     public static final DeferredBlock<PalmTrunkBlock> CALAMITES = BLOCKS.registerBlock("calamites", PalmTrunkBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.6F).sound(SoundType.BAMBOO).noOcclusion().ignitedByLava());
@@ -111,8 +123,8 @@ public final class ModBlocks {
             wood(MapColor.TERRACOTTA_LIGHT_GRAY).noOcclusion());
     public static final DeferredBlock<PalmCrownBlock> PALM_CROWN = BLOCKS.registerBlock("palm_crown", PalmCrownBlock::new, fixedPlant());
     public static final DeferredBlock<TarBlock> TAR = BLOCKS.registerBlock("tar", TarBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.8F).noCollission().sound(SoundType.MUD)
-                    .isViewBlocking((state, level, pos) -> true).pushReaction(PushReaction.DESTROY));
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(100.0F).noCollission().replaceable().liquid().noLootTable()
+                    .sound(SoundType.EMPTY).pushReaction(PushReaction.DESTROY));
     /** Madera hecha piedra, del desierto de Kokorkom. */
     public static final DeferredBlock<RotatedPillarBlock> PETRIFIED_LOG = BLOCKS.registerBlock("petrified_log", RotatedPillarBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).strength(1.8F, 6.0F).sound(SoundType.BASALT).requiresCorrectToolForDrops());

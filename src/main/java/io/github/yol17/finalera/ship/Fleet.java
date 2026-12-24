@@ -45,6 +45,12 @@ public class Fleet extends SavedData {
         return ship.equals(crew.get(player));
     }
 
+    /** La máquina que tiene ese lugar cerca, o nulo. */
+    public GlobalPos near(ResourceKey<Level> dimension, BlockPos pos) {
+        return ships.values().stream().filter(ship -> ship.dimension() == dimension && Math.abs(ship.pos().getX() - pos.getX()) <= 20
+                && Math.abs(ship.pos().getZ() - pos.getZ()) <= 20).findFirst().orElse(null);
+    }
+
     /** Hay otra máquina tan cerca que las dos burbujas se tocarían. */
     public boolean isTaken(ResourceKey<Level> dimension, BlockPos spot, UUID self) {
         return ships.entrySet().stream().anyMatch(ship -> !ship.getKey().equals(self) && ship.getValue().dimension() == dimension

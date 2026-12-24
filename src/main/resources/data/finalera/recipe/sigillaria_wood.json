@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "finalera:sigillaria_log"
+    }
+  },
+  "result": {
+    "id": "finalera:sigillaria_wood",
+    "count": 3
+  }
+}

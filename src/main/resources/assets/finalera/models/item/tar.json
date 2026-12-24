@@ -1,3 +1,6 @@
 {
-  "parent": "finalera:block/tar"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "finalera:item/tar"
+  }
 }

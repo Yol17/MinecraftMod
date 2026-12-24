@@ -1,11 +1,15 @@
 {
   "values": [
+    "finalera:sigillaria_log",
+    "finalera:cordaites_log",
     "finalera:lepidodendron_log",
     "finalera:araucaria_log",
     "finalera:cheirolepis_log",
     "finalera:nothofagus_log",
     "finalera:ginkgo_log",
     "finalera:palm_log",
+    "finalera:sigillaria_wood",
+    "finalera:cordaites_wood",
     "finalera:lepidodendron_wood",
     "finalera:araucaria_wood",
     "finalera:cheirolepis_wood",

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/psaronius_crown"
+      },
+      {
+        "model": "finalera:block/psaronius_crown",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/psaronius_crown",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/psaronius_crown",
+        "y": 270
+      }
+    ]
+  }
+}

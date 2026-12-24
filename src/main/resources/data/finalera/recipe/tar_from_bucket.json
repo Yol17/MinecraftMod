@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "finalera:tar_bucket"
+    }
+  ],
+  "result": {
+    "id": "finalera:tar",
+    "count": 4
+  }
+}

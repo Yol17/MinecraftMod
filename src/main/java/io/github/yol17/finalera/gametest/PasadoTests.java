@@ -241,13 +241,24 @@ public class PasadoTests {
             for (Block modern : MODERN) {
                 helper.assertTrue(sum(count, modern) == 0, "Hay " + modern + " en " + name);
             }
+            Map<Block, Integer> ores = new HashMap<>();
+            for (BlockPos pos : BlockPos.betweenClosed(center.getX() - 40, -60, center.getZ() - 40, center.getX() + 39, 75, center.getZ() + 39)) {
+                if (past.getBlockState(pos).is(net.neoforged.neoforge.common.Tags.Blocks.ORES)) {
+                    ores.merge(past.getBlockState(pos).getBlock(), 1, Integer::sum);
+                }
+            }
+            System.out.println("BIOMA ab minerales en 80x80 de " + name + ": carbón " + sum(ores, Blocks.COAL_ORE, Blocks.DEEPSLATE_COAL_ORE) + ", hierro "
+                    + sum(ores, Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE) + ", diamante " + sum(ores, Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE));
+            helper.assertTrue(sum(ores, Blocks.COAL_ORE) > 100 && sum(ores, Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE) > 100 && sum(ores, Blocks.DEEPSLATE_DIAMOND_ORE) > 5,
+                    "Faltan minerales en " + name + ": " + ores);
             if (key == ModBiomes.KAWAS_SEA) {
                 helper.assertTrue(sum(count, Blocks.SEAGRASS, Blocks.TALL_SEAGRASS, Blocks.KELP_PLANT) > 30, "Fondo vacío");
                 continue;
             }
             if (key == ModBiomes.COAL_SWAMP) {
                 // Lo que pide la máquina tiene que sobrar cerca de la caída.
-                helper.assertTrue(sum(count, ModBlocks.LEPIDODENDRON_LOG.get()) > 300 && sum(count, ModBlocks.CALAMITES.get()) > 60
+                helper.assertTrue(sum(count, ModBlocks.LEPIDODENDRON_LOG.get()) > 300 && sum(count, ModBlocks.CALAMITES.get()) > 10
+                        && sum(count, ModBlocks.SIGILLARIA_LOG.get(), ModBlocks.CORDAITES_LOG.get()) > 60 && sum(count, ModBlocks.PSARONIUS_TRUNK.get()) > 10
                         && sum(count, ModBlocks.PEAT.get()) > 60 && sum(count, Blocks.WATER) > 200, "Pantano pobre: " + report);
                 helper.assertTrue(sum(count, ModBlocks.ARAUCARIA_LOG.get(), ModBlocks.GUNNERA.get(), Blocks.GRASS_BLOCK) < 40, "Plantas de otra época: " + report);
             } else if (key == ModBiomes.WET_FOREST) {

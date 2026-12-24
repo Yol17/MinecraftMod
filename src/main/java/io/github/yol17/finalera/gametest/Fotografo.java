@@ -119,6 +119,11 @@ public final class Fotografo {
                 player.serverLevel().setDayTime(4000);
                 player.serverLevel().setBlockAndUpdate(machine, ModBlocks.TIME_MACHINE.get().defaultBlockState().setValue(TimeMachineBlock.LIT, true));
                 player.serverLevel().setBlockAndUpdate(machine.offset(-3, 0, 1), ModBlocks.TIME_MACHINE.get().defaultBlockState());
+                // Un charco de brea hundido y otro que corre.
+                for (BlockPos pool : BlockPos.betweenClosed(-1, -61, -2, 0, -61, -1)) {
+                    player.serverLevel().setBlockAndUpdate(pool, ModBlocks.TAR.get().defaultBlockState());
+                }
+                player.serverLevel().setBlockAndUpdate(new BlockPos(2, -60, 2), ModBlocks.TAR.get().defaultBlockState());
                 player.connection.teleport(1.9, -60.0, -2.9, 28.0F, 3.0F);
                 player.setItemInHand(InteractionHand.MAIN_HAND, ModItems.FIELD_NOTEBOOK.toStack());
                 FieldNotes notes = FieldNotes.EMPTY;

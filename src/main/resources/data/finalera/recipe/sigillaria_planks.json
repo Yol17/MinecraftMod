@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    [
+      {
+        "item": "finalera:sigillaria_log"
+      },
+      {
+        "item": "finalera:sigillaria_wood"
+      }
+    ]
+  ],
+  "result": {
+    "id": "finalera:sigillaria_planks",
+    "count": 4
+  }
+}

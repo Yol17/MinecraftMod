@@ -1,20 +1,26 @@
 package io.github.yol17.finalera.world;
 
-import io.github.yol17.finalera.registry.ModBlocks;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-/** Palmeras finas en grupitos de una a tres, todas de distinta altura. */
+/** Palmeras o helechos altos, finos, en grupitos de una a tres, todas de distinta altura. */
 public class PalmFeature extends Feature<NoneFeatureConfiguration> {
-    public PalmFeature() {
+    private final Supplier<? extends Block> trunk;
+    private final Supplier<? extends Block> crown;
+
+    public PalmFeature(Supplier<? extends Block> trunk, Supplier<? extends Block> crown) {
         super(NoneFeatureConfiguration.CODEC);
+        this.trunk = trunk;
+        this.crown = crown;
     }
 
     @Override
@@ -33,7 +39,7 @@ public class PalmFeature extends Feature<NoneFeatureConfiguration> {
         return placed;
     }
 
-    private static boolean grow(WorldGenLevel level, BlockPos base, int height) {
+    private boolean grow(WorldGenLevel level, BlockPos base, int height) {
         BlockState soil = level.getBlockState(base.below());
         if (!(soil.is(BlockTags.DIRT) || soil.is(BlockTags.SAND)) || !level.getFluidState(base).isEmpty()) {
             return false;
@@ -44,9 +50,9 @@ public class PalmFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         for (int y = 0; y < height; y++) {
-            level.setBlock(base.above(y), ModBlocks.PALM_TRUNK.get().defaultBlockState(), 2);
+            level.setBlock(base.above(y), trunk.get().defaultBlockState(), 2);
         }
-        level.setBlock(base.above(height), ModBlocks.PALM_CROWN.get().defaultBlockState(), 2);
+        level.setBlock(base.above(height), crown.get().defaultBlockState(), 2);
         return true;
     }
 }

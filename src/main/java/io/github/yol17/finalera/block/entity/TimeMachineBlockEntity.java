@@ -6,12 +6,14 @@ import io.github.yol17.finalera.entity.Dinosaur;
 import io.github.yol17.finalera.registry.ModBlockEntities;
 import io.github.yol17.finalera.rift.RiftTravel;
 import io.github.yol17.finalera.ship.Bubble;
+import io.github.yol17.finalera.ship.Cargo;
 import io.github.yol17.finalera.ship.Fleet;
 import io.github.yol17.finalera.ship.Landing;
 import io.github.yol17.finalera.ship.Shell;
 import io.github.yol17.finalera.ship.Supply;
 import io.github.yol17.finalera.ship.Voyage;
 import io.github.yol17.finalera.world.Era;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -71,6 +73,11 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     private BlockPos origin = BlockPos.ZERO;
     /** Ya volvió a casa una vez: puede ir a donde quiera. */
     private boolean free;
+
+    /** Tierra, troncos y plantas que puso un jugador, respecto del núcleo: sin anotarlos se confunden con el paisaje. */
+    private LongOpenHashSet placed = new LongOpenHashSet();
+    /** Falso en las máquinas de versiones viejas, que no anotaban. */
+    private boolean tracked;
 
     /** A dónde va; nulo es el presente. */
     private Era target;
@@ -139,6 +146,18 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             }
         }
         return true;
+    }
+
+    public void remember(BlockPos pos, boolean put) {
+        BlockPos offset = pos.subtract(worldPosition);
+        if (isShip() && Math.max(Math.abs(offset.getX()), Math.abs(offset.getZ())) <= half && (put ? placed.add(offset.asLong()) : placed.remove(offset.asLong()))) {
+            setChanged();
+        }
+    }
+
+    /** Lo que viajaría ahora mismo. */
+    public Cargo cargo(ServerLevel server) {
+        return Cargo.of(server, bubble(), placed, tracked);
     }
 
     /** Pasa del inventario a la máquina lo que haga falta, nada más. */
@@ -318,6 +337,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         if (past.getBlockEntity(core) instanceof TimeMachineBlockEntity machine) {
             machine.ship = id;
             machine.origin = origin;
+            machine.tracked = true;
             machine.half = half;
             machine.sync();
         }
@@ -332,7 +352,8 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         int wider = target == null ? half : Math.max(half, target.bubble());
         BlockPos core = Landing.find(there, arrival, wider, id);
         fleet.moved(id, there.dimension(), core);
-        List<Entity> arrived = Voyage.move(server, bubble(), there, core);
+        Cargo cargo = cargo(server);
+        List<Entity> arrived = Voyage.move(server, bubble(), cargo, there, core);
         for (Entity traveler : arrived) {
             if (traveler instanceof Player) {
                 fleet.board(traveler.getUUID(), id);
@@ -340,6 +361,8 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         }
         if (there.getBlockEntity(core) instanceof TimeMachineBlockEntity machine) {
             machine.half = wider;
+            machine.placed = cargo.memory();
+            machine.tracked = true;
             machine.free |= target == null;
             java.util.Arrays.fill(machine.loaded, 0);
             machine.sync();
@@ -374,6 +397,8 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             tag.putLong("Origin", origin.asLong());
             tag.putIntArray("Loaded", loaded);
             tag.putBoolean("Free", free);
+            tag.putBoolean("Tracked", tracked);
+            tag.putLongArray("Placed", placed.toLongArray());
         }
     }
 
@@ -384,6 +409,8 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         half = tag.getInt("Half");
         origin = BlockPos.of(tag.getLong("Origin"));
         free = tag.getBoolean("Free");
+        tracked = tag.getBoolean("Tracked");
+        placed = new LongOpenHashSet(tag.getLongArray("Placed"));
         int[] saved = tag.getIntArray("Loaded");
         for (int i = 0; i < loaded.length; i++) {
             loaded[i] = i < saved.length ? saved[i] : 0;
@@ -397,6 +424,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = saveWithoutMetadata(registries);
+        tag.remove("Placed");
         tag.putInt("Charge", charge);
         return tag;
     }

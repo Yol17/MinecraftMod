@@ -11,7 +11,10 @@ import io.github.yol17.finalera.registry.ModCreativeTabs;
 import io.github.yol17.finalera.registry.ModDataComponents;
 import io.github.yol17.finalera.registry.ModEntities;
 import io.github.yol17.finalera.registry.ModFeatures;
+import io.github.yol17.finalera.registry.ModFluids;
 import io.github.yol17.finalera.registry.ModItems;
+import io.github.yol17.finalera.ship.Cargo;
+import io.github.yol17.finalera.world.EraWeather;
 import io.github.yol17.finalera.registry.ModSounds;
 import io.github.yol17.finalera.rift.RiftTravel;
 import net.neoforged.bus.api.IEventBus;
@@ -27,6 +30,7 @@ public class FinalEra {
 
     public FinalEra(IEventBus modBus) {
         ModDataComponents.COMPONENTS.register(modBus);
+        ModFluids.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModBlockEntities.TYPES.register(modBus);
         ModEntities.ENTITIES.register(modBus);
@@ -43,6 +47,11 @@ public class FinalEra {
         NeoForge.EVENT_BUS.addListener(RiftTravel::registerCommands);
         NeoForge.EVENT_BUS.addListener(RiftTravel::onSetSpawn);
         NeoForge.EVENT_BUS.addListener(RiftTravel::onRespawn);
+        NeoForge.EVENT_BUS.addListener(Cargo::onPlace);
+        NeoForge.EVENT_BUS.addListener(Cargo::onBreak);
+        NeoForge.EVENT_BUS.addListener(EraWeather::onLoad);
+        NeoForge.EVENT_BUS.addListener(EraWeather::onWake);
+        NeoForge.EVENT_BUS.addListener(EraWeather::onJoin);
         LOGGER.info("Final Era cargado");
     }
 }

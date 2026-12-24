@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "finalera:block/sigillaria_wood"
+    },
+    "axis=x": {
+      "model": "finalera:block/sigillaria_wood",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "finalera:block/sigillaria_wood",
+      "x": 90
+    }
+  }
+}

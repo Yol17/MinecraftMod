@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    [
+      {
+        "item": "finalera:cordaites_log"
+      },
+      {
+        "item": "finalera:cordaites_wood"
+      }
+    ]
+  ],
+  "result": {
+    "id": "finalera:cordaites_planks",
+    "count": 4
+  }
+}

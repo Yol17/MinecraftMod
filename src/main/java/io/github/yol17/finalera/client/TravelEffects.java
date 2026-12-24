@@ -4,7 +4,9 @@ import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
 import io.github.yol17.finalera.client.screen.TimeTunnelScreen;
 import io.github.yol17.finalera.ship.Bubble;
 import io.github.yol17.finalera.world.Era;
+import io.github.yol17.finalera.world.EraWeather;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -14,6 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.FogType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent;
@@ -148,10 +151,25 @@ public final class TravelEffects {
     }
 
     private static void close(ViewportEvent.RenderFog event) {
+        float near = event.getNearPlaneDistance();
+        float far = event.getFarPlaneDistance();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && mc.level.dimension() == Era.PANTANO.dimension && event.getType() == FogType.NONE) {
+            float partial = (float) event.getPartialTick();
+            float sight = EraWeather.sight(mc.level.getGameTime(), partial, mc.level.getRainLevel(partial));
+            if (sight < far) {
+                near = event.getMode() == FogRenderer.FogMode.FOG_SKY ? 0.0F : sight * 0.08F;
+                far = sight;
+            }
+        }
         float amount = power(event.getPartialTick());
         if (amount > 0.05F) {
-            event.setNearPlaneDistance(Mth.lerp(amount, event.getNearPlaneDistance(), 2.0F));
-            event.setFarPlaneDistance(Mth.lerp(amount, event.getFarPlaneDistance(), 26.0F));
+            near = Mth.lerp(amount, near, 2.0F);
+            far = Mth.lerp(amount, far, 26.0F);
+        }
+        if (far != event.getFarPlaneDistance()) {
+            event.setNearPlaneDistance(near);
+            event.setFarPlaneDistance(far);
             event.setCanceled(true);
         }
     }

@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/medullosa"
+      },
+      {
+        "model": "finalera:block/medullosa",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/medullosa",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/medullosa",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/medullosa_1"
+      },
+      {
+        "model": "finalera:block/medullosa_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/medullosa_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/medullosa_1",
+        "y": 270
+      }
+    ]
+  }
+}

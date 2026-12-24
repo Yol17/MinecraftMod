@@ -11,7 +11,9 @@ import io.github.yol17.finalera.item.GrowthSerumItem;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PlaceOnWaterBlockItem;
@@ -75,7 +77,21 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> PALM_CROWN = ITEMS.registerSimpleBlockItem(ModBlocks.PALM_CROWN);
     public static final DeferredItem<BlockItem> PETRIFIED_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.PETRIFIED_LOG);
     public static final DeferredItem<BlockItem> COQUINA = ITEMS.registerSimpleBlockItem(ModBlocks.COQUINA);
-    public static final DeferredItem<BlockItem> TAR = ITEMS.registerSimpleBlockItem(ModBlocks.TAR);
+    /** El bloque es líquido: esto es un pedazo, que sale de un balde. */
+    public static final DeferredItem<Item> TAR = ITEMS.registerSimpleItem("tar");
+    public static final DeferredItem<BucketItem> TAR_BUCKET = ITEMS.registerItem("tar_bucket", properties -> new BucketItem(ModFluids.TAR.get(), properties),
+            new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
+    public static final DeferredItem<BlockItem> SIGILLARIA_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.SIGILLARIA_LOG);
+    public static final DeferredItem<BlockItem> SIGILLARIA_PLANKS = ITEMS.registerSimpleBlockItem(ModBlocks.SIGILLARIA_PLANKS);
+    public static final DeferredItem<BlockItem> SIGILLARIA_LEAVES = ITEMS.registerSimpleBlockItem(ModBlocks.SIGILLARIA_LEAVES);
+    public static final DeferredItem<BlockItem> SIGILLARIA_WOOD = ITEMS.registerSimpleBlockItem(ModBlocks.SIGILLARIA_WOOD);
+    public static final DeferredItem<BlockItem> CORDAITES_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.CORDAITES_LOG);
+    public static final DeferredItem<BlockItem> CORDAITES_PLANKS = ITEMS.registerSimpleBlockItem(ModBlocks.CORDAITES_PLANKS);
+    public static final DeferredItem<BlockItem> CORDAITES_LEAVES = ITEMS.registerSimpleBlockItem(ModBlocks.CORDAITES_LEAVES);
+    public static final DeferredItem<BlockItem> CORDAITES_WOOD = ITEMS.registerSimpleBlockItem(ModBlocks.CORDAITES_WOOD);
+    public static final DeferredItem<BlockItem> PSARONIUS_TRUNK = ITEMS.registerSimpleBlockItem(ModBlocks.PSARONIUS_TRUNK);
+    public static final DeferredItem<BlockItem> PSARONIUS_CROWN = ITEMS.registerSimpleBlockItem(ModBlocks.PSARONIUS_CROWN);
+    public static final DeferredItem<BlockItem> MEDULLOSA = ITEMS.registerSimpleBlockItem(ModBlocks.MEDULLOSA);
     public static final DeferredItem<PlaceOnWaterBlockItem> LOTUS = ITEMS.registerItem("lotus",
             properties -> new PlaceOnWaterBlockItem(ModBlocks.LOTUS.get(), properties));
     public static final DeferredItem<PlaceOnWaterBlockItem> AZOLLA = ITEMS.registerItem("azolla",

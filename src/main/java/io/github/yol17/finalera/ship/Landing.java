@@ -1,8 +1,13 @@
 package io.github.yol17.finalera.ship;
 
+import io.github.yol17.finalera.registry.ModBlocks;
+import java.util.ArrayDeque;
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.BlockTags;
@@ -11,6 +16,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.common.Tags;
@@ -82,7 +88,7 @@ public final class Landing {
         return pos.immutable();
     }
 
-    private static boolean isGround(BlockState state) {
+    static boolean isGround(BlockState state) {
         return state.isSolid() && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES) && !state.canBeReplaced();
     }
 
@@ -102,7 +108,7 @@ public final class Landing {
     }
 
     /** Los animales que ya estaban ahí se corren para afuera, o quedarían metidos en las paredes. */
-    private static void shoo(ServerLevel level, Bubble bubble) {
+    static void shoo(ServerLevel level, Bubble bubble) {
         BlockPos core = bubble.core();
         for (Mob mob : level.getEntitiesOfClass(Mob.class, bubble.area().inflate(1.0))) {
             double away = bubble.half() + 3.0 + mob.getBbWidth();
@@ -113,34 +119,75 @@ public final class Landing {
         }
     }
 
-    /** Saca los árboles de encima y rellena abajo, para que la base no quede flotando. */
+    /** Prepara toda la zona de la casita. */
     public static void clear(ServerLevel level, Bubble bubble) {
         shoo(level, bubble);
-        BlockPos core = bubble.core();
-        int reach = bubble.half() + 2;
-        BlockState filling = level.getBlockState(ground(level, core.getX(), core.getZ()));
-        if (!filling.is(BlockTags.DIRT) && !filling.is(BlockTags.BASE_STONE_OVERWORLD)) {
-            filling = Blocks.DIRT.defaultBlockState();
+        Set<BlockPos> columns = new HashSet<>();
+        int reach = bubble.half() + 1;
+        BlockPos.betweenClosed(-reach, 0, -reach, reach, 0, reach).forEach(pos -> columns.add(pos.immutable()));
+        level(level, bubble.core(), columns, bubble.up());
+    }
+
+    /** Empareja esas columnas a la altura del piso, con el suelo del lugar. El resto del terreno no lo toca. Devuelve qué suelo usó. */
+    static BlockState level(ServerLevel level, BlockPos core, Set<BlockPos> columns, int up) {
+        BlockState top = level.getBlockState(ground(level, core.getX(), core.getZ()));
+        BlockState below = top.is(BlockTags.DIRT) ? Blocks.DIRT.defaultBlockState() : top;
+        if (!Cargo.isNatural(top)) {
+            top = below = Blocks.DIRT.defaultBlockState();
         }
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int dx = -reach; dx <= reach; dx++) {
-            for (int dz = -reach; dz <= reach; dz++) {
-                boolean inside = Math.max(Math.abs(dx), Math.abs(dz)) <= bubble.half();
-                for (int dy = 40; dy >= 0; dy--) {
-                    BlockState state = level.getBlockState(pos.setWithOffset(core, dx, dy, dz));
-                    if (!state.isAir() && (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || inside && dy <= bubble.up())) {
-                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Voyage.QUIET);
-                    }
+        Set<BlockPos> trunks = new HashSet<>();
+        for (BlockPos column : columns) {
+            BlockPos floor = core.offset(column);
+            boolean cut = false;
+            for (int dy = 40; dy >= 0; dy--) {
+                BlockPos pos = floor.above(dy);
+                BlockState state = level.getBlockState(pos);
+                if (isTrunk(state)) {
+                    trunks.add(pos);
+                } else if (!state.isAir() && (dy <= up || state.is(BlockTags.LEAVES))) {
+                    cut |= isGround(state);
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Voyage.QUIET);
                 }
-                for (int dy = bubble.down() + 1; inside && dy <= bubble.down() + 12; dy++) {
-                    BlockState state = level.getBlockState(pos.setWithOffset(core, dx, -dy, dz));
-                    if (state.isFaceSturdy(level, pos, net.minecraft.core.Direction.UP) && !state.is(BlockTags.LOGS)) {
-                        break;
-                    }
-                    level.setBlock(pos, filling, Voyage.QUIET);
+            }
+            BlockPos surface = floor.below();
+            if (cut || !level.getBlockState(surface).isFaceSturdy(level, surface, Direction.UP)) {
+                level.setBlock(surface, top, Voyage.QUIET);
+            }
+            for (int dy = 2; dy <= 14; dy++) {
+                BlockPos pos = floor.below(dy);
+                BlockState state = level.getBlockState(pos);
+                if (state.isFaceSturdy(level, pos, Direction.UP) && !state.is(BlockTags.LOGS)) {
+                    break;
+                }
+                level.setBlock(pos, below, Voyage.QUIET);
+            }
+        }
+        fell(level, trunks);
+        return top;
+    }
+
+    private static boolean isTrunk(BlockState state) {
+        return state.is(BlockTags.LOGS) || state.is(ModBlocks.CALAMITES.get()) || state.is(ModBlocks.PALM_CROWN.get()) || state.is(ModBlocks.PSARONIUS_CROWN.get());
+    }
+
+    /** Voltea el árbol entero, no solo la parte que molesta. Las hojas que quedan sin tronco se caen solas. */
+    private static void fell(ServerLevel level, Set<BlockPos> trunks) {
+        ArrayDeque<BlockPos> edge = new ArrayDeque<>(trunks);
+        Set<BlockPos> seen = new HashSet<>(trunks);
+        Set<BlockPos> leaves = new HashSet<>();
+        while (!edge.isEmpty() && seen.size() < 3000) {
+            BlockPos pos = edge.poll();
+            for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+                if (!seen.contains(near) && isTrunk(level.getBlockState(near))) {
+                    seen.add(near.immutable());
+                    edge.add(near.immutable());
                 }
             }
         }
+        seen.forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), Voyage.QUIET));
+        seen.forEach(pos -> BlockPos.betweenClosedStream(pos.offset(-3, -3, -3), pos.offset(3, 3, 3))
+                .filter(near -> level.getBlockState(near).getBlock() instanceof LeavesBlock).forEach(near -> leaves.add(near.immutable())));
+        leaves.forEach(pos -> level.scheduleTick(pos, level.getBlockState(pos).getBlock(), 1 + level.random.nextInt(20)));
     }
 
     private Landing() {

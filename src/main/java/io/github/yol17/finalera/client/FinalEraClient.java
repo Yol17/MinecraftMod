@@ -17,6 +17,16 @@ import io.github.yol17.finalera.entity.Amargasaurus;
 import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.registry.ModBlockEntities;
 import io.github.yol17.finalera.registry.ModEntities;
+import com.mojang.blaze3d.shaders.FogShape;
+import com.mojang.blaze3d.systems.RenderSystem;
+import io.github.yol17.finalera.registry.ModFluids;
+import net.minecraft.client.Camera;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import org.joml.Vector3f;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -27,6 +37,7 @@ public class FinalEraClient {
     public FinalEraClient(IEventBus modBus) {
         modBus.addListener(FinalEraClient::registerRenderers);
         modBus.addListener(FinalEraClient::registerLayers);
+        modBus.addListener(FinalEraClient::registerFluids);
         TravelEffects.register(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
     }
 
@@ -50,6 +61,32 @@ public class FinalEraClient {
         event.registerEntityRenderer(ModEntities.VINCELESTES.get(), context -> new AncientAnimalRenderer(context, "vincelestes", 0.6F));
         event.registerEntityRenderer(ModEntities.PATAGONIAEMYS.get(), context -> new AncientAnimalRenderer(context, "patagoniaemys", 1.2F));
         event.registerEntityRenderer(ModEntities.YAMINUECHELYS.get(), context -> new AncientAnimalRenderer(context, "yaminuechelys", 0.75F));
+    }
+
+    /** Adentro de la brea no se ve nada. */
+    private static void registerFluids(RegisterClientExtensionsEvent event) {
+        event.registerFluidType(new IClientFluidTypeExtensions() {
+            @Override
+            public ResourceLocation getStillTexture() {
+                return ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "block/tar_still");
+            }
+
+            @Override
+            public ResourceLocation getFlowingTexture() {
+                return ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "block/tar_flow");
+            }
+
+            @Override
+            public Vector3f modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance, float darkenWorldAmount, Vector3f fluidFogColor) {
+                return new Vector3f(0.05F, 0.045F, 0.055F);
+            }
+
+            @Override
+            public void modifyFogRender(Camera camera, FogRenderer.FogMode mode, float renderDistance, float partialTick, float nearDistance, float farDistance, FogShape shape) {
+                RenderSystem.setShaderFogStart(0.0F);
+                RenderSystem.setShaderFogEnd(1.6F);
+            }
+        }, ModFluids.TAR_TYPE.get());
     }
 
     private static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {

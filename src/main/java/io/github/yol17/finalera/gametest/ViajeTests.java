@@ -12,6 +12,7 @@ import io.github.yol17.finalera.ship.Landing;
 import io.github.yol17.finalera.ship.Shell;
 import io.github.yol17.finalera.ship.Supply;
 import io.github.yol17.finalera.world.Era;
+import io.github.yol17.finalera.world.EraWeather;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -29,7 +30,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -76,13 +76,21 @@ public class ViajeTests {
         ChestBlockEntity kit = (ChestBlockEntity) here.getBlockEntity(core.offset(-2, 0, 1));
         kit.setItem(0, new ItemStack(Items.DIAMOND, 7));
         BlockPos torch = new BlockPos(4, 1, 4);
-        here.setBlockAndUpdate(core.offset(4, 0, 4), Blocks.STONE.defaultBlockState());
+        here.setBlockAndUpdate(core.offset(4, 0, 4), Blocks.COBBLESTONE.defaultBlockState());
         here.setBlockAndUpdate(core.offset(torch), Blocks.TORCH.defaultBlockState());
-        here.setBlockAndUpdate(core.offset(-3, 1, 4), Blocks.STONE.defaultBlockState());
+        here.setBlockAndUpdate(core.offset(-3, 1, 4), Blocks.COBBLESTONE.defaultBlockState());
         here.setBlockAndUpdate(core.offset(-4, 1, 4), Blocks.WALL_TORCH.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST));
         here.setBlockAndUpdate(core.offset(5, 0, 0), Blocks.GOLD_BLOCK.defaultBlockState());
+        // Un tronco puesto por un jugador viaja; el paisaje, aunque sea del mismo bloque, no.
+        here.setBlockAndUpdate(core.offset(-4, 0, 0), ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState());
+        machine.remember(core.offset(-4, 0, 0), true);
+        here.setBlockAndUpdate(core.offset(0, 0, -4), ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState());
+        here.setBlockAndUpdate(core.offset(1, 0, -4), ModBlocks.PEAT.get().defaultBlockState());
+        // Una pileta contenida y un charco suelto.
+        here.setBlockAndUpdate(core.offset(3, -1, 3), Blocks.WATER.defaultBlockState());
         Dinosaur pet = ModEntities.GASPARINISAURA.get().create(here);
         pet.moveTo(core.getX() + 2.5, core.getY(), core.getZ() + 3.5);
+        pet.setCustomName(net.minecraft.network.chat.Component.literal("Prueba"));
         pet.setNoAi(true);
         pet.setInvulnerable(true);
         pet.setPersistenceRequired();
@@ -130,27 +138,31 @@ public class ViajeTests {
 
     private static void jump(GameTestHelper helper, ServerLevel level, TimeMachineBlockEntity machine, UUID id, UUID pet, int stop, Era target) {
         Bubble old = machine.bubble();
-        BlockState[] before = copy(level, old);
+        var pieces = machine.cargo(level).pieces();
+        helper.assertTrue(pieces.values().stream().noneMatch(state -> state.is(Blocks.WATER)), "Se lleva un charco de " + level.dimension().location());
         long start = System.nanoTime();
         helper.assertTrue(machine.isCharging(), "Salió antes de tiempo hacia " + target);
         run(level, machine);
         GlobalPos now = Fleet.get(level.getServer()).of(crew(level, id));
         ServerLevel there = target == null ? level.getServer().overworld() : PasadoTests.past(helper, target);
         helper.assertTrue(now.dimension() == there.dimension(), "Quedó en " + now + " y no en " + target);
-        BlockState[] after = copy(there, new Bubble(now.pos(), old.half()));
-        for (int i = 0; i < before.length; i++) {
-            helper.assertTrue(before[i] == after[i], "Cambió un bloque al llegar a " + target + ": " + before[i] + " -> " + after[i]);
-        }
+        pieces.forEach((offset, state) -> {
+            BlockState now2 = there.getBlockState(now.pos().offset(offset));
+            helper.assertTrue(state.is(ModBlocks.TIME_MACHINE.get()) || state == now2, "Cambió un bloque al llegar a " + target + ": " + state + " -> " + now2);
+        });
+        helper.assertTrue(there.getBlockState(now.pos().offset(-4, 0, 0)).is(ModBlocks.LEPIDODENDRON_LOG.get()), "No llegó el tronco puesto por el jugador a " + target);
+        long strange = BlockPos.betweenClosedStream(new Bubble(now.pos(), old.half()).box()).map(there::getBlockState)
+                .filter(state -> state.is(ModBlocks.PEAT.get()) || state.is(ModBlocks.LEPIDODENDRON_LOG.get()) || state.is(ModBlocks.CALAMITES.get())).count();
+        helper.assertTrue(strange == 1, "Llegó paisaje del pantano a " + target + ": " + strange);
         helper.assertTrue(level.isEmptyBlock(old.core()) && level.isEmptyBlock(old.core().offset(-2, 0, 1)), "Quedó una copia en la época vieja");
         TimeMachineBlockEntity arrived = machine(helper, there, now.pos());
         helper.assertTrue(arrived.bubble().half() == (target == null ? old.half() : target.bubble()) && arrived.loaded(0) == 0, "Mal tamaño o quedó cargada en " + target);
-        int gaps = 0;
-        for (int x = -old.half(); x <= old.half(); x++) {
-            for (int z = -old.half(); z <= old.half(); z++) {
-                gaps += there.getBlockState(now.pos().offset(x, -old.down() - 1, z)).canBeReplaced() ? 1 : 0;
-            }
+        for (BlockPos floor : BlockPos.betweenClosed(now.pos().offset(-3, -2, -2), now.pos().offset(4, -2, 2))) {
+            helper.assertTrue(there.getBlockState(floor).isSolid(), "La casita quedó flotando en " + target);
         }
-        helper.assertTrue(gaps == 0, "Quedó flotando en " + target + ": " + gaps);
+        for (int x = 5; x <= 6; x++) {
+            helper.assertTrue(there.getBlockState(now.pos().offset(x, 0, 0)).getCollisionShape(there, now.pos().offset(x, 0, 0)).isEmpty(), "La puerta quedó tapada en " + target);
+        }
         System.out.println("BIOMA aa viaje a " + (target == null ? "casa" : target.millions) + ": " + now.pos().toShortString() + " " + there.getBiome(now.pos()).getRegisteredName()
                 + ", lado " + arrived.bubble().side() + ", desnivel " + slope(there, arrived.bubble()) + ", " + (System.nanoTime() - start) / 1000000 + " ms");
         // En una partida, los jugadores mantienen cargada la zona.
@@ -177,12 +189,6 @@ public class ViajeTests {
         UUID member = new UUID(7L, 7L);
         Fleet.get(level.getServer()).board(member, ship);
         return member;
-    }
-
-    private static BlockState[] copy(ServerLevel level, Bubble bubble) {
-        BoundingBox box = bubble.box();
-        return BlockPos.betweenClosedStream(box).map(level::getBlockState).map(state -> state.is(ModBlocks.TIME_MACHINE.get()) ? Blocks.AIR.defaultBlockState() : state)
-                .toArray(BlockState[]::new);
     }
 
     /** Cuánto sube o baja el terreno en el espacio nuevo. */
@@ -215,6 +221,30 @@ public class ViajeTests {
         helper.assertTrue(after.getDimensionTransition().pos().distanceTo(core.getCenter()) < 9.0, "Revive lejos: " + after.getDimensionTransition().pos());
         Player owner = helper.makeMockPlayer(GameType.SURVIVAL);
         helper.assertTrue(past.getBlockState(core).getDestroyProgress(owner, past, core) == 0.0F, "La máquina caída se puede romper");
+        helper.succeed();
+    }
+
+    /** En el pantano casi siempre hay tormenta, y dormir ahí adelanta la hora de todos. */
+    @GameTest(template = "prueba_vacia", batch = "clima", timeoutTicks = 2000)
+    public static void tormentasYSuenioEnElCarbonifero(GameTestHelper helper) {
+        ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
+        EraWeather.install(past);
+        int rain = 0;
+        int storm = 0;
+        for (int time = 0; time < EraWeather.CYCLE; time += 10) {
+            rain += EraWeather.rains(time) ? 1 : 0;
+            storm += EraWeather.storms(time) ? 1 : 0;
+            helper.assertTrue(EraWeather.rains(time) || !EraWeather.storms(time), "Tormenta sin lluvia");
+        }
+        int all = EraWeather.CYCLE / 10;
+        helper.assertTrue(rain > all * 0.75 && rain < all && storm > all * 0.5, "Lluvia " + rain + " y tormenta " + storm + " de " + all);
+        helper.assertTrue(past.getLevelData().isRaining() == EraWeather.rains(past.getGameTime()), "El clima no quedó puesto");
+        helper.assertFalse(helper.getLevel().getServer().overworld().getLevelData() instanceof EraWeather, "Llueve en el presente");
+        ServerLevel present = past.getServer().overworld();
+        long hour = present.getDayTime();
+        EraWeather.onWake(new net.neoforged.neoforge.event.level.SleepFinishedTimeEvent(past, 48000L, hour));
+        helper.assertTrue(present.getDayTime() == 48000L && past.getDayTime() == 48000L, "Al dormir no se hizo de día: " + past.getDayTime());
+        present.setDayTime(hour);
         helper.succeed();
     }
 

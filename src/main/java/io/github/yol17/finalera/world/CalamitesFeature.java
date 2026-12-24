@@ -21,13 +21,30 @@ public class CalamitesFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
-        int stems = 5 + random.nextInt(7);
+        if (!nearWater(level, context.origin())) {
+            return false;
+        }
+        int stems = 3 + random.nextInt(4);
         boolean placed = false;
         for (int i = 0; i < stems; i++) {
             BlockPos spot = context.origin().offset(random.nextInt(7) - 3, 0, random.nextInt(7) - 3);
             placed |= grow(level, spot.atY(level.getHeight(Heightmap.Types.OCEAN_FLOOR, spot.getX(), spot.getZ())), 4 + random.nextInt(7));
         }
         return placed;
+    }
+
+    /** Solo a la orilla: le gustaba el barro que mueven los ríos. */
+    private static boolean nearWater(WorldGenLevel level, BlockPos pos) {
+        for (int dx = -4; dx <= 4; dx += 2) {
+            for (int dz = -4; dz <= 4; dz += 2) {
+                for (int dy = -2; dy <= 0; dy++) {
+                    if (!level.getFluidState(pos.offset(dx, dy, dz)).isEmpty()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private static boolean grow(WorldGenLevel level, BlockPos base, int height) {

@@ -12,6 +12,8 @@ import net.minecraft.world.level.biome.Biome;
 public final class ModBiomes {
     /** Hace unos 310 millones de años. */
     public static final ResourceKey<Biome> COAL_SWAMP = key("coal_swamp");
+    /** Las lagunas y el mar de esa época, igual de oscuros que el pantano. */
+    public static final ResourceKey<Biome> COAL_LAGOON = key("coal_lagoon");
     /** Hace unos 125 millones de años. */
     public static final ResourceKey<Biome> RED_PLAIN = key("red_plain");
     /** Hace unos 100 millones de años. */

@@ -1,5 +1,11 @@
 package io.github.yol17.finalera.entity;
 
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.Holder;
+import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.registry.ModTags;
 import java.util.EnumSet;
 import java.util.function.Predicate;
@@ -62,10 +68,13 @@ public abstract class Dinosaur extends TamableAnimal {
 
     private static final EntityDataAccessor<Boolean> CLONE = SynchedEntityData.defineId(Dinosaur.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> TRUST = SynchedEntityData.defineId(Dinosaur.class, EntityDataSerializers.INT);
+    /** Lo que le agregó la mesa de genes: cero es nada; si no, el número del rasgo más uno. */
+    private static final EntityDataAccessor<Integer> TRAIT = SynchedEntityData.defineId(Dinosaur.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> GENOME = SynchedEntityData.defineId(Dinosaur.class, EntityDataSerializers.INT);
     /** Crecimiento en veinteavos: 20 es adulto. */
     private static final EntityDataAccessor<Integer> GROWTH = SynchedEntityData.defineId(Dinosaur.class, EntityDataSerializers.INT);
     private static final int GROWTH_STEPS = 20;
+    private static final ResourceLocation TRAIT_BOOST = ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "trait");
     private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(Dinosaur.class, EntityDataSerializers.INT);
 
     /** 0 es muerto de hambre y 100, satisfecho. */
@@ -93,6 +102,7 @@ public abstract class Dinosaur extends TamableAnimal {
         builder.define(CLONE, false);
         builder.define(TRUST, 0);
         builder.define(GENOME, COMPLETE_GENOME);
+        builder.define(TRAIT, 0);
         builder.define(ACTION, 0);
         builder.define(GROWTH, GROWTH_STEPS);
     }
@@ -164,10 +174,36 @@ public abstract class Dinosaur extends TamableAnimal {
         }
     }
 
+    /** Nulo si no tiene. */
+    public Trait getTrait() {
+        int trait = entityData.get(TRAIT);
+        return trait <= 0 || trait > Trait.values().length ? null : Trait.values()[trait - 1];
+    }
+
+    public void setTrait(Trait trait) {
+        entityData.set(TRAIT, trait == null ? 0 : trait.ordinal() + 1);
+        applyGenome();
+        setHealth(getMaxHealth());
+    }
+
     private void applyGenome() {
         int genome = getGenome();
-        getAttribute(Attributes.SCALE).setBaseValue(genome >= 60 ? 1.0 : 0.75);
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(fullHealth() * (genome >= COMPLETE_GENOME ? 1.0 : genome >= 30 ? 0.75 : 0.5));
+        Trait trait = getTrait();
+        getAttribute(Attributes.SCALE).setBaseValue((genome >= 60 ? 1.0 : 0.75) * (trait == Trait.GIANT ? 1.25 : 1.0));
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(fullHealth() * (genome >= COMPLETE_GENOME ? 1.0 : genome >= 30 ? 0.75 : 0.5)
+                * (trait == Trait.TOUGH ? 1.5 : trait == Trait.GIANT ? 1.2 : 1.0));
+        boost(Attributes.MOVEMENT_SPEED, trait == Trait.SWIFT ? 0.25 : 0.0);
+        boost(Attributes.ATTACK_DAMAGE, trait == Trait.STRONG ? 0.4 : 0.0);
+    }
+
+    private void boost(Holder<Attribute> what, double extra) {
+        AttributeInstance attribute = getAttribute(what);
+        if (attribute != null) {
+            attribute.removeModifier(TRAIT_BOOST);
+            if (extra > 0.0) {
+                attribute.addTransientModifier(new AttributeModifier(TRAIT_BOOST, extra, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            }
+        }
     }
 
     public boolean isClone() {
@@ -183,6 +219,9 @@ public abstract class Dinosaur extends TamableAnimal {
     }
 
     public void addTrust(int amount) {
+        if (amount > 0 && getTrait() == Trait.GENTLE) {
+            amount *= 2;
+        }
         entityData.set(TRUST, Mth.clamp(getTrust() + amount, 0, isClone() ? MAX_TRUST : WILD_TRUST_CAP));
     }
 
@@ -462,6 +501,7 @@ public abstract class Dinosaur extends TamableAnimal {
         tag.putBoolean("Clone", isClone());
         tag.putInt("Trust", getTrust());
         tag.putInt("Genome", getGenome());
+        tag.putInt("Trait", entityData.get(TRAIT));
         tag.putInt("Food", food);
     }
 
@@ -470,6 +510,7 @@ public abstract class Dinosaur extends TamableAnimal {
         super.readAdditionalSaveData(tag);
         entityData.set(CLONE, tag.getBoolean("Clone"));
         entityData.set(TRUST, tag.getInt("Trust"));
+        entityData.set(TRAIT, tag.getInt("Trait"));
         if (tag.contains("Genome")) {
             entityData.set(GENOME, tag.getInt("Genome"));
             food = tag.getInt("Food");

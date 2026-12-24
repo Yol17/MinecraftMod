@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "finalera:block/gene_table",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "finalera:block/gene_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "finalera:block/gene_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "finalera:block/gene_table",
+      "y": 270
+    }
+  }
+}

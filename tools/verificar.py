@@ -43,6 +43,7 @@ assert len(epocas) == 10
 claves += [f"message.finalera.welcome.{e}" for e in epocas]
 D = Path("src/main/resources/data/finalera")
 fauna = re.findall(r'ENTITIES\.register\("(\w+)"', (J / "registry/ModEntities.java").read_text())
+fauna = [f for f in fauna if f != "bolas"]  # se dibuja con su objeto
 for a in fauna:
     claves.append(f"entity.finalera.{a}"); existe("textures", f"finalera:entity/{a}")
 rasgos = re.findall(r'FEATURES\.register\("(\w+)"', (J / "registry/ModFeatures.java").read_text())
@@ -87,6 +88,9 @@ claves += re.findall(r'"(screen\.finalera\.\w+)"', codigo) + [f"era.finalera.{e}
 salas = re.findall(r'^    [A-Z]+\("(\w+)".*?new int\[\] \{([\d, ]+)\}', (J / "ship/Room.java").read_text(), re.M)
 assert len(salas) == 5
 claves += [f"room.finalera.{s}" for s, _ in salas] + [f"room.finalera.{s}.{n + 1}" for s, r in salas if s != "titans" for n in range(len(r.split(",")))]
+genes = re.findall(r'^    [A-Z]+\("(\w+)"\)', (J / "entity/Trait.java").read_text(), re.M)
+assert len(genes) == 5
+claves += [f"trait.finalera.{x}{s}" for x in genes for s in ("", ".text")] + [f"craft.finalera.{x.lower()}" for x in re.findall(r"make\(Room\.WORKSHOP, \d, ModItems\.(\w+)", (J / "ship/Craft.java").read_text())]
 fuentes = re.findall(r'^    [A-Z]+\("(\w+)", \d+\)', (J / "world/Source.java").read_text(), re.M)
 assert len(fuentes) == 7
 claves += [f"source.finalera.{f}" for f in fuentes]

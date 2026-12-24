@@ -1,5 +1,8 @@
 package io.github.yol17.finalera;
 
+import io.github.yol17.finalera.item.SetArmorItem;
+import io.github.yol17.finalera.network.CraftPayload;
+import io.github.yol17.finalera.registry.ModArmor;
 import io.github.yol17.finalera.ship.Sources;
 import io.github.yol17.finalera.registry.ModMenus;
 import com.mojang.logging.LogUtils;
@@ -41,6 +44,10 @@ public class FinalEra {
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         ModMenus.TYPES.register(modBus);
+        ModArmor.MATERIALS.register(modBus);
+        modBus.addListener(CraftPayload::register);
+        NeoForge.EVENT_BUS.addListener(SetArmorItem::onDamage);
+        NeoForge.EVENT_BUS.addListener(Interior::onBreak);
         ModFeatures.FEATURES.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModAttachments.TYPES.register(modBus);

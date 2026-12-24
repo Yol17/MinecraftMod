@@ -1884,6 +1884,7 @@ TEXTOS = {
 "message.wild_hatched": ("It hatched wild: it will not recognize you", "Nació salvaje: no te va a reconocer"),
 "tooltip.wild": ("Wild egg: it cannot be tamed", "Huevo salvaje: no se domestica")}
 import interior; interior.generar(globals())
+import salas; salas.generar(globals())
 from textos_cuaderno import TEXTOS as TEXTOS_CUADERNO
 TEXTOS |= TEXTOS_CUADERNO
 for k, (en, es) in TEXTOS.items():

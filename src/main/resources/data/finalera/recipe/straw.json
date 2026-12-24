@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FF"
+  ],
+  "key": {
+    "F": {
+      "item": "finalera:dry_fern"
+    }
+  },
+  "result": {
+    "id": "finalera:straw",
+    "count": 1
+  }
+}

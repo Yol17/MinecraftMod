@@ -1,5 +1,7 @@
 package io.github.yol17.finalera.block.entity;
 
+import io.github.yol17.finalera.ship.Room;
+import io.github.yol17.finalera.ship.Interior;
 import io.github.yol17.finalera.block.IncubatorBlock;
 import io.github.yol17.finalera.entity.Dinosaur;
 import io.github.yol17.finalera.item.GeneticItem;
@@ -83,12 +85,14 @@ public class IncubatorBlockEntity extends BlockEntity {
         if (machine.egg.isEmpty() || !isWarm(level, pos)) {
             return;
         }
-        machine.progress++;
-        if (machine.progress % 20 == 0) {
+        // En la sala de incubación, dos, tres y cuatro veces más rápido.
+        int speed = 1 + Interior.stage(level, pos, Room.INCUBATOR);
+        machine.progress += speed;
+        if (machine.progress % 20 < speed) {
             machine.setChanged();
         }
         // Al final el huevo se mueve cada vez más seguido.
-        if (machine.progress > HATCH_TICKS * 3 / 4 && machine.progress % (machine.progress > HATCH_TICKS * 9 / 10 ? 20 : 60) == 0) {
+        if (machine.progress > HATCH_TICKS * 3 / 4 && machine.progress % (machine.progress > HATCH_TICKS * 9 / 10 ? 20 : 60) < speed) {
             level.playSound(null, pos, SoundEvents.TURTLE_EGG_CRACK, SoundSource.BLOCKS, 0.7F, 0.9F);
         }
         if (machine.progress >= HATCH_TICKS) {
@@ -98,6 +102,19 @@ public class IncubatorBlockEntity extends BlockEntity {
 
     private void hatch(ServerLevel level, BlockPos pos) {
         ItemStack hatching = takeEgg();
+        int stage = Interior.stage(level, pos, Room.INCUBATOR);
+        hatch(level, pos, hatching, stage);
+        // En la sala completa, uno de cada cuatro huevos trae mellizos.
+        if (stage >= 3 && level.random.nextInt(4) == 0 && !hatching.getOrDefault(ModDataComponents.WILD.get(), false)) {
+            hatch(level, pos, hatching, stage);
+            Player witness = level.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), IMPRINT_RANGE, false);
+            if (witness != null) {
+                witness.displayClientMessage(Component.translatable("message.finalera.twins"), true);
+            }
+        }
+    }
+
+    private static void hatch(ServerLevel level, BlockPos pos, ItemStack hatching, int stage) {
         if (!(hatching.getItem() instanceof GeneticItem item)) {
             return;
         }
@@ -112,6 +129,7 @@ public class IncubatorBlockEntity extends BlockEntity {
         boolean wild = hatching.getOrDefault(ModDataComponents.WILD.get(), false);
         if (!wild) {
             baby.becomeClone(genome);
+            baby.setTrait(hatching.get(ModDataComponents.TRAIT.get()));
         }
         baby.setPersistenceRequired();
         level.addFreshEntity(baby);
@@ -120,6 +138,8 @@ public class IncubatorBlockEntity extends BlockEntity {
             witness.displayClientMessage(Component.translatable("message.finalera.wild_hatched"), true);
         } else if (witness != null) {
             baby.imprint(witness);
+            // Desde el segundo nivel nacen ya encariñados.
+            baby.addTrust(stage >= 2 ? 25 : 0);
             witness.displayClientMessage(Component.translatable("message.finalera.imprinted." + item.species().getSerializedName()), true);
         }
     }

@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.entity.Trait;
 import com.mojang.serialization.Codec;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Species;
@@ -41,6 +42,11 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHARGE =
             COMPONENTS.registerComponentType("charge", builder -> builder.persistent(ExtraCodecs.intRange(0, 100))
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Lo que le agregó la mesa de genes a un huevo. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Trait>> TRAIT =
+            COMPONENTS.registerComponentType("trait", builder -> builder.persistent(Trait.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodec(Trait.CODEC)));
 
     private ModDataComponents() {
     }

@@ -31,6 +31,8 @@ public class RoomConsoleBlockEntity extends BlockEntity {
     private int stage;
     private final int[] loaded = new int[Room.KINDS];
     private boolean growing;
+    /** Falso en las salas hechas antes de que hubiera forja, mesa de genes y adornos. */
+    private boolean dressed;
     private List<Interior.Change> pending;
     private int done;
 
@@ -99,7 +101,11 @@ public class RoomConsoleBlockEntity extends BlockEntity {
     }
 
     public void grow() {
+        if (level instanceof ServerLevel server) {
+            Interior.undress(server, Interior.centerOf(worldPosition), room, stage);
+        }
         stage++;
+        dressed = true;
         growing = true;
         pending = null;
         Arrays.fill(loaded, 0);
@@ -108,7 +114,15 @@ public class RoomConsoleBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, RoomConsoleBlockEntity console) {
-        if (!console.growing || !(level instanceof ServerLevel server)) {
+        if (!(level instanceof ServerLevel server)) {
+            return;
+        }
+        if (!console.growing && !console.dressed && console.stage > 0) {
+            console.dressed = true;
+            Interior.renew(server, Interior.centerOf(pos), console.room, console.stage);
+            console.sync();
+        }
+        if (!console.growing) {
             return;
         }
         BlockPos center = Interior.centerOf(pos);
@@ -131,6 +145,7 @@ public class RoomConsoleBlockEntity extends BlockEntity {
             console.growing = false;
             console.pending = null;
             Interior.furnish(server, center, console.room, console.stage);
+            Interior.dress(server, center, console.room, console.stage);
             level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.7F, 0.8F);
             console.sync();
         }
@@ -150,6 +165,7 @@ public class RoomConsoleBlockEntity extends BlockEntity {
         tag.putInt("Stage", stage);
         tag.putIntArray("Loaded", loaded);
         tag.putBoolean("Growing", growing);
+        tag.putBoolean("Dressed", dressed);
     }
 
     @Override
@@ -162,6 +178,7 @@ public class RoomConsoleBlockEntity extends BlockEntity {
         }
         stage = tag.getInt("Stage");
         growing = tag.getBoolean("Growing");
+        dressed = tag.getBoolean("Dressed");
         int[] saved = tag.getIntArray("Loaded");
         for (int i = 0; i < loaded.length; i++) {
             loaded[i] = i < saved.length ? saved[i] : 0;

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/amber_lantern",
+        "y": 0
+      }
+    ]
+  }
+}

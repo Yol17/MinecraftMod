@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/copper_pipe",
+        "y": 0
+      }
+    ]
+  }
+}

@@ -53,6 +53,16 @@ public class Fleet extends SavedData {
         });
     }
 
+    /** Ya tuvo interior alguna vez. */
+    public boolean hasPlace(UUID ship) {
+        return slots.containsKey(ship);
+    }
+
+    /** De quién es ese lugar, o nulo. */
+    public UUID tenant(int slot) {
+        return slots.entrySet().stream().filter(entry -> entry.getValue() == slot).map(Map.Entry::getKey).findFirst().orElse(null);
+    }
+
     /** Cuál es la máquina que está ahí cerca, o nulo. */
     public UUID nearest(ResourceKey<Level> dimension, BlockPos pos) {
         GlobalPos near = near(dimension, pos);

@@ -1,5 +1,7 @@
 package io.github.yol17.finalera.item;
 
+import io.github.yol17.finalera.registry.ModItems;
+import io.github.yol17.finalera.entity.Trait;
 import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.registry.ModDataComponents;
 import java.util.List;
@@ -18,6 +20,10 @@ public class GeneticItem extends Item {
         this.species = species;
     }
 
+    public static boolean isEgg(ItemStack stack) {
+        return stack.getItem() instanceof GeneticItem item && stack.is(ModItems.egg(item.species, 0).getItem());
+    }
+
     public Species species() {
         return species;
     }
@@ -31,5 +37,9 @@ public class GeneticItem extends Item {
         int genome = stack.getOrDefault(ModDataComponents.GENOME.get(), 0);
         tooltip.add(Component.translatable("tooltip.finalera.genome", genome)
                 .withStyle(genome >= 100 ? ChatFormatting.GREEN : ChatFormatting.GOLD));
+        Trait trait = stack.get(ModDataComponents.TRAIT.get());
+        if (trait != null) {
+            tooltip.add(Component.translatable("tooltip.finalera.trait", trait.title()).withStyle(ChatFormatting.AQUA));
+        }
     }
 }

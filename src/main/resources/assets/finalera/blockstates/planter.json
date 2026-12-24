@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/planter_0"
+      },
+      {
+        "model": "finalera:block/planter_1"
+      },
+      {
+        "model": "finalera:block/planter_2"
+      }
+    ]
+  }
+}

@@ -1,5 +1,16 @@
 package io.github.yol17.finalera.registry;
 
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.ArmorItem;
+import io.github.yol17.finalera.item.BolasItem;
+import io.github.yol17.finalera.item.HookItem;
+import io.github.yol17.finalera.item.VolcanicAxeItem;
+import io.github.yol17.finalera.item.SetArmorItem;
 import io.github.yol17.finalera.item.RiftCellItem;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Species;
@@ -66,6 +77,36 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SEQUOIA_CHEST = ITEMS.registerSimpleBlockItem(ModBlocks.SEQUOIA_CHEST);
     public static final DeferredItem<BlockItem> EXUVIA = ITEMS.registerSimpleBlockItem(ModBlocks.EXUVIA);
     public static final DeferredItem<RiftCellItem> RIFT_CELL = ITEMS.registerItem("rift_cell", properties -> new RiftCellItem(ModBlocks.RIFT_CELL.get(), properties), new Item.Properties().stacksTo(1));
+    public static final DeferredItem<BlockItem> RIFT_FORGE = ITEMS.registerSimpleBlockItem(ModBlocks.RIFT_FORGE);
+    public static final DeferredItem<BlockItem> GENE_TABLE = ITEMS.registerSimpleBlockItem(ModBlocks.GENE_TABLE);
+    public static final DeferredItem<BlockItem> SPECIMEN_JAR = ITEMS.registerSimpleBlockItem(ModBlocks.SPECIMEN_JAR);
+    public static final DeferredItem<BlockItem> PLANTER = ITEMS.registerSimpleBlockItem(ModBlocks.PLANTER);
+    public static final DeferredItem<BlockItem> AMBER_LANTERN = ITEMS.registerSimpleBlockItem(ModBlocks.AMBER_LANTERN);
+    public static final DeferredItem<BlockItem> STRAW = ITEMS.registerSimpleBlockItem(ModBlocks.STRAW);
+    public static final DeferredItem<BlockItem> COPPER_PIPE = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_PIPE);
+    public static final DeferredItem<SetArmorItem> CHITIN_HELMET = ITEMS.registerItem("chitin_helmet", properties -> new SetArmorItem(ModArmor.CHITIN, ArmorItem.Type.HELMET, properties, "chitin"),
+            new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(18)));
+    public static final DeferredItem<SetArmorItem> CHITIN_CHESTPLATE = ITEMS.registerItem("chitin_chestplate", properties -> new SetArmorItem(ModArmor.CHITIN, ArmorItem.Type.CHESTPLATE, properties, "chitin"),
+            new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(18)));
+    public static final DeferredItem<SetArmorItem> CHITIN_LEGGINGS = ITEMS.registerItem("chitin_leggings", properties -> new SetArmorItem(ModArmor.CHITIN, ArmorItem.Type.LEGGINGS, properties, "chitin"),
+            new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(18)));
+    public static final DeferredItem<SetArmorItem> CHITIN_BOOTS = ITEMS.registerItem("chitin_boots", properties -> new SetArmorItem(ModArmor.CHITIN, ArmorItem.Type.BOOTS, properties, "chitin"),
+            new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(18)));
+    public static final DeferredItem<SetArmorItem> VOLCANIC_HELMET = ITEMS.registerItem("volcanic_helmet", properties -> new SetArmorItem(ModArmor.VOLCANIC, ArmorItem.Type.HELMET, properties, "volcanic"),
+            new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(30)));
+    public static final DeferredItem<SetArmorItem> VOLCANIC_CHESTPLATE = ITEMS.registerItem("volcanic_chestplate", properties -> new SetArmorItem(ModArmor.VOLCANIC, ArmorItem.Type.CHESTPLATE, properties, "volcanic"),
+            new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(30)));
+    public static final DeferredItem<SetArmorItem> VOLCANIC_LEGGINGS = ITEMS.registerItem("volcanic_leggings", properties -> new SetArmorItem(ModArmor.VOLCANIC, ArmorItem.Type.LEGGINGS, properties, "volcanic"),
+            new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(30)));
+    public static final DeferredItem<SetArmorItem> VOLCANIC_BOOTS = ITEMS.registerItem("volcanic_boots", properties -> new SetArmorItem(ModArmor.VOLCANIC, ArmorItem.Type.BOOTS, properties, "volcanic"),
+            new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(30)));
+    public static final DeferredItem<SwordItem> CHITIN_SPEAR = ITEMS.registerItem("chitin_spear", properties -> new SwordItem(ModArmor.CHITIN_TIER, properties),
+            new Item.Properties().attributes(SwordItem.createAttributes(ModArmor.CHITIN_TIER, 3, -2.6F).withModifierAdded(Attributes.ENTITY_INTERACTION_RANGE,
+                    new AttributeModifier(ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "spear_reach"), 1.75, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)));
+    public static final DeferredItem<VolcanicAxeItem> VOLCANIC_AXE = ITEMS.registerItem("volcanic_axe", properties -> new VolcanicAxeItem(ModArmor.OBSIDIAN_TIER, properties),
+            new Item.Properties().attributes(AxeItem.createAttributes(ModArmor.OBSIDIAN_TIER, 5.0F, -3.0F)).fireResistant());
+    public static final DeferredItem<HookItem> HOOK = ITEMS.registerItem("hook", HookItem::new, new Item.Properties().durability(400));
+    public static final DeferredItem<BolasItem> BOLAS = ITEMS.registerItem("bolas", BolasItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> CHITIN = ITEMS.registerSimpleItem("chitin");
     public static final DeferredItem<BlockItem> DRY_FERN = ITEMS.registerSimpleBlockItem(ModBlocks.DRY_FERN);
     public static final DeferredItem<BlockItem> TREE_FERN = ITEMS.registerSimpleBlockItem(ModBlocks.TREE_FERN);

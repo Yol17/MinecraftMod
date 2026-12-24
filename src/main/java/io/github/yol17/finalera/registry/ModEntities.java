@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.entity.ThrownBolas;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Amargasaurus;
 import io.github.yol17.finalera.entity.AncientAnimal;
@@ -58,6 +59,9 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Patagopelta>> PATAGOPELTA = ENTITIES.register("patagopelta",
             () -> EntityType.Builder.of(Patagopelta::new, MobCategory.CREATURE).sized(0.95F, 0.85F).eyeHeight(0.55F)
                     .clientTrackingRange(10).build(FinalEra.MOD_ID + ":patagopelta"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownBolas>> BOLAS = ENTITIES.register("bolas",
+            () -> EntityType.Builder.<ThrownBolas>of(ThrownBolas::new, MobCategory.MISC).sized(0.4F, 0.4F).clientTrackingRange(4).updateInterval(10).build(FinalEra.MOD_ID + ":bolas"));
 
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(GASPARINISAURA.get(), Gasparinisaura.createAttributes().build());

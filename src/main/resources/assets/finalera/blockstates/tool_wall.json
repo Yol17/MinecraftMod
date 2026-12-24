@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/tool_wall_0"
+      },
+      {
+        "model": "finalera:block/tool_wall_1"
+      },
+      {
+        "model": "finalera:block/tool_wall_2"
+      }
+    ]
+  }
+}

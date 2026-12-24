@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/specimen_jar_0",
+        "y": 0
+      },
+      {
+        "model": "finalera:block/specimen_jar_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/specimen_jar_1",
+        "y": 0
+      },
+      {
+        "model": "finalera:block/specimen_jar_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/specimen_jar_2",
+        "y": 0
+      },
+      {
+        "model": "finalera:block/specimen_jar_2",
+        "y": 90
+      }
+    ]
+  }
+}

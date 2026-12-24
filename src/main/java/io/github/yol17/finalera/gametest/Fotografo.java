@@ -344,7 +344,7 @@ public final class Fotografo {
         }
         List<View> views = List.of(new View("s1_pasillo", -9.5, 0.0, 9.5, 135.0F, 2.0F), new View("s2_taller", -2.0, 0.0, 21.5, 0.0F, 2.0F),
                 new View("s3_laboratorio", -16.0, 0.0, 16.0, 45.0F, 2.0F), new View("s4_incubadora", -16.0, 0.0, -16.0, 135.0F, 8.0F),
-                new View("s5_corral", -31.0, 1.0, 0.0, 90.0F, -4.0F), new View("s6_consola", -13.0, 0.0, 1.0, 90.0F, 0.0F), new View("s7_arriba", -4.0, 62.0, 52.0, 150.0F, 48.0F));
+                new View("s6_forja", -1.7, 0.0, 21.0, 0.0F, 25.0F), new View("s7_genes", -17.5, 0.0, 17.5, 45.0F, 20.0F), new View("s8_corazon", 7.0, 0.0, 3.5, 118.0F, 2.0F));
         if (ticks == 40) {
             onServer(mc, player -> {
                 ServerLevel past = player.server.getLevel(Era.SABANA.dimension);
@@ -370,15 +370,9 @@ public final class Fotografo {
                 guest.moveTo(center.getX() - 48.0, center.getY(), center.getZ() + 6.0, -60.0F, 0.0F);
                 guest.setPersistenceRequired();
                 inside.addFreshEntity(guest);
-                inside.setBlockAndUpdate(center.offset(-2, 0, 24), ModBlocks.PEAT_FURNACE.get().defaultBlockState());
-                inside.setBlockAndUpdate(center.offset(0, 0, 24), ModBlocks.VOLCANIC_FURNACE.get().defaultBlockState().setValue(io.github.yol17.finalera.block.EraFurnaceBlock.LIT, true));
-                inside.setBlockAndUpdate(center.offset(2, 0, 24), ModBlocks.HOT_STONE_OVEN.get().defaultBlockState());
-                inside.setBlockAndUpdate(center.offset(-4, 0, 25), ModBlocks.CHITIN_CHEST.get().defaultBlockState());
-                inside.setBlockAndUpdate(center.offset(-5, 0, 25), ModBlocks.BONE_CHEST.get().defaultBlockState());
-                inside.setBlockAndUpdate(center.offset(-6, 0, 26), ModBlocks.SEQUOIA_CHEST.get().defaultBlockState());
-            });
+                });
         }
-        if (ticks > 60 && mc.screen != null && ticks % 60 != 59 && !(mc.screen instanceof io.github.yol17.finalera.client.screen.RoomScreen)) {
+        if (ticks > 60 && mc.screen != null && ticks % 60 != 59 && !(mc.screen instanceof io.github.yol17.finalera.client.screen.StationScreen)) {
             mc.setScreen(null);
         }
         // Armar todo de golpe lleva su tiempo, y dibujarlo sin placa de video, más.
@@ -395,16 +389,12 @@ public final class Fotografo {
         if ((inside - 1200) % 260 == 0) {
             onServer(mc, player -> stand(player, view.x, view.y, view.z, view.yaw, view.pitch));
         }
-        if (step == 80 && mc.screen == null && view.name.equals("s6_consola")) {
+        if (step == 80 && mc.screen == null && (view.name.equals("s6_forja") || view.name.equals("s7_genes"))) {
             mc.options.hideGui = false;
-            BlockPos console = Interior.console(Interior.centerOf(mc.player.blockPosition()), Room.CORRAL);
-            onServer(mc, player -> {
-                net.minecraft.nbt.CompoundTag tag = player.serverLevel().getBlockEntity(console).saveWithoutMetadata(player.registryAccess());
-                tag.putInt("Stage", 1);
-                player.serverLevel().getBlockEntity(console).loadWithComponents(tag, player.registryAccess());
-                player.serverLevel().sendBlockUpdated(console, player.serverLevel().getBlockState(console), player.serverLevel().getBlockState(console), 2);
-            });
-            ClientScreens.openRoom(console);
+            Room room = view.name.equals("s6_forja") ? Room.WORKSHOP : Room.LABORATORY;
+            BlockPos center = Interior.centerOf(mc.player.blockPosition());
+            double far = room == Room.WORKSHOP ? 24.0 : 27.0;
+            ClientScreens.openStation(center.offset((int) Math.round(room.dx * far), 0, (int) Math.round(room.dz * far)), room);
         }
         if (step == 98) {
             shoot(mc, view.name);

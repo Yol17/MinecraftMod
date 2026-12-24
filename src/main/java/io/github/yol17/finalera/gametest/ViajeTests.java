@@ -1,5 +1,8 @@
 package io.github.yol17.finalera.gametest;
 
+import io.github.yol17.finalera.entity.Species;
+import io.github.yol17.finalera.entity.Trait;
+import io.github.yol17.finalera.ship.Craft;
 import io.github.yol17.finalera.block.entity.RiftCellBlockEntity;
 import io.github.yol17.finalera.world.Source;
 import io.github.yol17.finalera.ship.Sources;
@@ -449,6 +452,117 @@ public class ViajeTests {
             report.append(era.millions).append(' ').append(source.id).append(" a ").append((int) Math.hypot(focus.getX() - ship.getX(), focus.getZ() - ship.getZ())).append("; ");
         }
         System.out.println("BIOMA ad fuentes: " + report);
+        helper.succeed();
+    }
+
+    /** El que se queda sin núcleo adentro tiene que poder salir, y el núcleo no se rompe ni en creativo. */
+    @GameTest(template = "prueba_vacia", batch = "rescate", timeoutTicks = 4000)
+    public static void laMaquinaRotaSeRearma(GameTestHelper helper) {
+        PasadoTests.world(helper, Interior.LEVEL);
+        ServerLevel past = PasadoTests.past(helper, Era.CENIZA);
+        UUID id = UUID.randomUUID();
+        BlockPos origin = new BlockPos(7000, 80, 7000);
+        BlockPos core = TimeMachineBlockEntity.settle(past, RiftTravel.home(past, origin, Era.CENIZA), id, origin);
+        ServerLevel inside = inside(helper);
+        BlockPos center = machine(helper, id).getBlockPos();
+        Player vandal = helper.makeMockPlayer(GameType.CREATIVE);
+        for (BlockPos pos : List.of(center, center.offset(0, -1, 0), Interior.console(center, Room.CORRAL))) {
+            var hit = new net.neoforged.neoforge.event.level.BlockEvent.BreakEvent(inside, pos, inside.getBlockState(pos), vandal);
+            Interior.onBreak(hit);
+            helper.assertTrue(hit.isCanceled(), "En creativo se puede romper " + inside.getBlockState(pos));
+        }
+        // Una partida donde ya la rompieron y pusieron otra.
+        inside.removeBlock(center, false);
+        inside.setBlockAndUpdate(center, ModBlocks.TIME_MACHINE.get().defaultBlockState());
+        helper.assertTrue(Interior.machine(past.getServer(), id) == null, "La prueba no rompió la máquina");
+        TimeMachineBlockEntity again = Interior.ready(past.getServer(), id);
+        helper.assertTrue(again != null && again.isLit() && again.here() == Era.CENIZA && again.isAtFrontier() && again.reaches(Era.PANTANO), "La máquina no se rearmó bien");
+        helper.assertTrue(Fleet.get(past.getServer()).at(id).pos().equals(core), "Se perdió el amonite de afuera");
+        helper.succeed();
+    }
+
+    /** Las recompensas de cada sala: forja, genes, extracción e incubación más rápidas y viajes más baratos. */
+    @GameTest(template = "prueba_vacia", batch = "recompensas", timeoutTicks = 4000)
+    public static void mejorarLasSalasSirve(GameTestHelper helper) {
+        ServerLevel inside = inside(helper);
+        BlockPos center = Interior.center(700);
+        TimeMachineBlockEntity machine = Interior.build(inside, center);
+        machine.launch(UUID.randomUUID(), Era.CENIZA, 2, false, BlockPos.ZERO, BlockPos.ZERO);
+        int before = machine.cost(Era.SALINA);
+        BlockPos forge = center.offset((int) Math.round(Room.WORKSHOP.dx * 24), 0, (int) Math.round(Room.WORKSHOP.dz * 24));
+        helper.assertTrue(Interior.stage(inside, forge, Room.WORKSHOP) == 0, "El taller anda sin construirlo");
+        for (Room room : List.of(Room.WORKSHOP, Room.LABORATORY, Room.INCUBATOR)) {
+            RoomConsoleBlockEntity console = (RoomConsoleBlockEntity) inside.getBlockEntity(Interior.console(center, room));
+            for (int stage = 1; stage <= 3; stage++) {
+                console.grow();
+                for (int i = 0; i < 400 && console.isGrowing(); i++) {
+                    RoomConsoleBlockEntity.serverTick(inside, console.getBlockPos(), console.getBlockState(), console);
+                }
+            }
+        }
+        helper.assertTrue(inside.getBlockState(forge).is(ModBlocks.RIFT_FORGE.get()) && Interior.stage(inside, forge, Room.WORKSHOP) == 3, "Falta la forja: " + inside.getBlockState(forge));
+        helper.assertTrue(Interior.stage(inside, forge, Room.LABORATORY) == 0, "La forja cree que está en el laboratorio");
+        helper.assertTrue(Interior.upgrades(inside, center) == 9, "Mal contadas las mejoras: " + Interior.upgrades(inside, center));
+        long tables = around(inside, center, ModBlocks.GENE_TABLE.get());
+        long jars = around(inside, center, ModBlocks.SPECIMEN_JAR.get());
+        long nests = around(inside, center, ModBlocks.INCUBATOR.get());
+        helper.assertTrue(tables == 1 && jars >= 5 && nests == 8, "Mesas " + tables + ", frascos " + jars + ", nidos " + nests);
+        BlockPos nest = BlockPos.betweenClosedStream(center.offset(-45, 0, -45), center.offset(0, 0, 0)).filter(pos -> inside.getBlockState(pos).is(ModBlocks.INCUBATOR.get())).findFirst().orElseThrow().immutable();
+        helper.assertTrue(Interior.stage(inside, nest, Room.INCUBATOR) == 3 && io.github.yol17.finalera.block.entity.IncubatorBlockEntity.isWarm(inside, nest), "El nido no está caliente o no sabe dónde está");
+
+        // Forjar cobra y entrega; un gen se agrega una sola vez.
+        Player smith = helper.makeMockPlayer(GameType.SURVIVAL);
+        Craft hook = Craft.all().stream().filter(craft -> craft.item() == ModItems.HOOK).findFirst().orElseThrow();
+        helper.assertFalse(hook.perform(smith), "Forjó sin materiales");
+        hook.needs().forEach(need -> smith.getInventory().add(new ItemStack(need.item(), need.count())));
+        helper.assertTrue(hook.perform(smith) && smith.getInventory().countItem(ModItems.HOOK.get()) == 1 && smith.getInventory().countItem(ModItems.CHITIN.get()) == 0, "La forja no cobró o no entregó");
+        Craft giant = Craft.all().stream().filter(craft -> craft.trait() == Trait.GIANT).findFirst().orElseThrow();
+        giant.needs().forEach(need -> smith.getInventory().add(new ItemStack(need.item(), need.count() * 2)));
+        helper.assertFalse(giant.perform(smith), "Agregó un gen sin huevo");
+        smith.getInventory().add(ModItems.egg(Species.CARNOTAURUS, 100));
+        helper.assertTrue(giant.perform(smith), "No agregó el gen");
+        helper.assertFalse(giant.perform(smith), "Agregó dos genes al mismo huevo");
+        ItemStack egg = smith.getInventory().items.stream().filter(io.github.yol17.finalera.item.GeneticItem::isEgg).findFirst().orElseThrow();
+        var hatchery = (io.github.yol17.finalera.block.entity.IncubatorBlockEntity) inside.getBlockEntity(nest);
+        helper.assertTrue(hatchery.insert(egg), "El nido no aceptó el huevo");
+        int ticks = 0;
+        for (; ticks < 100000 && inside.getBlockState(nest).getValue(io.github.yol17.finalera.block.IncubatorBlock.EGG); ticks++) {
+            io.github.yol17.finalera.block.entity.IncubatorBlockEntity.serverTick(inside, nest, inside.getBlockState(nest), hatchery);
+        }
+        List<Dinosaur> babies = inside.getEntitiesOfClass(Dinosaur.class, new AABB(nest).inflate(4.0));
+        helper.assertTrue(!babies.isEmpty() && babies.stream().allMatch(baby -> baby.getTrait() == Trait.GIANT && baby.getMaxHealth() > 71.0F && baby.getAttributeBaseValue(net.minecraft.world.entity.ai.attributes.Attributes.SCALE) > 1.2),
+                "El gen no llegó a la cría: " + babies);
+        System.out.println("BIOMA ae sala completa: nace en " + ticks + " ticks, " + babies.size() + " cría(s); viaje de " + before + " a " + (before - 9));
+        babies.forEach(net.minecraft.world.entity.Entity::discard);
+        helper.succeed();
+    }
+
+    private static long around(ServerLevel level, BlockPos center, net.minecraft.world.level.block.Block block) {
+        return BlockPos.betweenClosedStream(center.offset(-45, 0, -45), center.offset(9, 3, 45)).filter(pos -> pos.distSqr(center) > 17 * 17 && level.getBlockState(pos).is(block)).count();
+    }
+
+    /** Con el juego completo puesto, cada armadura cumple lo que promete. */
+    @GameTest(template = "prueba_vacia", batch = "armaduras", timeoutTicks = 200)
+    public static void lasArmadurasProtegen(GameTestHelper helper) {
+        var dummy = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(2, 2, 2));
+        var sources = helper.getLevel().damageSources();
+        dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, ModItems.CHITIN_HELMET.toStack());
+        dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, ModItems.CHITIN_CHESTPLATE.toStack());
+        dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, ModItems.CHITIN_LEGGINGS.toStack());
+        helper.assertTrue(dummy.hurt(sources.lightningBolt(), 4.0F) && dummy.getHealth() < dummy.getMaxHealth(), "Con tres piezas ya protege del rayo");
+        dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, ModItems.CHITIN_BOOTS.toStack());
+        dummy.setHealth(dummy.getMaxHealth());
+        dummy.invulnerableTime = 0;
+        dummy.hurt(sources.lightningBolt(), 10.0F);
+        helper.assertTrue(dummy.getHealth() == dummy.getMaxHealth(), "El rayo lastima con quitina completa");
+        dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, ModItems.VOLCANIC_HELMET.toStack());
+        dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, ModItems.VOLCANIC_CHESTPLATE.toStack());
+        dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, ModItems.VOLCANIC_LEGGINGS.toStack());
+        dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, ModItems.VOLCANIC_BOOTS.toStack());
+        dummy.invulnerableTime = 0;
+        dummy.hurt(sources.onFire(), 10.0F);
+        helper.assertTrue(dummy.getHealth() == dummy.getMaxHealth(), "El fuego lastima con la volcánica completa");
+        dummy.discard();
         helper.succeed();
     }
 

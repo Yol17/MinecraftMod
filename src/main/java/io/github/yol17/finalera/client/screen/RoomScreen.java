@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** La consola de una sala: qué trae el nivel que sigue y qué materiales pide. */
 public class RoomScreen extends Screen {
     private static final int PANEL = 236;
-    private static final int HEIGHT = 178;
+    private static final int HEIGHT = 196;
     private final BlockPos console;
     private Button load;
 
@@ -74,6 +74,9 @@ public class RoomScreen extends Screen {
         for (FormattedCharSequence row : font.split(text, PANEL - 24)) {
             graphics.drawCenteredString(font, row, width / 2, y, 0xFFF4EBDD);
             y += 11;
+        }
+        if (room.room().isOpen()) {
+            graphics.drawCenteredString(font, Component.translatable("screen.finalera.saves"), width / 2, (height + HEIGHT) / 2 - 98, 0xFFFFBE50);
         }
         if (!room.canGrow()) {
             return;

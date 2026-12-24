@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/fossil_wall_0"
+      },
+      {
+        "model": "finalera:block/fossil_wall_1"
+      },
+      {
+        "model": "finalera:block/fossil_wall_2"
+      }
+    ]
+  }
+}

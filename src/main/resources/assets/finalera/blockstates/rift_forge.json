@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "finalera:block/rift_forge",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "finalera:block/rift_forge",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "finalera:block/rift_forge",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "finalera:block/rift_forge",
+      "y": 270
+    }
+  }
+}

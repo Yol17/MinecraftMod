@@ -1,0 +1,57 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "t": "finalera:block/straw",
+    "particle": "finalera:block/straw"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0.4,
+        0
+      ],
+      "to": [
+        16,
+        0.4,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#t",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0.9,
+        1
+      ],
+      "to": [
+        14,
+        0.9,
+        15
+      ],
+      "faces": {
+        "up": {
+          "texture": "#t",
+          "uv": [
+            3,
+            0,
+            15,
+            14
+          ],
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

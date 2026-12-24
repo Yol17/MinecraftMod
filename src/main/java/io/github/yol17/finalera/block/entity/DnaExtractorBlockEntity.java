@@ -1,5 +1,7 @@
 package io.github.yol17.finalera.block.entity;
 
+import io.github.yol17.finalera.ship.Room;
+import io.github.yol17.finalera.ship.Interior;
 import io.github.yol17.finalera.block.DnaExtractorBlock;
 import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.fossil.BoneCondition;
@@ -85,10 +87,16 @@ public class DnaExtractorBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, DnaExtractorBlockEntity machine) {
-        if (machine.ticksLeft == 0 || --machine.ticksLeft > 0) {
+        if (machine.ticksLeft == 0) {
             return;
         }
-        int total = machine.storedDna(machine.current) + machine.pending;
+        // En el laboratorio de la máquina trabaja el doble de rápido y, desde el segundo nivel, le saca más a cada hueso.
+        int stage = Interior.stage(level, pos, Room.LABORATORY);
+        machine.ticksLeft = Math.max(0, machine.ticksLeft - (stage > 0 ? 2 : 1));
+        if (machine.ticksLeft > 0) {
+            return;
+        }
+        int total = machine.storedDna(machine.current) + (stage >= 3 ? machine.pending * 2 : stage == 2 ? machine.pending * 3 / 2 : machine.pending);
         machine.pending = 0;
         machine.setLit(false);
         level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 1.2F);

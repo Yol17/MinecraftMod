@@ -1,5 +1,8 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.ship.Room;
+import io.github.yol17.finalera.block.DecorBlock;
+import io.github.yol17.finalera.block.StationBlock;
 import io.github.yol17.finalera.block.ChargeLightBlock;
 import io.github.yol17.finalera.block.RiftCellBlock;
 import net.minecraft.world.level.block.TransparentBlock;
@@ -209,6 +212,24 @@ public final class ModBlocks {
     public static final DeferredBlock<RiftBlock> RIFT = BLOCKS.registerBlock("rift", RiftBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1.0F, 3600000.0F).noCollission().noLootTable()
                     .lightLevel(state -> 12).sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK));
+
+    // Lo propio de cada sala.
+    public static final DeferredBlock<StationBlock> RIFT_FORGE = BLOCKS.registerBlock("rift_forge", properties -> new StationBlock(properties, Room.WORKSHOP),
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(3.0F, 1200.0F).sound(SoundType.NETHERITE_BLOCK).noOcclusion().lightLevel(state -> 12));
+    public static final DeferredBlock<StationBlock> GENE_TABLE = BLOCKS.registerBlock("gene_table", properties -> new StationBlock(properties, Room.LABORATORY),
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(3.0F, 1200.0F).sound(SoundType.COPPER).noOcclusion().lightLevel(state -> 10));
+    /** Fósiles y herramientas en las paredes de adentro. */
+    public static final DeferredBlock<Block> FOSSIL_WALL = BLOCKS.registerSimpleBlock("fossil_wall", inner(MapColor.QUARTZ));
+    public static final DeferredBlock<Block> TOOL_WALL = BLOCKS.registerSimpleBlock("tool_wall", inner(MapColor.QUARTZ));
+    public static final DeferredBlock<DecorBlock> SPECIMEN_JAR = BLOCKS.registerBlock("specimen_jar", properties -> new DecorBlock(properties, Block.box(3, 0, 3, 13, 16, 13)), decor(SoundType.GLASS).lightLevel(state -> 7));
+    public static final DeferredBlock<DecorBlock> PLANTER = BLOCKS.registerBlock("planter", properties -> new DecorBlock(properties, Block.box(3, 0, 3, 13, 9, 13)), decor(SoundType.COPPER));
+    public static final DeferredBlock<DecorBlock> AMBER_LANTERN = BLOCKS.registerBlock("amber_lantern", properties -> new DecorBlock(properties, Block.box(4, 2, 4, 12, 16, 12)), decor(SoundType.LANTERN).lightLevel(state -> 15));
+    public static final DeferredBlock<DecorBlock> STRAW = BLOCKS.registerBlock("straw", properties -> new DecorBlock(properties, Block.box(0, 0, 0, 16, 1, 16)), decor(SoundType.GRASS));
+    public static final DeferredBlock<DecorBlock> COPPER_PIPE = BLOCKS.registerBlock("copper_pipe", properties -> new DecorBlock(properties, Block.box(4, 0, 4, 12, 16, 12)), decor(SoundType.COPPER));
+
+    private static BlockBehaviour.Properties decor(SoundType sound) {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.5F).sound(sound).noOcclusion();
+    }
 
     private static BlockBehaviour.Properties inner(MapColor color) {
         return BlockBehaviour.Properties.of().mapColor(color).strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.CALCITE).pushReaction(PushReaction.BLOCK);

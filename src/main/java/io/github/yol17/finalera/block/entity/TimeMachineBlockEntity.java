@@ -101,6 +101,9 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     /** La batería, de 0 a 100, y lo que falta descontar del viaje en curso. */
     private int energy;
     private int owed;
+    /** Cuántos niveles de sala tiene construidos: cada uno le ahorra uno por ciento a cada viaje. */
+    private int upgrades;
+    private boolean dressed;
     /** Las de antes no conocían las celdas: hay que darle las primeras. */
     private boolean equipped = true;
     private final Lookout lookout = new Lookout();
@@ -152,7 +155,11 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             return 0;
         }
         int stop = to == null ? Era.values().length : to.ordinal();
-        return 15 + 5 * Math.abs(stop - era.ordinal());
+        return Math.max(5, 15 + 5 * Math.abs(stop - era.ordinal()) - upgrades);
+    }
+
+    public int upgrades() {
+        return upgrades;
     }
 
     public boolean affords(Era to) {
@@ -188,6 +195,11 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
 
     public Lookout lookout() {
         return lookout;
+    }
+
+    /** Es una de repuesto: que venga con celdas. */
+    public void rescue() {
+        equipped = false;
     }
 
     /** La deja lista en ese punto del viaje. */
@@ -498,6 +510,18 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         if (inside.getGameTime() % 5L == 0L) {
             gauge(inside);
         }
+        if (inside.getGameTime() % 20L == 0L) {
+            int built = Interior.upgrades(inside, worldPosition);
+            if (built != upgrades) {
+                upgrades = built;
+                sync();
+            }
+            if (!dressed) {
+                dressed = true;
+                Interior.dressHeart(inside, worldPosition);
+                setChanged();
+            }
+        }
         GlobalPos place = Fleet.get(inside.getServer()).at(ship);
         ServerLevel outside = place == null ? null : inside.getServer().getLevel(place.dimension());
         if (outside == null) {
@@ -597,6 +621,8 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             tag.putBoolean("Free", free);
             tag.putInt("Energy", energy);
             tag.putInt("Owed", owed);
+            tag.putInt("Upgrades", upgrades);
+            tag.putBoolean("Dressed", dressed);
             tag.putBoolean("Equipped", equipped);
         }
     }
@@ -610,6 +636,8 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         free = tag.getBoolean("Free");
         energy = tag.getInt("Energy");
         owed = tag.getInt("Owed");
+        upgrades = tag.getInt("Upgrades");
+        dressed = tag.getBoolean("Dressed");
         equipped = tag.getBoolean("Equipped");
         long[] spots = tag.getLongArray("Places");
         for (int i = 0; i < places.length; i++) {

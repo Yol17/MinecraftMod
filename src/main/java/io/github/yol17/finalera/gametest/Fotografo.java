@@ -81,7 +81,7 @@ public final class Fotografo {
             return;
         }
         ticks++;
-        mc.options.hideGui = true;
+        mc.options.hideGui = !EndingScene.isPlaying();
         if (SCENE.equals("maquina") || SCENE.equals("cuaderno")) {
             screens(mc);
             return;
@@ -228,10 +228,13 @@ public final class Fotografo {
             mc.setScreen(null);
             onServer(mc, player -> ((TimeMachineBlockEntity) player.serverLevel().getBlockEntity(core)).start(player, Era.QUEMADO));
         }
-        if (arrived >= 700 && here == Era.PANTANO) {
-            arrived = 700;
+        if (arrived == 760 && here == Era.PANTANO) {
+            shoot(mc, "c_final");
         }
-        if (arrived == 760) {
+        if (arrived >= 800 && here == Era.PANTANO) {
+            arrived = 800;
+        }
+        if (arrived == 860) {
             onServer(mc, player -> look(player, 8.0, 4.0, 5.0));
         }
         if (arrived == 1100) {
@@ -290,7 +293,7 @@ public final class Fotografo {
         record Shot(Era era, float moment) {
         }
         List<Shot> shots = switch (SCENE) {
-            case "final1" -> List.of(new Shot(Era.COSTA, 0.4F), new Shot(Era.COSTA, 0.57F), new Shot(Era.COSTA, 0.68F), new Shot(Era.COSTA, 0.78F), new Shot(Era.COSTA, 0.92F));
+            case "final1" -> List.of(new Shot(Era.CENIZA, 0.75F), new Shot(Era.COSTA, 0.68F), new Shot(Era.COSTA, 0.78F), new Shot(Era.COSTA, 0.92F), new Shot(Era.DESIERTO, 0.8F));
             case "final2" -> List.of(new Shot(Era.PANTANO, 0.9F), new Shot(Era.QUEMADO, 0.9F), new Shot(Era.CENIZA, 0.7F), new Shot(Era.SALINA, 0.9F), new Shot(Era.POLAR, 0.8F));
             default -> List.of(new Shot(Era.SABANA, 0.9F), new Shot(Era.LLANURA, 0.9F), new Shot(Era.BOSQUE, 0.75F), new Shot(Era.DESIERTO, 0.8F));
         };

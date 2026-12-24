@@ -3,6 +3,7 @@ package io.github.yol17.finalera.client;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.world.Ending;
 import io.github.yol17.finalera.world.Era;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -252,8 +253,9 @@ public final class EndingScene {
                 case BOSQUE -> blow(mc, dust(first ? Blocks.RED_SAND : Blocks.SAND));
                 case DESIERTO -> {
                     fall(mc, ParticleTypes.FALLING_WATER, 0.0);
+                    fall(mc, ParticleTypes.RAIN, 0.0);
                     if (first) {
-                        blow(mc, ParticleTypes.CLOUD);
+                        rise(mc, ParticleTypes.SPLASH, 0.1);
                     }
                 }
                 case COSTA -> {
@@ -382,23 +384,22 @@ public final class EndingScene {
         if (grow <= 0.0F) {
             return;
         }
-        sky.wall(bearing, 24.0F, 11.0F, 0x2E2A2C, 0x3A3436, 1.0F, 0.05F, 0.0F);
+        // Primero el humo de atrás, después la montaña adelante.
+        for (int i = 0; i < 26; i++) {
+            float angle = i * 2.4F;
+            float reach = (6.0F + i * 2.1F) * grow;
+            sky.disc(bearing + Mth.cos(angle) * reach * 1.7F, 40.0F + Mth.sin(angle) * reach * 0.35F, 15.0F * grow + 2.0F, i % 3 == 0 ? 0x1E1B1D : 0x322D2F, 0.9F * grow, 0.4F);
+        }
+        for (int i = 0; i < 16; i++) {
+            float part = i / 15.0F;
+            sky.disc(bearing + Mth.sin(t * 0.02F + i) * 2.0F * part, 9.0F + 32.0F * part * grow, 4.0F + 9.0F * part * grow, i % 2 == 0 ? 0x241F21 : 0x3A3335, 0.95F, 0.55F);
+        }
+        sky.mountain(bearing, 38.0F, 13.0F, 0x1C181A, 0x77706A);
         sky.shine();
         sky.glow(bearing, 10.0F, 17.0F, 0xFF6A20, grow * (0.75F + 0.2F * Mth.sin(t * 0.3F)));
         for (int i = 0; i < 9; i++) {
             float spread = (i - 4) * 3.2F;
             sky.trail(bearing + spread * 0.2F, 9.0F, bearing + spread, 9.0F + (15.0F - Math.abs(spread) * 0.7F) * (0.7F + 0.3F * Mth.sin(t * 0.4F + i)), 1.0F, 0xFFD070, 0xFF4A10, grow);
-        }
-        sky.cover();
-        for (int i = 0; i < 16; i++) {
-            float part = i / 15.0F;
-            sky.disc(bearing + Mth.sin(t * 0.02F + i) * 2.0F * part, 12.0F + 44.0F * part * grow, 4.0F + 9.0F * part * grow, i % 2 == 0 ? 0x3A3638 : 0x4A4546, 0.92F, 0.55F);
-        }
-        // El paraguas de ceniza que termina tapando el cielo.
-        for (int i = 0; i < 26; i++) {
-            float angle = i * 2.4F;
-            float reach = (6.0F + i * 2.1F) * grow;
-            sky.disc(bearing + Mth.cos(angle) * reach * 1.6F, 58.0F + Mth.sin(angle) * reach * 0.45F, 16.0F * grow + 2.0F, i % 3 == 0 ? 0x2E2B2D : 0x413C3D, 0.85F * grow, 0.4F);
         }
         if (Mth.sin(t * 1.3F) * Mth.sin(t * 0.37F) > 0.86F) {
             sky.shine();
@@ -427,7 +428,7 @@ public final class EndingScene {
         }
         float after = (now - IMPACT) / (1.0F - IMPACT);
         float dark = ramp(0.1F, 0.6F, after);
-        sky.dome(SkyPainter.mix(0xFFE0B0, 0xE0521C, dark), SkyPainter.mix(0xE08850, 0x2A0E10, dark), 0.95F);
+        sky.dome(SkyPainter.mix(0xD88A4C, 0xE0521C, dark), SkyPainter.mix(0x5A3238, 0x2A0E10, dark), 0.97F);
         // La bola de fuego y el anillo de escombros que levanta.
         float grow = (float) Math.sqrt(Math.min(1.0F, after * 1.5F));
         sky.shine();
@@ -435,13 +436,14 @@ public final class EndingScene {
         sky.cover();
         for (int i = 0; i < 9; i++) {
             float lean = (i - 4) * 5.0F * grow;
-            sky.disc(bearing + lean, 4.0F + (30.0F - Math.abs(i - 4) * 3.0F) * grow, 6.0F + 9.0F * grow, i % 2 == 0 ? 0x5A2618 : 0x7A3418, 0.75F * grow, 0.4F);
+            sky.disc(bearing + lean, 4.0F + (30.0F - Math.abs(i - 4) * 3.0F) * grow, 6.0F + 9.0F * grow, i % 2 == 0 ? 0x3A1610 : 0x5C2414, 0.9F * grow, 0.45F);
         }
-        sky.disc(bearing, -2.0F, 9.0F + 17.0F * grow, 0xFFB450, 1.0F, 0.55F);
-        sky.disc(bearing, -3.0F, 5.0F + 11.0F * grow, 0xFFF6D0, 1.0F - 0.5F * after, 0.5F);
+        sky.disc(bearing, -3.0F, 9.0F + 19.0F * grow, 0xFF8A20, 1.0F, 0.6F);
+        sky.disc(bearing, -4.0F, 7.0F + 14.0F * grow, 0xFFD060, 1.0F, 0.55F);
+        sky.disc(bearing, -5.0F, 5.0F + 9.0F * grow, 0xFFFFF0, 1.0F - 0.3F * after, 0.5F);
         // La onda que viene por el suelo.
         float wave = Mth.clamp(after / ((SHOCK - IMPACT) / (1.0F - IMPACT)), 0.0F, 1.0F);
-        sky.wall(bearing, 40.0F + 140.0F * wave, 3.0F + 20.0F * wave * wave, 0xF0A050, 0xC05A28, 0.85F * wave, 0.2F, t * 3.0F);
+        sky.wall(bearing, 40.0F + 140.0F * wave, 3.0F + 20.0F * wave * wave, 0xB0522A, 0x7A301C, 0.9F * wave, 0.2F, t * 3.0F);
         // Los pedazos vuelven a caer por todo el cielo.
         sky.shine();
         for (int i = 0; i < 34; i++) {
@@ -462,26 +464,29 @@ public final class EndingScene {
         int width = graphics.guiWidth();
         float now = progress;
         float in = ramp(0.04F, 0.12F, now);
-        int bar = Math.round(26.0F * in);
-        graphics.fill(0, 0, width, bar, 0xD0000000);
+        Ending ending = Ending.of(era);
+        // El del meteorito se cuenta después de verlo caer.
+        boolean told = now > (era == Era.COSTA ? 0.72F : 0.4F);
+        List<FormattedCharSequence> lines = mc.font.split(ending.text(), Math.min(330, width - 40));
+        int bar = Math.round((told ? 27.0F + lines.size() * 11.0F : 38.0F) * in);
+        graphics.fill(0, 0, width, bar, 0xB0000000);
         if (in < 0.5F) {
             return;
         }
-        Ending ending = Ending.of(era);
         // Los años corren durante la primera mitad; después se queda en el momento.
         int years = Math.round(Mth.lerp(ramp(0.05F, 0.45F, now), era.millions, ending.millions()));
         graphics.drawCenteredString(mc.font, Component.translatable("ending.finalera.years", years), width / 2, 9, 0xFFFFE2A0);
         boolean outside = safe != null && !safe.contains(mc.player.position());
         if (outside) {
-            graphics.drawCenteredString(mc.font, Component.translatable("ending.finalera.outside"), width / 2, bar + 8, time / 5 % 2 == 0 ? 0xFFFF6A50 : 0xFFFFC0A0);
-        } else if (now > 0.4F) {
-            int y = bar + 8;
-            for (FormattedCharSequence line : mc.font.split(ending.text(), Math.min(330, width - 40))) {
+            graphics.drawCenteredString(mc.font, Component.translatable("ending.finalera.outside"), width / 2, 22, time / 5 % 2 == 0 ? 0xFFFF6A50 : 0xFFFFC0A0);
+        } else if (told) {
+            int y = 22;
+            for (FormattedCharSequence line : lines) {
                 graphics.drawCenteredString(mc.font, line, width / 2, y, 0xFFF4EBDD);
                 y += 11;
             }
         } else if (now < 0.3F) {
-            graphics.drawCenteredString(mc.font, Component.translatable("ending.finalera.look"), width / 2, bar + 8, 0xFFC8BCA8);
+            graphics.drawCenteredString(mc.font, Component.translatable("ending.finalera.look"), width / 2, 22, 0xFFC8BCA8);
         }
     }
 

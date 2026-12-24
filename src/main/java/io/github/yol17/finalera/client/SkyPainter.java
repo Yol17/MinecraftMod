@@ -133,6 +133,21 @@ final class SkyPainter {
         BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 
+    /** Una montaña con la punta cortada, que abajo se pierde en la bruma. */
+    void mountain(float bearing, float spread, float height, int peak, int haze) {
+        BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+        int steps = 48;
+        for (int i = 0; i <= steps; i++) {
+            float along = i / (float) steps * 2.0F - 1.0F;
+            float slope = Math.min(1.0F, (1.0F - Math.abs(along)) * 1.18F);
+            float ridge = Mth.sin(along * 23.0F) * 0.025F + Mth.sin(along * 51.0F) * 0.015F;
+            float top = height * (float) Math.pow(slope, 1.45) * (1.0F + ridge) - 2.0F;
+            vertex(buffer, at(bearing + along * spread, -3.0F), alpha(haze, 1.0F));
+            vertex(buffer, at(bearing + along * spread, top), alpha(mix(haze, peak, slope * 1.6F), 1.0F));
+        }
+        BufferUploader.drawWithShader(buffer.buildOrThrow());
+    }
+
     /** Una pared en el horizonte, con el borde de arriba irregular: arena, agua o fuego. */
     void wall(float bearing, float spread, float height, int bottom, int top, float strength, float rough, float time) {
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);

@@ -344,7 +344,7 @@ public final class Fotografo {
         }
         List<View> views = List.of(new View("s1_pasillo", -9.5, 0.0, 9.5, 135.0F, 2.0F), new View("s2_taller", -2.0, 0.0, 21.5, 0.0F, 2.0F),
                 new View("s3_laboratorio", -16.0, 0.0, 16.0, 45.0F, 2.0F), new View("s4_incubadora", -16.0, 0.0, -16.0, 135.0F, 8.0F),
-                new View("s6_forja", -1.7, 0.0, 21.0, 0.0F, 25.0F), new View("s7_genes", -17.5, 0.0, 17.5, 45.0F, 20.0F), new View("s8_corazon", 7.0, 0.0, 3.5, 118.0F, 2.0F));
+                new View("s6_forja", -1.7, 0.0, 21.0, 0.0F, 25.0F), new View("s7_genes", -17.5, 0.0, 17.5, 45.0F, 20.0F), new View("r8_corazon", 7.0, 0.0, 3.5, 118.0F, 2.0F));
         if (ticks == 40) {
             onServer(mc, player -> {
                 ServerLevel past = player.server.getLevel(Era.SABANA.dimension);

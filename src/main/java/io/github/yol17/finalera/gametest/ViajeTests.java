@@ -503,6 +503,20 @@ public class ViajeTests {
         helper.assertTrue(inside.getBlockState(forge).is(ModBlocks.RIFT_FORGE.get()) && Interior.stage(inside, forge, Room.WORKSHOP) == 3, "Falta la forja: " + inside.getBlockState(forge));
         helper.assertTrue(Interior.stage(inside, forge, Room.LABORATORY) == 0, "La forja cree que está en el laboratorio");
         helper.assertTrue(Interior.upgrades(inside, center) == 9, "Mal contadas las mejoras: " + Interior.upgrades(inside, center));
+        // Las salas hechas antes de que hubiera forja se ponen al día solas.
+        BlockPos stone = center.offset((int) Math.round(Room.WORKSHOP.dx * 29 + Room.WORKSHOP.dz * 5), 0, (int) Math.round(Room.WORKSHOP.dz * 29 - Room.WORKSHOP.dx * 5));
+        for (Room room : List.of(Room.WORKSHOP, Room.LABORATORY)) {
+            Interior.undress(inside, center, room, 3);
+            RoomConsoleBlockEntity console = (RoomConsoleBlockEntity) inside.getBlockEntity(Interior.console(center, room));
+            BlockPos.betweenClosedStream(center.offset(-45, 0, 0), center.offset(9, 0, 45)).filter(pos -> inside.getBlockState(pos).is(room == Room.WORKSHOP ? ModBlocks.RIFT_FORGE.get() : ModBlocks.GENE_TABLE.get()))
+                    .map(BlockPos::immutable).toList().forEach(pos -> inside.removeBlock(pos, false));
+            inside.setBlockAndUpdate(stone, Blocks.GRINDSTONE.defaultBlockState());
+            net.minecraft.nbt.CompoundTag tag = console.saveWithoutMetadata(inside.registryAccess());
+            tag.remove("Dressed");
+            console.loadWithComponents(tag, inside.registryAccess());
+            RoomConsoleBlockEntity.serverTick(inside, console.getBlockPos(), console.getBlockState(), console);
+        }
+        helper.assertTrue(around(inside, center, ModBlocks.RIFT_FORGE.get()) == 1 && around(inside, center, ModBlocks.COPPER_PIPE.get()) > 5, "El taller viejo no se puso al día");
         long tables = around(inside, center, ModBlocks.GENE_TABLE.get());
         long jars = around(inside, center, ModBlocks.SPECIMEN_JAR.get());
         long nests = around(inside, center, ModBlocks.INCUBATOR.get());

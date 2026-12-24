@@ -44,7 +44,7 @@ def generar(prestado):
         if y % 3 == 1 and min(a, b) < x < max(a, b): return (236, 236, 220, 220)
         return (0, 0, 0, 0)
     save(pintar(hebra), "block/gene_strand")
-    save(pintar(lambda x, y: (*mez((186, 232, 206), (92, 170, 150), y / 15), 150)), "block/jar_liquid")
+    save(pintar(lambda x, y: (*mez((186, 232, 206), (92, 170, 150), y / 15), 78)), "block/jar_liquid")
     for n in ("rift_forge", "gene_table"):
         js(ASSETS / f"blockstates/{n}.json", {"variants": {f"facing={d}": {"model": m(f"block/{n}"), "y": a} for d, a in giro.items()}})
         js(ASSETS / f"models/item/{n}.json", {"parent": m(f"block/{n}")})

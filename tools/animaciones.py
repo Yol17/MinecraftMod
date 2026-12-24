@@ -258,6 +258,9 @@ def carnotaurus(partes):
 G = lambda v: tuple(round(math.degrees(q), 3) + 0.0 for q in v)
 
 
+def reposo(rx): return rx if isinstance(rx, tuple) else (rx, 0, 0)
+
+
 def exportar(nombre, c, uv, anims, carpeta):
     """Escribe geo/ y animations/ con el formato Bedrock que usan GeckoLib y Blockbench."""
     absoluto = {"root": (0, 0, 0)}; huesos = []
@@ -266,9 +269,11 @@ def exportar(nombre, c, uv, anims, carpeta):
         cubos = []
         for i, b in enumerate(cajas):
             assert all(float(v).is_integer() for v in b[3:]), f"{n}: medidas enteras, por favor"
-            cubos.append({"origin": [a[0] + b[0], 24 - (a[1] + b[1] + b[4]), a[2] + b[2]], "size": list(b[3:]), "uv": list(uv[n, i])})
+            cubos.append({"origin": [a[0] + b[0], 24 - (a[1] + b[1] + b[4]), a[2] + b[2]], "size": list(b[3:]), "uv": list(uv[n, i]),
+                          # Un pelito de diferencia entre tramos vecinos, para que las caras que coinciden no titilen.
+                          **({"inflate": round(.012 * (len(huesos) % 5) + .006 * i, 3)} if "zonas" in c else {})})
         huesos.append({"name": n, **({"parent": padre} if padre != "root" else {}), "pivot": [a[0], 24 - a[1], a[2]],
-                       **({"rotation": [round(math.degrees(rx), 3), 0, 0]} if rx else {}), **({"cubes": cubos} if cubos else {})})
+                       **({"rotation": [round(math.degrees(v), 3) for v in reposo(rx)]} if any(reposo(rx)) else {}), **({"cubes": cubos} if cubos else {})})
     geo = {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": f"geometry.{nombre}", "texture_width": c["tam"][0],
            "texture_height": c["tam"][1], "visible_bounds_width": 8, "visible_bounds_height": 5, "visible_bounds_offset": [0, 1.5, 0]}, "bones": huesos}]}
     salida = {"format_version": "1.8.0", "animations": {}}
@@ -298,7 +303,7 @@ def comprobar(nombre, c, anims, carpeta):
             nuestra = pose(a, t); M, B = {"root": np.eye(4)}, {None: np.eye(4)}
             for h, (padre, piv, rx, cajas, _) in c["partes"].items():
                 r, q = nuestra.get(h, ((0, 0, 0), (0, 0, 0)))
-                M[h] = M[padre] @ tr(*(u + v for u, v in zip(piv, q))) @ m(2, r[2]) @ m(1, r[1]) @ m(0, rx + r[0])
+                e = reposo(rx); M[h] = M[padre] @ tr(*(u + v for u, v in zip(piv, q))) @ m(2, e[2] + r[2]) @ m(1, e[1] + r[1]) @ m(0, e[0] + r[0])
             for b in geo:
                 def lee(que):
                     k = todo[n]["bones"].get(b["name"], {}).get(que)

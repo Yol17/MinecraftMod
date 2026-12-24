@@ -24,13 +24,20 @@
   },
   "spawners": {
     "monster": [],
-    "ambient": [],
     "axolotls": [],
     "underground_water_creature": [],
-    "water_creature": [],
     "misc": [],
+    "ambient": [],
+    "water_creature": [],
     "water_ambient": [],
-    "creature": []
+    "creature": [
+      {
+        "type": "finalera:arthropleura",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ]
   },
   "spawn_costs": {},
   "creature_spawn_probability": 0.07,

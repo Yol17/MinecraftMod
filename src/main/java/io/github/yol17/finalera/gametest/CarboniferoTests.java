@@ -1,0 +1,212 @@
+package io.github.yol17.finalera.gametest;
+
+import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.entity.Anthracodromeus;
+import io.github.yol17.finalera.entity.Arthrolycosa;
+import io.github.yol17.finalera.entity.Arthropleura;
+import io.github.yol17.finalera.entity.Bandringa;
+import io.github.yol17.finalera.entity.Mazothairos;
+import io.github.yol17.finalera.entity.Orthacanthus;
+import io.github.yol17.finalera.registry.ModBlocks;
+import io.github.yol17.finalera.registry.ModEntities;
+import io.github.yol17.finalera.registry.ModItems;
+import io.github.yol17.finalera.world.Era;
+import io.github.yol17.finalera.world.ModBiomes;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** La fauna del pantano de carbón. */
+@GameTestHolder(FinalEra.MOD_ID)
+@PrefixGameTestTemplate(false)
+public class CarboniferoTests {
+    private static List<EntityType<? extends Mob>> all() {
+        return List.of(ModEntities.MELANEDAPHODON.get(), ModEntities.CARBONODRACO.get(), ModEntities.ANTHRACODROMEUS.get(), ModEntities.AMPHIBAMUS.get(),
+                ModEntities.PHLEGETHONTIA.get(), ModEntities.ARTHROPLEURA.get(), ModEntities.MAZOTHAIROS.get(), ModEntities.ARTHROLYCOSA.get(),
+                ModEntities.EOPHRYNUS.get(), ModEntities.ORTHACANTHUS.get(), ModEntities.TULLIMONSTRUM.get(), ModEntities.BANDRINGA.get());
+    }
+
+    private static void floor(GameTestHelper helper) {
+        for (int x = 0; x < 17; x++) {
+            for (int z = 0; z < 25; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK);
+            }
+        }
+    }
+
+    /** Un jugador de verdad en el mundo, porque los animales no ven a los simulados. */
+    private static ServerPlayer visitor(GameTestHelper helper, double x, double y, double z) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO);
+        player.moveTo(origin.getX() + x, origin.getY() + y, origin.getZ() + z);
+        return player;
+    }
+
+    private static void leave(GameTestHelper helper, ServerPlayer player) {
+        player.discard();
+        helper.getLevel().getServer().getPlayerList().remove(player);
+    }
+
+    @GameTest(template = "prueba_grande", batch = "fauna310", timeoutTicks = 300)
+    public static void todosVivenYDejanAlgo(GameTestHelper helper) {
+        floor(helper);
+        for (EntityType<? extends Mob> type : all()) {
+            Mob animal = helper.spawn(type, new BlockPos(8, 1, 12));
+            for (int i = 0; i < 40; i++) {
+                animal.tick();
+            }
+            helper.assertTrue(animal.isAlive(), "Se murió solo: " + type);
+            animal.discard();
+        }
+        int chitin = 0;
+        for (int i = 0; i < 4; i++) {
+            Arthropleura giant = helper.spawn(ModEntities.ARTHROPLEURA.get(), new BlockPos(8, 1, 12));
+            giant.hurt(helper.getLevel().damageSources().genericKill(), 500.0F);
+        }
+        for (ItemEntity item : helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds())) {
+            chitin += item.getItem().is(ModItems.CHITIN.get()) ? item.getItem().getCount() : 0;
+        }
+        helper.assertTrue(chitin >= 12, "Dejaron " + chitin + " de quitina");
+        Arthropleura giant = helper.spawn(ModEntities.ARTHROPLEURA.get(), new BlockPos(4, 1, 4));
+        helper.assertTrue(giant.shed(), "No dejó la muda");
+        helper.assertBlockPresent(ModBlocks.EXUVIA.get(), new BlockPos(4, 1, 4));
+        giant.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "prueba_grande", batch = "enrosca", timeoutTicks = 200)
+    public static void laArthropleuraSeEnrosca(GameTestHelper helper) {
+        floor(helper);
+        Arthropleura giant = helper.spawn(ModEntities.ARTHROPLEURA.get(), new BlockPos(8, 1, 12));
+        giant.hurt(helper.getLevel().damageSources().generic(), 40.0F);
+        helper.assertTrue(giant.isAlive() && giant.isLow(), "No se enroscó con " + giant.getHealth());
+        float before = giant.getHealth();
+        giant.invulnerableTime = 0;
+        giant.hurt(helper.getLevel().damageSources().generic(), 10.0F);
+        helper.assertTrue(before - giant.getHealth() < 2.0F, "Enroscada perdió " + (before - giant.getHealth()));
+        helper.succeedWhen(() -> helper.assertFalse(giant.isLow(), "Sigue enroscada"));
+    }
+
+    @GameTest(template = "prueba_grande", batch = "trepa", timeoutTicks = 700)
+    public static void elAnthracodromeusTrepaSiLoAsustan(GameTestHelper helper) {
+        floor(helper);
+        for (int y = 1; y < 8; y++) {
+            helper.setBlock(new BlockPos(8, y, 14), ModBlocks.LEPIDODENDRON_LOG.get());
+        }
+        Anthracodromeus climber = helper.spawn(ModEntities.ANTHRACODROMEUS.get(), new BlockPos(8, 1, 10));
+        ServerPlayer player = visitor(helper, 8.5, 1.0, 6.5);
+        double ground = climber.getY();
+        helper.onEachTick(() -> {
+            if (climber.getY() > ground + 3.0 && climber.isClinging()) {
+                leave(helper, player);
+                helper.succeed();
+            }
+        });
+    }
+
+    @GameTest(template = "prueba_grande", batch = "posa", timeoutTicks = 1500)
+    public static void elMazothairosVuelaYSePosa(GameTestHelper helper) {
+        floor(helper);
+        for (int y = 1; y < 8; y++) {
+            helper.setBlock(new BlockPos(8, y, 14), ModBlocks.LEPIDODENDRON_LOG.get());
+        }
+        Mazothairos flyer = helper.spawn(ModEntities.MAZOTHAIROS.get(), new BlockPos(8, 3, 9));
+        helper.succeedWhen(() -> helper.assertTrue(flyer.isClinging(), "No se posó; está en " + helper.relativePos(flyer.blockPosition())));
+    }
+
+    @GameTest(template = "prueba_grande", batch = "acecho", timeoutTicks = 1500)
+    public static void laAranaSaltaDesdeSuEscondite(GameTestHelper helper) {
+        floor(helper);
+        Arthrolycosa spider = helper.spawn(ModEntities.ARTHROLYCOSA.get(), new BlockPos(8, 1, 12));
+        ServerPlayer[] player = new ServerPlayer[1];
+        helper.onEachTick(() -> {
+            if (player[0] == null && spider.isLow()) {
+                BlockPos at = helper.relativePos(spider.blockPosition());
+                player[0] = visitor(helper, at.getX() + 0.5, 1.0, at.getZ() - 1.5);
+            }
+            if (player[0] != null && player[0].getHealth() < player[0].getMaxHealth()) {
+                leave(helper, player[0]);
+                helper.succeed();
+            }
+        });
+    }
+
+    @GameTest(template = "prueba_grande", batch = "tiburon", timeoutTicks = 600)
+    public static void elOrthacanthusCaza(GameTestHelper helper) {
+        for (int x = 2; x < 15; x++) {
+            for (int z = 2; z < 23; z++) {
+                for (int y = 0; y < 5; y++) {
+                    boolean wall = y == 0 || x == 2 || x == 14 || z == 2 || z == 22;
+                    helper.setBlock(new BlockPos(x, y, z), wall ? Blocks.GLASS : Blocks.WATER);
+                }
+            }
+        }
+        Orthacanthus shark = helper.spawn(ModEntities.ORTHACANTHUS.get(), new BlockPos(8, 2, 6));
+        Bandringa prey = helper.spawn(ModEntities.BANDRINGA.get(), new BlockPos(8, 2, 16));
+        shark.setTarget(prey);
+        helper.succeedWhen(() -> helper.assertTrue(!prey.isAlive() || prey.getHealth() < prey.getMaxHealth(), "No lo mordió; está a " + shark.distanceTo(prey) + ", en el agua: " + shark.isInWater()));
+    }
+
+    /** Con las reglas del juego, en un pedazo de pantano de verdad. */
+    @GameTest(template = "prueba_vacia", batch = "poblar310", timeoutTicks = 6000)
+    public static void elPantanoSeLlenaDeVida(GameTestHelper helper) {
+        ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
+        MobSpawnSettings swamp = past.registryAccess().registryOrThrow(Registries.BIOME).getOrThrow(ModBiomes.COAL_SWAMP).getMobSettings();
+        for (MobCategory category : MobCategory.values()) {
+            for (MobSpawnSettings.SpawnerData data : swamp.getMobs(category).unwrap()) {
+                helper.assertTrue(data.type.getCategory() == category, data.type + " está anotado como " + category);
+            }
+        }
+        BlockPos center = PasadoTests.find(helper, past, ModBiomes.COAL_SWAMP);
+        Map<String, Integer> fits = new TreeMap<>();
+        Map<String, Integer> tries = new TreeMap<>();
+        var random = past.getRandom();
+        int ponds = 0;
+        for (int i = 0; i < 6000; i++) {
+            int x = center.getX() + random.nextInt(160) - 80;
+            int z = center.getZ() + random.nextInt(160) - 80;
+            past.getChunk(x >> 4, z >> 4);
+            BlockPos ground = new BlockPos(x, past.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+            BlockPos under = ground.below();
+            boolean wet = past.getFluidState(under).is(net.minecraft.tags.FluidTags.WATER);
+            ponds += wet ? 1 : 0;
+            for (EntityType<? extends Mob> type : all()) {
+                boolean swims = type.getCategory() == MobCategory.WATER_CREATURE || type.getCategory() == MobCategory.WATER_AMBIENT;
+                if (swims != wet) {
+                    continue;
+                }
+                BlockPos spot = swims ? under : ground;
+                String name = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
+                tries.merge(name, 1, Integer::sum);
+                if (SpawnPlacements.isSpawnPositionOk(type, past, spot) && SpawnPlacements.checkSpawnRules(type, past, MobSpawnType.NATURAL, spot, random)) {
+                    fits.merge(name, 1, Integer::sum);
+                }
+            }
+        }
+        System.out.println("BIOMA a lugares para la fauna del pantano: " + fits + " de " + tries + "; con agua " + ponds);
+        for (EntityType<? extends Mob> type : all()) {
+            helper.assertTrue(fits.getOrDefault(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath(), 0) > 0, "No tiene dónde aparecer: " + type + " " + fits + " de " + tries);
+        }
+        helper.succeed();
+    }
+}

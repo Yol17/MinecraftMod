@@ -2,6 +2,8 @@
   "values": [
     "#minecraft:meat",
     "#minecraft:fishes",
-    "minecraft:egg"
+    "minecraft:egg",
+    "finalera:raw_meat",
+    "finalera:cooked_meat"
   ]
 }

@@ -1,5 +1,19 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.entity.WildAnimal;
+import io.github.yol17.finalera.entity.WaterFauna;
+import io.github.yol17.finalera.entity.Bandringa;
+import io.github.yol17.finalera.entity.Tullimonstrum;
+import io.github.yol17.finalera.entity.Orthacanthus;
+import io.github.yol17.finalera.entity.Eophrynus;
+import io.github.yol17.finalera.entity.Arthrolycosa;
+import io.github.yol17.finalera.entity.Mazothairos;
+import io.github.yol17.finalera.entity.Arthropleura;
+import io.github.yol17.finalera.entity.Phlegethontia;
+import io.github.yol17.finalera.entity.Amphibamus;
+import io.github.yol17.finalera.entity.Anthracodromeus;
+import io.github.yol17.finalera.entity.Carbonodraco;
+import io.github.yol17.finalera.entity.Melanedaphodon;
 import io.github.yol17.finalera.entity.ThrownBolas;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Amargasaurus;
@@ -63,6 +77,24 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<ThrownBolas>> BOLAS = ENTITIES.register("bolas",
             () -> EntityType.Builder.<ThrownBolas>of(ThrownBolas::new, MobCategory.MISC).sized(0.4F, 0.4F).clientTrackingRange(4).updateInterval(10).build(FinalEra.MOD_ID + ":bolas"));
 
+    // Carbonífero
+    public static final DeferredHolder<EntityType<?>, EntityType<Melanedaphodon>> MELANEDAPHODON = wild("melanedaphodon", Melanedaphodon::new, MobCategory.CREATURE, 0.8F, 0.75F, 0.55F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Carbonodraco>> CARBONODRACO = wild("carbonodraco", Carbonodraco::new, MobCategory.CREATURE, 0.45F, 0.32F, 0.24F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Anthracodromeus>> ANTHRACODROMEUS = wild("anthracodromeus", Anthracodromeus::new, MobCategory.CREATURE, 0.35F, 0.25F, 0.18F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Amphibamus>> AMPHIBAMUS = wild("amphibamus", Amphibamus::new, MobCategory.CREATURE, 0.35F, 0.25F, 0.18F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Phlegethontia>> PHLEGETHONTIA = wild("phlegethontia", Phlegethontia::new, MobCategory.CREATURE, 0.5F, 0.2F, 0.1F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Arthropleura>> ARTHROPLEURA = wild("arthropleura", Arthropleura::new, MobCategory.CREATURE, 1.3F, 0.55F, 0.35F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Mazothairos>> MAZOTHAIROS = wild("mazothairos", Mazothairos::new, MobCategory.AMBIENT, 0.6F, 0.35F, 0.2F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Arthrolycosa>> ARTHROLYCOSA = wild("arthrolycosa", Arthrolycosa::new, MobCategory.AMBIENT, 0.55F, 0.3F, 0.2F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Eophrynus>> EOPHRYNUS = wild("eophrynus", Eophrynus::new, MobCategory.AMBIENT, 0.45F, 0.25F, 0.15F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Orthacanthus>> ORTHACANTHUS = wild("orthacanthus", Orthacanthus::new, MobCategory.WATER_CREATURE, 1.0F, 0.8F, 0.4F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Tullimonstrum>> TULLIMONSTRUM = wild("tullimonstrum", Tullimonstrum::new, MobCategory.WATER_AMBIENT, 0.4F, 0.3F, 0.15F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Bandringa>> BANDRINGA = wild("bandringa", Bandringa::new, MobCategory.WATER_AMBIENT, 0.55F, 0.35F, 0.2F);
+
+    private static <T extends net.minecraft.world.entity.Entity> DeferredHolder<EntityType<?>, EntityType<T>> wild(String name, EntityType.EntityFactory<T> factory, MobCategory category, float width, float height, float eye) {
+        return ENTITIES.register(name, () -> EntityType.Builder.of(factory, category).sized(width, height).eyeHeight(eye).clientTrackingRange(8).build(FinalEra.MOD_ID + ":" + name));
+    }
+
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(GASPARINISAURA.get(), Gasparinisaura.createAttributes().build());
         event.put(AMARGASAURUS.get(), Amargasaurus.createAttributes().build());
@@ -73,6 +105,18 @@ public final class ModEntities {
         event.put(VINCELESTES.get(), AncientAnimal.mammal().build());
         event.put(PATAGONIAEMYS.get(), AncientAnimal.turtle().build());
         event.put(YAMINUECHELYS.get(), AncientAnimal.turtle().build());
+        event.put(MELANEDAPHODON.get(), Melanedaphodon.createAttributes().build());
+        event.put(CARBONODRACO.get(), Carbonodraco.createAttributes().build());
+        event.put(ANTHRACODROMEUS.get(), Anthracodromeus.createAttributes().build());
+        event.put(AMPHIBAMUS.get(), Amphibamus.createAttributes().build());
+        event.put(PHLEGETHONTIA.get(), Phlegethontia.createAttributes().build());
+        event.put(ARTHROPLEURA.get(), Arthropleura.createAttributes().build());
+        event.put(MAZOTHAIROS.get(), Mazothairos.createAttributes().build());
+        event.put(ARTHROLYCOSA.get(), Arthrolycosa.createAttributes().build());
+        event.put(EOPHRYNUS.get(), Eophrynus.createAttributes().build());
+        event.put(ORTHACANTHUS.get(), Orthacanthus.createAttributes().build());
+        event.put(TULLIMONSTRUM.get(), Tullimonstrum.createAttributes().build());
+        event.put(BANDRINGA.get(), Bandringa.createAttributes().build());
     }
 
     public static void registerSpawns(RegisterSpawnPlacementsEvent event) {
@@ -92,6 +136,30 @@ public final class ModEntities {
             event.register(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     AncientAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         }
+        event.register(MELANEDAPHODON.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WildAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(CARBONODRACO.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WildAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ANTHRACODROMEUS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WildAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(AMPHIBAMUS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WildAnimal::canSpawnAshore, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(PHLEGETHONTIA.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WildAnimal::canSpawnAshore, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ARTHROPLEURA.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WildAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(MAZOTHAIROS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WildAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ARTHROLYCOSA.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WildAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(EOPHRYNUS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WildAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ORTHACANTHUS.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WaterFauna::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(TULLIMONSTRUM.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WaterFauna::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(BANDRINGA.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WaterFauna::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private ModEntities() {

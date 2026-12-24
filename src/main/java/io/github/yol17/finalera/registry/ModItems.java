@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.registry;
 
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -175,6 +176,34 @@ public final class ModItems {
             properties -> new DeferredSpawnEggItem(ModEntities.PATAGONIAEMYS, 0x6B5B3A, 0xA89A62, properties));
     public static final DeferredItem<DeferredSpawnEggItem> YAMINUECHELYS_SPAWN_EGG = ITEMS.registerItem("yaminuechelys_spawn_egg",
             properties -> new DeferredSpawnEggItem(ModEntities.YAMINUECHELYS, 0x3F5A46, 0xB7B06A, properties));
+
+    public static final DeferredItem<DeferredSpawnEggItem> MELANEDAPHODON_SPAWN_EGG = ITEMS.registerItem("melanedaphodon_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.MELANEDAPHODON, 0x6C5C3A, 0xC6AC76, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> CARBONODRACO_SPAWN_EGG = ITEMS.registerItem("carbonodraco_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.CARBONODRACO, 0x4A583C, 0xBE9234, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> ANTHRACODROMEUS_SPAWN_EGG = ITEMS.registerItem("anthracodromeus_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.ANTHRACODROMEUS, 0x7A6C4E, 0x4C4230, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> AMPHIBAMUS_SPAWN_EGG = ITEMS.registerItem("amphibamus_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.AMPHIBAMUS, 0x56703E, 0xE2D69E, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> PHLEGETHONTIA_SPAWN_EGG = ITEMS.registerItem("phlegethontia_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.PHLEGETHONTIA, 0x36323A, 0xD4AC4A, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> ARTHROPLEURA_SPAWN_EGG = ITEMS.registerItem("arthropleura_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.ARTHROPLEURA, 0x743A22, 0xCE964A, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> MAZOTHAIROS_SPAWN_EGG = ITEMS.registerItem("mazothairos_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.MAZOTHAIROS, 0x8E5828, 0xEED8A4, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> ARTHROLYCOSA_SPAWN_EGG = ITEMS.registerItem("arthrolycosa_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.ARTHROLYCOSA, 0x5C4632, 0x967650, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> EOPHRYNUS_SPAWN_EGG = ITEMS.registerItem("eophrynus_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.EOPHRYNUS, 0x464040, 0x967E64, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> ORTHACANTHUS_SPAWN_EGG = ITEMS.registerItem("orthacanthus_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.ORTHACANTHUS, 0x524E3A, 0xC4B892, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> TULLIMONSTRUM_SPAWN_EGG = ITEMS.registerItem("tullimonstrum_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.TULLIMONSTRUM, 0x7C565C, 0xDEBA96, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> BANDRINGA_SPAWN_EGG = ITEMS.registerItem("bandringa_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.BANDRINGA, 0x687674, 0xDCDCC8, properties));
+    /** La carne de cualquier animal salvaje del pasado. */
+    public static final DeferredItem<Item> RAW_MEAT = ITEMS.registerSimpleItem("raw_meat", new Item.Properties().food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.3F).build()));
+    public static final DeferredItem<Item> COOKED_MEAT = ITEMS.registerSimpleItem("cooked_meat", new Item.Properties().food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.7F).build()));
 
     /** Lo que queda de un hueso arruinado. */
     public static final DeferredItem<FossilItem> BONE_FRAGMENT = ITEMS.registerItem("bone_fragment", FossilItem::new);

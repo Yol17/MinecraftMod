@@ -18,12 +18,39 @@
   },
   "spawners": {
     "monster": [],
-    "ambient": [],
     "axolotls": [],
     "underground_water_creature": [],
-    "water_creature": [],
     "misc": [],
-    "water_ambient": [],
+    "ambient": [
+      {
+        "type": "finalera:mazothairos",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ],
+    "water_creature": [
+      {
+        "type": "finalera:orthacanthus",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "water_ambient": [
+      {
+        "type": "finalera:tullimonstrum",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 5
+      },
+      {
+        "type": "finalera:bandringa",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ],
     "creature": []
   },
   "spawn_costs": {},

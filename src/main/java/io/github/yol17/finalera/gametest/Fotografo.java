@@ -95,6 +95,10 @@ public final class Fotografo {
             sources(mc);
             return;
         }
+        if (SCENE.equals("fauna")) {
+            fauna(mc);
+            return;
+        }
         if (SCENE.equals("salas")) {
             rooms(mc);
             return;
@@ -142,7 +146,7 @@ public final class Fotografo {
                 player.setItemInHand(InteractionHand.MAIN_HAND, ModItems.FIELD_NOTEBOOK.toStack());
                 FieldNotes notes = FieldNotes.EMPTY;
                 for (Page page : Page.values()) {
-                    if (page.era == Era.LLANURA || page.era == Era.BOSQUE && page.ordinal() % 3 != 0) {
+                    if (page.era == Era.LLANURA || page.era == Era.PANTANO || page.era == Era.BOSQUE && page.ordinal() % 3 != 0) {
                         notes = notes.with(page);
                     }
                 }
@@ -166,7 +170,7 @@ public final class Fotografo {
             }
             if (ticks == 120) {
                 shoot(mc, "cuaderno_b");
-                book.openEpisode(Era.LLANURA, Page.AMARGASAURUS);
+                book.openEpisode(Era.PANTANO, Page.ARTHROPLEURA);
                 mc.setScreen(book);
             }
             if (ticks == 130) {
@@ -335,6 +339,76 @@ public final class Fotografo {
         if (step >= 1470 && !taken.contains(era) && (era != Era.SABANA || mc.getSingleplayerServer().getTickCount() % 200 > 185)) {
             taken.add(era);
             shoot(mc, "f_" + era.millions);
+        }
+    }
+
+    private static final List<net.minecraft.world.entity.Mob> ZOO = new ArrayList<>();
+
+    /** Los animales del pantano, posando de a tres; los de agua, en una pecera. */
+    private static void fauna(Minecraft mc) throws Exception {
+        List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = List.of(ModEntities.ARTHROPLEURA.get(), ModEntities.MELANEDAPHODON.get(), ModEntities.CARBONODRACO.get(),
+                ModEntities.ANTHRACODROMEUS.get(), ModEntities.AMPHIBAMUS.get(), ModEntities.PHLEGETHONTIA.get(), ModEntities.ARTHROLYCOSA.get(), ModEntities.EOPHRYNUS.get(), ModEntities.MAZOTHAIROS.get(),
+                ModEntities.ORTHACANTHUS.get(), ModEntities.TULLIMONSTRUM.get(), ModEntities.BANDRINGA.get());
+        int turn = (ticks - 40) / 60;
+        int step = (ticks - 40) % 60;
+        if (ticks < 40) {
+            return;
+        }
+        if (mc.screen != null) {
+            mc.setScreen(null);
+        }
+        if (turn == 6) {
+            System.out.println("FOTO listo");
+            Runtime.getRuntime().halt(0);
+        }
+        if (step == 0) {
+            onServer(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                level.setDayTime(5000);
+                level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
+                ZOO.forEach(net.minecraft.world.entity.Entity::discard);
+                ZOO.clear();
+                boolean wet = turn == 3;
+                for (BlockPos pos : BlockPos.betweenClosed(-6, -60, -4, 6, -56, 4)) {
+                    boolean wall = pos.getZ() == 4 || pos.getZ() == -4 || Math.abs(pos.getX()) == 6;
+                    level.setBlockAndUpdate(pos, wet ? (wall ? net.minecraft.world.level.block.Blocks.GLASS : net.minecraft.world.level.block.Blocks.WATER).defaultBlockState() : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                }
+                if (turn >= 4) {
+                    for (int y = -60; y < -52; y++) {
+                        level.setBlockAndUpdate(new BlockPos(0, y, 0), ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState());
+                    }
+                }
+                List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> cast = turn < 4 ? types.subList(turn * 3, turn * 3 + 3)
+                        : turn == 4 ? List.of(ModEntities.ANTHRACODROMEUS.get(), ModEntities.MAZOTHAIROS.get()) : List.of(ModEntities.ARTHROPLEURA.get(), ModEntities.ARTHROLYCOSA.get());
+                double gap = turn == 0 ? 2.2 : turn == 3 ? 2.6 : 1.3;
+                for (int i = 0; i < cast.size(); i++) {
+                    net.minecraft.world.entity.Mob one = cast.get(i).create(level);
+                    boolean trunk = turn == 4;
+                    double x = trunk ? 0.5 + (i == 0 ? 0.0 : 0.85) : turn == 5 ? i * 2.4 - 1.2 : (i - 1) * gap;
+                    one.moveTo(x, trunk ? -58.5 : wet ? -58.2 : turn == 2 && i == 2 ? -59.2 : -60.0, trunk ? (i == 0 ? 1.2 : 0.5) : 0.0, trunk ? (i == 0 ? 180.0F : 90.0F) : turn == 5 ? 20.0F : 55.0F, 0.0F);
+                    one.yBodyRot = one.yHeadRot = one.getYRot();
+                    one.goalSelector.removeAllGoals(goal -> true);
+                    one.targetSelector.removeAllGoals(goal -> true);
+                    one.setNoGravity(true);
+                    one.setPersistenceRequired();
+                    if (one instanceof io.github.yol17.finalera.entity.WildAnimal wild) {
+                        wild.setClinging(trunk);
+                        wild.setLow(turn == 5 && i == 1);
+                    }
+                    level.addFreshEntity(one);
+                    ZOO.add(one);
+                }
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+                boolean near = turn == 1 || turn == 2;
+                player.connection.teleport(turn >= 4 ? 2.0 : 0.0, near ? -60.3 : turn == 0 ? -59.9 : turn == 3 ? -59.2 : -59.6, near ? 2.6 : turn == 3 ? 5.4 : turn == 0 ? 4.6 : 3.6, turn >= 4 ? 150.0F : 180.0F, near ? 32.0F : turn == 3 ? 6.0F : 18.0F);
+            });
+        }
+        if (turn == 5 && step == 24) {
+            onServer(mc, player -> ((io.github.yol17.finalera.entity.WildAnimal) ZOO.getFirst()).triggerAnim("action", "warn"));
+        }
+        if (step == 42) {
+            shoot(mc, "a_fauna" + turn);
         }
     }
 

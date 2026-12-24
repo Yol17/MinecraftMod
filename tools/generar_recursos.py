@@ -1631,7 +1631,7 @@ for tipo in ("block", "item"):
 js(RES / "data/minecraft/tags/block/mineable/axe.json",
    {"values": [f"{MOD}:preparation_table", f"{MOD}:resin_log", f"{MOD}:palm_trunk", f"{MOD}:psaronius_trunk", f"{MOD}:charred_log", f"{MOD}:calamites"] + [f"{MOD}:{n}_{q}" for n in MADERAS for q in ("log", "planks")] + [f"{MOD}:{n}_wood" for n in CORTEZAS]})
 js(RES / "data/minecraft/tags/block/mineable/hoe.json", {"values": [f"{MOD}:{n}_leaves" for n in MADERAS]})
-js(RES / "data/minecraft/tags/entity_type/can_breathe_under_water.json", {"values": [f"{MOD}:yaminuechelys"]})
+js(RES / "data/minecraft/tags/entity_type/can_breathe_under_water.json", {"values": [f"{MOD}:{b}" for b in ("yaminuechelys", "amphibamus", "phlegethontia", "orthacanthus", "tullimonstrum", "bandringa")]})
 js(DATA / "tags/block/past_ground.json", {"values": ["#minecraft:dirt", "#minecraft:sand", "#minecraft:terracotta", "minecraft:gravel",
                                                       "minecraft:clay", "minecraft:stone", "minecraft:andesite", "minecraft:tuff", "minecraft:sandstone", f"{MOD}:coquina"]})
 for e in ("gasparinisaura", "amargasaurus", "patagotitan", "patagopelta"):
@@ -1781,10 +1781,11 @@ js(DATA / "worldgen/placed_feature/coal_seam.json", {"feature": f"{MOD}:coal_sea
     {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": 35}, "max_inclusive": {"absolute": 72}}}, {"type": "minecraft:biome"}]})
 
 
-def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7, lluvia=.6, lagunas=None, mar=(), peces=0, polvo=None):
+def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7, lluvia=.6, lagunas=None, mar=(), peces=0, polvo=None, bichos=(), agua_chicos=(), agua_grandes=(), vida=.07):
     hexa = lambda h: int(h, 16)
     assert set(vegetacion) <= set(ORDEN), set(vegetacion) - set(ORDEN)
-    cria = [{"type": f"{MOD}:{e}", "weight": p, "minCount": a, "maxCount": b} for e, p, a, b in fauna]
+    lista = lambda grupo: [{"type": f"{MOD}:{e}", "weight": p, "minCount": a, "maxCount": b} for e, p, a, b in grupo]
+    cria = lista(fauna)
     pez = [{"type": "minecraft:cod", "weight": 10, "minCount": 3, "maxCount": 6}] if peces else []
     js(DATA / f"worldgen/biome/{nombre}.json", {
         "has_precipitation": lluvia > 0, "temperature": temperatura, "downfall": lluvia,
@@ -1792,21 +1793,60 @@ def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7,
                     "grass_color": hexa(pasto), "foliage_color": hexa(pasto),
                     **({"particle": {"options": polvo, "probability": .004}} if polvo else {}),
                     "mood_sound": {"sound": "minecraft:ambient.cave", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0}},
-        "spawners": {**{k: [] for k in ("monster", "ambient", "axolotls", "underground_water_creature", "water_creature", "misc")},
-                     "water_ambient": pez, "creature": cria},
-        "spawn_costs": {}, "creature_spawn_probability": .07,
+        "spawners": {**{k: [] for k in ("monster", "axolotls", "underground_water_creature", "misc")}, "ambient": lista(bichos), "water_creature": lista(agua_grandes),
+                     "water_ambient": pez + lista(agua_chicos), "creature": cria},
+        "spawn_costs": {}, "creature_spawn_probability": vida,
         "carvers": {"air": ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"]},
         "features": [[f"{MOD}:past_surface"], [f"{MOD}:{lagunas}"] if lagunas else [], [], [], [], [],
                      VETAS + ([f"{MOD}:coal_seam"] if nombre in ("coal_swamp", "coal_lagoon") else []), [], [],
                      [f"minecraft:{v}" for v in mar] + [f"{MOD}:{v}" for v in ORDEN if v in vegetacion], ["minecraft:freeze_top_layer"]]})
 
 
+from carbonifero import FORMAS as CARBONIFERO
+PANTANO = [("melanedaphodon", 10, 2, 4), ("anthracodromeus", 9, 1, 2), ("carbonodraco", 6, 1, 2), ("amphibamus", 14, 2, 4), ("phlegethontia", 9, 1, 1), ("arthropleura", 7, 1, 1)]
+BICHOS = [("mazothairos", 10, 1, 3), ("arthrolycosa", 9, 1, 2), ("eophrynus", 7, 1, 2)]
+AGUA_CHICOS, AGUA_GRANDES = [("tullimonstrum", 10, 2, 5), ("bandringa", 8, 1, 3)], [("orthacanthus", 10, 1, 1)]
+
+
+def botin(bicho, *cosas):
+    """cosas: objeto, mínimo, máximo y probabilidad. La carne sale asada si murió prendido fuego."""
+    js(DATA / f"loot_table/entities/{bicho}.json", {"type": "minecraft:entity", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": o, "functions": [
+        {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": a, "max": b}},
+        *([{"function": "minecraft:furnace_smelt", "conditions": [{"condition": "minecraft:entity_properties", "entity": "this", "predicate": {"flags": {"is_on_fire": True}}}]}] if "meat" in o else []),
+        {"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}],
+        **({"conditions": [{"condition": "minecraft:random_chance", "chance": p}]} if p < 1 else {})} for o, a, b, p in cosas]})
+
+
+CARNE = f"{MOD}:raw_meat"
+botin("melanedaphodon", (CARNE, 2, 3, 1)); botin("carbonodraco", (CARNE, 1, 1, .6)); botin("anthracodromeus", (CARNE, 1, 1, .4)); botin("amphibamus", (CARNE, 1, 1, .5))
+botin("phlegethontia", (CARNE, 1, 1, .7)); botin("arthropleura", (f"{MOD}:chitin", 3, 6, 1)); botin("mazothairos", (f"{MOD}:chitin", 1, 1, .5)); botin("eophrynus", (f"{MOD}:chitin", 1, 1, .7))
+botin("arthrolycosa", ("minecraft:string", 1, 2, .8), (f"{MOD}:chitin", 1, 1, .15)); botin("orthacanthus", (CARNE, 2, 4, 1), ("minecraft:bone", 0, 1, 1)); botin("tullimonstrum", (CARNE, 1, 1, .5)); botin("bandringa", (CARNE, 1, 1, 1))
+for tipo, ticks in (("smelting", 200), ("smoking", 100), ("campfire_cooking", 600)):
+    js(DATA / f"recipe/cooked_meat_{tipo}.json", {"type": f"minecraft:{tipo}", "category": "food", "cookingtime": ticks, "experience": .35, "ingredient": {"item": CARNE}, "result": {"id": f"{MOD}:cooked_meat"}})
+js(RES / "data/minecraft/tags/item/meat.json", {"values": [CARNE, f"{MOD}:cooked_meat"]})
+js(RES / "data/minecraft/tags/entity_type/arthropod.json", {"values": [f"{MOD}:{b}" for b in ("arthropleura", "mazothairos", "arthrolycosa", "eophrynus")]})
+js(RES / "data/minecraft/tags/entity_type/aquatic.json", {"values": [f"{MOD}:{b}" for b in ("orthacanthus", "tullimonstrum", "bandringa")]})
+for e in ("carnotaurus", "buitreraptor"):
+    p = DATA / f"tags/item/{e}_food.json"; t = json.loads(p.read_text())
+    t["values"] += [i for i in (CARNE, f"{MOD}:cooked_meat") if i not in t["values"]]; js(p, t)
+for nombre, tono, grasa, tostado in (("raw_meat", (176, 62, 58), (232, 190, 172), 0), ("cooked_meat", (138, 82, 46), (196, 142, 84), 1)):
+    # Un corte redondeado con el hueso asomando.
+    im = Image.new("RGBA", (16, 16)); rr = random.Random(5)
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 6.6) / 5.6) ** 2 + ((y - 8.6) / 5.2) ** 2
+            if d < 1:
+                c = tuple(int(v * .55) for v in tono) if d > .78 else grasa if (x + 2 * y) % 7 == 0 and d < .6 else tono
+                if tostado and (x - y) % 4 == 0 and d < .7: c = (92, 52, 30)
+                k = rr.uniform(.93, 1.07) * (1.12 if y < 7 else 1); im.putpixel((x, y), tuple(min(255, int(v * k)) for v in c) + (255,))
+    for x, y in ((11, 5), (12, 4), (13, 3), (13, 2), (14, 3), (11, 4), (12, 3)): im.putpixel((x, y), (236, 226, 200, 255) if (x + y) % 2 == 0 else (206, 192, 160, 255))
+    save(im, f"item/{nombre}"); js(ASSETS / f"models/item/{nombre}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/{nombre}"}})
 MAMIFERO, TORTUGA, TORTUGA_DE_AGUA = ("vincelestes", 7, 1, 3), ("patagoniaemys", 5, 1, 2), ("yaminuechelys", 7, 1, 3)
 # Cada bioma lleva las plantas de su momento: las que tienen flor (haya austral, palmera, nalca, loto) recién están en la última época.
-bioma("coal_swamp", "9db8a4", "a9b894", "4c5a34", "5f7f3a", [],
+bioma("coal_swamp", "9db8a4", "a9b894", "4c5a34", "5f7f3a", PANTANO,
       ["lepidodendron", "sigillaria", "cordaites", "calamites", "psaronius", "medullosa_patch", "fallen_log", "tree_fern_thicket", "large_fern_patch", "clubmoss_patch", "fern_patch", "horsetail_patch", "exuvia_patch"], .9, .95,
-      "lagoon_common", polvo={"type": "minecraft:spore_blossom_air"})
-bioma("burnt_upland", "b8b49c", "d2bf98", "5c6244", "a39a55", [],
+      "lagoon_common", polvo={"type": "minecraft:spore_blossom_air"}, bichos=BICHOS, agua_chicos=AGUA_CHICOS, agua_grandes=[("orthacanthus", 3, 1, 1)], vida=.3)
+bioma("burnt_upland", "b8b49c", "d2bf98", "5c6244", "a39a55", [("arthropleura", 4, 1, 1)],
       ["dead_lepidodendron", "charred_tree", "walchia_sparse", "cordaites", "psaronius_grove", "medullosa_patch", "fallen_log", "large_fern_patch", "fern_patch", "dry_fern_patch", "exuvia_patch"], 1.0, .3, "lagoon_rare",
       polvo={"type": "minecraft:ash"})
 bioma("ash_valley", "c0d0d8", "d8d6cc", "6a8c8a", "8f9a5c", [],
@@ -1820,7 +1860,7 @@ bioma("fern_savanna", "86c4ec", "dfe4cc", "4f8f8a", "a4a650", [],
       ["sequoia", "araucaria_grove", "ginkgo", "ginkgo_sparse", "fallen_log", "gastrolith_patch", "tree_fern_patch", "bennettite_patch", "large_fern_patch", "fern_patch", "dry_fern_patch",
        "cycad_sparse", "horsetail_patch"], 1.0, .4, "lagoon")
 bioma("primeval_sea", "92c8e2", "d8e4dc", "3c8a86", "8a9c5a", [], ["fern_sparse"], .8, .5, peces=1)
-bioma("coal_lagoon", "9db8a4", "a9b894", "46553a", "5f7f3a", [], ["fern_sparse"], .9, .95)
+bioma("coal_lagoon", "9db8a4", "a9b894", "46553a", "5f7f3a", [], ["fern_sparse"], .9, .95, bichos=BICHOS[:1], agua_chicos=AGUA_CHICOS, agua_grandes=AGUA_GRANDES)
 bioma("red_plain", "9ecbe0", "f0d4ac", "6a8c70", "b8a452", [MAMIFERO],
       ["boulder", "araucaria_grove", "cheirolepis", "ginkgo", "ginkgo_sparse", "carcass", "tar_pit", "nest_colony", "bennettite_patch", "dry_fern_patch",
        "cycad_sparse", "herd_plain"], 1.2, .2, "lagoon_rare")
@@ -1857,15 +1897,17 @@ ES |= {"block.finalera.araucaria_log": "Tronco de araucaria", "block.finalera.ar
        "message.finalera.skeleton_missing": "Falta: %s. Usá esos huesos sobre el esqueleto para completarlo",
        "message.finalera.rift_open": "El esqueleto completo abrió una grieta. Un ámbar podría atraparla", 
        "message.finalera.not_in_past": "Ya estás en el presente"}
+FAUNA = ("vincelestes", "patagoniaemys", "yaminuechelys", *(n.lower() for n in CARBONIFERO))
 TEXTOS = {
+"item.raw_meat": ("Raw Meat", "Carne cruda"), "item.cooked_meat": ("Cooked Meat", "Carne asada"),
 "block.resin_log": ("Araucaria Log with Resin", "Tronco de araucaria con resina"), "block.dry_fern": ("Dry Fern", "Helecho seco"),
 "block.tree_fern": ("Tree Fern", "Helecho arborescente"), "block.cattail": ("Cattail", "Totora"), "block.lotus": ("Lotus", "Loto"),
 "block.azolla": ("Water Fern", "Helecho de agua"), "block.nest": ("Nest", "Nido"),
 **{f"block.{n}_{q}": (f"{en} {a}", f"{b} de {es}") for n, en, es in (("cheirolepis", "Cheirolepis", "cheirolepis"), ("palm", "Ancient Palm", "palmera antigua"),
    ("nothofagus", "Nothofagus", "haya austral"), ("ginkgo", "Ginkgo", "ginkgo"), ("lepidodendron", "Lepidodendron", "lepidodendro"), ("sigillaria", "Sigillaria", "sigilaria"), ("walchia", "Walchia", "walchia"), ("dicroidium", "Dicroidium", "dicroidium"), ("podocarp", "Podocarp", "podocarpo"), ("sequoia", "Sequoia", "secuoya"), ("cordaites", "Cordaites", "cordaites"))
    for q, a, b in (("log", "Log", "Tronco"), ("planks", "Planks", "Tablas"), ("leaves", "Leaves", "Hojas"))},
-**{f"entity.{e}": (e.capitalize(),) * 2 for e in ("vincelestes", "patagoniaemys", "yaminuechelys")},
-**{f"item.{e}_spawn_egg": (f"{e.capitalize()} Spawn Egg", f"Generar {e.capitalize()}") for e in ("vincelestes", "patagoniaemys", "yaminuechelys")},
+**{f"entity.{e}": (e.capitalize(),) * 2 for e in FAUNA},
+**{f"item.{e}_spawn_egg": (f"{e.capitalize()} Spawn Egg", f"Generar {e.capitalize()}") for e in FAUNA},
 **{f"block.{n}_wood": (f"{n.capitalize()} Wood", f"Corteza de {'haya austral' if n == 'nothofagus' else {'lepidodendron': 'lepidodendro', 'sigillaria': 'sigilaria', 'podocarp': 'podocarpo', 'sequoia': 'secuoya'}.get(n, n)}") for n in CORTEZAS},
 "block.palm_trunk": ("Palm Trunk", "Tronco de palmera viva"), "block.palm_crown": ("Palm Crown", "Copa de palmera"), "block.tar": ("Tar", "Brea"),
 "block.gunnera": ("Gunnera", "Nalca"), "block.bennettite": ("Bennettite", "Bennettital"), "block.clubmoss": ("Clubmoss", "Licopodio"),
@@ -1889,7 +1931,7 @@ from textos_cuaderno import TEXTOS as TEXTOS_CUADERNO
 TEXTOS |= TEXTOS_CUADERNO
 for k, (en, es) in TEXTOS.items():
     tipo, resto = k.split(".", 1); EN[f"{tipo}.{MOD}.{resto}"] = en; ES[f"{tipo}.{MOD}.{resto}"] = es
-for e in ("vincelestes", "patagoniaemys", "yaminuechelys"): js(ASSETS / f"models/item/{e}_spawn_egg.json", {"parent": "minecraft:item/template_spawn_egg"})
+for e in FAUNA: js(ASSETS / f"models/item/{e}_spawn_egg.json", {"parent": "minecraft:item/template_spawn_egg"})
 # Sonidos: un evento por grupo de archivos (roar1, roar2 -> carnotaurus.roar), con su subtítulo.
 SUBTITULOS = {"roar": ("roars", "ruge"), "ambient": ("growls", "gruñe"), "hurt": ("hurts", "se queja de dolor"), "death": ("dies", "muere"),
               "stunned": ("is stunned", "queda aturdido"), "snort": ("snorts", "resopla"), "snap": ("bites", "muerde"), "baby": ("chick squeaks", "(cría) chilla")}

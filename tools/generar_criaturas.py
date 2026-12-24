@@ -8,6 +8,8 @@ from PIL import Image
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).parent))
 from animaciones import ANIMACIONES, comprobar, exportar
+import carbonifero
+ANIMACIONES |= carbonifero.ANIMACIONES
 
 # parte: (padre, pivote, rotación en x, [cajas (x, y, z, ancho, alto, largo)], zona)
 # En los modelos de criaturas "y" crece hacia abajo, el suelo está en 24 y la cabeza mira a -z.
@@ -180,6 +182,9 @@ CRIATURAS = {
                "right_hind_leg": ("root", (-4.5, 21.5, 4), 0, [(-2.5, 0, -1.5, 3, 2.5, 3)], "pata")})}}}
 
 
+CRIATURAS |= carbonifero.FORMAS
+
+
 def empaquetar(c):
     """Ubica cada caja en la textura, por filas."""
     W, H = c["tam"]; uv = {}; x = y = alto = 0
@@ -280,6 +285,7 @@ def dibujar(esc, c, uv, img, pos=(0, 0, 0), escala=1.0, giros=None, pose=None):
     t = np.asarray(img).astype(float); M = {"root": np.eye(4)}
     for n, (padre, piv, rx, cajas, _) in c["partes"].items():
         (gx, gy, gz), corre = (pose or {}).get(n, ((0, 0, 0), (0, 0, 0)))
+        if isinstance(rx, tuple): rx, gy, gz = rx[0], rx[1] + gy, rx[2] + gz
         a = rx + (giros or {}).get(n, 0) + gx; m = np.eye(4); ca, sa = math.cos(a), math.sin(a)
         m[1, 1:3] = ca, -sa; m[2, 1:3] = sa, ca
         if gy or gz:
@@ -304,7 +310,7 @@ def dibujar(esc, c, uv, img, pos=(0, 0, 0), escala=1.0, giros=None, pose=None):
 if __name__ == "__main__":
     hechas = {}
     for nombre, c in CRIATURAS.items():
-        uv = empaquetar(c); img = pintar(c, uv); hechas[nombre] = (c, uv, img)
+        uv = empaquetar(c); img = carbonifero.pintar(c, uv, caras) if "zonas" in c else pintar(c, uv); hechas[nombre] = (c, uv, img)
         p = RAIZ / f"src/main/resources/assets/finalera/textures/entity/{nombre.lower()}.png"
         p.parent.mkdir(parents=True, exist_ok=True); img.save(p)
         if nombre in ANIMACIONES:

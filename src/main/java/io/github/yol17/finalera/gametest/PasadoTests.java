@@ -188,7 +188,7 @@ public class PasadoTests {
         return total;
     }
 
-    private static BlockPos find(GameTestHelper helper, ServerLevel past, ResourceKey<Biome> key) {
+    static BlockPos find(GameTestHelper helper, ServerLevel past, ResourceKey<Biome> key) {
         Pair<BlockPos, Holder<Biome>> found = past.findClosestBiome3d(biome -> biome.is(key), new BlockPos(0, 80, 0), 6400, 64, 64);
         helper.assertTrue(found != null, "No aparece " + key.location());
         BlockPos center = found.getFirst();

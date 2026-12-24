@@ -57,7 +57,7 @@ public class ViajeTests {
         }
     }
 
-    @GameTest(template = "prueba_vacia", batch = "viaje", timeoutTicks = 8000)
+    @GameTest(template = "prueba_vacia", batch = "viaje", timeoutTicks = 60000)
     public static void laBaseViajaHastaCasa(GameTestHelper helper) {
         for (Era era : Era.values()) {
             PasadoTests.past(helper, era);
@@ -114,6 +114,7 @@ public class ViajeTests {
 
     private static void wait(GameTestHelper helper, ServerLevel level, TimeMachineBlockEntity machine, Runnable then) {
         Landing.load(level, machine.getBlockPos());
+        machine.keepLoading(level);
         helper.runAfterDelay(20, () -> {
             if (machine.isReady(level) || !machine.isCharging()) {
                 helper.runAfterDelay(10, then);

@@ -198,6 +198,14 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         return there == null || arrival == null || Landing.isLoaded(there, arrival);
     }
 
+    /** El pedido de generar el destino vence a los quince segundos: hay que repetirlo. */
+    public void keepLoading(ServerLevel server) {
+        ServerLevel there = destination(server);
+        if (there != null && arrival != null) {
+            Landing.load(there, arrival);
+        }
+    }
+
     private double progress() {
         return 1.0 - charge / (double) (isShip() ? CHARGE_TICKS : ACCIDENT_TICKS);
     }
@@ -211,8 +219,9 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         boolean ready = machine.isReady(server);
         if (machine.charge > 1 || ready || --machine.patience <= 0) {
             machine.charge--;
-        } else if (machine.patience % 100 == 0) {
-            Landing.load(there, machine.arrival);
+        }
+        if ((machine.charge + machine.patience) % 100 == 0) {
+            machine.keepLoading(server);
         }
         double progress = machine.progress();
         Vec3 core = Vec3.atBottomCenterOf(pos).add(0.0, 1.95, 0.0);

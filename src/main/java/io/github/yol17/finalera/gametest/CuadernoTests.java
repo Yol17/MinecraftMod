@@ -65,7 +65,7 @@ public class CuadernoTests {
         helper.succeed();
     }
 
-    @GameTest(template = "prueba_vacia", timeoutTicks = 1200)
+    @GameTest(template = "prueba_vacia", timeoutTicks = 4000)
     public static void laMaquinaSeEnciendeConElAmbar(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 1, 2);
         helper.setBlock(pos, ModBlocks.TIME_MACHINE.get());

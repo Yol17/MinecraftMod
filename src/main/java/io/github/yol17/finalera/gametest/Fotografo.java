@@ -6,6 +6,7 @@ import io.github.yol17.finalera.block.TimeMachineBlock;
 import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
 import io.github.yol17.finalera.client.screen.ClientScreens;
 import io.github.yol17.finalera.client.screen.NotebookScreen;
+import io.github.yol17.finalera.client.EndingScene;
 import io.github.yol17.finalera.client.screen.TimeTunnelScreen;
 import io.github.yol17.finalera.ship.Fleet;
 import net.minecraft.world.level.block.Blocks;
@@ -267,6 +268,10 @@ public final class Fotografo {
         if (ticks > 60 && mc.screen != null) {
             mc.setScreen(null);
         }
+        if (SCENE.startsWith("final") && ticks >= WAIT) {
+            endings(mc);
+            return;
+        }
         if (ticks == WAIT) {
             shoot(mc, SCENE + "_a");
             mc.getSingleplayerServer().execute(() -> look(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst(), 135.0F));
@@ -280,9 +285,34 @@ public final class Fotografo {
         }
     }
 
+    /** Cada final, congelado en un momento. */
+    private static void endings(Minecraft mc) throws Exception {
+        record Shot(Era era, float moment) {
+        }
+        List<Shot> shots = switch (SCENE) {
+            case "final1" -> List.of(new Shot(Era.COSTA, 0.4F), new Shot(Era.COSTA, 0.57F), new Shot(Era.COSTA, 0.68F), new Shot(Era.COSTA, 0.78F), new Shot(Era.COSTA, 0.92F));
+            case "final2" -> List.of(new Shot(Era.PANTANO, 0.9F), new Shot(Era.QUEMADO, 0.9F), new Shot(Era.CENIZA, 0.7F), new Shot(Era.SALINA, 0.9F), new Shot(Era.POLAR, 0.8F));
+            default -> List.of(new Shot(Era.SABANA, 0.9F), new Shot(Era.LLANURA, 0.9F), new Shot(Era.BOSQUE, 0.75F), new Shot(Era.DESIERTO, 0.8F));
+        };
+        int turn = (ticks - WAIT) / 80;
+        if (turn == shots.size()) {
+            System.out.println("FOTO listo");
+            mc.stop();
+            return;
+        }
+        mc.options.hideGui = false;
+        Shot shot = shots.get(turn);
+        int step = (ticks - WAIT) % 80;
+        // Llega rápido al momento y se queda ahí.
+        EndingScene.feed(shot.era, Math.min(shot.moment, step / 30.0F * shot.moment), null);
+        if (step == 78) {
+            shoot(mc, "final_" + shot.era.millions + "_" + Math.round(shot.moment * 100.0F));
+        }
+    }
+
     /** Vuela al bioma pedido, un poco adentro del borde. */
     private static void visit(MinecraftServer server) {
-        ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, SCENE));
+        ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, SCENE.startsWith("final") ? "kawas_coast" : SCENE));
         ServerLevel past = server.getLevel(Era.with(key).dimension);
         ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
         past.setDayTime(3500);
@@ -324,7 +354,7 @@ public final class Fotografo {
         // El pantano se entiende desde adentro, no desde las copas.
         boolean low = SCENE.equals("coal_swamp") || SCENE.equals("burnt_upland") || SCENE.equals("polar_forest");
         double y = low ? io.github.yol17.finalera.ship.Landing.ground(player.serverLevel(), player.getBlockX(), player.getBlockZ()).getY() + 3.0 : top + 5.0;
-        player.connection.teleport(player.getX(), y, player.getZ(), yaw, low ? 2.0F : 17.0F);
+        player.connection.teleport(player.getX(), y, player.getZ(), yaw, low ? 2.0F : SCENE.startsWith("final") ? -8.0F : 17.0F);
     }
 
     private static void setUp(Minecraft mc) {

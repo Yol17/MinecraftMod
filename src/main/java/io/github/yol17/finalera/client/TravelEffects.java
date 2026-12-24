@@ -3,6 +3,7 @@ package io.github.yol17.finalera.client;
 import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
 import io.github.yol17.finalera.client.screen.TimeTunnelScreen;
 import io.github.yol17.finalera.ship.Bubble;
+import io.github.yol17.finalera.world.Ending;
 import io.github.yol17.finalera.world.Era;
 import io.github.yol17.finalera.world.EraWeather;
 import net.minecraft.client.Minecraft;
@@ -53,7 +54,7 @@ public final class TravelEffects {
             event.registerConditionalEffect(Level.OVERWORLD, to.dimension, (received, reason) -> new TimeTunnelScreen(received, reason, to.millions, 0));
             for (Era from : Era.values()) {
                 if (from != to) {
-                    event.registerConditionalEffect(to.dimension, from.dimension, (received, reason) -> new TimeTunnelScreen(received, reason, from.millions, to.millions));
+                    event.registerConditionalEffect(to.dimension, from.dimension, (received, reason) -> new TimeTunnelScreen(received, reason, to.millions < from.millions ? Ending.of(from).millions() : from.millions, to.millions));
                 }
             }
         }

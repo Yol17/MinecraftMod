@@ -57,7 +57,7 @@ public class ViajeTests {
         }
     }
 
-    @GameTest(template = "prueba_vacia", batch = "viaje", timeoutTicks = 60000)
+    @GameTest(template = "prueba_vacia", batch = "viaje", timeoutTicks = 6000)
     public static void laBaseViajaHastaCasa(GameTestHelper helper) {
         for (Era era : Era.values()) {
             PasadoTests.past(helper, era);
@@ -109,18 +109,22 @@ public class ViajeTests {
         Era target = stop < Era.values().length ? Era.values()[stop] : null;
         helper.assertTrue(machine.start(player, target), "No arranca hacia " + target);
         // Mientras los aros giran, el otro lado se va cargando.
-        wait(helper, level, machine, () -> jump(helper, level, machine, id, pet, stop, target));
+        wait(helper, level, machine, target == null ? level.getServer().overworld() : PasadoTests.past(helper, target), () -> jump(helper, level, machine, id, pet, stop, target));
     }
 
-    private static void wait(GameTestHelper helper, ServerLevel level, TimeMachineBlockEntity machine, Runnable then) {
+    /** El servidor de pruebas corre a toda velocidad y no espera a nadie: el destino se genera acá mismo. */
+    private static void wait(GameTestHelper helper, ServerLevel level, TimeMachineBlockEntity machine, ServerLevel there, Runnable then) {
+        BlockPos near = machine.arrival();
+        for (int x = -4; x <= 4; x++) {
+            for (int z = -4; z <= 4; z++) {
+                there.getChunk((near.getX() >> 4) + x, (near.getZ() >> 4) + z);
+            }
+        }
         Landing.load(level, machine.getBlockPos());
         machine.keepLoading(level);
-        helper.runAfterDelay(20, () -> {
-            if (machine.isReady(level) || !machine.isCharging()) {
-                helper.runAfterDelay(10, then);
-            } else {
-                wait(helper, level, machine, then);
-            }
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(machine.isReady(level), "El destino no quedó cargado");
+            then.run();
         });
     }
 

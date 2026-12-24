@@ -206,6 +206,11 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         }
     }
 
+    /** Cerca de dónde va a bajar. Nulo si no está por salir. */
+    public BlockPos arrival() {
+        return arrival;
+    }
+
     private double progress() {
         return 1.0 - charge / (double) (isShip() ? CHARGE_TICKS : ACCIDENT_TICKS);
     }

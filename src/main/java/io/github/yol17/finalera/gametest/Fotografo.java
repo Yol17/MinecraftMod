@@ -244,11 +244,11 @@ public final class Fotografo {
             });
         }
         if (settled && arrived == 520) {
-            shoot(mc, "viaje_6");
+            shoot(mc, "a_6");
             ClientScreens.openTimeMachine(Interior.centerOf(mc.player.blockPosition()));
         }
         if (settled && arrived == 535) {
-            shoot(mc, "viaje_7");
+            shoot(mc, "a_7");
             mc.setScreen(null);
         }
         if (settled && arrived == 540) {

@@ -96,7 +96,7 @@ jobs:
           import base64, glob, io
           from PIL import Image
           fotos = sorted(glob.glob("run/fotos/*.png"))
-          s = "|".join(f.split("/")[-1][:-4] + ":" + base64.b64encode((lambda b: (Image.open(f).convert("RGB").resize((800, 450)).save(b, "JPEG", quality=52), b.getvalue())[1])(io.BytesIO())).decode() for f in fotos)
+          s = "|".join(f.split("/")[-1][:-4] + ":" + base64.b64encode((lambda b: (Image.open(f).convert("RGB").resize((720, 405)).save(b, "JPEG", quality=46), b.getvalue())[1])(io.BytesIO())).decode() for f in fotos)
           open("foto.txt", "w").write("\n".join(s[i:i + 3900] for i in range(0, len(s), 3900)))
           EOF
       - name: Foto 1
@@ -115,3 +115,7 @@ jobs:
         if: always()
         shell: bash
         run: tail -n +31 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 30+NR, $0}' || true
+      - name: Foto 5
+        if: always()
+        shell: bash
+        run: tail -n +41 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 40+NR, $0}' || true

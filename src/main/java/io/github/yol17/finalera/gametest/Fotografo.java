@@ -316,7 +316,10 @@ public final class Fotografo {
                 top = Math.max(top, player.serverLevel().getHeight(Heightmap.Types.WORLD_SURFACE, player.getBlockX() + dx, player.getBlockZ() + dz));
             }
         }
-        player.connection.teleport(player.getX(), top + 5.0, player.getZ(), yaw, 17.0F);
+        // El pantano se entiende desde adentro, no desde las copas.
+        boolean low = SCENE.equals("coal_swamp");
+        double y = low ? io.github.yol17.finalera.ship.Landing.ground(player.serverLevel(), player.getBlockX(), player.getBlockZ()).getY() + 3.0 : top + 5.0;
+        player.connection.teleport(player.getX(), y, player.getZ(), yaw, low ? 2.0F : 17.0F);
     }
 
     private static void setUp(Minecraft mc) {

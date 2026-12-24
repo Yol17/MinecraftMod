@@ -277,6 +277,9 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             boolean player = traveler instanceof Player;
             if (player) {
                 fleet.board(traveler.getUUID(), id);
+                // Despierta mirando el núcleo.
+                traveler.setYRot(125.0F);
+                traveler.setXRot(8.0F);
             }
             // Los jugadores adentro; los dinosaurios, que no entran, al lado de la puerta.
             Vec3 spot = player ? Vec3.atBottomCenterOf(core.offset(1, 0, 1)) : Vec3.atBottomCenterOf(RiftTravel.safeSpot(past, core.offset(9, 0, guests++ * 4)));

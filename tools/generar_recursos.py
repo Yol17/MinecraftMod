@@ -1266,7 +1266,7 @@ for i in range(13):
     for q in range(rk.randint(2, 5)): turba.putpixel(((x + q) % 16, (y + q // 3) % 16), c + (255,))
 save(turba, "block/peat")
 # Concha: costillas curvas sobre nácar, clara y oscura.
-for n, tonos in (("ammonite_shell", [(206, 184, 146), (226, 208, 172), (238, 224, 194), (186, 156, 116)]), ("ammonite_rib", [(142, 88, 58), (166, 106, 68), (186, 126, 82), (112, 66, 46)])):
+for n, tonos in (("ammonite_shell", [(218, 198, 160), (226, 208, 172), (232, 216, 184), (202, 178, 138)]), ("ammonite_rib", [(138, 84, 56), (146, 90, 60), (156, 100, 66), (120, 70, 48)])):
     img = Image.new("RGBA", (16, 16)); vc = ruido(len(n), 4)
     for y in range(16):
         for x in range(16):

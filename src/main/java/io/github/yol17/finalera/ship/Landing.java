@@ -116,7 +116,7 @@ public final class Landing {
                         level.setBlock(pos, Blocks.AIR.defaultBlockState(), Voyage.QUIET);
                     }
                 }
-                for (int dy = 1; inside && dy <= 12; dy++) {
+                for (int dy = bubble.down() + 1; inside && dy <= bubble.down() + 12; dy++) {
                     BlockState state = level.getBlockState(pos.setWithOffset(core, dx, -dy, dz));
                     if (state.isFaceSturdy(level, pos, net.minecraft.core.Direction.UP) && !state.is(BlockTags.LOGS)) {
                         break;

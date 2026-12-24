@@ -19,12 +19,12 @@ public final class Shell {
     /** El costado, de arriba hacia abajo: L concha, D surco de la espiral, G luz. La última fila es el piso. */
     private static final String[] SPIRAL = {
         "..LLL..",
-        ".LDDDL.",
+        ".DDDDD.",
         "LDLLLDL",
         "LDLGLDL",
-        "LDLDDLL",
-        ".LDLLL.",
-        "..LDD.."};
+        "LDLDDDL",
+        ".DLLLL.",
+        "..DDD.."};
 
     public static void build(ServerLevel level, BlockPos core) {
         BlockState shell = ModBlocks.AMMONITE_SHELL.get().defaultBlockState();

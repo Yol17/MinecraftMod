@@ -173,7 +173,7 @@ public final class Fotografo {
                 shoot(mc, "cuaderno_d");
             }
         }
-        if (SCENE.equals("cuaderno") && ticks == 150 || arrived == 1130 || ticks == 6000) {
+        if (SCENE.equals("cuaderno") && ticks == 150 || arrived == 1910 || ticks == 9000) {
             System.out.println("FOTO listo");
             mc.stop();
         }
@@ -210,7 +210,7 @@ public final class Fotografo {
         if (arrived == 2) {
             onServer(mc, player -> stand(player, 7.0, 0.0, 3.5, 118.0F, 2.0F));
         }
-        if (arrived == 600 && !settled) {
+        if (arrived == 1500 && !settled) {
             settled = true;
             shoot(mc, "viaje_2");
             arrived = 260;
@@ -247,10 +247,10 @@ public final class Fotografo {
             shoot(mc, "a_ventana");
             arrived = 1000;
         }
-        if (arrived >= 990 && arrived < 1000) {
+        if (settled && arrived >= 990 && arrived < 1000 && !passed) {
             arrived = 980;
         }
-        if (arrived == 1125) {
+        if (arrived == 1900) {
             shoot(mc, "b_llegada");
         }
     }

@@ -161,7 +161,8 @@ public final class Landing {
                 }
             }
             BlockPos surface = floor.below();
-            if (cut || !level.getBlockState(surface).isFaceSturdy(level, surface, Direction.UP)) {
+            // Un tronco que nace justo ahí se va a caer con el resto del árbol.
+            if (cut || isTrunk(level.getBlockState(surface)) || !level.getBlockState(surface).isFaceSturdy(level, surface, Direction.UP)) {
                 level.setBlock(surface, top, Voyage.QUIET);
             }
             for (int dy = 2; dy <= 14; dy++) {

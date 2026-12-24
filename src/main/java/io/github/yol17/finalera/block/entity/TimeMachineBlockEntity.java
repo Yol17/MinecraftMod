@@ -192,6 +192,12 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         return target == null ? server.getServer().overworld() : server.getServer().getLevel(target.dimension);
     }
 
+    /** El otro lado ya está generado, o no hay otro lado. */
+    public boolean isReady(ServerLevel server) {
+        ServerLevel there = destination(server);
+        return there == null || arrival == null || Landing.isLoaded(there, arrival);
+    }
+
     private double progress() {
         return 1.0 - charge / (double) (isShip() ? CHARGE_TICKS : ACCIDENT_TICKS);
     }
@@ -202,7 +208,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         }
         ServerLevel there = machine.destination(server);
         // Con todo girando, espera a que el otro lado esté listo.
-        boolean ready = there == null || machine.arrival == null || Landing.isLoaded(there, machine.arrival);
+        boolean ready = machine.isReady(server);
         if (machine.charge > 1 || ready || --machine.patience <= 0) {
             machine.charge--;
         } else if (machine.patience % 100 == 0) {

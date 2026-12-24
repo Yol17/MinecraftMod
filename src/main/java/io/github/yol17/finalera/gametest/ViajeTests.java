@@ -99,7 +99,8 @@ public class ViajeTests {
             helper.assertTrue(player.getInventory().countItem(need.item().asItem()) == 5, "Se quedó con de más: " + need);
         }
         helper.assertFalse(machine.start(player, Era.BOSQUE) || machine.start(player, null) || machine.start(player, Era.PANTANO), "Se salteó una parada");
-        hop(helper, here, machine, id, pet.getUUID(), 1, player);
+        Landing.load(here, core);
+        helper.runAfterDelay(60, () -> hop(helper, here, machine, id, pet.getUUID(), 1, player));
         helper.assertTrue(here.getBlockState(core.offset(5, 0, 0)).is(Blocks.GOLD_BLOCK), "Se llevó algo de afuera de la burbuja");
     }
 
@@ -108,13 +109,25 @@ public class ViajeTests {
         Era target = stop < Era.values().length ? Era.values()[stop] : null;
         helper.assertTrue(machine.start(player, target), "No arranca hacia " + target);
         // Mientras los aros giran, el otro lado se va cargando.
-        helper.runAfterDelay(TimeMachineBlockEntity.CHARGE_TICKS - 15, () -> jump(helper, level, machine, id, pet, stop, target));
+        wait(helper, level, machine, () -> jump(helper, level, machine, id, pet, stop, target));
+    }
+
+    private static void wait(GameTestHelper helper, ServerLevel level, TimeMachineBlockEntity machine, Runnable then) {
+        Landing.load(level, machine.getBlockPos());
+        helper.runAfterDelay(20, () -> {
+            if (machine.isReady(level) || !machine.isCharging()) {
+                helper.runAfterDelay(10, then);
+            } else {
+                wait(helper, level, machine, then);
+            }
+        });
     }
 
     private static void jump(GameTestHelper helper, ServerLevel level, TimeMachineBlockEntity machine, UUID id, UUID pet, int stop, Era target) {
         Bubble old = machine.bubble();
         BlockState[] before = copy(level, old);
         long start = System.nanoTime();
+        helper.assertTrue(machine.isCharging(), "Salió antes de tiempo hacia " + target);
         run(level, machine);
         GlobalPos now = Fleet.get(level.getServer()).of(crew(level, id));
         ServerLevel there = target == null ? level.getServer().overworld() : PasadoTests.past(helper, target);

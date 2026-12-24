@@ -1,5 +1,8 @@
 package io.github.yol17.finalera.ship;
 
+import net.minecraft.network.chat.Component;
+import io.github.yol17.finalera.registry.ModArmor;
+import io.github.yol17.finalera.item.SetArmorItem;
 import io.github.yol17.finalera.block.entity.RiftCellBlockEntity;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.rift.RiftTravel;
@@ -47,6 +50,8 @@ public class Sources extends SavedData {
     /** Qué tan cerca del foco tiene que estar la celda. */
     public static final int CLOSE = 11;
     private static final int RADIUS = 15;
+    /** Hasta dónde buscan los rayos al que no está protegido. */
+    private static final double DEADLY = 18.0;
     private final Map<Era, List<BlockPos>> places = new EnumMap<>(Era.class);
     /** Los que se están por armar, mientras se genera el terreno. */
     private final Map<Era, BlockPos> planned = new HashMap<>();
@@ -280,6 +285,13 @@ public class Sources extends SavedData {
                 if (time % 70 == 0) {
                     strike(level, focus);
                 }
+                if (time % 30 == 0) {
+                    for (ServerPlayer player : watchers) {
+                        if (!player.isCreative() && !player.isSpectator() && isUnsafe(focus, player)) {
+                            punish(level, focus, player);
+                        }
+                    }
+                }
             }
             case VOLCANO, FISSURE -> {
                 boolean volcano = source == Source.VOLCANO;
@@ -369,6 +381,27 @@ public class Sources extends SavedData {
             if (moment % 10 == 0) {
                 caught.hurt(level.damageSources().hotFloor(), 2.0F);
             }
+        }
+    }
+
+    /** Pisa el cerro sin el juego completo de quitina. La zona es más ancha que el alcance de una celda: no se puede apoyar desde afuera. */
+    public static boolean isUnsafe(BlockPos focus, LivingEntity entity) {
+        return Math.hypot(entity.getX() - focus.getX() - 0.5, entity.getZ() - focus.getZ() - 0.5) < DEADLY && Math.abs(entity.getY() - focus.getY()) < 30.0
+                && !SetArmorItem.wears(entity, ModArmor.CHITIN);
+    }
+
+    /** El rayo lo busca a él y lo tira para afuera. Al que insiste, lo mata. */
+    public static void punish(ServerLevel level, BlockPos focus, LivingEntity entity) {
+        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
+        bolt.moveTo(entity.position());
+        bolt.setVisualOnly(true);
+        level.addFreshEntity(bolt);
+        entity.hurt(level.damageSources().lightningBolt(), 14.0F);
+        Vec3 out = new Vec3(entity.getX() - focus.getX() - 0.5, 0.0, entity.getZ() - focus.getZ() - 0.5).normalize();
+        entity.setDeltaMovement(out.x * 1.3, 0.45, out.z * 1.3);
+        entity.hurtMarked = true;
+        if (entity instanceof ServerPlayer player) {
+            player.displayClientMessage(Component.translatable("message.finalera.storm_warning"), true);
         }
     }
 

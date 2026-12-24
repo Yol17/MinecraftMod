@@ -217,7 +217,7 @@ TEXTOS = {
 "screen.complete": ("This room cannot grow any larger.", "Esta sala ya no puede crecer más."),
 "screen.sealed": ("Sealed. It asks for a metal that does not exist in any of these times.", "Sellada. Pide un metal que no existe en ninguna de estas épocas."),
 "room.workshop": ("Workshop", "Taller"),
-"room.workshop.1": ("The rift forge: chitin spear and armor. With the full set, lightning does nothing to you.", "La forja de grieta: lanza y armadura de quitina. Con el juego completo, los rayos no te hacen nada."),
+"room.workshop.1": ("The rift forge: chitin spear and armor. With the full set you can charge on the hill of lightning.", "La forja de grieta: lanza y armadura de quitina. Con el juego completo podés cargar en el cerro de los rayos."),
 "room.workshop.2": ("The forge learns the hook, that pulls you wherever it digs in, and the bolas, that tangle a dinosaur.", "La forja aprende el gancho, que te lleva hasta donde se clava, y las boleadoras, que enredan a un dinosaurio."),
 "room.workshop.3": ("Volcanic gear: an axe that burns, and an armor to walk through fire and survive lava.", "Equipo volcánico: un hacha que quema y una armadura para caminar por el fuego y aguantar la lava."),
 "room.laboratory": ("Laboratory", "Laboratorio"),
@@ -324,4 +324,5 @@ TEXTOS = {
 "craft.volcanic_leggings": ("Full set: fire does not burn and lava very little.", "Juego completo: el fuego no quema y la lava, muy poco."),
 "craft.chitin_boots": ("Full set: immune to lightning, falls hurt half.", "Juego completo: los rayos no hacen nada y las caídas duelen la mitad."),
 "craft.volcanic_boots": ("Full set: fire does not burn and lava very little.", "Juego completo: el fuego no quema y la lava, muy poco."),
+"message.storm_warning": ("Hill of lightning: without the full chitin armor, the lightning kills you", "Cerro de los rayos: sin la armadura de quitina completa, los rayos te matan"),
 }

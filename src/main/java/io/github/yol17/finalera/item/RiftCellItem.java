@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.item;
 
+import io.github.yol17.finalera.registry.ModArmor;
 import io.github.yol17.finalera.block.RiftCellBlock;
 import io.github.yol17.finalera.registry.ModDataComponents;
 import io.github.yol17.finalera.ship.Sources;
@@ -84,6 +85,10 @@ public class RiftCellItem extends BlockItem {
         double x = focus.getX() + 0.5 - player.getX();
         double z = focus.getZ() + 0.5 - player.getZ();
         int distance = (int) Math.hypot(x, z);
+        // Se avisa de lejos: sin la quitina, ese cerro mata.
+        if (source == Source.STORM && distance < 60 && !player.isCreative() && !SetArmorItem.wears(player, ModArmor.CHITIN)) {
+            return Component.translatable("message.finalera.storm_warning");
+        }
         if (distance <= Sources.CLOSE) {
             return Component.translatable("message.finalera.source_here", source.title());
         }

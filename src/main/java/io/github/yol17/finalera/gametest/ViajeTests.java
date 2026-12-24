@@ -560,11 +560,20 @@ public class ViajeTests {
     public static void lasArmadurasProtegen(GameTestHelper helper) {
         var dummy = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.ZOMBIE, new BlockPos(2, 2, 2));
         var sources = helper.getLevel().damageSources();
+        // En el cerro, el que va sin quitina la pasa mal; con el juego completo, ni lo buscan.
+        BlockPos hill = dummy.blockPosition().offset(12, 3, 0);
+        helper.assertTrue(Sources.isUnsafe(hill, dummy) && !Sources.isUnsafe(hill.offset(20, 0, 0), dummy), "El cerro no reconoce al desprotegido");
+        Sources.punish(helper.getLevel(), hill, dummy);
+        helper.assertTrue(dummy.getHealth() < dummy.getMaxHealth() * 0.5F && dummy.getDeltaMovement().x < -1.0, "El rayo no lastima ni empuja para afuera: " + dummy.getHealth());
+        dummy.setDeltaMovement(Vec3.ZERO);
+        dummy.setHealth(dummy.getMaxHealth());
+        dummy.invulnerableTime = 0;
         dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, ModItems.CHITIN_HELMET.toStack());
         dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, ModItems.CHITIN_CHESTPLATE.toStack());
         dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, ModItems.CHITIN_LEGGINGS.toStack());
         helper.assertTrue(dummy.hurt(sources.lightningBolt(), 4.0F) && dummy.getHealth() < dummy.getMaxHealth(), "Con tres piezas ya protege del rayo");
         dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, ModItems.CHITIN_BOOTS.toStack());
+        helper.assertFalse(Sources.isUnsafe(hill, dummy), "Con la quitina completa los rayos lo siguen buscando");
         dummy.setHealth(dummy.getMaxHealth());
         dummy.invulnerableTime = 0;
         dummy.hurt(sources.lightningBolt(), 10.0F);

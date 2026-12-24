@@ -223,7 +223,7 @@ def generar(prestado):
         {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]}], "conditions": g.sobrevive}]})
     # Entre los tallos huecos de los calamites también se escondían bichos.
     js(DATA / "loot_table/blocks/calamites.json", {"type": "minecraft:block", "pools": [g.entrega(m("calamites"), g.sobrevive),
-        g.entrega(m("chitin"), g.sobrevive + [{"condition": "minecraft:random_chance", "chance": .05}])]})
+        g.entrega(m("chitin"), g.sobrevive + [{"condition": "minecraft:random_chance", "chance": .15}])]})
     icono = Image.new("RGBA", (16, 16)); ri = random.Random(441)
     for i, (x0, x1, y0) in enumerate(((5, 10, 2), (3, 12, 5), (3, 12, 8), (5, 10, 11))):
         for y in range(3):

@@ -47,6 +47,13 @@ public class WildlifeRenderer<T extends Mob & Wildlife> extends GeoEntityRendere
 
         @Override
         public void setCustomAnimations(T animal, long instanceId, AnimationState<T> state) {
+            pose(animal, state);
+            // GeckoLib no vuelve a su lugar un hueso que "ya cambió": sin esto, lo que se suma acá se acumularía cuadro
+            // a cuadro en todos los huesos que la animación del momento no mueve, y terminarían girando como un trompo.
+            getAnimationProcessor().getRegisteredBones().forEach(GeoBone::resetStateChanges);
+        }
+
+        private void pose(T animal, AnimationState<T> state) {
             float partial = state.getPartialTick();
             GeoBone body = bone("body");
             for (int i = 1; i <= 8; i++) {

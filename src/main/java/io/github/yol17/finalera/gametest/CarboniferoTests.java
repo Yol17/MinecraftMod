@@ -170,6 +170,39 @@ public class CarboniferoTests {
         helper.succeedWhen(() -> helper.assertTrue(!prey.isAlive() || prey.getHealth() < prey.getMaxHealth(), "No lo mordió; está a " + shark.distanceTo(prey) + ", en el agua: " + shark.isInWater()));
     }
 
+    /** Que vayan a algún lado, en vez de quedarse girando de punta. */
+    @GameTest(template = "prueba_grande", batch = "nado", timeoutTicks = 700)
+    public static void losPecesNoSeQuedanDandoVueltas(GameTestHelper helper) {
+        for (int x = 1; x < 16; x++) {
+            for (int z = 1; z < 24; z++) {
+                for (int y = 0; y < 6; y++) {
+                    boolean wall = y == 0 || x == 1 || x == 15 || z == 1 || z == 23;
+                    helper.setBlock(new BlockPos(x, y, z), wall ? Blocks.GLASS : Blocks.WATER);
+                }
+            }
+        }
+        List<Mob> shoal = new java.util.ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            shoal.add(helper.spawn(ModEntities.TULLIMONSTRUM.get(), new BlockPos(5 + i, 2 + i % 3, 6 + i * 2)));
+        }
+        double[] swum = new double[1];
+        double[] turned = new double[1];
+        float[] steepest = new float[1];
+        helper.onEachTick(() -> {
+            for (Mob fish : shoal) {
+                swum[0] += Math.sqrt(fish.distanceToSqr(fish.xo, fish.yo, fish.zo));
+                turned[0] += Math.abs(net.minecraft.util.Mth.wrapDegrees(fish.getYRot() - fish.yRotO));
+                steepest[0] = Math.max(steepest[0], Math.abs(fish.getXRot()));
+            }
+        });
+        helper.runAfterDelay(600, () -> {
+            String report = "nadaron " + swum[0] / 6 + " bloques, giraron " + turned[0] / 6 + " grados, inclinación máxima " + steepest[0];
+            System.out.println("BIOMA a peces: " + report);
+            helper.assertTrue(swum[0] / 6 > 10.0 && turned[0] / swum[0] < 120.0 && steepest[0] <= 36.0F, report);
+            helper.succeed();
+        });
+    }
+
     /** Con las reglas del juego, en un pedazo de pantano de verdad. */
     @GameTest(template = "prueba_vacia", batch = "poblar310", timeoutTicks = 6000)
     public static void elPantanoSeLlenaDeVida(GameTestHelper helper) {

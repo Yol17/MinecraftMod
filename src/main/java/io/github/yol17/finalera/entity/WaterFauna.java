@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.entity;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
@@ -12,7 +13,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
-import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.animal.WaterAnimal;
@@ -33,7 +33,7 @@ public abstract class WaterFauna extends WaterAnimal implements Wildlife {
         super(type, level);
         motion = new Motion(this, speed * 0.09, "attack");
         setPathfindingMalus(PathType.WATER, 0.0F);
-        moveControl = new SmoothSwimmingMoveControl(this, 85, 12, 0.02F, 0.1F, true);
+        moveControl = new SwimControl(this);
         lookControl = new SmoothSwimmingLookControl(this, 12);
     }
 
@@ -71,6 +71,12 @@ public abstract class WaterFauna extends WaterAnimal implements Wildlife {
             playSound(SoundEvents.COD_FLOP, getSoundVolume(), getVoicePitch());
         }
         super.aiStep();
+        if (!level().isClientSide && !isNoAi()) {
+            // La inclinación sale de cómo se está moviendo, y nunca llega a ponerse de punta.
+            Vec3 way = getDeltaMovement();
+            float pitch = isInWater() ? (float) (-Mth.atan2(way.y, Math.max(way.horizontalDistance(), 0.04)) * Mth.RAD_TO_DEG) : 0.0F;
+            setXRot(Mth.approach(getXRot(), Mth.clamp(pitch, -35.0F, 35.0F), 3.0F));
+        }
     }
 
     @Override

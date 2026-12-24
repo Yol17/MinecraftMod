@@ -358,8 +358,18 @@ public final class Fotografo {
             mc.setScreen(null);
         }
         if (turn == 6) {
+            alive(mc);
+            return;
+        }
+        if (turn > 9) {
             System.out.println("FOTO listo");
             Runtime.getRuntime().halt(0);
+        }
+        if (turn > 6) {
+            if (step == 42) {
+                shoot(mc, "a_vivos" + turn);
+            }
+            return;
         }
         if (step == 0) {
             onServer(mc, player -> {
@@ -386,7 +396,9 @@ public final class Fotografo {
                     boolean trunk = turn == 4;
                     double x = trunk ? 0.5 + (i == 0 ? 0.0 : 0.85) : turn == 5 ? i * 3.2 - 1.2 : wet && i == 0 ? -2.8 : (i - 1) * gap;
                     one.moveTo(x, trunk ? -58.5 : wet ? -58.8 : turn == 2 && i == 2 ? -59.2 : -60.0, trunk ? (i == 0 ? 1.2 : 0.5) : 0.0, trunk ? (i == 0 ? 180.0F : 90.0F) : turn == 5 ? 20.0F : 55.0F, 0.0F);
-                    one.yBodyRot = one.yHeadRot = one.getYRot();
+                    one.yBodyRot = one.getYRot();
+                    // La cabeza de costado: si algo se acumula cuadro a cuadro, se nota.
+                    one.yHeadRot = one.getYRot() + (turn < 3 ? -35.0F : 0.0F);
                     one.goalSelector.removeAllGoals(goal -> true);
                     one.targetSelector.removeAllGoals(goal -> true);
                     one.setNoGravity(true);
@@ -410,6 +422,34 @@ public final class Fotografo {
         if (step == 42) {
             shoot(mc, "a_fauna" + turn);
         }
+    }
+
+    /** Un corral con los bichos sueltos, moviéndose solos. */
+    private static void alive(Minecraft mc) throws Exception {
+        if ((ticks - 40) % 60 != 0) {
+            return;
+        }
+        onServer(mc, player -> {
+            ServerLevel level = player.serverLevel();
+            ZOO.forEach(net.minecraft.world.entity.Entity::discard);
+            ZOO.clear();
+            for (BlockPos pos : BlockPos.betweenClosed(-6, -60, -10, 6, -52, 2)) {
+                boolean wall = pos.getZ() == 2 || pos.getZ() == -10 || Math.abs(pos.getX()) == 6;
+                boolean trunk = Math.abs(pos.getX()) == 3 && pos.getZ() == -5;
+                level.setBlockAndUpdate(pos, (trunk ? ModBlocks.LEPIDODENDRON_LOG.get() : wall && pos.getY() < -58 ? net.minecraft.world.level.block.Blocks.GLASS
+                        : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState());
+            }
+            List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> cast = List.of(ModEntities.MAZOTHAIROS.get(), ModEntities.MAZOTHAIROS.get(), ModEntities.EOPHRYNUS.get(),
+                    ModEntities.EOPHRYNUS.get(), ModEntities.ARTHROPLEURA.get(), ModEntities.ARTHROPLEURA.get(), ModEntities.CARBONODRACO.get(), ModEntities.MELANEDAPHODON.get(), ModEntities.AMPHIBAMUS.get());
+            for (int i = 0; i < cast.size(); i++) {
+                net.minecraft.world.entity.Mob one = cast.get(i).create(level);
+                one.moveTo(i % 5 * 2 - 4, i < 2 ? -57.0 : -60.0, -3.5 - i / 5 * 3, i * 70.0F, 0.0F);
+                one.setPersistenceRequired();
+                level.addFreshEntity(one);
+                ZOO.add(one);
+            }
+            player.connection.teleport(0.0, -58.4, 1.0, 180.0F, 24.0F);
+        });
     }
 
     /** Todas las salas, ya crecidas. */

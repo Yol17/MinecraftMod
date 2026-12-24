@@ -176,7 +176,7 @@ public final class Fotografo {
             ClientScreens.openTimeMachine(machine);
         }
         if (ticks == 110) {
-            shoot(mc, "viaje_0");
+            
             mc.setScreen(null);
             onServer(mc, player -> ((TimeMachineBlockEntity) player.serverLevel().getBlockEntity(machine)).start(player, TimeMachineBlockEntity.FIRST_TARGET));
         }
@@ -231,7 +231,7 @@ public final class Fotografo {
             arrived = 700;
         }
         if (arrived == 760) {
-            onServer(mc, player -> look(player, 14.0, 7.0, 12.0));
+            onServer(mc, player -> look(player, 8.0, 4.0, 5.0));
         }
         if (arrived == 1100) {
             shoot(mc, "b_llegada");

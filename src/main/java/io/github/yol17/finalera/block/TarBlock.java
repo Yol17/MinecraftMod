@@ -17,7 +17,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Brea: uno se hunde y queda pegado. Se sale trepando despacio, manteniendo el salto. */
 public class TarBlock extends LiquidBlock {
-    private static final Vec3 STICKY = new Vec3(0.3, 0.2, 0.3);
+    /** Casi no deja avanzar. Lo vertical compensa que en un líquido se cae mucho más lento. */
+    private static final Vec3 STICKY = new Vec3(0.3, 2.0, 0.3);
 
     public TarBlock(Properties properties) {
         super(ModFluids.TAR.get(), properties);

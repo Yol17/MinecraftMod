@@ -67,7 +67,7 @@ public final class Landing {
                     double cost = heights[24] - heights[0] + (heights[20] - heights[4]) * 2.0 + wet * 1.5 + Math.hypot(dx, dz) / 16.0;
                     if (cost < least) {
                         least = cost;
-                        best = spot.atY(Math.max(heights[12] + 1, level.getSeaLevel()));
+                        best = spot.atY(wet > 0 ? Math.max(heights[12] + 1, level.getSeaLevel()) : heights[12] + 1);
                     }
                 }
             }

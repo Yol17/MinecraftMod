@@ -144,6 +144,15 @@ public final class TravelEffects {
     }
 
     private static void tint(ViewportEvent.ComputeFogColor event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && mc.level.dimension() == Era.PANTANO.dimension && event.getCamera().getFluidInCamera() == FogType.NONE) {
+            // Neblina de verdad: clara de día, aunque haya tormenta.
+            float light = Mth.clamp(Mth.cos(mc.level.getTimeOfDay((float) event.getPartialTick()) * Mth.TWO_PI) * 2.0F + 0.5F, 0.06F, 1.0F)
+                    * (1.0F - 0.25F * mc.level.getThunderLevel((float) event.getPartialTick()));
+            event.setRed(Mth.lerp(0.65F, event.getRed(), 0.56F * light));
+            event.setGreen(Mth.lerp(0.65F, event.getGreen(), 0.62F * light));
+            event.setBlue(Mth.lerp(0.65F, event.getBlue(), 0.55F * light));
+        }
         float amount = power(event.getPartialTick()) * 0.85F;
         event.setRed(Mth.lerp(amount, event.getRed(), 0.62F));
         event.setGreen(Mth.lerp(amount, event.getGreen(), 0.3F));

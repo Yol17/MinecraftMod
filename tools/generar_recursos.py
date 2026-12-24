@@ -1680,10 +1680,10 @@ ORDEN += ["herd_forest", "herd_plain", "herd_desert", "herd_coast", "herd_kawas_
 # Los mismos minerales que en el presente. En el Carbonífero, además, mantos de carbón cerca de la superficie.
 VETAS = [f"minecraft:ore_{v}" for v in ("granite_lower", "diorite_lower", "andesite_lower", "tuff", "coal_upper", "coal_lower", "iron_upper", "iron_middle", "iron_small", "gold",
     "gold_lower", "redstone", "redstone_lower", "diamond", "diamond_medium", "diamond_large", "diamond_buried", "lapis", "lapis_buried", "copper")]
-js(DATA / "worldgen/configured_feature/coal_seam.json", {"type": "minecraft:ore", "config": {"size": 40, "discard_chance_on_air_exposure": 0.0, "targets": [
+js(DATA / "worldgen/configured_feature/coal_seam.json", {"type": "minecraft:ore", "config": {"size": 26, "discard_chance_on_air_exposure": 0.0, "targets": [
     {"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:stone_ore_replaceables"}, "state": {"Name": "minecraft:coal_ore"}},
     {"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:deepslate_ore_replaceables"}, "state": {"Name": "minecraft:deepslate_coal_ore"}}]}})
-js(DATA / "worldgen/placed_feature/coal_seam.json", {"feature": f"{MOD}:coal_seam", "placement": [{"type": "minecraft:count", "count": 5}, {"type": "minecraft:in_square"},
+js(DATA / "worldgen/placed_feature/coal_seam.json", {"feature": f"{MOD}:coal_seam", "placement": [{"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"},
     {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": 35}, "max_inclusive": {"absolute": 72}}}, {"type": "minecraft:biome"}]})
 
 

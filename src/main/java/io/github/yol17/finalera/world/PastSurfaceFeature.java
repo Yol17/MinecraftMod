@@ -227,10 +227,10 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
     /** Grises, blancos y violetas, como en el Valle de la Luna. */
     static BlockState ashStrata(int y) {
         return (switch (Math.floorMod(y, 11)) {
-            case 0, 1 -> Blocks.WHITE_TERRACOTTA;
+            case 0, 1 -> Blocks.CALCITE;
             case 4 -> Blocks.CYAN_TERRACOTTA;
-            case 5, 6, 9 -> ModBlocks.ASH.get();
-            default -> Blocks.LIGHT_GRAY_TERRACOTTA;
+            case 7 -> Blocks.LIGHT_GRAY_TERRACOTTA;
+            default -> ModBlocks.ASH.get();
         }).defaultBlockState();
     }
 
@@ -257,8 +257,8 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                     .defaultBlockState();
         }
         if (biome.is(ModBiomes.ASH_VALLEY)) {
-            return (patch > 0.12 ? Blocks.GRASS_BLOCK : patch > -0.05 ? Blocks.COARSE_DIRT : patch > -0.45 ? ModBlocks.ASH.get() : patch > -0.65 ? Blocks.LIGHT_GRAY_TERRACOTTA
-                    : Blocks.WHITE_TERRACOTTA).defaultBlockState();
+            return (patch > 0.12 ? Blocks.GRASS_BLOCK : patch > -0.05 ? Blocks.COARSE_DIRT : patch > -0.45 ? ModBlocks.ASH.get() : patch > -0.6 ? Blocks.CYAN_TERRACOTTA
+                    : Blocks.CALCITE).defaultBlockState();
         }
         if (biome.is(ModBiomes.GYPSUM_FLATS)) {
             return (patch > 0.38 ? ModBlocks.GYPSUM.get() : patch > 0.22 ? Blocks.WHITE_TERRACOTTA : patch > -0.05 ? Blocks.TERRACOTTA : patch > -0.3 ? Blocks.RED_SAND

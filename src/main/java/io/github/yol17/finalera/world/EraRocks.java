@@ -70,7 +70,7 @@ public final class EraRocks {
             for (int dz = -8; dz <= 8; dz += 2) {
                 int y = top(level, x + dx, z + dz);
                 if (level.getBlockState(new BlockPos(x + dx, y, z + dz)).is(Blocks.BROWN_TERRACOTTA)
-                        || Math.max(Math.abs(dx), Math.abs(dz)) <= 4 && Math.abs(y - floor) > 2) {
+                        || Math.max(Math.abs(dx), Math.abs(dz)) <= 4 && Math.abs(y - floor) > 3) {
                     return false;
                 }
             }

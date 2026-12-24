@@ -25,10 +25,11 @@ public final class Landing {
         level.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(near), CHUNKS, near);
     }
 
+    /** Con hasChunk no alcanza: dice que sí apenas se lo pide, aunque falte generarlo, y el juego se congela. */
     public static boolean isLoaded(ServerLevel level, BlockPos near) {
         for (int x = -CHUNKS + 1; x < CHUNKS; x++) {
             for (int z = -CHUNKS + 1; z < CHUNKS; z++) {
-                if (!level.hasChunk((near.getX() >> 4) + x, (near.getZ() >> 4) + z)) {
+                if (level.getChunkSource().getChunkNow((near.getX() >> 4) + x, (near.getZ() >> 4) + z) == null) {
                     return false;
                 }
             }

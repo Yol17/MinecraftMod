@@ -56,7 +56,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     public static final int ACCIDENT_TICKS = 180;
     /** La que marca el reloj la primera vez. No llega nunca. */
     public static final Era FIRST_TARGET = Era.LLANURA;
-    private static final int MAX_WAIT = 600;
+    private static final int MAX_WAIT = 1200;
     private static final double REACH = 4.5;
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation TRAVEL = RawAnimation.begin().thenPlay("travel");

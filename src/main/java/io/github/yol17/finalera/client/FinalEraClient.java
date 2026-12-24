@@ -27,6 +27,7 @@ public class FinalEraClient {
     public FinalEraClient(IEventBus modBus) {
         modBus.addListener(FinalEraClient::registerRenderers);
         modBus.addListener(FinalEraClient::registerLayers);
+        TravelEffects.register(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

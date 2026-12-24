@@ -13,8 +13,10 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Del cliente al servidor: "llevame a esta parada". El servidor vuelve a comprobar todo. */
+/** Del cliente al servidor: "llevame a esta parada", o a casa, o "cargá lo que tengo". El servidor vuelve a comprobar todo. */
 public record TravelPayload(BlockPos machine, int era) implements CustomPacketPayload {
+    public static final int HOME = -1;
+    public static final int LOAD = -2;
     public static final Type<TravelPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "travel"));
     public static final StreamCodec<ByteBuf, TravelPayload> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, TravelPayload::machine,
             ByteBufCodecs.VAR_INT, TravelPayload::era, TravelPayload::new);
@@ -30,9 +32,13 @@ public record TravelPayload(BlockPos machine, int era) implements CustomPacketPa
 
     private static void handle(TravelPayload payload, IPayloadContext context) {
         Player player = context.player();
-        if (payload.era >= 0 && payload.era < Era.values().length && player.canInteractWithBlock(payload.machine, 4.0)
+        if (payload.era >= LOAD && payload.era < Era.values().length && player.canInteractWithBlock(payload.machine, 4.0)
                 && player.level().getBlockEntity(payload.machine) instanceof TimeMachineBlockEntity machine) {
-            machine.start(player, Era.values()[payload.era]);
+            if (payload.era == LOAD) {
+                machine.load(player);
+            } else {
+                machine.start(player, payload.era == HOME ? null : Era.values()[payload.era]);
+            }
         }
     }
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    [
+      {
+        "item": "finalera:lepidodendron_log"
+      },
+      {
+        "item": "finalera:lepidodendron_wood"
+      }
+    ]
+  ],
+  "result": {
+    "id": "finalera:lepidodendron_planks",
+    "count": 4
+  }
+}

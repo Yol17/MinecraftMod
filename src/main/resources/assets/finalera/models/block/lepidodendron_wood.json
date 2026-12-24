@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "finalera:block/lepidodendron_log",
+    "side": "finalera:block/lepidodendron_log"
+  }
+}

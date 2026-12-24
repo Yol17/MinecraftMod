@@ -2,6 +2,9 @@
   "values": {
     "finalera:tar": {
       "burn_time": 2400
+    },
+    "finalera:peat": {
+      "burn_time": 600
     }
   }
 }

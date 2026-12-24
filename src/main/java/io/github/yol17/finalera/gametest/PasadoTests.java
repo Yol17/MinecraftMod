@@ -144,21 +144,18 @@ public class PasadoTests {
                 past(helper, any);
             }
             helper.assertTrue(RiftTravel.through(level, player, skeleton.riftPos()) == null, "La grieta del esqueleto no se sostiene sola");
-            BlockPos machine = skeleton.riftPos();
-            DimensionTransition trip = RiftTravel.travel(level, player, machine, Era.of(species));
+            // Las grietas de partidas viejas siguen trayendo de vuelta.
             Era era = Era.of(species);
-            helper.assertTrue(trip.newLevel() == past(helper, era), "No lleva a la época de " + species);
-            BlockPos exit = RiftLinks.get(level.getServer()).past(era, machine);
-            helper.assertTrue(past(helper, era).getBlockState(exit).is(ModBlocks.RIFT.get()), "No hay grieta de vuelta");
-            helper.assertTrue(trip.pos().distanceTo(exit.getCenter()) < 12.0, "Aparece lejos de la grieta");
+            BlockPos exit = RiftTravel.landing(past(helper, era), RiftTravel.home(past(helper, era), skeleton.riftPos(), era));
             helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), species + " llega a " + past(helper, era).getBiome(exit).getRegisteredName());
             helper.assertTrue(exit.getY() >= past(helper, era).getSeaLevel() && past(helper, era).getFluidState(exit.below()).isEmpty(), "Llega al agua");
+            RiftLinks.get(level.getServer()).link(era, skeleton.riftPos(), exit);
 
             level.setBlockAndUpdate(skull, Blocks.AIR.defaultBlockState());
             helper.assertFalse(level.getBlockState(skeleton.riftPos()).is(ModBlocks.RIFT.get()), "Sin cráneo tendría que cerrarse");
             DimensionTransition back = RiftTravel.through(past(helper, era), player, exit);
             helper.assertTrue(back.newLevel() == level && back.pos().distanceTo(skeleton.riftPos().getCenter()) < 12.0,
-                    "La vuelta no lleva a la máquina");
+                    "La vuelta no lleva al esqueleto");
         }
         helper.succeed();
     }
@@ -231,7 +228,7 @@ public class PasadoTests {
 
     @GameTest(template = "prueba_vacia", batch = "biomas", timeoutTicks = 4000)
     public static void losBiomasDelCretacico(GameTestHelper helper) throws Exception {
-        for (ResourceKey<Biome> key : List.of(ModBiomes.WET_FOREST, ModBiomes.RED_PLAIN, ModBiomes.KOKORKOM, ModBiomes.KAWAS_COAST, ModBiomes.KAWAS_FOREST, ModBiomes.KAWAS_SEA)) {
+        for (ResourceKey<Biome> key : List.of(ModBiomes.COAL_SWAMP, ModBiomes.WET_FOREST, ModBiomes.RED_PLAIN, ModBiomes.KOKORKOM, ModBiomes.KAWAS_COAST, ModBiomes.KAWAS_FOREST, ModBiomes.KAWAS_SEA)) {
             ServerLevel past = past(helper, Era.with(key));
             String name = key.location().getPath();
             BlockPos center = find(helper, past, key);
@@ -248,7 +245,12 @@ public class PasadoTests {
                 helper.assertTrue(sum(count, Blocks.SEAGRASS, Blocks.TALL_SEAGRASS, Blocks.KELP_PLANT) > 30, "Fondo vacío");
                 continue;
             }
-            if (key == ModBiomes.WET_FOREST) {
+            if (key == ModBiomes.COAL_SWAMP) {
+                // Lo que pide la máquina tiene que sobrar cerca de la caída.
+                helper.assertTrue(sum(count, ModBlocks.LEPIDODENDRON_LOG.get()) > 300 && sum(count, ModBlocks.CALAMITES.get()) > 60
+                        && sum(count, ModBlocks.PEAT.get()) > 60 && sum(count, Blocks.WATER) > 200, "Pantano pobre: " + report);
+                helper.assertTrue(sum(count, ModBlocks.ARAUCARIA_LOG.get(), ModBlocks.GUNNERA.get(), Blocks.GRASS_BLOCK) < 40, "Plantas de otra época: " + report);
+            } else if (key == ModBiomes.WET_FOREST) {
                 helper.assertTrue(sum(count, ModBlocks.ARAUCARIA_LOG.get()) > 300 && sum(count, ModBlocks.NOTHOFAGUS_LOG.get()) == 0
                         && sum(count, ModBlocks.TREE_FERN.get(), ModBlocks.CLUBMOSS.get()) > 20, "Bosque pobre: " + report);
                 helper.assertTrue(findLagoon(past, center) != null, "No hay ninguna laguna en el bosque");

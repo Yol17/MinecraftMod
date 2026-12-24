@@ -3,6 +3,8 @@
     "finalera:time_machine",
     "finalera:petrified_log",
     "finalera:coquina",
+    "finalera:ammonite_shell",
+    "finalera:ammonite_rib",
     "finalera:dna_extractor",
     "finalera:incubator"
   ]

@@ -1,0 +1,89 @@
+package io.github.yol17.finalera.ship;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.saveddata.SavedData;
+
+/** Dónde está cada máquina y quién viaja en ella. Sirve para revivir a su lado y para no perderla. */
+public class Fleet extends SavedData {
+    private static final Factory<Fleet> FACTORY = new Factory<>(Fleet::new, Fleet::load);
+    private final Map<UUID, GlobalPos> ships = new HashMap<>();
+    private final Map<UUID, UUID> crew = new HashMap<>();
+
+    public static Fleet get(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, "finalera_ships");
+    }
+
+    public void moved(UUID ship, ResourceKey<Level> dimension, BlockPos core) {
+        ships.put(ship, GlobalPos.of(dimension, core.immutable()));
+        setDirty();
+    }
+
+    public void board(UUID player, UUID ship) {
+        crew.put(player, ship);
+        setDirty();
+    }
+
+    /** La máquina de un jugador, o nulo si nunca viajó en una. */
+    public GlobalPos of(UUID player) {
+        return ships.get(crew.get(player));
+    }
+
+    public boolean belongs(UUID player, UUID ship) {
+        return ship.equals(crew.get(player));
+    }
+
+    /** Hay otra máquina tan cerca que las dos burbujas se tocarían. */
+    public boolean isTaken(ResourceKey<Level> dimension, BlockPos spot, UUID self) {
+        return ships.entrySet().stream().anyMatch(ship -> !ship.getKey().equals(self) && ship.getValue().dimension() == dimension
+                && Math.abs(ship.getValue().pos().getX() - spot.getX()) < 40 && Math.abs(ship.getValue().pos().getZ() - spot.getZ()) < 40);
+    }
+
+    private static Fleet load(CompoundTag tag, HolderLookup.Provider registries) {
+        Fleet fleet = new Fleet();
+        for (Tag any : tag.getList("Ships", Tag.TAG_COMPOUND)) {
+            CompoundTag ship = (CompoundTag) any;
+            fleet.ships.put(ship.getUUID("Id"), GlobalPos.of(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(ship.getString("Dimension"))),
+                    BlockPos.of(ship.getLong("Pos"))));
+        }
+        for (Tag any : tag.getList("Crew", Tag.TAG_COMPOUND)) {
+            CompoundTag member = (CompoundTag) any;
+            fleet.crew.put(member.getUUID("Player"), member.getUUID("Ship"));
+        }
+        return fleet;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        ListTag places = new ListTag();
+        ships.forEach((id, pos) -> {
+            CompoundTag ship = new CompoundTag();
+            ship.putUUID("Id", id);
+            ship.putString("Dimension", pos.dimension().location().toString());
+            ship.putLong("Pos", pos.pos().asLong());
+            places.add(ship);
+        });
+        ListTag members = new ListTag();
+        crew.forEach((player, ship) -> {
+            CompoundTag member = new CompoundTag();
+            member.putUUID("Player", player);
+            member.putUUID("Ship", ship);
+            members.add(member);
+        });
+        tag.put("Ships", places);
+        tag.put("Crew", members);
+        return tag;
+    }
+}

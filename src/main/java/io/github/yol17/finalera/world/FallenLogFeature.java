@@ -22,6 +22,7 @@ public class FallenLogFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
         Direction side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        net.minecraft.world.level.block.Block log = level.getBiome(context.origin()).is(ModBiomes.COAL_SWAMP) ? ModBlocks.LEPIDODENDRON_LOG.get() : ModBlocks.ARAUCARIA_LOG.get();
         int length = 4 + random.nextInt(4);
         for (int i = 0; i < length; i++) {
             BlockPos pos = context.origin().relative(side, i);
@@ -32,7 +33,7 @@ public class FallenLogFeature extends Feature<NoneFeatureConfiguration> {
         }
         for (int i = 0; i < length; i++) {
             BlockPos pos = context.origin().relative(side, i);
-            level.setBlock(pos, ModBlocks.ARAUCARIA_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, side.getAxis()), 2);
+            level.setBlock(pos, log.defaultBlockState().setValue(RotatedPillarBlock.AXIS, side.getAxis()), 2);
             if (random.nextInt(3) == 0 && level.isEmptyBlock(pos.above())) {
                 level.setBlock(pos.above(), Blocks.MOSS_CARPET.defaultBlockState(), 2);
             }

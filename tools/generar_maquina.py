@@ -96,7 +96,12 @@ def animaciones():
                 "middle": {"rotation": {"0.0": v(0, 0, 0), "4": suave((0, 2520, 0), "easeInQuad")}},
                 "inner": {"rotation": {"0.0": v(0, 0, 0), "4": suave((3600, 0, 0), "easeInQuad")}},
                 "core": {"rotation": {"0.0": v(0, 0, 0), "4": suave((720, -2160, 0), "easeInQuad")},
-                         "scale": {"0.0": v(1, 1, 1), "3.4": suave((1.5, 1.5, 1.5), "easeInQuad"), "4": suave((2.2, 2.2, 2.2), "easeOutQuad")}}}}}
+                         "scale": {"0.0": v(1, 1, 1), "3.4": suave((1.5, 1.5, 1.5), "easeInQuad"), "4": suave((2.2, 2.2, 2.2), "easeOutQuad")}}}},
+            # Descontrolada: los aros giran sin parar y el centro late.
+            "frenzy": {"loop": True, "animation_length": 1, "bones": {
+                "middle": {"rotation": {"0.0": v(0, 0, 0), "1": v(0, 1440, 0)}, "position": {"0.0": v(0, 0, 0), "0.25": v(.6, .4, 0), "0.5": v(0, -.5, .6), "0.75": v(-.6, .3, -.4), "1": v(0, 0, 0)}},
+                "inner": {"rotation": {"0.0": v(0, 0, 0), "1": v(1800, 0, 360)}},
+                "core": {"rotation": {"0.0": v(0, 0, 0), "1": v(720, -1080, 0)}, "scale": {"0.0": v(1.6, 1.6, 1.6), "0.5": v(2.6, 2.6, 2.6), "1": v(1.6, 1.6, 1.6)}}}}}
 
 
 def giro(e, g):

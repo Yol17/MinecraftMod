@@ -37,7 +37,8 @@ public class NotebookScreen extends Screen {
     private static final int RUST = 0xFFA6481E;
     private static final int CELL = 24;
     /** Hojas del capítulo 1. */
-    private static final int SHEETS = 6;
+    /** Las dos últimas hojas se escriben después de la caída. */
+    private static final int SHEETS = 8;
 
     private final Map<Page, LivingEntity> models = new HashMap<>();
     private final List<Link> links = new ArrayList<>();
@@ -89,15 +90,16 @@ public class NotebookScreen extends Screen {
         if (episode != null) {
             renderEpisode(graphics, notes, left, right, top, mouseX, mouseY);
         } else if (sheet >= 0) {
+            int sheets = notes.visited(Era.PANTANO) ? SHEETS : SHEETS - 2;
             renderSheet(graphics, sheet, left, top);
-            if (sheet + 1 < SHEETS) {
+            if (sheet + 1 < sheets) {
                 renderSheet(graphics, sheet + 1, right, top);
             }
             int bottom = top + HEIGHT - 38;
             if (sheet > 0) {
                 link(graphics, Component.literal("<"), left + COLUMN - 8, bottom, mouseX, mouseY, () -> sheet -= 2);
             }
-            if (sheet + 2 < SHEETS) {
+            if (sheet + 2 < sheets) {
                 link(graphics, Component.literal(">"), right + COLUMN - 8, bottom, mouseX, mouseY, () -> sheet += 2);
             }
         } else {
@@ -133,7 +135,7 @@ public class NotebookScreen extends Screen {
         graphics.drawString(font, Component.translatable("screen.finalera.chapter", 1), left, y, FADED, false);
         y = link(graphics, Component.translatable("screen.finalera.chapter1"), left, y + 10, mouseX, mouseY, () -> openChapter(0)) + 6;
         if (part == null) {
-            part = Period.of(List.of(Era.values()).stream().filter(notes::unlocked).toList().getLast());
+            part = List.of(Era.values()).stream().filter(notes::visited).map(Period::of).reduce((before, last) -> last).orElse(Period.CARBONIFEROUS);
         }
         for (Period period : Period.values()) {
             Component name = Component.translatable("screen.finalera.part", period.ordinal() + 1, period.title());
@@ -155,8 +157,8 @@ public class NotebookScreen extends Screen {
                 y += 24;
                 continue;
             }
-            boolean open = notes.unlocked(era);
-            if (open || notes.count(era) > 0) {
+            boolean open = notes.visited(era);
+            if (open) {
                 link(graphics, era.title(), right, y + 10, mouseX, mouseY, () -> openEpisode(era, Page.of(era).getFirst()));
             } else {
                 graphics.drawString(font, "???", right, y + 10, FADED, false);
@@ -205,12 +207,9 @@ public class NotebookScreen extends Screen {
         graphics.fill(left - 1, top + 22, left + 91, top + 73, FADED);
         graphics.blit(TimeMachineScreen.photo(episode), left, top + 23, 90, 49, 0.0F, 0.0F, 144, 80, 144, 80);
         int found = notes.count(episode);
-        int needed = FieldNotes.needed(episode);
         graphics.drawString(font, found + "/" + pages.size(), left + 97, top + 28, INK, false);
-        // Barra vertical, con una marca donde se abre el episodio siguiente.
         graphics.fill(left + 98, top + 40, left + 106, top + 73, FADED);
-        graphics.fill(left + 99, top + 72 - 31 * found / pages.size(), left + 105, top + 72, found >= needed ? 0xFF5E8A3A : 0xFFD8942E);
-        graphics.fill(left + 96, top + 72 - 31 * needed / pages.size(), left + 108, top + 73 - 31 * needed / pages.size(), RUST);
+        graphics.fill(left + 99, top + 72 - 31 * found / pages.size(), left + 105, top + 72, found == pages.size() ? 0xFF5E8A3A : 0xFFD8942E);
         for (int i = 0; i < pages.size(); i++) {
             Page page = pages.get(i);
             int x = left + i % 5 * CELL;

@@ -8,8 +8,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
 
-/** El Cretácico patagónico en cuatro momentos, cada uno con los animales y las plantas de su tiempo, más el mar. */
+/** Los biomas de cada época, cada uno con los animales y las plantas de su tiempo, más el mar. */
 public final class ModBiomes {
+    /** Hace unos 310 millones de años. */
+    public static final ResourceKey<Biome> COAL_SWAMP = key("coal_swamp");
     /** Hace unos 125 millones de años. */
     public static final ResourceKey<Biome> RED_PLAIN = key("red_plain");
     /** Hace unos 100 millones de años. */
@@ -25,7 +27,7 @@ public final class ModBiomes {
     public static final ResourceKey<Biome> ANCIENT_SEA = key("ancient_sea");
 
     /** Los de tierra firme. */
-    public static final List<ResourceKey<Biome>> LAND = List.of(RED_PLAIN, WET_FOREST, KOKORKOM, KAWAS_COAST, KAWAS_FOREST);
+    public static final List<ResourceKey<Biome>> LAND = List.of(COAL_SWAMP, RED_PLAIN, WET_FOREST, KOKORKOM, KAWAS_COAST, KAWAS_FOREST);
 
     /** Dónde vive cada especie: ahí deja la grieta de su esqueleto. */
     public static ResourceKey<Biome> home(Species species) {

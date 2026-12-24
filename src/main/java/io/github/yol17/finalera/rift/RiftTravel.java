@@ -3,11 +3,13 @@ package io.github.yol17.finalera.rift;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import io.github.yol17.finalera.registry.ModBlocks;
+import io.github.yol17.finalera.ship.Fleet;
 import io.github.yol17.finalera.world.Era;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -23,9 +25,10 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerRespawnPositionEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerSetSpawnEvent;
 
-/** El viaje entre épocas. Volver siempre es posible: por la grieta o con /finalera volver. */
+/** Ayudas para moverse entre épocas sin la máquina: grietas de partidas viejas, comandos y dónde se revive. */
 public final class RiftTravel {
     private static final String ENTRY = "FinalEraEntry";
     private static final int SEARCH = 96;
@@ -45,53 +48,25 @@ public final class RiftTravel {
         return arrive(from.getServer().overworld(), present != null ? present : surface(from.getServer().overworld(), rift), entity);
     }
 
-    /** Empieza a generar el lugar de llegada sin frenar el juego. Devuelve dónde es, o nulo si no hay a dónde ir. */
-    public static BlockPos prepare(ServerLevel from, BlockPos machine, Era era) {
-        ServerLevel past = from.getServer().getLevel(era.dimension);
-        if (past == null) {
-            return null;
-        }
-        BlockPos exit = RiftLinks.get(from.getServer()).past(era, machine);
-        BlockPos spot = exit != null ? exit : home(past, machine, era.biomes.getFirst());
-        past.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(spot), 3, spot);
-        return spot;
-    }
-
-    /** Viaje con la máquina. Cada máquina llega siempre al mismo punto de cada época, y ahí deja una grieta para volver. */
-    public static DimensionTransition travel(ServerLevel from, Entity entity, BlockPos machine, Era era) {
-        RiftLinks links = RiftLinks.get(from.getServer());
-        ServerLevel past = from.getServer().getLevel(era.dimension);
-        if (past == null) {
-            return null;
-        }
-        BlockPos exit = links.past(era, machine);
-        if (exit == null) {
-            exit = landing(past, home(past, machine, era.biomes.getFirst()));
-            links.link(era, machine, exit);
-        }
-        // Si alguien la tapó, la grieta de vuelta se rehace.
-        if (!past.getBlockState(exit).is(ModBlocks.RIFT.get())) {
-            past.setBlockAndUpdate(exit, ModBlocks.RIFT.get().defaultBlockState());
-        }
-        if (entity instanceof Player) {
-            entity.getPersistentData().putLong(ENTRY, machine.asLong());
-        }
-        return arrive(past, exit, entity);
-    }
-
     /** El punto más cercano, en tierra firme, de ese bioma. */
-    private static BlockPos home(ServerLevel past, BlockPos rift, ResourceKey<Biome> home) {
+    public static BlockPos home(ServerLevel past, BlockPos rift, Era era) {
+        ResourceKey<Biome> home = era.biomes.getFirst();
         for (int radius = 0; radius <= HOME_SEARCH; radius += HOME_STEP) {
             for (int dx = -radius; dx <= radius; dx += HOME_STEP) {
                 for (int dz = -radius; dz <= radius; dz += dx == -radius || dx == radius || radius == 0 ? HOME_STEP : radius * 2) {
                     BlockPos spot = rift.offset(dx, 0, dz).atY(80);
-                    if (inside(past, spot, home) && baseHeight(past, spot) > past.getSeaLevel() + 1) {
+                    if (inside(past, spot, home) && fits(era, baseHeight(past, spot) - past.getSeaLevel())) {
                         return spot;
                     }
                 }
             }
         }
         return rift;
+    }
+
+    /** Fuera del agua. Al pantano, además, se cae en la parte baja, que es la inundada. */
+    private static boolean fits(Era era, int height) {
+        return height > 1 && (era != Era.PANTANO || height < 6);
     }
 
     /** Con el bioma también alrededor, para no aparecer justo en el borde. */
@@ -160,7 +135,7 @@ public final class RiftTravel {
     /** Un lugar para pararse a pocos pasos, fuera de la grieta. Si no hay, devuelve el mismo punto. */
     public static BlockPos safeSpot(ServerLevel level, BlockPos near) {
         level.getChunk(near);
-        for (int radius = 2; radius <= 6; radius++) {
+        for (int radius = 1; radius <= 6; radius++) {
             for (int dy = 1; dy >= -3; dy--) {
                 for (int dx = -radius; dx <= radius; dx++) {
                     for (int dz = -radius; dz <= radius; dz++) {
@@ -179,6 +154,7 @@ public final class RiftTravel {
 
     public static void registerCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("finalera")
+                .then(Commands.literal("maquina").executes(RiftTravel::goToShip))
                 .then(Commands.literal("volver").executes(RiftTravel::goBack))
                 .then(eraCommands()));
     }
@@ -191,10 +167,29 @@ public final class RiftTravel {
         return past;
     }
 
+    /** Para el que quedó en otra época cuando la máquina se fue. */
+    private static int goToShip(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        GlobalPos ship = Fleet.get(player.server).of(player.getUUID());
+        ServerLevel level = ship == null ? null : player.server.getLevel(ship.dimension());
+        if (level == null || level == player.level() && !player.hasPermissions(2)) {
+            context.getSource().sendFailure(Component.translatable(level == null ? "message.finalera.no_ship" : "message.finalera.ship_here", level == null ? "" : ship.pos().toShortString()));
+            return 0;
+        }
+        player.stopRiding();
+        player.changeDimension(arrive(level, ship.pos(), player));
+        return 1;
+    }
+
+    /** Al que ya viajó solo lo devuelve la máquina, salvo que pueda usar trucos. */
     private static int goBack(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         if (Era.of(player.level().dimension()) == null) {
             context.getSource().sendFailure(Component.translatable("message.finalera.not_in_past"));
+            return 0;
+        }
+        if (Fleet.get(player.server).of(player.getUUID()) != null && !player.hasPermissions(2)) {
+            context.getSource().sendFailure(Component.translatable("message.finalera.only_forward"));
             return 0;
         }
         ServerLevel present = player.server.overworld();
@@ -220,10 +215,21 @@ public final class RiftTravel {
         return 1;
     }
 
-    /** En el pasado se puede dormir, pero al morir siempre se vuelve al presente. */
+    /** En el pasado se puede dormir, pero las camas no guardan: se revive en la máquina, esté donde esté. */
     public static void onSetSpawn(PlayerSetSpawnEvent event) {
         if (Era.of(event.getSpawnLevel()) != null) {
             event.setCanceled(true);
+        }
+    }
+
+    public static void onRespawn(PlayerRespawnPositionEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.isFromEndFight()) {
+            return;
+        }
+        GlobalPos ship = Fleet.get(player.server).of(player.getUUID());
+        ServerLevel level = ship == null || Era.of(ship.dimension()) == null ? null : player.server.getLevel(ship.dimension());
+        if (level != null) {
+            event.setDimensionTransition(new DimensionTransition(level, Vec3.atBottomCenterOf(safeSpot(level, ship.pos())), Vec3.ZERO, 0.0F, 0.0F, DimensionTransition.DO_NOTHING));
         }
     }
 

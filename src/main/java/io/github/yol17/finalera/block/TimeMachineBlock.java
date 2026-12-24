@@ -82,7 +82,13 @@ public class TimeMachineBlock extends BaseEntityBlock {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, ModBlockEntities.TIME_MACHINE.get(), TimeMachineBlockEntity::serverTick);
+        return createTickerHelper(type, ModBlockEntities.TIME_MACHINE.get(), level.isClientSide ? TimeMachineBlockEntity::clientTick : TimeMachineBlockEntity::serverTick);
+    }
+
+    /** Después de la caída no se puede romper: es la única forma de volver. */
+    @Override
+    protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof TimeMachineBlockEntity machine && machine.isShip() ? 0.0F : super.getDestroyProgress(state, player, level, pos);
     }
 
     /** Poner el ámbar con la grieta adentro la enciende. */
@@ -106,7 +112,7 @@ public class TimeMachineBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!state.getValue(LIT)) {
             player.displayClientMessage(Component.translatable("message.finalera.machine_off"), true);
-        } else if (level.dimension() != Level.OVERWORLD) {
+        } else if (level.dimension() != Level.OVERWORLD && !(level.getBlockEntity(pos) instanceof TimeMachineBlockEntity machine && machine.isShip())) {
             player.displayClientMessage(Component.translatable("message.finalera.machine_present"), true);
         } else if (level.isClientSide) {
             ClientScreens.openTimeMachine(pos);

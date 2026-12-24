@@ -36,17 +36,12 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class CuadernoTests {
     @GameTest(template = "prueba_vacia")
-    public static void lasEpocasSeAbrenEnOrden(GameTestHelper helper) {
+    public static void elCuadernoGuardaLoVisto(GameTestHelper helper) {
         FieldNotes notes = FieldNotes.EMPTY;
         for (Era era : Era.values()) {
-            helper.assertTrue(notes.unlocked(era), "Tendría que estar abierta: " + era);
-            for (Era later : Era.values()) {
-                helper.assertFalse(later.ordinal() > era.ordinal() && notes.unlocked(later), "Se abrió antes de tiempo: " + later);
-            }
-            // Alcanza con lo que se ve en el viaje: los fósiles ayudan, pero no son obligatorios.
+            helper.assertFalse(notes.visited(era), "Aparece visitada sin haber ido: " + era);
             List<Page> pages = Page.of(era);
             helper.assertTrue(pages.getFirst().kind == Page.Kind.PLACE, "La primera página de " + era + " tiene que ser el lugar");
-            helper.assertTrue(pages.stream().filter(page -> page.kind != Page.Kind.FOSSIL).count() >= FieldNotes.needed(era), "Sin fósiles no alcanza en " + era);
             for (Page page : pages) {
                 helper.assertFalse(page.icon().isEmpty(), "Sin dibujo: " + page);
                 notes = notes.with(page);
@@ -70,8 +65,8 @@ public class CuadernoTests {
         helper.succeed();
     }
 
-    @GameTest(template = "prueba_vacia", timeoutTicks = 700)
-    public static void laMaquinaRespetaElCuaderno(GameTestHelper helper) {
+    @GameTest(template = "prueba_vacia", timeoutTicks = 1200)
+    public static void laMaquinaSeEnciendeConElAmbar(GameTestHelper helper) {
         BlockPos pos = new BlockPos(2, 1, 2);
         helper.setBlock(pos, ModBlocks.TIME_MACHINE.get());
         TimeMachineBlockEntity machine = helper.getBlockEntity(pos);
@@ -81,10 +76,10 @@ public class CuadernoTests {
         helper.assertFalse(machine.isLit(), "Se encendió con un ámbar común");
         use(helper, player, pos, ModItems.RIFT_AMBER.toStack());
         helper.assertTrue(machine.isLit() && player.getMainHandItem().isEmpty(), "No se encendió con el ámbar de grieta");
-        helper.assertFalse(machine.start(player, Era.COSTA), "Dejó ir a una época cerrada");
+        helper.assertFalse(machine.start(player, Era.COSTA) || machine.start(player, Era.PANTANO), "El reloj solo tiene puesta una fecha");
         helper.assertTrue(machine.start(player, Era.LLANURA) && machine.isCharging(), "No arranca hacia la primera época");
         helper.assertFalse(machine.start(player, Era.LLANURA), "Arrancó dos veces");
-        helper.runAfterDelay(TimeMachineBlockEntity.CHARGE_TICKS + 5, () -> helper.succeedWhen(() -> helper.assertFalse(machine.isCharging(), "No terminó de cargar")));
+        helper.runAfterDelay(TimeMachineBlockEntity.ACCIDENT_TICKS + 5, () -> helper.succeedWhen(() -> helper.assertFalse(machine.isCharging(), "No terminó de cargar")));
     }
 
     private static void use(GameTestHelper helper, Player player, BlockPos relative, ItemStack stack) {

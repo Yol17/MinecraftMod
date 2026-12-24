@@ -6,6 +6,9 @@ import io.github.yol17.finalera.block.TimeMachineBlock;
 import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
 import io.github.yol17.finalera.client.screen.ClientScreens;
 import io.github.yol17.finalera.client.screen.NotebookScreen;
+import io.github.yol17.finalera.client.screen.TimeTunnelScreen;
+import io.github.yol17.finalera.ship.Fleet;
+import net.minecraft.world.level.block.Blocks;
 import io.github.yol17.finalera.entity.Carnotaurus;
 import io.github.yol17.finalera.entity.Dinosaur.Action;
 import io.github.yol17.finalera.notebook.FieldNotes;
@@ -132,30 +135,7 @@ public final class Fotografo {
         }
         NotebookScreen book = new NotebookScreen();
         if (SCENE.equals("maquina")) {
-            if (ticks == 90) {
-                ClientScreens.openTimeMachine(machine);
-            }
-            if (ticks == 110) {
-                shoot(mc, "maquina_linea");
-                mc.setScreen(null);
-            }
-            if (ticks == 130) {
-                shoot(mc, "maquina_a");
-                mc.getSingleplayerServer().execute(() -> {
-                    ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
-                    ((TimeMachineBlockEntity) player.serverLevel().getBlockEntity(machine)).start(player, Era.LLANURA);
-                });
-            }
-            if (ticks == 195) {
-                shoot(mc, "maquina_b");
-            }
-            arrived += Era.of(mc.level.dimension()) != null ? 1 : 0;
-            if (arrived == 1) {
-                System.out.println("FOTO llegó en " + (ticks - 130) + " ticks");
-            }
-            if (arrived == 500) {
-                shoot(mc, "maquina_llegada");
-            }
+            trip(mc, machine);
         } else {
             if (ticks == 100) {
                 mc.setScreen(book);
@@ -179,10 +159,100 @@ public final class Fotografo {
                 shoot(mc, "cuaderno_d");
             }
         }
-        if (SCENE.equals("cuaderno") && ticks == 150 || arrived == 510 || ticks == 3000) {
+        if (SCENE.equals("cuaderno") && ticks == 150 || arrived == 1130 || ticks == 5000) {
             System.out.println("FOTO listo");
             mc.stop();
         }
+    }
+
+    /** La historia completa: se enciende, se descontrola, cae, y desde el pantano sube a la época que sigue. */
+    private static void trip(Minecraft mc, BlockPos machine) throws Exception {
+        if (ticks == 90) {
+            ClientScreens.openTimeMachine(machine);
+        }
+        if (ticks == 110) {
+            shoot(mc, "viaje_0");
+            mc.setScreen(null);
+            onServer(mc, player -> ((TimeMachineBlockEntity) player.serverLevel().getBlockEntity(machine)).start(player, TimeMachineBlockEntity.FIRST_TARGET));
+        }
+        if (ticks == 110 + TimeMachineBlockEntity.ACCIDENT_TICKS - 18) {
+            shoot(mc, "viaje_1");
+        }
+        if (mc.screen instanceof TimeTunnelScreen) {
+            tunnel++;
+            if (tunnel == 55 || tunnel == 125) {
+                shoot(mc, "viaje_tunel" + tunnel);
+            }
+            return;
+        }
+        Era here = Era.of(mc.level.dimension());
+        if (here == null) {
+            return;
+        }
+        arrived++;
+        if (arrived == 1) {
+            System.out.println("FOTO cae en el tick " + ticks);
+        }
+        if (arrived == 200) {
+            shoot(mc, "viaje_2");
+            onServer(mc, player -> look(player, 11.0, 5.0, 9.0));
+        }
+        if (arrived == 500) {
+            shoot(mc, "viaje_3");
+            mc.options.hideGui = false;
+            onServer(mc, player -> {
+                BlockPos core = ship(player);
+                for (int z = -4; z <= 4; z++) {
+                    player.serverLevel().setBlockAndUpdate(core.offset(-4, 0, z), Blocks.COBBLESTONE_WALL.defaultBlockState());
+                    player.serverLevel().setBlockAndUpdate(core.offset(-4, 1, z), Blocks.TORCH.defaultBlockState());
+                }
+                look(player, 2.5, 0.0, 3.9);
+                player.setGameMode(GameType.CREATIVE);
+            });
+        }
+        if (arrived == 540) {
+            core = null;
+            onServer(mc, player -> core = ship(player));
+        }
+        if (arrived == 560) {
+            ClientScreens.openTimeMachine(core);
+        }
+        if (arrived == 580) {
+            shoot(mc, "viaje_4");
+            mc.setScreen(null);
+            onServer(mc, player -> ((TimeMachineBlockEntity) player.serverLevel().getBlockEntity(core)).start(player, Era.LLANURA));
+        }
+        if (arrived >= 700 && here == Era.PANTANO) {
+            arrived = 700;
+        }
+        if (arrived == 760) {
+            onServer(mc, player -> look(player, 14.0, 7.0, 12.0));
+        }
+        if (arrived == 1100) {
+            shoot(mc, "viaje_5");
+        }
+    }
+
+    private static int tunnel;
+    private static volatile BlockPos core;
+
+    private static void onServer(Minecraft mc, java.util.function.Consumer<ServerPlayer> action) {
+        mc.getSingleplayerServer().execute(() -> action.accept(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst()));
+    }
+
+    private static BlockPos ship(ServerPlayer player) {
+        return Fleet.get(player.server).of(player.getUUID()).pos();
+    }
+
+    /** Se para a esa distancia del núcleo, mirándolo. */
+    private static void look(ServerPlayer player, double x, double y, double z) {
+        BlockPos center = ship(player);
+        player.setGameMode(GameType.CREATIVE);
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        float yaw = (float) Math.toDegrees(Math.atan2(x, -z));
+        float pitch = (float) Math.toDegrees(Math.atan2(y - 0.5, Math.hypot(x, z)));
+        player.connection.teleport(center.getX() + 0.5 + x, center.getY() + y, center.getZ() + 0.5 + z, yaw, pitch);
     }
 
     private static void landscape(Minecraft mc) throws Exception {

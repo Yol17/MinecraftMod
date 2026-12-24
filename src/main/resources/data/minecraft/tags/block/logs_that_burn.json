@@ -1,5 +1,6 @@
 {
   "values": [
+    "finalera:lepidodendron_log",
     "finalera:araucaria_log",
     "finalera:cheirolepis_log",
     "finalera:nothofagus_log",
@@ -7,6 +8,7 @@
     "finalera:palm_log",
     "finalera:resin_log",
     "finalera:palm_trunk",
+    "finalera:lepidodendron_wood",
     "finalera:araucaria_wood",
     "finalera:cheirolepis_wood",
     "finalera:nothofagus_wood",

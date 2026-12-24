@@ -2,8 +2,10 @@ package io.github.yol17.finalera.client.screen;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
 import io.github.yol17.finalera.network.TravelPayload;
 import io.github.yol17.finalera.notebook.FieldNotes;
+import io.github.yol17.finalera.ship.Supply;
 import io.github.yol17.finalera.world.Era;
 import io.github.yol17.finalera.world.Period;
 import java.util.List;
@@ -25,13 +27,14 @@ public class TimeMachineScreen extends Screen {
     private static final int GAP = 6;
     private static final int COLUMNS = 4;
     private static final int PANEL = (CARD + GAP) * COLUMNS - GAP;
-    private static final int HEIGHT = 190;
+    private static final int HEIGHT = 206;
     private static final int TAB_TOP = 14;
     private static final int CARD_TOP = 38;
     private final BlockPos machine;
     private Period period;
     private int stop;
     private Button travel;
+    private Button load;
 
     public TimeMachineScreen(BlockPos machine) {
         super(Component.translatable("screen.finalera.time_machine"));
@@ -55,26 +58,71 @@ public class TimeMachineScreen extends Screen {
         return (width - (CARD + GAP) * period.stops.size() + GAP) / 2 + index * (CARD + GAP);
     }
 
+    /** La máquina de verdad, con lo que avisa el servidor. Nulo si ya no está. */
+    private TimeMachineBlockEntity machine() {
+        return minecraft.level != null && minecraft.level.getBlockEntity(machine) instanceof TimeMachineBlockEntity found ? found : null;
+    }
+
     @Override
     protected void init() {
-        travel = addRenderableWidget(Button.builder(Component.translatable("screen.finalera.travel"), button -> {
-            PacketDistributor.sendToServer(new TravelPayload(machine, Era.at(stop).ordinal()));
+        TimeMachineBlockEntity core = machine();
+        if (core == null) {
+            return;
+        }
+        boolean ship = core.isShip();
+        boolean loads = ship && !core.isFree();
+        // Desde la última parada no queda más que volver; libre, volver es una opción más.
+        boolean last = loads && core.next() == null;
+        int y = top() + HEIGHT - 22;
+        travel = addRenderableWidget(Button.builder(Component.translatable(last ? "screen.finalera.home" : ship ? "screen.finalera.travel" : "screen.finalera.ignite"), button -> {
+            send(last ? TravelPayload.HOME : Era.at(stop).ordinal());
             onClose();
-        }).bounds(width / 2 - 50, top() + HEIGHT - 22, 100, 20).build());
-        // La última parada que se puede visitar: es a donde casi siempre se quiere ir.
-        List<Era> open = List.of(Era.values()).stream().filter(era -> FieldNotes.of(minecraft.player).unlocked(era)).toList();
-        choose(stop != 0 ? stop : open.getLast().millions);
+        }).bounds(ship && (loads || core.here() != null) ? width / 2 + 4 : width / 2 - 50, y, 100, 20).build());
+        if (loads) {
+            load = addRenderableWidget(Button.builder(Component.translatable("screen.finalera.load"), button -> send(TravelPayload.LOAD)).bounds(width / 2 - 104, y, 100, 20).build());
+        } else if (ship && core.here() != null) {
+            addRenderableWidget(Button.builder(Component.translatable("screen.finalera.home"), button -> {
+                send(TravelPayload.HOME);
+                onClose();
+            }).bounds(width / 2 - 104, y, 100, 20).build());
+        }
+        Era first = !ship ? TimeMachineBlockEntity.FIRST_TARGET : last ? core.here() : core.next() != null ? core.next() : Era.values()[0];
+        choose(stop != 0 ? stop : first.millions);
+    }
+
+    private void send(int what) {
+        PacketDistributor.sendToServer(new TravelPayload(machine, what));
     }
 
     public void choose(int millions) {
         stop = millions;
         period = List.of(Period.values()).stream().filter(any -> any.stops.contains(millions)).findFirst().orElseThrow();
-        travel.active = isOpen(stop);
+        tick();
+    }
+
+    /** Los botones siguen a la máquina: se cargó, la usó otro, ya está arrancando. */
+    @Override
+    public void tick() {
+        TimeMachineBlockEntity core = machine();
+        if (core == null || travel == null) {
+            onClose();
+            return;
+        }
+        boolean last = core.isShip() && !core.isFree() && core.next() == null;
+        travel.active = !core.isCharging() && (last || isOpen(stop)) && (core.isSupplied() || minecraft.player.isCreative());
+        if (load != null) {
+            load.active = !core.isCharging() && !core.isSupplied();
+        }
     }
 
     private boolean isOpen(int millions) {
         Era era = Era.at(millions);
-        return era != null && FieldNotes.canTravel(minecraft.player, era);
+        return era != null && machine() != null && machine().reaches(era);
+    }
+
+    /** A color, las que se conocen o las que se pueden elegir. */
+    private boolean isKnown(Era era) {
+        return era != null && (isOpen(era.millions) || machine() != null && era == machine().here() || FieldNotes.of(minecraft.player).visited(era));
     }
 
     /** Qué parada elige un clic ahí, o cero. En un período, la primera. */
@@ -114,6 +162,9 @@ public class TimeMachineScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        if (period == null) {
+            return;
+        }
         int hover = at(mouseX, mouseY);
         graphics.drawCenteredString(font, title, width / 2, top(), 0xFFF2D9A0);
         for (Period any : Period.values()) {
@@ -130,8 +181,9 @@ public class TimeMachineScreen extends Screen {
             Era era = Era.at(millions);
             int x = cardX(i);
             int y = top() + CARD_TOP;
-            boolean open = isOpen(millions);
-            graphics.fill(x - 1, y - 1, x + CARD + 1, y + PHOTO + 1, millions == stop ? 0xFFFFBE50 : millions == hover ? 0xFFD8C8A0 : 0xFF4A4A54);
+            boolean open = isKnown(era);
+            boolean here = era != null && machine() != null && era == machine().here();
+            graphics.fill(x - 1, y - 1, x + CARD + 1, y + PHOTO + 1, here ? 0xFF7FD6C8 : millions == stop ? 0xFFFFBE50 : millions == hover ? 0xFFD8C8A0 : 0xFF4A4A54);
             if (era != null) {
                 RenderSystem.enableBlend();
                 graphics.setColor(open ? 1.0F : 0.28F, open ? 1.0F : 0.28F, open ? 1.0F : 0.32F, 1.0F);
@@ -155,19 +207,37 @@ public class TimeMachineScreen extends Screen {
             y += 11;
             graphics.drawCenteredString(font, row, width / 2, y, 0xFFC8C8D0);
         }
+        renderSupplies(graphics);
+    }
+
+    /** Lo que falta juntar para salir de esta época. */
+    private void renderSupplies(GuiGraphics graphics) {
+        TimeMachineBlockEntity core = machine();
+        if (core == null || !core.isShip() || core.isFree() || core.here() == null) {
+            return;
+        }
+        List<Supply> needs = Supply.of(core.here());
+        int y = top() + HEIGHT - 44;
+        for (int i = 0; i < needs.size(); i++) {
+            Supply need = needs.get(i);
+            boolean full = core.loaded(i) >= need.count();
+            Component text = Component.literal(core.loaded(i) + "/" + need.count() + " ").append(need.stack().getHoverName());
+            int x = width / 2 - PANEL / 2 + 4 + i * PANEL / 2;
+            graphics.renderItem(need.stack(), x, y);
+            graphics.drawString(font, font.plainSubstrByWidth(text.getString(), PANEL / 2 - 26), x + 20, y + 4, full ? 0xFF8FCB6A : 0xFFE8DCC8);
+        }
     }
 
     private Component describe(Era era) {
-        if (era == null) {
+        TimeMachineBlockEntity core = machine();
+        if (era == null || core == null) {
             return Component.translatable("screen.finalera.unbuilt");
         }
-        if (isOpen(era.millions)) {
-            return era.description();
+        if (!core.isShip()) {
+            return isOpen(era.millions) ? Component.translatable("screen.finalera.first_time") : Component.translatable("screen.finalera.untested");
         }
-        FieldNotes notes = FieldNotes.of(minecraft.player);
-        Era before = Era.values()[era.ordinal() - 1];
-        return notes.unlocked(before) ? Component.translatable("screen.finalera.locked", before.title(), notes.count(before), FieldNotes.needed(before))
-                : Component.translatable("screen.finalera.locked_far");
+        return core.here() == era ? Component.translatable("screen.finalera.here") : isKnown(era) ? era.description()
+                : Component.translatable("screen.finalera.only_next");
     }
 
     @Override

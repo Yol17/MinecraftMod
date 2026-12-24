@@ -1,0 +1,72 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.9,
+  "downfall": 0.95,
+  "effects": {
+    "sky_color": 10336420,
+    "fog_color": 11122836,
+    "water_color": 5003828,
+    "water_fog_color": 1522228,
+    "grass_color": 6258490,
+    "foliage_color": 6258490,
+    "particle": {
+      "options": {
+        "type": "minecraft:spore_blossom_air"
+      },
+      "probability": 0.004
+    },
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "misc": [],
+    "water_ambient": [],
+    "creature": []
+  },
+  "spawn_costs": {},
+  "creature_spawn_probability": 0.07,
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "features": [
+    [
+      "finalera:past_surface"
+    ],
+    [
+      "finalera:lagoon_common"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "finalera:lepidodendron",
+      "finalera:calamites",
+      "finalera:fallen_log",
+      "finalera:tree_fern_thicket",
+      "finalera:large_fern_patch",
+      "finalera:clubmoss_patch",
+      "finalera:fern_patch",
+      "finalera:horsetail_patch"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ]
+}

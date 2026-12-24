@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/calamites",
+        "y": 0
+      },
+      {
+        "model": "finalera:block/calamites",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/calamites",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/calamites",
+        "y": 270
+      }
+    ]
+  }
+}

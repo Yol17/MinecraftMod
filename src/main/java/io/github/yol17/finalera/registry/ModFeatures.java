@@ -6,7 +6,9 @@ import io.github.yol17.finalera.world.CarcassFeature;
 import io.github.yol17.finalera.world.CheirolepisFeature;
 import io.github.yol17.finalera.world.FallenLogFeature;
 import io.github.yol17.finalera.world.GiantAraucariaFeature;
+import io.github.yol17.finalera.world.CalamitesFeature;
 import io.github.yol17.finalera.world.GinkgoFeature;
+import io.github.yol17.finalera.world.LepidodendronFeature;
 import io.github.yol17.finalera.world.HerdFeature;
 import io.github.yol17.finalera.world.NestColonyFeature;
 import io.github.yol17.finalera.world.NothofagusFeature;
@@ -32,6 +34,8 @@ public final class ModFeatures {
         FEATURES.register("fallen_log", FallenLogFeature::new);
         FEATURES.register("giant_araucaria", GiantAraucariaFeature::new);
         FEATURES.register("petrified_log", PetrifiedLogFeature::new);
+        FEATURES.register("lepidodendron", LepidodendronFeature::new);
+        FEATURES.register("calamites", CalamitesFeature::new);
         FEATURES.register("palm", PalmFeature::new);
         FEATURES.register("carcass", CarcassFeature::new);
         FEATURES.register("herd", HerdFeature::new);

@@ -22,6 +22,13 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Las páginas que se descubren. Cada una pertenece a un episodio, que es una parada de la línea de tiempo. */
 public enum Page {
+    PLACE_310(Era.PANTANO, () -> Blocks.MUD),
+    LEPIDODENDRON(Era.PANTANO, ModBlocks.LEPIDODENDRON_LOG, ModBlocks.LEPIDODENDRON_LEAVES, ModBlocks.LEPIDODENDRON_WOOD),
+    CALAMITES(Era.PANTANO, ModBlocks.CALAMITES),
+    GIANT_FERN(Era.PANTANO, ModBlocks.TREE_FERN),
+    PEAT(Era.PANTANO, ModBlocks.PEAT),
+    AMMONITE(Era.PANTANO, ModBlocks.AMMONITE_RIB, ModBlocks.AMMONITE_SHELL),
+
     PLACE_125(Era.LLANURA, () -> Blocks.RED_SAND),
     AMARGASAURUS(Era.LLANURA, ModEntities.AMARGASAURUS::get, () -> ModItems.egg(Species.AMARGASAURUS, 100)),
     AMARGASAURUS_FOSSIL(Era.LLANURA, Species.AMARGASAURUS),

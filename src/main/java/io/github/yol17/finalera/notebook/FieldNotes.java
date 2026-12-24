@@ -50,22 +50,8 @@ public record FieldNotes(Set<Page> pages) {
         return (int) pages.stream().filter(page -> page.era == era).count();
     }
 
-    /** Páginas de un episodio que hacen falta para abrir el siguiente: dos de cada tres. */
-    public static int needed(Era era) {
-        return (Page.of(era).size() * 2 + 1) / 3;
-    }
-
-    /** La primera parada está siempre abierta; las demás, cuando se conoce bien la anterior. */
-    public boolean unlocked(Era era) {
-        for (int i = 0; i < era.ordinal(); i++) {
-            if (count(Era.values()[i]) < needed(Era.values()[i])) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    public static boolean canTravel(Player player, Era era) {
-        return player.isCreative() || of(player).unlocked(era);
+    /** Las épocas en las que ya estuvo. El cuaderno no abre nada: solo cuenta lo visto. */
+    public boolean visited(Era era) {
+        return count(era) > 0;
     }
 }

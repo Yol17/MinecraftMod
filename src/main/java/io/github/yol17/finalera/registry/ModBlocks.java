@@ -94,6 +94,19 @@ public final class ModBlocks {
     public static final DeferredBlock<RotatedPillarBlock> CHEIROLEPIS_WOOD = BLOCKS.registerBlock("cheirolepis_wood", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_ORANGE));
     public static final DeferredBlock<RotatedPillarBlock> NOTHOFAGUS_WOOD = BLOCKS.registerBlock("nothofagus_wood", RotatedPillarBlock::new, wood(MapColor.COLOR_LIGHT_GRAY));
     public static final DeferredBlock<RotatedPillarBlock> GINKGO_WOOD = BLOCKS.registerBlock("ginkgo_wood", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_YELLOW));
+    public static final DeferredBlock<RotatedPillarBlock> LEPIDODENDRON_LOG = BLOCKS.registerBlock("lepidodendron_log", RotatedPillarBlock::new, wood(MapColor.COLOR_GRAY));
+    public static final DeferredBlock<Block> LEPIDODENDRON_PLANKS = BLOCKS.registerSimpleBlock("lepidodendron_planks", wood(MapColor.COLOR_GRAY));
+    public static final DeferredBlock<LeavesBlock> LEPIDODENDRON_LEAVES = BLOCKS.registerBlock("lepidodendron_leaves", LeavesBlock::new, leaves());
+    public static final DeferredBlock<RotatedPillarBlock> LEPIDODENDRON_WOOD = BLOCKS.registerBlock("lepidodendron_wood", RotatedPillarBlock::new, wood(MapColor.COLOR_GRAY));
+    /** Cola de caballo gigante. Un bloque por cada nudo del tallo. */
+    public static final DeferredBlock<PalmTrunkBlock> CALAMITES = BLOCKS.registerBlock("calamites", PalmTrunkBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.6F).sound(SoundType.BAMBOO).noOcclusion().ignitedByLava());
+    /** Plantas a medio pudrir. En el horno se vuelve carbón, que es lo que pasó de verdad, pero con más apuro. */
+    public static final DeferredBlock<Block> PEAT = BLOCKS.registerSimpleBlock("peat",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.6F).sound(SoundType.MUD));
+    /** De lo que está hecha la máquina después de la caída. */
+    public static final DeferredBlock<Block> AMMONITE_SHELL = BLOCKS.registerSimpleBlock("ammonite_shell", shell(MapColor.SAND));
+    public static final DeferredBlock<Block> AMMONITE_RIB = BLOCKS.registerSimpleBlock("ammonite_rib", shell(MapColor.TERRACOTTA_ORANGE));
     public static final DeferredBlock<PalmTrunkBlock> PALM_TRUNK = BLOCKS.registerBlock("palm_trunk", PalmTrunkBlock::new,
             wood(MapColor.TERRACOTTA_LIGHT_GRAY).noOcclusion());
     public static final DeferredBlock<PalmCrownBlock> PALM_CROWN = BLOCKS.registerBlock("palm_crown", PalmCrownBlock::new, fixedPlant());
@@ -115,6 +128,10 @@ public final class ModBlocks {
     public static final DeferredBlock<RiftBlock> RIFT = BLOCKS.registerBlock("rift", RiftBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1.0F, 3600000.0F).noCollission().noLootTable()
                     .lightLevel(state -> 12).sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK));
+
+    private static BlockBehaviour.Properties shell(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(1.5F, 6.0F).sound(SoundType.CALCITE);
+    }
 
     private static BlockBehaviour.Properties wood(MapColor color) {
         return BlockBehaviour.Properties.of().mapColor(color).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava();

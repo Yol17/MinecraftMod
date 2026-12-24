@@ -50,7 +50,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                     desert(level, pos, dune, noise, random);
                     continue;
                 }
-                if ((biome.is(ModBiomes.WET_FOREST) || biome.is(ModBiomes.KAWAS_COAST)) && flood(level, pos, biome.is(ModBiomes.KAWAS_COAST))) {
+                if ((biome.is(ModBiomes.WET_FOREST) || biome.is(ModBiomes.COAL_SWAMP) || biome.is(ModBiomes.KAWAS_COAST)) && flood(level, pos, biome.is(ModBiomes.KAWAS_COAST), biome.is(ModBiomes.COAL_SWAMP))) {
                     continue;
                 }
                 if (biome.is(ModBiomes.KAWAS_COAST) && floor <= 65 + noise * 3.0 && !isMarsh(x, z) && isSoil(level.getBlockState(pos))) {
@@ -62,13 +62,13 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                 if (floor <= 62 + random.nextInt(2) && shore < 0.45 && isSoil(level.getBlockState(pos))) {
                     // Barro solo en contacto con el agua; el resto es arena o tierra, con el borde mezclado.
                     // En el bosque inundable no hay arena: la orilla es de barro y musgo.
-                    boolean swamp = biome.is(ModBiomes.WET_FOREST);
+                    boolean swamp = biome.is(ModBiomes.WET_FOREST) || biome.is(ModBiomes.COAL_SWAMP);
                     level.setBlock(pos, (shore > 0.05 ? floor <= 62 ? Blocks.MUD : Blocks.COARSE_DIRT : !swamp ? Blocks.SAND : floor <= 62 ? Blocks.MUD : Blocks.MOSS_BLOCK)
                             .defaultBlockState(), 2);
                     if (shore <= 0.05 && !swamp) {
                         fill(level, pos.below(), 2, Blocks.SAND.defaultBlockState());
                     }
-                } else if ((biome.is(ModBiomes.WET_FOREST) || biome.is(ModBiomes.KAWAS_FOREST)) && floor > 116 + noise * 14 + random.nextInt(5)) {
+                } else if ((biome.is(ModBiomes.WET_FOREST) || biome.is(ModBiomes.COAL_SWAMP) || biome.is(ModBiomes.KAWAS_FOREST)) && floor > 116 + noise * 14 + random.nextInt(5)) {
                     BlockState rock = noise > 0.35 ? Blocks.ANDESITE.defaultBlockState() : noise < -0.4 ? Blocks.TUFF.defaultBlockState()
                             : Blocks.STONE.defaultBlockState();
                     // Queda tierra en los huecos, donde se agarran las plantas.
@@ -80,6 +80,9 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                 } else if (isSoil(level.getBlockState(pos))) {
                     BlockState ground = ground(biome, noise, random);
                     level.setBlock(pos, ground, 2);
+                    if (ground.is(ModBlocks.PEAT.get())) {
+                        fill(level, pos.below().immutable(), 2, ground);
+                    }
                     if (biome.is(ModBiomes.RED_PLAIN)) {
                         for (int depth = 1; depth < 5; depth++) {
                             BlockPos below = pos.below(depth);
@@ -117,14 +120,14 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     /** En las zonas bajas el agua queda a ras del suelo, en charcos de un bloque. */
-    private static boolean flood(WorldGenLevel level, BlockPos ground, boolean coast) {
+    private static boolean flood(WorldGenLevel level, BlockPos ground, boolean coast, boolean swamp) {
         int water = level.getSeaLevel() - 1;
         int above = ground.getY() - water;
-        if (above < 1 || above > 2 || coast && !isMarsh(ground.getX(), ground.getZ()) || !isSoil(level.getBlockState(ground))) {
+        if (above < 1 || above > (swamp ? 3 : 2) || coast && !isMarsh(ground.getX(), ground.getZ()) || !isSoil(level.getBlockState(ground))) {
             return false;
         }
         double puddle = Dunes.noise(ground.getX() / 13.0 + 500.0, ground.getZ() / 13.0) + Dunes.noise(ground.getX() / 5.0, ground.getZ() / 5.0 + 500.0) * 0.25;
-        if (puddle < above * 0.45 - 0.55) {
+        if (puddle < above * (swamp ? 0.3 : 0.45) - (swamp ? 0.5 : 0.55)) {
             return false;
         }
         BlockState cover = level.getBlockState(ground.above());
@@ -200,6 +203,10 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
         if (biome.is(ModBiomes.RED_PLAIN)) {
             return (patch < -0.45 ? Blocks.TERRACOTTA : patch < -0.2 ? Blocks.RED_SAND : patch < -0.06 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK)
                     .defaultBlockState();
+        }
+        if (biome.is(ModBiomes.COAL_SWAMP)) {
+            return patch < -0.38 ? ModBlocks.PEAT.get().defaultBlockState()
+                    : (patch > 0.28 ? Blocks.MOSS_BLOCK : patch > 0.0 ? Blocks.MUD : patch > -0.2 ? Blocks.PODZOL : Blocks.MOSS_BLOCK).defaultBlockState();
         }
         if (biome.is(ModBiomes.KAWAS_COAST)) {
             return (patch > 0.5 ? Blocks.MOSS_BLOCK : patch < -0.6 ? Blocks.SAND : patch < -0.45 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState();

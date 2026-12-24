@@ -47,6 +47,14 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> PALM_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.PALM_LOG);
     public static final DeferredItem<BlockItem> PALM_PLANKS = ITEMS.registerSimpleBlockItem(ModBlocks.PALM_PLANKS);
     public static final DeferredItem<BlockItem> PALM_LEAVES = ITEMS.registerSimpleBlockItem(ModBlocks.PALM_LEAVES);
+    public static final DeferredItem<BlockItem> LEPIDODENDRON_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.LEPIDODENDRON_LOG);
+    public static final DeferredItem<BlockItem> LEPIDODENDRON_PLANKS = ITEMS.registerSimpleBlockItem(ModBlocks.LEPIDODENDRON_PLANKS);
+    public static final DeferredItem<BlockItem> LEPIDODENDRON_LEAVES = ITEMS.registerSimpleBlockItem(ModBlocks.LEPIDODENDRON_LEAVES);
+    public static final DeferredItem<BlockItem> LEPIDODENDRON_WOOD = ITEMS.registerSimpleBlockItem(ModBlocks.LEPIDODENDRON_WOOD);
+    public static final DeferredItem<BlockItem> CALAMITES = ITEMS.registerSimpleBlockItem(ModBlocks.CALAMITES);
+    public static final DeferredItem<BlockItem> PEAT = ITEMS.registerSimpleBlockItem(ModBlocks.PEAT);
+    public static final DeferredItem<BlockItem> AMMONITE_SHELL = ITEMS.registerSimpleBlockItem(ModBlocks.AMMONITE_SHELL);
+    public static final DeferredItem<BlockItem> AMMONITE_RIB = ITEMS.registerSimpleBlockItem(ModBlocks.AMMONITE_RIB);
     public static final DeferredItem<BlockItem> DRY_FERN = ITEMS.registerSimpleBlockItem(ModBlocks.DRY_FERN);
     public static final DeferredItem<BlockItem> TREE_FERN = ITEMS.registerSimpleBlockItem(ModBlocks.TREE_FERN);
     public static final DeferredItem<BlockItem> CATTAIL = ITEMS.registerSimpleBlockItem(ModBlocks.CATTAIL);

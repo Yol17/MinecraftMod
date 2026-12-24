@@ -1,0 +1,49 @@
+package io.github.yol17.finalera.world;
+
+import io.github.yol17.finalera.registry.ModBlocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+
+/** Colas de caballo del tamaño de un árbol. Crecen juntas, como las cañas, y también con los pies en el agua. */
+public class CalamitesFeature extends Feature<NoneFeatureConfiguration> {
+    public CalamitesFeature() {
+        super(NoneFeatureConfiguration.CODEC);
+    }
+
+    @Override
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        WorldGenLevel level = context.level();
+        RandomSource random = context.random();
+        int stems = 5 + random.nextInt(7);
+        boolean placed = false;
+        for (int i = 0; i < stems; i++) {
+            BlockPos spot = context.origin().offset(random.nextInt(7) - 3, 0, random.nextInt(7) - 3);
+            placed |= grow(level, spot.atY(level.getHeight(Heightmap.Types.OCEAN_FLOOR, spot.getX(), spot.getZ())), 4 + random.nextInt(7));
+        }
+        return placed;
+    }
+
+    private static boolean grow(WorldGenLevel level, BlockPos base, int height) {
+        BlockState soil = level.getBlockState(base.below());
+        // Hasta un bloque de agua, no más.
+        if (!soil.is(BlockTags.DIRT) || !level.getFluidState(base.above()).isEmpty()) {
+            return false;
+        }
+        for (int y = 0; y < height; y++) {
+            if (!level.getBlockState(base.above(y)).canBeReplaced()) {
+                return false;
+            }
+        }
+        for (int y = 0; y < height; y++) {
+            level.setBlock(base.above(y), ModBlocks.CALAMITES.get().defaultBlockState(), 2);
+        }
+        return true;
+    }
+}

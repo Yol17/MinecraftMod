@@ -12,6 +12,7 @@ import net.minecraft.world.level.biome.Biome;
 
 /** Las paradas que ya se pueden visitar, de la más antigua a la más nueva; el plan entero está en {@link Period}. Cada una es su propia dimensión, sobre el mismo relieve. */
 public enum Era {
+    PANTANO(310, "carboniferous_310", List.of(ModBiomes.COAL_SWAMP, ModBiomes.ANCIENT_SEA)),
     LLANURA(125, "cretaceous_125", List.of(ModBiomes.RED_PLAIN, ModBiomes.ANCIENT_SEA)),
     BOSQUE(100, "cretaceous_100", List.of(ModBiomes.WET_FOREST, ModBiomes.ANCIENT_SEA)),
     DESIERTO(95, "cretaceous_95", List.of(ModBiomes.KOKORKOM, ModBiomes.ANCIENT_SEA)),
@@ -62,6 +63,11 @@ public enum Era {
             }
         }
         throw new IllegalArgumentException("Ninguna época tiene " + biome.location());
+    }
+
+    /** Hasta dónde llega la burbuja de la máquina, desde el centro: un paso más por cada parada del plan. */
+    public int bubble() {
+        return 4 + java.util.Arrays.stream(Period.values()).flatMap(period -> period.stops.stream()).toList().indexOf(millions);
     }
 
     public Component title() {

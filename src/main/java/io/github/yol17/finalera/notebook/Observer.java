@@ -76,12 +76,6 @@ public final class Observer {
         player.displayClientMessage(Component.translatable("message.finalera.new_page", page.title().copy().withStyle(ChatFormatting.GOLD),
                 more.count(page.era), Page.of(page.era).size()), true);
         player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 1.0F);
-        for (Era era : Era.values()) {
-            if (more.unlocked(era) && !notes.unlocked(era)) {
-                player.sendSystemMessage(Component.translatable("message.finalera.era_unlocked", era.title().copy().withStyle(ChatFormatting.GOLD), era.millions));
-                player.level().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.7F, 1.0F);
-            }
-        }
     }
 
     private Observer() {

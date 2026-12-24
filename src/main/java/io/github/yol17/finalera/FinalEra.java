@@ -42,6 +42,7 @@ public class FinalEra {
         NeoForge.EVENT_BUS.addListener(BrushHandler::onUseTick);
         NeoForge.EVENT_BUS.addListener(RiftTravel::registerCommands);
         NeoForge.EVENT_BUS.addListener(RiftTravel::onSetSpawn);
+        NeoForge.EVENT_BUS.addListener(RiftTravel::onRespawn);
         LOGGER.info("Final Era cargado");
     }
 }

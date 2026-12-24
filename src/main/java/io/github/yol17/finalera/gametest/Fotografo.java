@@ -221,11 +221,11 @@ public final class Fotografo {
             onServer(mc, player -> {
                 GlobalPos ship = Fleet.get(player.server).of(player.getUUID());
                 ServerLevel past = player.server.getLevel(ship.dimension());
-                Vec3 spot = Vec3.atBottomCenterOf(ship.pos().offset(11, 2, 5));
+                Vec3 spot = Vec3.atBottomCenterOf(ship.pos().offset(11, 1, 2));
                 player.setGameMode(GameType.CREATIVE);
                 player.getAbilities().flying = true;
                 player.onUpdateAbilities();
-                player.teleportTo(past, spot.x, spot.y, spot.z, 116.0F, 2.0F);
+                player.teleportTo(past, spot.x, spot.y, spot.z, 100.0F, -4.0F);
             });
         }
         if (settled && arrived == 480) {

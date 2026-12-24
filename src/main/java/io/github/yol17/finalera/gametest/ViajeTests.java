@@ -68,7 +68,7 @@ public class ViajeTests {
     private static void checkShell(GameTestHelper helper, ServerLevel level, BlockPos core, String where) {
         helper.assertTrue(level.getBlockState(core.offset(3, 0, 0)).is(ModBlocks.SHELL_DOOR.get()) && level.getBlockState(core.offset(3, 1, 0)).is(ModBlocks.SHELL_DOOR.get()), "Falta la puerta en " + where);
         for (BlockPos floor : BlockPos.betweenClosed(core.offset(-3, -1, -2), core.offset(4, -1, 2))) {
-            helper.assertTrue(level.getBlockState(floor).isSolid(), "El amonite quedó flotando en " + where);
+            helper.assertTrue(level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP), "El amonite quedó flotando en " + where + ": " + level.getBlockState(floor) + " en " + floor.subtract(core).toShortString());
         }
         for (int x = 4; x <= 6; x++) {
             for (int y = 0; y <= 1; y++) {
@@ -306,7 +306,22 @@ public class ViajeTests {
                 machine.lookout().tick(inside, center, past, core);
             }
             helper.assertTrue(inside.isEmptyBlock(core.offset(12, 0, 0).offset(shift)) && mirrors.getFirst().isRemoved(), "La vista no se deshizo");
-            System.out.println("BIOMA ac ventana: " + same + "/357, " + spent + " ms en total");
+            // Con los chunks ya cargados, como en una partida.
+            machine.lookout().show();
+            long again = System.nanoTime();
+            int ticks = 0;
+            long worst = 0L;
+            for (; ticks < 200 && !machine.lookout().isFull(); ticks++) {
+                long one = System.nanoTime();
+                machine.lookout().tick(inside, center, past, core);
+                worst = Math.max(worst, System.nanoTime() - one);
+            }
+            long idle = System.nanoTime();
+            for (int i = 0; i < 20; i++) {
+                machine.lookout().tick(inside, center, past, core);
+            }
+            System.out.println("BIOMA ac ventana: " + same + "/357, primera vez " + spent + " ms; después " + (idle - again) / 1000000L + " ms en " + ticks + " ticks, el peor "
+                    + worst / 1000000L + " ms; mirando, " + (System.nanoTime() - idle) / 20000L + " us por tick");
             visitor.discard();
             helper.succeed();
         });

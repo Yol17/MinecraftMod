@@ -162,7 +162,7 @@ public final class Interior {
         }
         if (x <= 3 && r >= 11.5 && r < 17.0 && y <= 5) {
             if (y == -1) {
-                return r < 15.5 && (int) r == 13 ? rib() : tile();
+                return tile();
             }
             if (y <= 3 && r < 15.5 && x <= 2) {
                 return air();
@@ -183,7 +183,7 @@ public final class Interior {
             return angle % 30 < 4 ? rib() : nacre();
         }
         if (y == -1) {
-            return flat >= 132.0 ? null : Math.abs(r - 4.5) < 0.6 || Math.abs(r - 8.5) < 0.6 && x < 5 ? rib() : tile();
+            return flat >= 132.0 ? null : Math.abs(r - 4.5) < 0.6 ? nacre() : tile();
         }
         boolean gap = x <= 3 && y <= 5 && r < 11.5;
         if (flat / 132.0 + (double) (y * y) / 112.0 < 1.0 || gap) {
@@ -225,7 +225,7 @@ public final class Interior {
             }
         } else if (far < radius + 1.6 && y >= (corral ? -4 : -1)) {
             if (!corral) {
-                return Math.abs(far - radius * 0.6) < 0.6 ? rib() : tile();
+                return Math.abs(far - radius * 0.6) < 0.6 ? nacre() : tile();
             }
             if (far >= radius) {
                 return nacre();
@@ -288,7 +288,7 @@ public final class Interior {
     /** Lo que el jugador haya puesto contra la pared vieja cae al piso en vez de perderse. */
     public static void apply(ServerLevel level, Change change) {
         BlockState now = level.getBlockState(change.pos);
-        if (now == change.state) {
+        if (now == change.state || now.is(ModBlocks.WARM_FLOOR.get())) {
             return;
         }
         if (now.getDestroySpeed(level, change.pos) >= 0.0F && !now.isAir() && now.getFluidState().isEmpty() && !now.is(Blocks.DIRT) && !now.is(Blocks.GRASS_BLOCK) && !now.is(Blocks.SAND)) {

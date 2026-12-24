@@ -79,6 +79,10 @@ public final class TravelEffects {
                 dazzle(1.0F);
             }
             transit = machine.transit();
+            // El juego decide qué dibujar cuando uno se mueve. Acá el que cambia es el paisaje: sin avisarle, por la ventana no aparece.
+            if (level.getGameTime() % 10L == 0L) {
+                mc.levelRenderer.needsUpdate();
+            }
         }
         double distance = Math.sqrt(mc.player.distanceToSqr(machine.getBlockPos().getCenter()));
         if (progress > 0.0F) {

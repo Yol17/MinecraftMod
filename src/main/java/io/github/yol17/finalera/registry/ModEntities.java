@@ -79,17 +79,17 @@ public final class ModEntities {
 
     // Carbonífero
     public static final DeferredHolder<EntityType<?>, EntityType<Melanedaphodon>> MELANEDAPHODON = wild("melanedaphodon", Melanedaphodon::new, MobCategory.CREATURE, 0.8F, 0.75F, 0.55F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Carbonodraco>> CARBONODRACO = wild("carbonodraco", Carbonodraco::new, MobCategory.CREATURE, 0.45F, 0.32F, 0.24F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Anthracodromeus>> ANTHRACODROMEUS = wild("anthracodromeus", Anthracodromeus::new, MobCategory.CREATURE, 0.35F, 0.25F, 0.18F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Amphibamus>> AMPHIBAMUS = wild("amphibamus", Amphibamus::new, MobCategory.CREATURE, 0.35F, 0.25F, 0.18F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Phlegethontia>> PHLEGETHONTIA = wild("phlegethontia", Phlegethontia::new, MobCategory.CREATURE, 0.5F, 0.2F, 0.1F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Carbonodraco>> CARBONODRACO = wild("carbonodraco", Carbonodraco::new, MobCategory.CREATURE, 0.64F, 0.46F, 0.34F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Anthracodromeus>> ANTHRACODROMEUS = wild("anthracodromeus", Anthracodromeus::new, MobCategory.CREATURE, 0.48F, 0.34F, 0.25F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Amphibamus>> AMPHIBAMUS = wild("amphibamus", Amphibamus::new, MobCategory.CREATURE, 0.51F, 0.36F, 0.26F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Phlegethontia>> PHLEGETHONTIA = wild("phlegethontia", Phlegethontia::new, MobCategory.CREATURE, 0.69F, 0.28F, 0.14F);
     public static final DeferredHolder<EntityType<?>, EntityType<Arthropleura>> ARTHROPLEURA = wild("arthropleura", Arthropleura::new, MobCategory.CREATURE, 1.3F, 0.55F, 0.35F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Mazothairos>> MAZOTHAIROS = wild("mazothairos", Mazothairos::new, MobCategory.AMBIENT, 0.6F, 0.35F, 0.2F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Arthrolycosa>> ARTHROLYCOSA = wild("arthrolycosa", Arthrolycosa::new, MobCategory.AMBIENT, 0.55F, 0.3F, 0.2F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Eophrynus>> EOPHRYNUS = wild("eophrynus", Eophrynus::new, MobCategory.AMBIENT, 0.45F, 0.25F, 0.15F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Mazothairos>> MAZOTHAIROS = wild("mazothairos", Mazothairos::new, MobCategory.AMBIENT, 0.82F, 0.48F, 0.28F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Arthrolycosa>> ARTHROLYCOSA = wild("arthrolycosa", Arthrolycosa::new, MobCategory.AMBIENT, 0.81F, 0.44F, 0.29F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Eophrynus>> EOPHRYNUS = wild("eophrynus", Eophrynus::new, MobCategory.AMBIENT, 0.66F, 0.37F, 0.22F);
     public static final DeferredHolder<EntityType<?>, EntityType<Orthacanthus>> ORTHACANTHUS = wild("orthacanthus", Orthacanthus::new, MobCategory.WATER_CREATURE, 1.0F, 0.8F, 0.4F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Tullimonstrum>> TULLIMONSTRUM = wild("tullimonstrum", Tullimonstrum::new, MobCategory.WATER_AMBIENT, 0.4F, 0.3F, 0.15F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Bandringa>> BANDRINGA = wild("bandringa", Bandringa::new, MobCategory.WATER_AMBIENT, 0.55F, 0.35F, 0.2F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Tullimonstrum>> TULLIMONSTRUM = wild("tullimonstrum", Tullimonstrum::new, MobCategory.WATER_AMBIENT, 0.52F, 0.39F, 0.2F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Bandringa>> BANDRINGA = wild("bandringa", Bandringa::new, MobCategory.WATER_AMBIENT, 0.65F, 0.41F, 0.24F);
 
     private static <T extends net.minecraft.world.entity.Entity> DeferredHolder<EntityType<?>, EntityType<T>> wild(String name, EntityType.EntityFactory<T> factory, MobCategory category, float width, float height, float eye) {
         return ENTITIES.register(name, () -> EntityType.Builder.of(factory, category).sized(width, height).eyeHeight(eye).clientTrackingRange(8).build(FinalEra.MOD_ID + ":" + name));

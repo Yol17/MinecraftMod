@@ -95,6 +95,10 @@ public class TrunkGoal extends Goal {
 
     @Override
     public void tick() {
+        // Entre que lo deja y que el juego se entera puede pasar un tick.
+        if (trunk == null) {
+            return;
+        }
         ticks++;
         Vec3 spot = spot();
         double x = spot.x - animal.getX();

@@ -2,6 +2,7 @@ package io.github.yol17.finalera.gametest;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.block.TimeMachineBlock;
 import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
 import io.github.yol17.finalera.client.screen.ClientScreens;
 import io.github.yol17.finalera.client.screen.NotebookScreen;
@@ -113,7 +114,8 @@ public final class Fotografo {
                 ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
                 player.setGameMode(GameType.SURVIVAL);
                 player.serverLevel().setDayTime(4000);
-                player.serverLevel().setBlockAndUpdate(machine, ModBlocks.TIME_MACHINE.get().defaultBlockState());
+                player.serverLevel().setBlockAndUpdate(machine, ModBlocks.TIME_MACHINE.get().defaultBlockState().setValue(TimeMachineBlock.LIT, true));
+                player.serverLevel().setBlockAndUpdate(machine.offset(-3, 0, 1), ModBlocks.TIME_MACHINE.get().defaultBlockState());
                 player.connection.teleport(1.9, -60.0, -2.9, 28.0F, 3.0F);
                 player.setItemInHand(InteractionHand.MAIN_HAND, ModItems.FIELD_NOTEBOOK.toStack());
                 FieldNotes notes = FieldNotes.EMPTY;

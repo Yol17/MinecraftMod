@@ -110,7 +110,7 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.8F).sound(SoundType.GRASS).noOcclusion().randomTicks());
 
     public static final DeferredBlock<TimeMachineBlock> TIME_MACHINE = BLOCKS.registerBlock("time_machine", TimeMachineBlock::new,
-            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(3.0F, 1200.0F).sound(SoundType.COPPER).noOcclusion().lightLevel(state -> 9)
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(3.0F, 1200.0F).sound(SoundType.COPPER).noOcclusion().lightLevel(state -> state.getValue(TimeMachineBlock.LIT) ? 9 : 0)
                     .pushReaction(PushReaction.BLOCK));
     public static final DeferredBlock<RiftBlock> RIFT = BLOCKS.registerBlock("rift", RiftBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1.0F, 3600000.0F).noCollission().noLootTable()

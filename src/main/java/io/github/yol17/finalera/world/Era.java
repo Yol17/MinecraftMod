@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 
-/** Las paradas de la línea de tiempo, de la más antigua a la más nueva. Cada una es su propia dimensión, sobre el mismo relieve. */
+/** Las paradas que ya se pueden visitar, de la más antigua a la más nueva; el plan entero está en {@link Period}. Cada una es su propia dimensión, sobre el mismo relieve. */
 public enum Era {
     LLANURA(125, "cretaceous_125", List.of(ModBiomes.RED_PLAIN, ModBiomes.ANCIENT_SEA)),
     BOSQUE(100, "cretaceous_100", List.of(ModBiomes.WET_FOREST, ModBiomes.ANCIENT_SEA)),
@@ -34,6 +34,16 @@ public enum Era {
     public static Era of(ResourceKey<Level> dimension) {
         for (Era era : values()) {
             if (era.dimension == dimension) {
+                return era;
+            }
+        }
+        return null;
+    }
+
+    /** La de hace tantos millones de años, o nulo si todavía no existe. */
+    public static Era at(int millions) {
+        for (Era era : values()) {
+            if (era.millions == millions) {
                 return era;
             }
         }

@@ -133,10 +133,19 @@ def maquina():
     js("blockstates/time_machine.json", {"variants": {"": {"model": "finalera:block/time_machine"}}})
     js("models/block/time_machine.json", {"textures": {"particle": "minecraft:block/copper_block"}})
     pose = {"middle": (0, 40, 0), "inner": (55, 0, 0)}
-    s = dibujar(img, huesos, pose, 256, 256, 5.0, yaw=215, pitch=18); alfa = (s.z > -1e8).astype(float)[..., None] * 255
+    s = dibujar(img, [h for h in huesos if h["name"] != "core"], pose, 256, 256, 5.0, yaw=215, pitch=18); alfa = (s.z > -1e8).astype(float)[..., None] * 255
     ico = Image.fromarray(np.clip(np.concatenate([s.img, alfa], 2), 0, 255).astype("uint8")).resize((64, 64), Image.LANCZOS)
     (A / "textures/item").mkdir(exist_ok=True); ico.save(A / "textures/item/time_machine.png")
     js("models/item/time_machine.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "finalera:item/time_machine"}})
+    # Ámbar de grieta: el mismo ámbar, con la grieta violeta adentro en lugar del bicho.
+    a = Image.open(A / "textures/item/amber.png").convert("RGBA")
+    for y in range(16):
+        for x in range(16):
+            if a.getpixel((x, y))[:3] == (74, 36, 14): a.putpixel((x, y), (240, 160, 40, 255))
+    for y, fila in {4: "9", 5: "89", 6: "789", 7: "6789", 8: "678", 9: "67", 10: "6", 11: "5"}.items():
+        for i, x in enumerate(fila): a.putpixel((int(x), y), [(255, 226, 255), (206, 92, 240), (112, 30, 160)][min(2, abs(2 * i + 1 - len(fila)))] + (255,))
+    a.save(A / "textures/item/rift_amber.png")
+    js("models/item/rift_amber.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "finalera:item/rift_amber"}})
     return img, huesos, pose
 
 

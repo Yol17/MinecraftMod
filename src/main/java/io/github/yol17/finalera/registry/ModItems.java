@@ -12,6 +12,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PlaceOnWaterBlockItem;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
@@ -22,6 +23,8 @@ public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(FinalEra.MOD_ID);
 
     public static final DeferredItem<Item> AMBER = ITEMS.registerSimpleItem("amber");
+    /** Ámbar con una grieta atrapada: el corazón de la máquina del tiempo. */
+    public static final DeferredItem<Item> RIFT_AMBER = ITEMS.registerSimpleItem("rift_amber", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> PLASTER = ITEMS.registerSimpleItem("plaster");
     public static final DeferredItem<BlockItem> SEDIMENT = ITEMS.registerSimpleBlockItem(ModBlocks.SEDIMENT);
     public static final DeferredItem<BlockItem> PREPARATION_TABLE = ITEMS.registerSimpleBlockItem(ModBlocks.PREPARATION_TABLE);

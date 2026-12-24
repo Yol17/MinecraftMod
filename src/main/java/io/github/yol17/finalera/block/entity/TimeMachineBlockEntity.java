@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.block.entity;
 
+import io.github.yol17.finalera.block.TimeMachineBlock;
 import io.github.yol17.finalera.entity.Dinosaur;
 import io.github.yol17.finalera.notebook.FieldNotes;
 import io.github.yol17.finalera.registry.ModBlockEntities;
@@ -49,13 +50,17 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         super(ModBlockEntities.TIME_MACHINE.get(), pos, state);
     }
 
+    public boolean isLit() {
+        return getBlockState().getValue(TimeMachineBlock.LIT);
+    }
+
     public boolean isCharging() {
         return charge > 0;
     }
 
     /** Empieza el viaje si esa parada ya está abierta para el jugador. */
     public boolean start(Player player, Era era) {
-        if (isCharging() || level == null || level.dimension() != Level.OVERWORLD || !FieldNotes.canTravel(player, era)) {
+        if (!isLit() || isCharging() || level == null || level.dimension() != Level.OVERWORLD || !FieldNotes.canTravel(player, era)) {
             return false;
         }
         target = era;
@@ -122,6 +127,9 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "rings", 20, state -> {
+            if (!isLit()) {
+                return PlayState.STOP;
+            }
             state.setAnimation(IDLE);
             return PlayState.CONTINUE;
         }).triggerableAnim("travel", TRAVEL));

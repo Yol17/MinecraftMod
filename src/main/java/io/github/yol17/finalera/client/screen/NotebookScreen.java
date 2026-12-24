@@ -5,6 +5,7 @@ import io.github.yol17.finalera.notebook.FieldNotes;
 import io.github.yol17.finalera.notebook.Page;
 import io.github.yol17.finalera.registry.ModItems;
 import io.github.yol17.finalera.world.Era;
+import io.github.yol17.finalera.world.Period;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -36,10 +37,11 @@ public class NotebookScreen extends Screen {
     private static final int RUST = 0xFFA6481E;
     private static final int CELL = 24;
     /** Hojas del capítulo 1. */
-    private static final int SHEETS = 5;
+    private static final int SHEETS = 6;
 
     private final Map<Page, LivingEntity> models = new HashMap<>();
     private final List<Link> links = new ArrayList<>();
+    private Period part;
     private Era episode;
     private Page selected;
     private int sheet = -1;
@@ -127,30 +129,45 @@ public class NotebookScreen extends Screen {
     private void renderIndex(GuiGraphics graphics, FieldNotes notes, int left, int right, int top, int mouseX, int mouseY) {
         graphics.drawString(font, title, left, top, RUST, false);
         graphics.fill(left, top + 11, left + COLUMN, top + 12, FADED);
-        int y = text(graphics, Component.translatable("screen.finalera.how_to"), left, top + 18, INK) + 8;
+        int y = text(graphics, Component.translatable("screen.finalera.how_to"), left, top + 18, INK) + 6;
         graphics.drawString(font, Component.translatable("screen.finalera.chapter", 1), left, y, FADED, false);
-        link(graphics, Component.translatable("screen.finalera.chapter1"), left, y + 11, mouseX, mouseY, () -> openChapter(0));
-        graphics.drawString(font, Component.translatable("screen.finalera.part", 1), right, top, FADED, false);
-        graphics.drawString(font, Component.translatable("screen.finalera.part1"), right, top + 11, RUST, false);
-        graphics.fill(right, top + 22, right + COLUMN, top + 23, FADED);
-        y = top + 29;
-        for (Era era : Era.values()) {
+        y = link(graphics, Component.translatable("screen.finalera.chapter1"), left, y + 10, mouseX, mouseY, () -> openChapter(0)) + 6;
+        if (part == null) {
+            part = Period.of(List.of(Era.values()).stream().filter(notes::unlocked).toList().getLast());
+        }
+        for (Period period : Period.values()) {
+            Component name = Component.translatable("screen.finalera.part", period.ordinal() + 1, period.title());
+            if (period == part) {
+                graphics.drawString(font, name, left, y, RUST, false);
+                y += 12;
+            } else {
+                y = link(graphics, name, left, y, mouseX, mouseY, () -> part = period) + 2;
+            }
+        }
+        graphics.drawString(font, part.title(), right, top, RUST, false);
+        graphics.fill(right, top + 11, right + COLUMN, top + 12, FADED);
+        y = text(graphics, part.description(), right, top + 17, INK) + 6;
+        for (int i = 0; i < part.stops.size(); i++) {
+            Era era = Era.at(part.stops.get(i));
+            graphics.drawString(font, Component.translatable("screen.finalera.episode", i + 1, part.stops.get(i)), right, y, FADED, false);
+            if (era == null) {
+                graphics.drawString(font, "???", right, y + 10, FADED, false);
+                y += 24;
+                continue;
+            }
             boolean open = notes.unlocked(era);
-            graphics.drawString(font, Component.translatable("screen.finalera.episode", era.ordinal() + 1, era.millions), right, y, FADED, false);
             if (open || notes.count(era) > 0) {
                 link(graphics, era.title(), right, y + 10, mouseX, mouseY, () -> openEpisode(era, Page.of(era).getFirst()));
             } else {
-                graphics.drawString(font, Component.literal("???"), right, y + 10, FADED, false);
+                graphics.drawString(font, "???", right, y + 10, FADED, false);
             }
             Component progress = Component.literal(notes.count(era) + "/" + Page.of(era).size());
             graphics.drawString(font, progress, right + COLUMN - font.width(progress), y + 10, FADED, false);
             if (!open) {
                 graphics.blit(TEXTURE, right + COLUMN - 8, y, 52, 212, 8, 8, 512, 256);
             }
-            y += 25;
+            y += 24;
         }
-        graphics.drawString(font, Component.translatable("screen.finalera.part", 2), right, y + 6, FADED, false);
-        graphics.drawString(font, Component.literal("???"), right, y + 17, FADED, false);
     }
 
     private void renderSheet(GuiGraphics graphics, int number, int x, int top) {
@@ -174,7 +191,7 @@ public class NotebookScreen extends Screen {
     public static ItemStack recipe(int slot) {
         return switch (slot) {
             case 0, 2, 6, 8 -> new ItemStack(Items.COPPER_BLOCK);
-            case 4 -> ModItems.AMBER.toStack();
+            case 4 -> ItemStack.EMPTY;
             case 1 -> new ItemStack(Items.CLOCK);
             case 7 -> new ItemStack(Items.IRON_BLOCK);
             default -> new ItemStack(Items.REDSTONE_BLOCK);
@@ -183,7 +200,7 @@ public class NotebookScreen extends Screen {
 
     private void renderEpisode(GuiGraphics graphics, FieldNotes notes, int left, int right, int top, int mouseX, int mouseY) {
         List<Page> pages = Page.of(episode);
-        graphics.drawString(font, Component.translatable("screen.finalera.episode", episode.ordinal() + 1, episode.millions), left, top, FADED, false);
+        graphics.drawString(font, Component.translatable("screen.finalera.episode", Period.of(episode).stops.indexOf(episode.millions) + 1, episode.millions), left, top, FADED, false);
         graphics.drawString(font, episode.title(), left, top + 10, RUST, false);
         graphics.fill(left - 1, top + 22, left + 91, top + 73, FADED);
         graphics.blit(TimeMachineScreen.photo(episode), left, top + 23, 90, 49, 0.0F, 0.0F, 144, 80, 144, 80);

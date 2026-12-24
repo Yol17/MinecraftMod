@@ -83,7 +83,7 @@ for p in paginas + [f"sheet{i}" for i in range(hojas)]:
             if c not in t: mal.append(f"{l}: falta {c}")
         largo = len(textwrap.wrap(t.get(f"notebook.finalera.{p}.text", ""), 25))
         if largo > (6 if p == "sheet3" else 15 if p[:5] == "sheet" else 10): mal.append(f"{l}: {p} tiene {largo} renglones")
-claves += re.findall(r'"(screen\.finalera\.\w+)"', codigo) + [f"era.finalera.{e}{s}" for e in epocas for s in ("", ".text")]
+claves += re.findall(r'"(screen\.finalera\.\w+)"', codigo) + [f"era.finalera.{e}{s}" for e in epocas for s in ("", ".text")] + [f"period.finalera.{p.lower()}{s}" for p in re.findall(r"^    ([A-Z]+)\(\d", (J / "world/Period.java").read_text(), re.M) for s in ("", ".text")]
 for l, t in idiomas.items(): mal += [f"{l}: falta {c}" for c in claves if c not in t]
 # GeckoLib: lo que pide el código tiene que existir en los archivos
 for f in (A / "animations/entity").glob("*.animation.json"):

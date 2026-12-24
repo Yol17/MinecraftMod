@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "finalera:block/dicroidium_log_top",
+    "side": "finalera:block/dicroidium_log"
+  }
+}

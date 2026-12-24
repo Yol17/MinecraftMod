@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    [
+      {
+        "item": "finalera:dicroidium_log"
+      },
+      {
+        "item": "finalera:dicroidium_wood"
+      }
+    ]
+  ],
+  "result": {
+    "id": "finalera:dicroidium_planks",
+    "count": 4
+  }
+}

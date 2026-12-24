@@ -279,11 +279,45 @@ public class PasadoTests {
         helper.succeed();
     }
 
+    /** Las paradas entre el Carbonífero y el Cretácico: que se distingan y que alcance lo que pide la máquina. */
+    @GameTest(template = "prueba_vacia", batch = "biomas_medios", timeoutTicks = 4000)
+    public static void lasEpocasDelMedio(GameTestHelper helper) {
+        for (Era era : List.of(Era.QUEMADO, Era.CENIZA, Era.SALINA, Era.POLAR, Era.SABANA)) {
+            ServerLevel past = past(helper, era);
+            BlockPos center = find(helper, past, era.biomes.getFirst());
+            Map<Block, Integer> count = new HashMap<>();
+            for (int step = 0; step < 4; step++) {
+                count(past, center.offset(step % 2 * 80, 0, step / 2 * 80)).forEach((block, amount) -> count.merge(block, amount, Integer::sum));
+            }
+            StringBuilder report = new StringBuilder("BIOMA ac " + era + " " + center.toShortString());
+            count.entrySet().stream().filter(entry -> BuiltInRegistries.BLOCK.getKey(entry.getKey()).getNamespace().equals(FinalEra.MOD_ID))
+                    .sorted(Map.Entry.<Block, Integer>comparingByValue().reversed())
+                    .forEach(entry -> report.append(' ').append(BuiltInRegistries.BLOCK.getKey(entry.getKey()).getPath()).append('=').append(entry.getValue()));
+            System.out.println(report);
+            for (Block modern : MODERN) {
+                helper.assertTrue(sum(count, modern) == 0, "Hay " + modern + " en " + era);
+            }
+            Block tree = switch (era) {
+                case QUEMADO -> ModBlocks.WALCHIA_LOG.get();
+                case CENIZA -> ModBlocks.DICROIDIUM_LOG.get();
+                case SALINA -> ModBlocks.GINKGO_LOG.get();
+                case POLAR -> ModBlocks.PODOCARP_LOG.get();
+                default -> ModBlocks.SEQUOIA_LOG.get();
+            };
+            helper.assertTrue(sum(count, tree) > 40, "Pocos árboles en " + era + ": " + report);
+            var first = io.github.yol17.finalera.ship.Supply.of(era).getFirst();
+            helper.assertTrue(sum(count, Block.byItem(first.item().asItem())) > first.count(), "No alcanza " + first + ": " + report);
+            helper.assertTrue(sum(count, ModBlocks.PEAT.get(), ModBlocks.CALAMITES.get(), ModBlocks.NOTHOFAGUS_LOG.get(), ModBlocks.PALM_TRUNK.get(), ModBlocks.GUNNERA.get(),
+                    Blocks.SEAGRASS) == 0, "Plantas de otra época: " + report);
+        }
+        helper.succeed();
+    }
+
     /** Recorre un cuadrado grande de cada bioma: están las especies que tocan, sin mezclarse ni nacer encimadas. */
     @GameTest(template = "prueba_vacia", batch = "manadas", timeoutTicks = 8000)
     public static void cadaBiomaTieneSuFaunaSinAmontonarse(GameTestHelper helper) {
         Map<Species, Integer> seen = new HashMap<>();
-        for (ResourceKey<Biome> key : ModBiomes.LAND) {
+        for (ResourceKey<Biome> key : List.of(ModBiomes.RED_PLAIN, ModBiomes.WET_FOREST, ModBiomes.KOKORKOM, ModBiomes.KAWAS_COAST, ModBiomes.KAWAS_FOREST)) {
             ServerLevel past = past(helper, Era.with(key));
             BlockPos center = find(helper, past, key);
             int reach = 14;

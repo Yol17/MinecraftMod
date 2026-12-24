@@ -57,7 +57,7 @@ public class ViajeTests {
         }
     }
 
-    @GameTest(template = "prueba_vacia", batch = "viaje", timeoutTicks = 6000)
+    @GameTest(template = "prueba_vacia", batch = "viaje", timeoutTicks = 12000)
     public static void laBaseViajaHastaCasa(GameTestHelper helper) {
         for (Era era : Era.values()) {
             PasadoTests.past(helper, era);
@@ -232,13 +232,13 @@ public class ViajeTests {
         int rain = 0;
         int storm = 0;
         for (int time = 0; time < EraWeather.CYCLE; time += 10) {
-            rain += EraWeather.rains(time) ? 1 : 0;
-            storm += EraWeather.storms(time) ? 1 : 0;
-            helper.assertTrue(EraWeather.rains(time) || !EraWeather.storms(time), "Tormenta sin lluvia");
+            rain += EraWeather.rains(Era.PANTANO, time) ? 1 : 0;
+            storm += EraWeather.storms(Era.PANTANO, time) ? 1 : 0;
+            helper.assertTrue(EraWeather.rains(Era.PANTANO, time) || !EraWeather.storms(Era.PANTANO, time), "Tormenta sin lluvia");
         }
         int all = EraWeather.CYCLE / 10;
         helper.assertTrue(rain > all * 0.75 && rain < all && storm > all * 0.5, "Lluvia " + rain + " y tormenta " + storm + " de " + all);
-        helper.assertTrue(past.getLevelData().isRaining() == EraWeather.rains(past.getGameTime()), "El clima no quedó puesto");
+        helper.assertTrue(past.getLevelData().isRaining() == EraWeather.rains(Era.PANTANO, past.getGameTime()), "El clima no quedó puesto");
         helper.assertFalse(helper.getLevel().getServer().overworld().getLevelData() instanceof EraWeather, "Llueve en el presente");
         ServerLevel present = past.getServer().overworld();
         long hour = present.getDayTime();

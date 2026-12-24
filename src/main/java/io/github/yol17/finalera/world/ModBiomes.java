@@ -14,6 +14,18 @@ public final class ModBiomes {
     public static final ResourceKey<Biome> COAL_SWAMP = key("coal_swamp");
     /** Las lagunas y el mar de esa época, igual de oscuros que el pantano. */
     public static final ResourceKey<Biome> COAL_LAGOON = key("coal_lagoon");
+    /** Hace unos 305 millones de años: el clima se seca y el bosque se prende fuego. */
+    public static final ResourceKey<Biome> BURNT_UPLAND = key("burnt_upland");
+    /** Hace unos 230 millones de años. */
+    public static final ResourceKey<Biome> ASH_VALLEY = key("ash_valley");
+    /** Hace unos 205 millones de años. */
+    public static final ResourceKey<Biome> GYPSUM_FLATS = key("gypsum_flats");
+    /** Hace unos 190 millones de años. */
+    public static final ResourceKey<Biome> POLAR_FOREST = key("polar_forest");
+    /** Hace unos 150 millones de años. */
+    public static final ResourceKey<Biome> FERN_SAVANNA = key("fern_savanna");
+    /** El mar de esas épocas, todavía sin pastos marinos. */
+    public static final ResourceKey<Biome> PRIMEVAL_SEA = key("primeval_sea");
     /** Hace unos 125 millones de años. */
     public static final ResourceKey<Biome> RED_PLAIN = key("red_plain");
     /** Hace unos 100 millones de años. */
@@ -29,7 +41,7 @@ public final class ModBiomes {
     public static final ResourceKey<Biome> ANCIENT_SEA = key("ancient_sea");
 
     /** Los de tierra firme. */
-    public static final List<ResourceKey<Biome>> LAND = List.of(COAL_SWAMP, RED_PLAIN, WET_FOREST, KOKORKOM, KAWAS_COAST, KAWAS_FOREST);
+    public static final List<ResourceKey<Biome>> LAND = List.of(COAL_SWAMP, BURNT_UPLAND, ASH_VALLEY, GYPSUM_FLATS, POLAR_FOREST, FERN_SAVANNA, RED_PLAIN, WET_FOREST, KOKORKOM, KAWAS_COAST, KAWAS_FOREST);
 
     /** Dónde vive cada especie: ahí deja la grieta de su esqueleto. */
     public static ResourceKey<Biome> home(Species species) {

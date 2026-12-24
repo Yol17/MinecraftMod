@@ -14,6 +14,8 @@ import io.github.yol17.finalera.block.PrehistoricPlantBlock;
 import io.github.yol17.finalera.block.ResinLogBlock;
 import io.github.yol17.finalera.block.RiftBlock;
 import io.github.yol17.finalera.block.SedimentBlock;
+import io.github.yol17.finalera.block.GastrolithBlock;
+import io.github.yol17.finalera.block.SulfurBlock;
 import io.github.yol17.finalera.block.TarBlock;
 import io.github.yol17.finalera.block.TimeMachineBlock;
 import io.github.yol17.finalera.entity.Species;
@@ -110,6 +112,36 @@ public final class ModBlocks {
     public static final DeferredBlock<PalmTrunkBlock> PSARONIUS_TRUNK = BLOCKS.registerBlock("psaronius_trunk", PalmTrunkBlock::new, wood(MapColor.COLOR_BROWN).noOcclusion());
     public static final DeferredBlock<PalmCrownBlock> PSARONIUS_CROWN = BLOCKS.registerBlock("psaronius_crown", PalmCrownBlock::new, fixedPlant());
     public static final DeferredBlock<PrehistoricPlantBlock> MEDULLOSA = BLOCKS.registerBlock("medullosa", PrehistoricPlantBlock::new, plant());
+    public static final DeferredBlock<RotatedPillarBlock> WALCHIA_LOG = BLOCKS.registerBlock("walchia_log", RotatedPillarBlock::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<Block> WALCHIA_PLANKS = BLOCKS.registerSimpleBlock("walchia_planks", wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<LeavesBlock> WALCHIA_LEAVES = BLOCKS.registerBlock("walchia_leaves", LeavesBlock::new, leaves());
+    public static final DeferredBlock<RotatedPillarBlock> WALCHIA_WOOD = BLOCKS.registerBlock("walchia_wood", RotatedPillarBlock::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<RotatedPillarBlock> DICROIDIUM_LOG = BLOCKS.registerBlock("dicroidium_log", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_YELLOW));
+    public static final DeferredBlock<Block> DICROIDIUM_PLANKS = BLOCKS.registerSimpleBlock("dicroidium_planks", wood(MapColor.TERRACOTTA_YELLOW));
+    public static final DeferredBlock<LeavesBlock> DICROIDIUM_LEAVES = BLOCKS.registerBlock("dicroidium_leaves", LeavesBlock::new, leaves());
+    public static final DeferredBlock<RotatedPillarBlock> DICROIDIUM_WOOD = BLOCKS.registerBlock("dicroidium_wood", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_YELLOW));
+    public static final DeferredBlock<RotatedPillarBlock> PODOCARP_LOG = BLOCKS.registerBlock("podocarp_log", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<Block> PODOCARP_PLANKS = BLOCKS.registerSimpleBlock("podocarp_planks", wood(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<LeavesBlock> PODOCARP_LEAVES = BLOCKS.registerBlock("podocarp_leaves", LeavesBlock::new, leaves());
+    public static final DeferredBlock<RotatedPillarBlock> PODOCARP_WOOD = BLOCKS.registerBlock("podocarp_wood", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<RotatedPillarBlock> SEQUOIA_LOG = BLOCKS.registerBlock("sequoia_log", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_ORANGE));
+    public static final DeferredBlock<Block> SEQUOIA_PLANKS = BLOCKS.registerSimpleBlock("sequoia_planks", wood(MapColor.TERRACOTTA_ORANGE));
+    public static final DeferredBlock<LeavesBlock> SEQUOIA_LEAVES = BLOCKS.registerBlock("sequoia_leaves", LeavesBlock::new, leaves());
+    public static final DeferredBlock<RotatedPillarBlock> SEQUOIA_WOOD = BLOCKS.registerBlock("sequoia_wood", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_ORANGE));
+    /** Tronco quemado de los incendios del final del Carbonífero. */
+    public static final DeferredBlock<RotatedPillarBlock> CHARRED_LOG = BLOCKS.registerBlock("charred_log", RotatedPillarBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.2F, 2.0F).sound(SoundType.NETHER_WOOD));
+    /** De un volcán o de un incendio. Las plantas crecen bien encima. */
+    public static final DeferredBlock<Block> ASH = BLOCKS.registerSimpleBlock("ash", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.4F).sound(SoundType.SAND));
+    /** Lo que queda cuando se seca una laguna salada. */
+    public static final DeferredBlock<Block> GYPSUM = BLOCKS.registerSimpleBlock("gypsum",
+            BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.0F, 3.0F).sound(SoundType.CALCITE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<SulfurBlock> SULFUR = BLOCKS.registerBlock("sulfur", SulfurBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.8F, 2.0F).sound(SoundType.TUFF).requiresCorrectToolForDrops());
+    public static final DeferredBlock<GastrolithBlock> GASTROLITH = BLOCKS.registerBlock("gastrolith", GastrolithBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).noCollission().instabreak().sound(SoundType.STONE).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.DESTROY));
+    /** Helecho con hojas como paraguas. */
+    public static final DeferredBlock<PrehistoricPlantBlock> CLATHROPTERIS = BLOCKS.registerBlock("clathropteris", PrehistoricPlantBlock::new, plant());
     /** Cola de caballo gigante. Un bloque por cada nudo del tallo. */
     public static final DeferredBlock<PalmTrunkBlock> CALAMITES = BLOCKS.registerBlock("calamites", PalmTrunkBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.6F).sound(SoundType.BAMBOO).noOcclusion().ignitedByLava());

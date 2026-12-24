@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "finalera:block/walchia_log",
+    "side": "finalera:block/walchia_log"
+  }
+}

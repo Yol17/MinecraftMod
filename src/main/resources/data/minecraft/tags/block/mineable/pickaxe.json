@@ -5,6 +5,8 @@
     "finalera:coquina",
     "finalera:ammonite_shell",
     "finalera:ammonite_rib",
+    "finalera:gypsum",
+    "finalera:sulfur",
     "finalera:dna_extractor",
     "finalera:incubator"
   ]

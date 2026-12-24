@@ -15,6 +15,11 @@ public record Supply(ItemLike item, int count) {
     public static List<Supply> of(Era era) {
         return switch (era) {
             case PANTANO -> List.of(new Supply(Items.COAL, 24), new Supply(ModBlocks.LEPIDODENDRON_PLANKS, 32));
+            case QUEMADO -> List.of(new Supply(ModBlocks.CHARRED_LOG, 16), new Supply(ModBlocks.WALCHIA_PLANKS, 32));
+            case CENIZA -> List.of(new Supply(ModBlocks.ASH, 32), new Supply(ModBlocks.DICROIDIUM_PLANKS, 32));
+            case SALINA -> List.of(new Supply(ModBlocks.GYPSUM, 24), new Supply(ModBlocks.GINKGO_PLANKS, 24));
+            case POLAR -> List.of(new Supply(ModBlocks.SULFUR, 12), new Supply(ModBlocks.PODOCARP_PLANKS, 32));
+            case SABANA -> List.of(new Supply(ModBlocks.GASTROLITH, 12), new Supply(ModBlocks.SEQUOIA_PLANKS, 48));
             case LLANURA -> List.of(new Supply(ModItems.TAR, 8), new Supply(ModBlocks.CHEIROLEPIS_PLANKS, 32));
             case BOSQUE -> List.of(new Supply(ModItems.AMBER, 4), new Supply(ModBlocks.ARAUCARIA_PLANKS, 48));
             case DESIERTO -> List.of(new Supply(ModBlocks.PETRIFIED_LOG, 16), new Supply(Items.BONE, 12));

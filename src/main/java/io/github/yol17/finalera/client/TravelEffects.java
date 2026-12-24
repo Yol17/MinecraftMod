@@ -143,15 +143,23 @@ public final class TravelEffects {
         event.setFOV(event.getFOV() * (1.0F + amount * amount * 0.3F));
     }
 
+    /** El clima de donde está el jugador, solo si tiene neblina. */
+    private static EraWeather.Climate climate(Minecraft mc) {
+        Era era = mc.level == null ? null : Era.of(mc.level.dimension());
+        EraWeather.Climate climate = era == null ? null : EraWeather.of(era);
+        return climate == null || climate.sight() == 0.0F ? null : climate;
+    }
+
     private static void tint(ViewportEvent.ComputeFogColor event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null && mc.level.dimension() == Era.PANTANO.dimension && event.getCamera().getFluidInCamera() == FogType.NONE) {
+        EraWeather.Climate climate = climate(mc);
+        if (climate != null && event.getCamera().getFluidInCamera() == FogType.NONE) {
             // Neblina de verdad: clara de día, aunque haya tormenta.
             float light = Mth.clamp(Mth.cos(mc.level.getTimeOfDay((float) event.getPartialTick()) * Mth.TWO_PI) * 2.0F + 0.5F, 0.06F, 1.0F)
                     * (1.0F - 0.25F * mc.level.getThunderLevel((float) event.getPartialTick()));
-            event.setRed(Mth.lerp(0.65F, event.getRed(), 0.56F * light));
-            event.setGreen(Mth.lerp(0.65F, event.getGreen(), 0.62F * light));
-            event.setBlue(Mth.lerp(0.65F, event.getBlue(), 0.55F * light));
+            event.setRed(Mth.lerp(0.65F, event.getRed(), (climate.mist() >> 16 & 255) / 255.0F * light));
+            event.setGreen(Mth.lerp(0.65F, event.getGreen(), (climate.mist() >> 8 & 255) / 255.0F * light));
+            event.setBlue(Mth.lerp(0.65F, event.getBlue(), (climate.mist() >> 0 & 255) / 255.0F * light));
         }
         float amount = power(event.getPartialTick()) * 0.85F;
         event.setRed(Mth.lerp(amount, event.getRed(), 0.62F));
@@ -163,9 +171,10 @@ public final class TravelEffects {
         float near = event.getNearPlaneDistance();
         float far = event.getFarPlaneDistance();
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null && mc.level.dimension() == Era.PANTANO.dimension && event.getType() == FogType.NONE) {
+        EraWeather.Climate climate = climate(mc);
+        if (climate != null && event.getType() == FogType.NONE) {
             float partial = (float) event.getPartialTick();
-            float sight = EraWeather.sight(mc.level.getGameTime(), partial, mc.level.getRainLevel(partial));
+            float sight = EraWeather.sight(climate, mc.level.getGameTime(), partial, mc.level.getRainLevel(partial));
             if (sight < far) {
                 near = event.getMode() == FogRenderer.FogMode.FOG_SKY ? 0.0F : sight * 0.08F;
                 far = sight;

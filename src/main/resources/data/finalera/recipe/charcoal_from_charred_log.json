@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "finalera:charred_log"
+    }
+  ],
+  "result": {
+    "id": "minecraft:charcoal",
+    "count": 2
+  }
+}

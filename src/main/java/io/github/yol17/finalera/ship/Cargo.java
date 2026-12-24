@@ -136,6 +136,7 @@ public record Cargo(Map<BlockPos, BlockState> pieces, Set<BlockPos> ground, Set<
                 || state.is(Blocks.SANDSTONE) || state.is(Blocks.CLAY) || state.is(Blocks.CALCITE) || state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.BONE_BLOCK)
                 || state.is(Blocks.SUSPICIOUS_SAND) || state.is(Blocks.SUSPICIOUS_GRAVEL) || state.is(Blocks.MOSS_CARPET) || state.is(Blocks.VINE) || state.is(Blocks.SUGAR_CANE)
                 || state.is(ModBlocks.CALAMITES.get()) || state.is(ModBlocks.PSARONIUS_TRUNK.get()) || state.is(ModBlocks.PALM_TRUNK.get())
+                || state.is(ModBlocks.GYPSUM.get()) || state.is(ModBlocks.SULFUR.get()) || state.is(Blocks.BASALT) || state.is(Blocks.SMOOTH_BASALT)
                 || state.is(ModBlocks.PETRIFIED_LOG.get()) || state.is(ModBlocks.COQUINA.get()) || state.is(ModBlocks.NEST.get()) || state.is(ModBlocks.RIFT.get());
     }
 

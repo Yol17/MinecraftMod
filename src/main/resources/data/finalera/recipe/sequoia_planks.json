@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    [
+      {
+        "item": "finalera:sequoia_log"
+      },
+      {
+        "item": "finalera:sequoia_wood"
+      }
+    ]
+  ],
+  "result": {
+    "id": "finalera:sequoia_planks",
+    "count": 4
+  }
+}

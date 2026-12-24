@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    [
+      {
+        "item": "finalera:podocarp_log"
+      },
+      {
+        "item": "finalera:podocarp_wood"
+      }
+    ]
+  ],
+  "result": {
+    "id": "finalera:podocarp_planks",
+    "count": 4
+  }
+}

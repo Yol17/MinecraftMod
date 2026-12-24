@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    [
+      {
+        "item": "finalera:walchia_log"
+      },
+      {
+        "item": "finalera:walchia_wood"
+      }
+    ]
+  ],
+  "result": {
+    "id": "finalera:walchia_planks",
+    "count": 4
+  }
+}

@@ -68,7 +68,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                     if (shore <= 0.05 && !swamp) {
                         fill(level, pos.below(), 2, Blocks.SAND.defaultBlockState());
                     }
-                } else if ((biome.is(ModBiomes.WET_FOREST) || biome.is(ModBiomes.COAL_SWAMP) || biome.is(ModBiomes.KAWAS_FOREST)) && floor > 116 + noise * 14 + random.nextInt(5)) {
+                } else if ((biome.is(ModBiomes.WET_FOREST) || biome.is(ModBiomes.COAL_SWAMP) || biome.is(ModBiomes.POLAR_FOREST) || biome.is(ModBiomes.KAWAS_FOREST)) && floor > 116 + noise * 14 + random.nextInt(5)) {
                     BlockState rock = noise > 0.35 ? Blocks.ANDESITE.defaultBlockState() : noise < -0.4 ? Blocks.TUFF.defaultBlockState()
                             : Blocks.STONE.defaultBlockState();
                     // Queda tierra en los huecos, donde se agarran las plantas.
@@ -78,8 +78,21 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                         level.setBlock(pos, Blocks.COARSE_DIRT.defaultBlockState(), 2);
                     }
                 } else if (isSoil(level.getBlockState(pos))) {
-                    BlockState ground = ground(biome, noise, random);
+                    BlockState ground = biome.is(ModBiomes.BURNT_UPLAND) && EraTrees.burnt(x, z) ? burnt(noise, random) : ground(biome, noise, random);
                     level.setBlock(pos, ground, 2);
+                    if (biome.is(ModBiomes.ASH_VALLEY) || biome.is(ModBiomes.FERN_SAVANNA)) {
+                        // Se ve en los barrancos.
+                        for (int depth = 1; depth < 9; depth++) {
+                            BlockPos below = pos.below(depth);
+                            BlockState old = level.getBlockState(below);
+                            if (isSoil(old) || old.is(BlockTags.BASE_STONE_OVERWORLD)) {
+                                level.setBlock(below, biome.is(ModBiomes.ASH_VALLEY) ? ashStrata(below.getY()) : clayStrata(below.getY()), 2);
+                            }
+                        }
+                    }
+                    if (ground.is(ModBlocks.GYPSUM.get())) {
+                        fill(level, pos.below().immutable(), 2, ground);
+                    }
                     if (ground.is(ModBlocks.PEAT.get())) {
                         fill(level, pos.below().immutable(), 2, ground);
                     }
@@ -198,11 +211,56 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
         };
     }
 
+    /** Ceniza y tierra negra, con algún brote. */
+    private static BlockState burnt(double noise, RandomSource random) {
+        double patch = noise + (random.nextDouble() - 0.5) * 0.5;
+        return (patch > 0.45 ? Blocks.GRASS_BLOCK : patch > -0.05 ? ModBlocks.ASH.get() : patch > -0.4 ? Blocks.COARSE_DIRT : Blocks.ROOTED_DIRT).defaultBlockState();
+    }
+
+    /** Grises, blancos y violetas, como en el Valle de la Luna. */
+    static BlockState ashStrata(int y) {
+        return (switch (Math.floorMod(y, 11)) {
+            case 0, 1 -> Blocks.WHITE_TERRACOTTA;
+            case 3 -> Blocks.PURPLE_TERRACOTTA;
+            case 4, 5, 6 -> Blocks.CYAN_TERRACOTTA;
+            case 8 -> Blocks.MAGENTA_TERRACOTTA;
+            default -> Blocks.LIGHT_GRAY_TERRACOTTA;
+        }).defaultBlockState();
+    }
+
+    /** Arcillas de colores del oeste de Norteamérica. */
+    private static BlockState clayStrata(int y) {
+        return (switch (Math.floorMod(y, 9)) {
+            case 0, 1 -> Blocks.LIGHT_GRAY_TERRACOTTA;
+            case 3 -> Blocks.PINK_TERRACOTTA;
+            case 4 -> Blocks.RED_TERRACOTTA;
+            case 6 -> Blocks.GREEN_TERRACOTTA;
+            default -> Blocks.WHITE_TERRACOTTA;
+        }).defaultBlockState();
+    }
+
     private static BlockState ground(Holder<Biome> biome, double noise, RandomSource random) {
         double patch = noise + (random.nextDouble() - 0.5) * 0.3;
         if (biome.is(ModBiomes.RED_PLAIN)) {
             return (patch < -0.45 ? Blocks.TERRACOTTA : patch < -0.2 ? Blocks.RED_SAND : patch < -0.06 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK)
                     .defaultBlockState();
+        }
+        if (biome.is(ModBiomes.BURNT_UPLAND)) {
+            return (patch > 0.4 ? Blocks.PODZOL : patch < -0.55 ? Blocks.RED_SAND : patch < -0.3 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState();
+        }
+        if (biome.is(ModBiomes.ASH_VALLEY)) {
+            return (patch > 0.32 ? Blocks.GRASS_BLOCK : patch > 0.1 ? Blocks.COARSE_DIRT : patch > -0.25 ? ModBlocks.ASH.get() : patch > -0.5 ? Blocks.LIGHT_GRAY_TERRACOTTA
+                    : Blocks.WHITE_TERRACOTTA).defaultBlockState();
+        }
+        if (biome.is(ModBiomes.GYPSUM_FLATS)) {
+            return (patch > 0.38 ? ModBlocks.GYPSUM.get() : patch > 0.22 ? Blocks.WHITE_TERRACOTTA : patch > -0.05 ? Blocks.TERRACOTTA : patch > -0.3 ? Blocks.RED_SAND
+                    : patch > -0.4 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState();
+        }
+        if (biome.is(ModBiomes.POLAR_FOREST)) {
+            return (patch > 0.4 ? Blocks.MOSS_BLOCK : patch > -0.1 ? Blocks.PODZOL : patch > -0.55 ? Blocks.GRASS_BLOCK : Blocks.COARSE_DIRT).defaultBlockState();
+        }
+        if (biome.is(ModBiomes.FERN_SAVANNA)) {
+            return (patch < -0.6 ? Blocks.COARSE_DIRT : patch > 0.62 ? Blocks.PODZOL : Blocks.GRASS_BLOCK).defaultBlockState();
         }
         if (biome.is(ModBiomes.COAL_SWAMP)) {
             return patch < -0.38 ? ModBlocks.PEAT.get().defaultBlockState()

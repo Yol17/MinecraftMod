@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "finalera:podocarp_log"
+    }
+  },
+  "result": {
+    "id": "finalera:podocarp_wood",
+    "count": 3
+  }
+}

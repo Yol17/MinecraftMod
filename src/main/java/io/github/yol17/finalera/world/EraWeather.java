@@ -10,45 +10,71 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.level.SleepFinishedTimeEvent;
 
-/** El cielo del Carbonífero: casi siempre llueve, la mitad del tiempo con tormenta eléctrica. Las demás épocas siguen el clima del presente. */
+/** El cielo propio de una época. Las que no tienen clima definido siguen el del presente. */
 public class EraWeather extends DerivedLevelData {
     public static final int CYCLE = 16000;
-    private static final int CLEAR = 2400;
-    private static final int STORM = 6000;
+    private final Era era;
 
-    public EraWeather(WorldData world, ServerLevelData present) {
+    /**
+     * Qué parte del tiempo llueve y qué parte truena, de 0 a 1, y hasta dónde deja ver la neblina con cielo abierto y con lluvia.
+     * Sin neblina, sight es cero.
+     */
+    public record Climate(double rain, double storm, float sight, float rainSight, int mist) {
+    }
+
+    /** Nulo si no tiene. */
+    public static Climate of(Era era) {
+        return switch (era) {
+            case PANTANO -> new Climate(0.85, 0.55, 112.0F, 70.0F, 0x8F9E8C);
+            // El clima se secó: llueve poco, y lo que hay son tormentas que prenden fuego.
+            case QUEMADO -> new Climate(0.2, 0.12, 0.0F, 0.0F, 0);
+            case CENIZA -> new Climate(0.35, 0.12, 170.0F, 110.0F, 0xB9B6AC);
+            case SALINA -> new Climate(0.1, 0.03, 0.0F, 0.0F, 0);
+            case POLAR -> new Climate(0.5, 0.05, 135.0F, 90.0F, 0x9FB0B4);
+            case SABANA -> new Climate(0.25, 0.12, 0.0F, 0.0F, 0);
+            default -> null;
+        };
+    }
+
+    public EraWeather(Era era, WorldData world, ServerLevelData present) {
         super(world, present);
+        this.era = era;
     }
 
-    /** Arranca en plena tormenta, sigue con lluvia, se abre un rato y vuelve a cargarse. */
-    public static boolean rains(long time) {
-        long phase = Math.floorMod(time + STORM, (long) CYCLE);
-        return phase >= CLEAR;
+    /** En qué momento del ciclo está. Al Carbonífero se llega en plena tormenta; a las demás, con buen tiempo. */
+    private static double phase(Era era, long time) {
+        return Math.floorMod(time + (era == Era.PANTANO ? 800L : 9600L + era.millions * 7L), (long) CYCLE) / (double) CYCLE;
     }
 
-    public static boolean storms(long time) {
-        long phase = Math.floorMod(time + STORM, (long) CYCLE);
-        return phase >= STORM - 800 && phase < CYCLE - 1600;
+    public static boolean rains(Era era, long time) {
+        return phase(era, time) < of(era).rain;
+    }
+
+    public static boolean storms(Era era, long time) {
+        return phase(era, time) < of(era).storm;
     }
 
     @Override
     public boolean isRaining() {
-        return rains(getGameTime());
+        return rains(era, getGameTime());
     }
 
     @Override
     public boolean isThundering() {
-        return storms(getGameTime());
+        return storms(era, getGameTime());
     }
 
     public static void install(ServerLevel level) {
-        EraWeather weather = new EraWeather(level.getServer().getWorldData(), level.getServer().getWorldData().overworldData());
-        level.serverLevelData = weather;
-        level.levelData = weather;
+        Era era = Era.of(level.dimension());
+        if (era != null && of(era) != null) {
+            EraWeather weather = new EraWeather(era, level.getServer().getWorldData(), level.getServer().getWorldData().overworldData());
+            level.serverLevelData = weather;
+            level.levelData = weather;
+        }
     }
 
     public static void onLoad(LevelEvent.Load event) {
-        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Era.PANTANO.dimension) {
+        if (event.getLevel() instanceof ServerLevel level) {
             install(level);
         }
     }
@@ -68,8 +94,8 @@ public class EraWeather extends DerivedLevelData {
     }
 
     /** Hasta dónde deja ver la neblina. Se cierra con la lluvia y va y viene sola. */
-    public static float sight(long time, float partial, float rain) {
+    public static float sight(Climate climate, long time, float partial, float rain) {
         double drift = Math.sin((time % 240000L + partial) / 900.0) * 14.0 + Math.sin((time % 240000L + partial) / 370.0) * 6.0;
-        return (float) (Mth.lerp(rain, 112.0F, 70.0F) + drift);
+        return (float) (Mth.lerp(rain, climate.sight, climate.rainSight) + drift);
     }
 }

@@ -1,5 +1,9 @@
 {
   "values": [
+    "finalera:walchia_log",
+    "finalera:dicroidium_log",
+    "finalera:podocarp_log",
+    "finalera:sequoia_log",
     "finalera:sigillaria_log",
     "finalera:cordaites_log",
     "finalera:lepidodendron_log",
@@ -11,6 +15,11 @@
     "finalera:resin_log",
     "finalera:palm_trunk",
     "finalera:psaronius_trunk",
+    "finalera:charred_log",
+    "finalera:walchia_wood",
+    "finalera:dicroidium_wood",
+    "finalera:podocarp_wood",
+    "finalera:sequoia_wood",
     "finalera:sigillaria_wood",
     "finalera:cordaites_wood",
     "finalera:lepidodendron_wood",

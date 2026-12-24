@@ -322,7 +322,7 @@ public final class Fotografo {
             }
         }
         // El pantano se entiende desde adentro, no desde las copas.
-        boolean low = SCENE.equals("coal_swamp");
+        boolean low = SCENE.equals("coal_swamp") || SCENE.equals("burnt_upland") || SCENE.equals("polar_forest");
         double y = low ? io.github.yol17.finalera.ship.Landing.ground(player.serverLevel(), player.getBlockX(), player.getBlockZ()).getY() + 3.0 : top + 5.0;
         player.connection.teleport(player.getX(), y, player.getZ(), yaw, low ? 2.0F : 17.0F);
     }

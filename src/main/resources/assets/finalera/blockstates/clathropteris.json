@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/clathropteris"
+      },
+      {
+        "model": "finalera:block/clathropteris",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/clathropteris",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/clathropteris",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/clathropteris_1"
+      },
+      {
+        "model": "finalera:block/clathropteris_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/clathropteris_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/clathropteris_1",
+        "y": 270
+      }
+    ]
+  }
+}

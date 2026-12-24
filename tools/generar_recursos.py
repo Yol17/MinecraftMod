@@ -738,9 +738,9 @@ js(DATA / "tags/block/grazeable.json",
 js(DATA / "tags/block/incubator_heat.json",
    {"values": ["#minecraft:campfires", "#minecraft:fire"]
               + [f"minecraft:{i}" for i in ("magma_block", "lava", "furnace", "blast_furnace", "smoker")]})
-js(RES / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:time_machine", f"{MOD}:petrified_log", f"{MOD}:coquina", f"{MOD}:ammonite_shell", f"{MOD}:ammonite_rib", f"{MOD}:dna_extractor", f"{MOD}:incubator"]})
+js(RES / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:time_machine", f"{MOD}:petrified_log", f"{MOD}:coquina", f"{MOD}:ammonite_shell", f"{MOD}:ammonite_rib", f"{MOD}:gypsum", f"{MOD}:sulfur", f"{MOD}:dna_extractor", f"{MOD}:incubator"]})
 js(RES / "data/minecraft/tags/block/mineable/shovel.json",
-   {"values": [f"{MOD}:sediment", f"{MOD}:loose_sediment", f"{MOD}:tar", f"{MOD}:peat"] + [f"{MOD}:{e}_fossil" for e in ESPECIES]})
+   {"values": [f"{MOD}:sediment", f"{MOD}:loose_sediment", f"{MOD}:tar", f"{MOD}:peat", f"{MOD}:ash"] + [f"{MOD}:{e}_fossil" for e in ESPECIES]})
 js(RES / "data/minecraft/tags/block/mineable/axe.json", {"values": [f"{MOD}:preparation_table"]})
 
 
@@ -943,7 +943,11 @@ def follaje(nombre, tonos, semilla, trazos, largo, inclina, hueco=True):
     save(img, f"block/{nombre}")
 
 
-MADERAS = {"sigillaria": ([(84, 88, 62), (98, 102, 72), (112, 116, 84), (126, 128, 94)], (52, 54, 38), (166, 150, 104), 0),
+MADERAS = {"walchia": ([(92, 74, 60), (106, 86, 70), (120, 98, 80), (134, 112, 92)], (60, 46, 38), (190, 152, 108), 5),
+           "dicroidium": ([(118, 108, 78), (134, 122, 90), (148, 136, 102), (162, 150, 114)], (84, 76, 52), (206, 188, 128), 4),
+           "podocarp": ([(88, 66, 54), (102, 76, 62), (118, 88, 72), (132, 100, 82)], (56, 40, 34), (172, 118, 84), 0),
+           "sequoia": ([(124, 66, 44), (140, 76, 50), (156, 86, 58), (170, 98, 66)], (84, 42, 28), (182, 104, 72), 0),
+           "sigillaria": ([(84, 88, 62), (98, 102, 72), (112, 116, 84), (126, 128, 94)], (52, 54, 38), (166, 150, 104), 0),
            "cordaites": ([(96, 78, 62), (110, 90, 72), (124, 102, 82), (138, 116, 94)], (62, 50, 40), (178, 134, 94), 9),
            "lepidodendron": ([(74, 72, 62), (88, 86, 72), (102, 98, 82), (118, 112, 94)], (44, 42, 36), (150, 128, 96), 0),
            "araucaria": ([(82, 70, 62), (94, 81, 71), (106, 92, 80), (120, 105, 92)], (58, 48, 42), (196, 156, 106), 7),
@@ -978,6 +982,10 @@ save(resina, "block/resin_log")
 follaje("araucaria_leaves", [(22, 50, 34), (32, 72, 46), (44, 92, 56), (64, 116, 70)], 203, 74, 5, (-1, 1))
 follaje("cheirolepis_leaves", [(62, 78, 46), (84, 102, 58), (108, 126, 72), (134, 150, 90)], 206, 90, 3, (-1, 0, 1))
 follaje("nothofagus_leaves", [(58, 84, 34), (82, 112, 42), (110, 138, 52), (162, 118, 52)], 208, 110, 2, (-1, 0, 1))
+follaje("walchia_leaves", [(40, 70, 44), (56, 90, 54), (74, 112, 64), (98, 134, 82)], 320, 84, 4, (-1, 1, 1, -1))
+follaje("dicroidium_leaves", [(92, 112, 48), (116, 136, 56), (140, 158, 68), (168, 182, 92)], 321, 58, 6, (-1, 0, 1))
+follaje("podocarp_leaves", [(24, 52, 36), (34, 68, 44), (46, 86, 54), (64, 106, 68)], 322, 110, 3, (-1, 0, 1), hueco=True)
+follaje("sequoia_leaves", [(38, 74, 34), (54, 94, 42), (72, 116, 52), (98, 140, 68)], 323, 96, 4, (-1, 1))
 follaje("sigillaria_leaves", [(58, 88, 48), (80, 114, 60), (104, 138, 72), (136, 166, 92)], 314, 48, 11, (0, 0, 0, 1, -1))
 follaje("cordaites_leaves", [(36, 66, 40), (52, 86, 50), (70, 106, 60), (96, 130, 78)], 315, 40, 6, (1, -1, 1, -1, 0))
 follaje("lepidodendron_leaves", [(48, 74, 34), (68, 98, 42), (90, 124, 52), (118, 150, 70)], 311, 56, 8, (0, 0, 1, -1))
@@ -1240,7 +1248,20 @@ for n, medidas in (("cycad", ((26, 3, 20), (22, 3, 16), (30, 3, 23))), ("bennett
         cruz(f"{n}_{i}", n, a_, b_, c_); m = json.loads((ASSETS / f"models/block/{n}_{i}.json").read_text())
         base2 = json.loads(json.dumps(base_)); base2["elements"][:2] = m["elements"]; js(ASSETS / f"models/block/{n}_{i}.json", base2)
         VARIANTES[n].append(f"{n}_{i}")
-VARIANTES |= {"gunnera": ["gunnera"], "tree_fern": ["tree_fern"], "palm_crown": ["palm_crown"], "psaronius_crown": ["psaronius_crown"], "medullosa": ["medullosa", "medullosa_1"]}
+VARIANTES |= {"gunnera": ["gunnera"], "tree_fern": ["tree_fern"], "palm_crown": ["palm_crown"], "psaronius_crown": ["psaronius_crown"], "medullosa": ["medullosa", "medullosa_1"], "clathropteris": ["clathropteris", "clathropteris_1"]}
+# Clathropteris: un tallo y una hoja en abanico, con los bordes dentados.
+fp = Image.new("RGBA", (32, 32)); rf_ = random.Random(318)
+for cx, cy, rr in ((9, 9, 9), (23, 12, 8), (15, 19, 7)):
+    for y in range(cy, 32):
+        fp.putpixel((min(31, int(cx + (15.5 - cx) * ((y - cy) / (32 - cy)) ** 1.5)), y), (98, 92, 50, 255))
+    for y in range(32):
+        for x in range(32):
+            a, d = math.atan2(y - cy, x - cx), math.hypot(x - cx, (y - cy) * 1.7)
+            if d < rr * (.82 + .18 * math.sin(a * 9)) and y <= cy + 3:
+                nervio = abs(math.sin(a * 4.5)) < .2
+                fp.putpixel((x, y), ((146, 160, 84) if nervio else rf_.choice([(66, 116, 58), (82, 134, 66), (56, 100, 50)])) + (255,))
+save(fp, "block/clathropteris")
+cruz("clathropteris", "clathropteris", 24, 0, 20, render_type="minecraft:cutout"); cruz("clathropteris_1", "clathropteris", 19, 0, 15, render_type="minecraft:cutout")
 # Medullosa: helecho con semillas, un arbusto de frondas arqueadas.
 fm = Image.new("RGBA", (32, 32)); rm = random.Random(316)
 for lado, largo_, alto_ in ((-1, 14, 20), (1, 14, 22), (-1, 9, 28), (1, 8, 27), (-1, 15, 11), (1, 15, 12)):
@@ -1300,15 +1321,68 @@ for n, tonos in (("ammonite_shell", [(218, 198, 160), (226, 208, 172), (232, 216
             brillo = (.96 + .1 * vc(x, y)) * rk.uniform(.97, 1.03)
             img.putpixel((x, y), tuple(min(255, int(v * brillo)) for v in tonos[(3, 0, 2, 1)[f_]]) + (255,))
     save(img, f"block/{n}")
-for b in ("peat", "ammonite_shell", "ammonite_rib"):
+# Ceniza, yeso y azufre.
+ceniza = Image.new("RGBA", (16, 16)); re_ = random.Random(330); vz = ruido(330, 4)
+for y in range(16):
+    for x in range(16):
+        k = 132 + 26 * vz(x, y) + re_.uniform(-7, 7); ceniza.putpixel((x, y), (int(k), int(k * .985), int(k * .96), 255))
+for i in range(9): ceniza.putpixel((re_.randrange(16), re_.randrange(16)), (92, 88, 86, 255))
+save(ceniza, "block/ash")
+yeso = Image.new("RGBA", (16, 16)); vy = ruido(331, 8)
+for y in range(16):
+    for x in range(16):
+        k = .9 + .12 * vy(x, y) + (.05 if (x + 2 * y) % 7 == 0 else 0) + re_.uniform(-.015, .015); yeso.putpixel((x, y), tuple(min(255, int(v * k)) for v in (242, 232, 224)) + (255,))
+for x, y, l_ in ((2, 3, 5), (9, 7, 6), (4, 12, 4), (12, 1, 3)):
+    for q in range(l_): yeso.putpixel(((x + q) % 16, (y + q // 2) % 16), (206, 186, 178, 255))
+save(yeso, "block/gypsum")
+azufre = Image.new("RGBA", (16, 16)); vs = ruido(332, 4)
+for y in range(16):
+    for x in range(16):
+        q = vs(x, y); c = (222, 200, 70) if q > .62 else (204, 178, 52) if q > .4 else (178, 150, 48) if q > .2 else (188, 178, 140)
+        azufre.putpixel((x, y), tuple(int(v * re_.uniform(.94, 1.05)) for v in c) + (255,))
+save(azufre, "block/sulfur")
+# Tronco quemado: escamas de carbón con grietas claras.
+quemado = Image.new("RGBA", (16, 16)); rq_ = random.Random(333)
+for y in range(16):
+    for x in range(16):
+        fila = y // 4; grieta_ = y % 4 == 3 or (x + fila * 3) % 6 == 0
+        c = (18, 16, 16) if grieta_ else rq_.choice([(38, 35, 34), (46, 42, 41), (54, 50, 48)]); quemado.putpixel((x, y), c + (255,))
+for i in range(6): quemado.putpixel((rq_.randrange(16), rq_.randrange(16)), (112, 104, 98, 255))
+save(quemado, "block/charred_log"); punta("charred_log_top", (30, 27, 26), (62, 54, 48), (40, 36, 34))
+js(ASSETS / "models/block/charred_log.json", {"parent": "minecraft:block/cube_column", "textures": {"end": f"{MOD}:block/charred_log_top", "side": f"{MOD}:block/charred_log"}})
+js(ASSETS / "blockstates/charred_log.json", {"variants": {"axis=y": {"model": f"{MOD}:block/charred_log"}, "axis=x": {"model": f"{MOD}:block/charred_log", "x": 90, "y": 90}, "axis=z": {"model": f"{MOD}:block/charred_log", "x": 90}}})
+# Gastrolitos: cuatro cantos pulidos.
+piedra_ = Image.new("RGBA", (16, 16)); rg_ = random.Random(334)
+for cx, c in ((0, (168, 120, 96)), (1, (130, 138, 142)), (2, (190, 176, 150)), (3, (112, 96, 104))):
+    for y in range(16):
+        for x in range(4): piedra_.putpixel((cx * 4 + x, y), tuple(min(255, int(v * (1.22 if x == 1 and y % 4 == 1 else .8 if y % 4 == 3 else 1) * rg_.uniform(.97, 1.03))) for v in c) + (255,))
+save(piedra_, "block/gastrolith")
+def canto(a, b, i): return {"from": a, "to": b, "faces": {f: {"texture": "#t", "uv": [i * 4, 0, i * 4 + 4, 4]} for f in CARAS}}
+js(ASSETS / "models/block/gastrolith.json", {"parent": "minecraft:block/block", "textures": {"t": f"{MOD}:block/gastrolith", "particle": f"{MOD}:block/gastrolith"},
+    "elements": [canto([4, 0, 5], [8, 3, 8], 0), canto([9, 0, 7], [12, 2, 11], 1), canto([5, 0, 10], [8, 2, 12], 2), canto([9, 0, 3], [11, 2, 5], 3), canto([6, 0, 8.5], [7.5, 1, 9.8], 1)]})
+js(ASSETS / "blockstates/gastrolith.json", {"variants": {"": [{"model": f"{MOD}:block/gastrolith", "y": g_} for g_ in (0, 90, 180, 270)]}})
+icono_ = Image.new("RGBA", (16, 16))
+for cx, cy, rx_, ry_, c in ((5, 6, 3.6, 2.8, (168, 120, 96)), (11, 9, 3.2, 2.6, (130, 138, 142)), (5.5, 12, 2.8, 2.1, (190, 176, 150))):
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot((x - cx) / rx_, (y - cy) / ry_)
+            if d <= 1: icono_.putpixel((x, y), tuple(min(255, int(v * (1.25 if d < .5 and y < cy and x < cx + 1 else .62 if d > .8 else 1))) for v in c) + (255,))
+save(icono_, "item/gastrolith")
+js(ASSETS / "models/item/gastrolith.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/gastrolith"}})
+js(DATA / "loot_table/blocks/gastrolith.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:gastrolith", sobrevive)]})
+js(DATA / "recipe/charcoal_from_charred_log.json", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": f"{MOD}:charred_log"}], "result": {"id": "minecraft:charcoal", "count": 2}})
+js(DATA / "recipe/gunpowder_from_sulfur.json", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": f"{MOD}:sulfur"}, {"item": "minecraft:charcoal"}], "result": {"id": "minecraft:gunpowder", "count": 2}})
+js(ASSETS / "models/item/charred_log.json", {"parent": f"{MOD}:block/charred_log"})
+js(DATA / "loot_table/blocks/charred_log.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:charred_log", sobrevive)]})
+for b in ("peat", "ammonite_shell", "ammonite_rib", "ash", "gypsum", "sulfur"):
     js(ASSETS / f"models/block/{b}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/{b}"}})
     js(ASSETS / f"blockstates/{b}.json", {"variants": {"": {"model": f"{MOD}:block/{b}"}}})
-for b in ("peat", "ammonite_shell", "ammonite_rib", "calamites"):
+for b in ("peat", "ammonite_shell", "ammonite_rib", "ash", "gypsum", "sulfur", "calamites"):
     js(ASSETS / f"models/item/{b}.json", {"parent": f"{MOD}:block/{b}"})
     js(DATA / f"loot_table/blocks/{b}.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:{b}", sobrevive)]})
 js(DATA / "recipe/coal_from_peat.json", {"type": "minecraft:smelting", "category": "misc", "cookingtime": 200, "experience": .1,
     "ingredient": {"item": f"{MOD}:peat"}, "result": {"id": "minecraft:coal"}})
-js(RES / "data/minecraft/tags/block/dirt.json", {"values": [f"{MOD}:peat"]})
+js(RES / "data/minecraft/tags/block/dirt.json", {"values": [f"{MOD}:peat", f"{MOD}:ash"]})
 js(ASSETS / "blockstates/palm_trunk.json", {"variants": {"": [{"model": f"{MOD}:block/palm_trunk", "y": g_} for g_ in (0, 90, 180, 270)]}})
 js(DATA / "loot_table/blocks/palm_trunk.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:palm_log", sobrevive)]})
 VERDE_PALMA = [(58, 96, 38), (78, 122, 46), (100, 146, 58), (128, 168, 76)]
@@ -1530,7 +1604,7 @@ for f in range(8):
             grieta.putpixel((x, y + 32 * f), col)
 save(grieta, "block/rift")
 js(ASSETS / "textures/block/rift.png.mcmeta", {"animation": {"frametime": 2, "width": 16, "height": 32}})
-PLANTAS = ("medullosa", "cycad", "horsetail", "dry_fern", "tree_fern", "cattail", "gunnera", "bennettite", "clubmoss", "lotus", "azolla")
+PLANTAS = ("clathropteris", "medullosa", "cycad", "horsetail", "dry_fern", "tree_fern", "cattail", "gunnera", "bennettite", "clubmoss", "lotus", "azolla")
 for b in [f"{n}_{q}" for n in MADERAS for q in ("planks", "leaves")] + ["rift"]:
     js(ASSETS / f"blockstates/{b}.json", {"variants": {"": {"model": f"{MOD}:block/{b}"}}})
 for b in [f"{n}_{q}" for n in MADERAS for q in ("log", "planks", "leaves")] + ["resin_log"]: js(ASSETS / f"models/item/{b}.json", {"parent": f"{MOD}:block/{b}"})
@@ -1553,10 +1627,10 @@ for n in MADERAS:
        "ingredients": [[{"item": f"{MOD}:{n}_log"}] + ([{"item": f"{MOD}:{n}_wood"}] if n in CORTEZAS else [])], "result": {"id": f"{MOD}:{n}_planks", "count": 4}})
 for tipo in ("block", "item"):
     for etiqueta, b in (("logs_that_burn", "log"), ("logs", "log"), ("planks", "planks"), ("leaves", "leaves")):
-        js(RES / f"data/minecraft/tags/{tipo}/{etiqueta}.json", {"values": [f"{MOD}:{n}_{b}" for n in MADERAS] + ([f"{MOD}:resin_log", f"{MOD}:palm_trunk", f"{MOD}:psaronius_trunk"] if b == "log" and tipo == "block" else [])
+        js(RES / f"data/minecraft/tags/{tipo}/{etiqueta}.json", {"values": [f"{MOD}:{n}_{b}" for n in MADERAS] + ([f"{MOD}:resin_log", f"{MOD}:palm_trunk", f"{MOD}:psaronius_trunk", f"{MOD}:charred_log"] if b == "log" and tipo == "block" else [])
            + ([f"{MOD}:{n}_wood" for n in CORTEZAS] if b == "log" else [])})
 js(RES / "data/minecraft/tags/block/mineable/axe.json",
-   {"values": [f"{MOD}:preparation_table", f"{MOD}:resin_log", f"{MOD}:palm_trunk", f"{MOD}:psaronius_trunk", f"{MOD}:calamites"] + [f"{MOD}:{n}_{q}" for n in MADERAS for q in ("log", "planks")] + [f"{MOD}:{n}_wood" for n in CORTEZAS]})
+   {"values": [f"{MOD}:preparation_table", f"{MOD}:resin_log", f"{MOD}:palm_trunk", f"{MOD}:psaronius_trunk", f"{MOD}:charred_log", f"{MOD}:calamites"] + [f"{MOD}:{n}_{q}" for n in MADERAS for q in ("log", "planks")] + [f"{MOD}:{n}_wood" for n in CORTEZAS]})
 js(RES / "data/minecraft/tags/block/mineable/hoe.json", {"values": [f"{MOD}:{n}_leaves" for n in MADERAS]})
 js(RES / "data/minecraft/tags/entity_type/can_breathe_under_water.json", {"values": [f"{MOD}:yaminuechelys"]})
 js(DATA / "tags/block/past_ground.json", {"values": ["#minecraft:dirt", "#minecraft:sand", "#minecraft:terracotta", "minecraft:gravel",
@@ -1580,6 +1654,11 @@ def clima(cont=TODO, ero=TODO, hum=TODO):
 # para que se puedan ir abriendo de a una sin que se llegue caminando a la siguiente.
 MAR = [-2.0, -0.19]; ORILLA = [-0.19, .05]; ADENTRO = [.05, 2.0]; TIERRA = [-0.19, 2.0]
 EPOCAS = {"carboniferous_310": {"coal_lagoon": MAR, "coal_swamp": TIERRA},
+          "carboniferous_305": {"primeval_sea": MAR, "burnt_upland": TIERRA},
+          "triassic_230": {"primeval_sea": MAR, "ash_valley": TIERRA},
+          "triassic_205": {"primeval_sea": MAR, "gypsum_flats": TIERRA},
+          "jurassic_190": {"primeval_sea": MAR, "polar_forest": TIERRA},
+          "jurassic_150": {"primeval_sea": MAR, "fern_savanna": TIERRA},
           "cretaceous_125": {"ancient_sea": MAR, "red_plain": TIERRA},
           "cretaceous_100": {"ancient_sea": MAR, "araucaria_forest": TIERRA},
           "cretaceous_95": {"ancient_sea": MAR, "kokorkom": TIERRA},
@@ -1644,11 +1723,21 @@ poner("sigillaria", esparcir(2, mapa=SUELO))
 poner("cordaites", monte(4, 6))
 poner("calamites", esparcir(1, mapa=SUELO))
 poner("psaronius", esparcir(2, mapa=SUELO))
+poner("basalt_columns", esparcir(uno_cada=5, mapa=SUELO))
+poner("hot_spring", esparcir(uno_cada=7, mapa="WORLD_SURFACE"))
+poner("hoodoo", esparcir(uno_cada=2, mapa=SUELO))
+poner("spheres", esparcir(uno_cada=4, mapa=SUELO))
+poner("walchia", esparcir(4, mapa=SUELO))
+poner("charred_tree", esparcir(9, mapa=SUELO))
+poner("dicroidium", monte(2, 5))
+poner("podocarp", esparcir(6, mapa=SUELO))
+poner("sequoia", monte(5, 6))
 poner("nothofagus", esparcir(2, mapa=SUELO))
 poner("nothofagus_grove", monte(5, 9), base="nothofagus")
 poner("cheirolepis", monte(9, 7))
 poner("ginkgo", monte(11, 4))
 poner("ginkgo_sparse", esparcir(uno_cada=14, mapa=SUELO), base="ginkgo")
+poner("ginkgo_grove", monte(4, 5), base="ginkgo")
 poner("palm", esparcir(1, mapa=SUELO))
 poner("palm_sparse", esparcir(uno_cada=5, mapa=SUELO), base="palm")
 poner("fallen_log", esparcir(uno_cada=3))
@@ -1668,6 +1757,8 @@ poner("dry_fern_patch", esparcir(3), mata(f"{MOD}:dry_fern", 22))
 poner("dry_fern_sparse", esparcir(uno_cada=2), base="dry_fern_patch")
 poner("cycad_patch", esparcir(1), mata(f"{MOD}:cycad", 10))
 poner("horsetail_patch", esparcir(1), mata(f"{MOD}:horsetail", 26))
+poner("clathropteris_patch", esparcir(2), mata(f"{MOD}:clathropteris", 12))
+poner("gastrolith_patch", esparcir(uno_cada=2), mata(f"{MOD}:gastrolith", 5))
 poner("cycad_sparse", esparcir(uno_cada=3), base="cycad_patch")
 manadas("herd_forest", "araucaria_forest", [("patagotitan", 4, 2, 3, 17, .3), ("gasparinisaura", 5, 3, 6, 5, .55)])
 manadas("herd_plain", "red_plain", [("amargasaurus", 1, 2, 5, 13, .4)])
@@ -1712,6 +1803,20 @@ MAMIFERO, TORTUGA, TORTUGA_DE_AGUA = ("vincelestes", 7, 1, 3), ("patagoniaemys",
 bioma("coal_swamp", "9db8a4", "a9b894", "4c5a34", "5f7f3a", [],
       ["lepidodendron", "sigillaria", "cordaites", "calamites", "psaronius", "medullosa_patch", "fallen_log", "tree_fern_thicket", "large_fern_patch", "clubmoss_patch", "fern_patch", "horsetail_patch"], .9, .95,
       "lagoon_common", polvo={"type": "minecraft:spore_blossom_air"})
+bioma("burnt_upland", "b4c4c8", "dccdb0", "5a7058", "98984c", [],
+      ["walchia", "charred_tree", "cordaites", "psaronius", "medullosa_patch", "fallen_log", "large_fern_patch", "fern_patch", "dry_fern_patch"], 1.0, .3, "lagoon_rare",
+      polvo={"type": "minecraft:ash"})
+bioma("ash_valley", "c0d0d8", "d8d6cc", "6a8c8a", "8f9a5c", [],
+      ["hoodoo", "spheres", "dicroidium", "horsetail_patch", "large_fern_patch", "fern_patch", "cycad_sparse", "dry_fern_sparse"], 1.1, .5, "lagoon")
+bioma("gypsum_flats", "a6cfe8", "f0dccb", "7fb0a8", "a09a58", [],
+      ["cheirolepis", "ginkgo_grove", "ginkgo_sparse", "clathropteris_patch", "horsetail_patch", "dry_fern_patch", "cycad_sparse"], 1.3, .3, "lagoon")
+bioma("polar_forest", "8fb4cc", "c2d2d6", "3f7480", "5c8a5a", [],
+      ["basalt_columns", "hot_spring", "podocarp", "ginkgo_sparse", "fallen_log", "tree_fern_patch", "clathropteris_patch", "large_fern_patch", "clubmoss_patch",
+       "horsetail_patch", "fern_patch", "cycad_patch"], .4, .8, "lagoon")
+bioma("fern_savanna", "86c4ec", "dfe4cc", "4f8f8a", "a4a650", [],
+      ["sequoia", "araucaria_grove", "ginkgo", "ginkgo_sparse", "fallen_log", "gastrolith_patch", "tree_fern_patch", "bennettite_patch", "large_fern_patch", "fern_patch", "dry_fern_patch",
+       "cycad_sparse", "horsetail_patch"], 1.0, .4, "lagoon")
+bioma("primeval_sea", "92c8e2", "d8e4dc", "3c8a86", "8a9c5a", [], ["fern_sparse"], .8, .5, peces=1)
 bioma("coal_lagoon", "9db8a4", "a9b894", "46553a", "5f7f3a", [], ["fern_sparse"], .9, .95)
 bioma("red_plain", "9ecbe0", "f0d4ac", "6a8c70", "b8a452", [MAMIFERO],
       ["boulder", "araucaria_grove", "cheirolepis", "ginkgo", "ginkgo_sparse", "carcass", "tar_pit", "nest_colony", "bennettite_patch", "dry_fern_patch",
@@ -1734,7 +1839,7 @@ bioma("kawas_sea", "8ac6ea", "cfe2e4", "3f8c94", "8a9c5a", [TORTUGA_DE_AGUA], ["
 EN |= {"block.finalera.araucaria_log": "Araucaria Log", "block.finalera.araucaria_planks": "Araucaria Planks",
        "block.finalera.araucaria_leaves": "Araucaria Leaves", "block.finalera.cycad": "Cycad", "block.finalera.horsetail": "Horsetail",
        "block.finalera.rift": "Rift", "biome.finalera.araucaria_forest": "Flooded Forest", "biome.finalera.red_plain": "Red Plain",
-       "biome.finalera.coal_lagoon": "Black Lagoon", "biome.finalera.coal_swamp": "Coal Swamp", "biome.finalera.kokorkom": "Kokorkom Desert", "biome.finalera.kawas_coast": "Kawas Coast", "biome.finalera.kawas_forest": "Kawas Forest", "biome.finalera.ancient_sea": "Ancient Sea",
+       "biome.finalera.coal_lagoon": "Black Lagoon", "biome.finalera.burnt_upland": "Burnt Upland", "biome.finalera.ash_valley": "Ash Valley", "biome.finalera.gypsum_flats": "Gypsum Flats", "biome.finalera.polar_forest": "Polar Forest", "biome.finalera.fern_savanna": "Fern Savanna", "biome.finalera.primeval_sea": "Primeval Sea", "biome.finalera.coal_swamp": "Coal Swamp", "biome.finalera.kokorkom": "Kokorkom Desert", "biome.finalera.kawas_coast": "Kawas Coast", "biome.finalera.kawas_forest": "Kawas Forest", "biome.finalera.ancient_sea": "Ancient Sea",
        "biome.finalera.kawas_sea": "Kawas Sea",
        "bone.finalera.skull": "skull", "bone.finalera.spine": "spine", "bone.finalera.ribs": "ribs", "bone.finalera.leg": "leg", "bone.finalera.tail": "tail",
        "message.finalera.skeleton_missing": "Still missing: %s. Use those bones on the skeleton to complete it",
@@ -1743,7 +1848,7 @@ EN |= {"block.finalera.araucaria_log": "Araucaria Log", "block.finalera.araucari
 ES |= {"block.finalera.araucaria_log": "Tronco de araucaria", "block.finalera.araucaria_planks": "Tablas de araucaria",
        "block.finalera.araucaria_leaves": "Hojas de araucaria", "block.finalera.cycad": "Cícada", "block.finalera.horsetail": "Cola de caballo",
        "block.finalera.rift": "Grieta", "biome.finalera.araucaria_forest": "Bosque inundable", "biome.finalera.red_plain": "Llanura roja",
-       "biome.finalera.coal_lagoon": "Laguna negra", "biome.finalera.coal_swamp": "Pantano de carbón", "biome.finalera.kokorkom": "Desierto de Kokorkom", "biome.finalera.kawas_coast": "Costa de Kawas", "biome.finalera.kawas_forest": "Bosque de Kawas", "biome.finalera.ancient_sea": "Mar antiguo",
+       "biome.finalera.coal_lagoon": "Laguna negra", "biome.finalera.burnt_upland": "Bosque quemado", "biome.finalera.ash_valley": "Valle de ceniza", "biome.finalera.gypsum_flats": "Salina roja", "biome.finalera.polar_forest": "Bosque polar", "biome.finalera.fern_savanna": "Sabana de helechos", "biome.finalera.primeval_sea": "Mar primitivo", "biome.finalera.coal_swamp": "Pantano de carbón", "biome.finalera.kokorkom": "Desierto de Kokorkom", "biome.finalera.kawas_coast": "Costa de Kawas", "biome.finalera.kawas_forest": "Bosque de Kawas", "biome.finalera.ancient_sea": "Mar antiguo",
        "biome.finalera.kawas_sea": "Mar de Kawas",
        "bone.finalera.skull": "cráneo", "bone.finalera.spine": "columna", "bone.finalera.ribs": "costillas", "bone.finalera.leg": "pata", "bone.finalera.tail": "cola",
        "message.finalera.skeleton_missing": "Falta: %s. Usá esos huesos sobre el esqueleto para completarlo",
@@ -1754,15 +1859,20 @@ TEXTOS = {
 "block.tree_fern": ("Tree Fern", "Helecho arborescente"), "block.cattail": ("Cattail", "Totora"), "block.lotus": ("Lotus", "Loto"),
 "block.azolla": ("Water Fern", "Helecho de agua"), "block.nest": ("Nest", "Nido"),
 **{f"block.{n}_{q}": (f"{en} {a}", f"{b} de {es}") for n, en, es in (("cheirolepis", "Cheirolepis", "cheirolepis"), ("palm", "Ancient Palm", "palmera antigua"),
-   ("nothofagus", "Nothofagus", "haya austral"), ("ginkgo", "Ginkgo", "ginkgo"), ("lepidodendron", "Lepidodendron", "lepidodendro"), ("sigillaria", "Sigillaria", "sigilaria"), ("cordaites", "Cordaites", "cordaites"))
+   ("nothofagus", "Nothofagus", "haya austral"), ("ginkgo", "Ginkgo", "ginkgo"), ("lepidodendron", "Lepidodendron", "lepidodendro"), ("sigillaria", "Sigillaria", "sigilaria"), ("walchia", "Walchia", "walchia"), ("dicroidium", "Dicroidium", "dicroidium"), ("podocarp", "Podocarp", "podocarpo"), ("sequoia", "Sequoia", "secuoya"), ("cordaites", "Cordaites", "cordaites"))
    for q, a, b in (("log", "Log", "Tronco"), ("planks", "Planks", "Tablas"), ("leaves", "Leaves", "Hojas"))},
 **{f"entity.{e}": (e.capitalize(),) * 2 for e in ("vincelestes", "patagoniaemys", "yaminuechelys")},
 **{f"item.{e}_spawn_egg": (f"{e.capitalize()} Spawn Egg", f"Generar {e.capitalize()}") for e in ("vincelestes", "patagoniaemys", "yaminuechelys")},
-**{f"block.{n}_wood": (f"{n.capitalize()} Wood", f"Corteza de {'haya austral' if n == 'nothofagus' else {'lepidodendron': 'lepidodendro', 'sigillaria': 'sigilaria'}.get(n, n)}") for n in CORTEZAS},
+**{f"block.{n}_wood": (f"{n.capitalize()} Wood", f"Corteza de {'haya austral' if n == 'nothofagus' else {'lepidodendron': 'lepidodendro', 'sigillaria': 'sigilaria', 'podocarp': 'podocarpo', 'sequoia': 'secuoya'}.get(n, n)}") for n in CORTEZAS},
 "block.palm_trunk": ("Palm Trunk", "Tronco de palmera viva"), "block.palm_crown": ("Palm Crown", "Copa de palmera"), "block.tar": ("Tar", "Brea"),
 "block.gunnera": ("Gunnera", "Nalca"), "block.bennettite": ("Bennettite", "Bennettital"), "block.clubmoss": ("Clubmoss", "Licopodio"),
 "block.petrified_log": ("Petrified Log", "Tronco petrificado"), "block.coquina": ("Coquina", "Coquina"),
 "message.welcome.310": ("Coal Swamp · about 310 million years ago", "Pantano de carbón · hace unos 310 millones de años"),
+"message.welcome.305": ("Burnt Upland · about 305 million years ago", "Bosque quemado · hace unos 305 millones de años"),
+"message.welcome.230": ("Ash Valley · about 230 million years ago", "Valle de ceniza · hace unos 230 millones de años"),
+"message.welcome.205": ("Gypsum Flats · about 205 million years ago", "Salina roja · hace unos 205 millones de años"),
+"message.welcome.190": ("Polar Forest · about 190 million years ago", "Bosque polar · hace unos 190 millones de años"),
+"message.welcome.150": ("Fern Savanna · about 150 million years ago", "Sabana de helechos · hace unos 150 millones de años"),
 "message.welcome.125": ("Red Plain · about 125 million years ago", "Llanura roja · hace unos 125 millones de años"),
 "message.welcome.100": ("Flooded Forest · about 100 million years ago", "Bosque inundable · hace unos 100 millones de años"),
 "message.welcome.95": ("Kokorkom Desert · about 95 million years ago", "Desierto de Kokorkom · hace unos 95 millones de años"),

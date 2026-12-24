@@ -22,6 +22,8 @@ public class TrunkGoal extends Goal {
     private int ticks;
     private int resting;
     private boolean down;
+    /** Cuánto falta para volver a mirar si hay alguien cerca. */
+    private int look;
 
     /** chance: uno de cada tantos ticks se le ocurre solo; si lo asustan, trepa enseguida. */
     public TrunkGoal(WildAnimal animal, boolean flies, int chance) {
@@ -37,9 +39,10 @@ public class TrunkGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (animal.getRandom().nextInt(reducedTickDelay(chance)) != 0 && (flies || animal.tickCount % 10 != 0 || !threatened(7.0))) {
+        if (animal.getRandom().nextInt(reducedTickDelay(chance)) != 0 && (flies || --look > 0 || !threatened(7.0))) {
             return false;
         }
+        look = 5;
         Level level = animal.level();
         double best = Double.MAX_VALUE;
         trunk = null;

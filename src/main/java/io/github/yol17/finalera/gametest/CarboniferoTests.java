@@ -116,11 +116,10 @@ public class CarboniferoTests {
         Anthracodromeus climber = helper.spawn(ModEntities.ANTHRACODROMEUS.get(), new BlockPos(8, 1, 10));
         ServerPlayer player = visitor(helper, 8.5, 1.0, 6.5);
         double ground = climber.getY();
-        helper.onEachTick(() -> {
-            if (climber.getY() > ground + 3.0 && climber.isClinging()) {
-                leave(helper, player);
-                helper.succeed();
-            }
+        helper.succeedWhen(() -> {
+            helper.assertTrue(climber.getY() > ground + 3.0 && climber.isClinging(), "Está en " + climber.position().subtract(player.position()) + " del jugador, agarrado: " + climber.isClinging()
+                    + ", creativo: " + player.getAbilities().instabuild + ", vivo: " + climber.isAlive() + ", jugadores: " + helper.getLevel().players().size());
+            leave(helper, player);
         });
     }
 
@@ -139,15 +138,15 @@ public class CarboniferoTests {
         floor(helper);
         Arthrolycosa spider = helper.spawn(ModEntities.ARTHROLYCOSA.get(), new BlockPos(8, 1, 12));
         ServerPlayer[] player = new ServerPlayer[1];
-        helper.onEachTick(() -> {
+        helper.succeedWhen(() -> {
             if (player[0] == null && spider.isLow()) {
                 BlockPos at = helper.relativePos(spider.blockPosition());
                 player[0] = visitor(helper, at.getX() + 0.5, 1.0, at.getZ() - 1.5);
             }
-            if (player[0] != null && player[0].getHealth() < player[0].getMaxHealth()) {
-                leave(helper, player[0]);
-                helper.succeed();
-            }
+            helper.assertTrue(player[0] != null, "Nunca se escondió");
+            helper.assertTrue(player[0].getHealth() < player[0].getMaxHealth(), "No atacó: a " + spider.distanceTo(player[0]) + ", objetivo " + spider.getTarget() + ", escondida " + spider.isLow()
+                    + ", inmune " + player[0].isInvulnerable() + player[0].getAbilities().invulnerable + ", lo ve " + spider.hasLineOfSight(player[0]) + ", dificultad " + helper.getLevel().getDifficulty());
+            leave(helper, player[0]);
         });
     }
 

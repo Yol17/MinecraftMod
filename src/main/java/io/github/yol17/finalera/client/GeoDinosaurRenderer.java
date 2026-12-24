@@ -52,6 +52,12 @@ public class GeoDinosaurRenderer<T extends Dinosaur & GeoEntity> extends GeoEnti
 
         @Override
         public void setCustomAnimations(T animatable, long instanceId, AnimationState<T> state) {
+            look(animatable, state);
+            // Lo que se suma acá no tiene que quedar para el cuadro siguiente (ver WildlifeRenderer).
+            getAnimationProcessor().getRegisteredBones().forEach(GeoBone::resetStateChanges);
+        }
+
+        private void look(T animatable, AnimationState<T> state) {
             GeoBone head = getAnimationProcessor().getBone("head");
             GeoBone neck = getAnimationProcessor().getBone("neck");
             float size = 1.0F + 0.35F * (1.0F - animatable.getGrowth());

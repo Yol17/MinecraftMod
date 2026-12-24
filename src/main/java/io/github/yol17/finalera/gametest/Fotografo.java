@@ -367,7 +367,7 @@ public final class Fotografo {
         }
         if (turn > 6) {
             if (step == 42) {
-                shoot(mc, "a_vivos" + turn);
+                shoot(mc, "a_a_vivos" + turn);
             }
             return;
         }

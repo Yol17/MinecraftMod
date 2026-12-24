@@ -51,7 +51,7 @@ public class TimeMachineScreen extends Screen {
     }
 
     private int top() {
-        return (height - HEIGHT) / 2;
+        return Math.max(4, (height - HEIGHT) / 2 - 9);
     }
 
     /** Las tarjetas van centradas: no todos los períodos tienen cuatro paradas. */

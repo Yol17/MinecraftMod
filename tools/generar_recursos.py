@@ -1342,12 +1342,10 @@ for y in range(16):
         azufre.putpixel((x, y), tuple(int(v * re_.uniform(.94, 1.05)) for v in c) + (255,))
 save(azufre, "block/sulfur")
 # Tronco quemado: escamas de carbón con grietas claras.
-quemado = Image.new("RGBA", (16, 16)); rq_ = random.Random(333)
-for y in range(16):
-    for x in range(16):
-        fila = y // 4; grieta_ = y % 4 == 3 or (x + fila * 3) % 6 == 0
-        c = (18, 16, 16) if grieta_ else rq_.choice([(38, 35, 34), (46, 42, 41), (54, 50, 48)]); quemado.putpixel((x, y), c + (255,))
-for i in range(6): quemado.putpixel((rq_.randrange(16), rq_.randrange(16)), (112, 104, 98, 255))
+quemado = corteza("charred_log", [(30, 28, 27), (40, 37, 36), (50, 46, 45), (62, 57, 55)], (14, 12, 12), 333); rq_ = random.Random(333)
+for i in range(7):
+    x, y = rq_.randrange(16), rq_.randrange(16)
+    for q in range(rq_.randint(1, 3)): quemado.putpixel((x, (y + q) % 16), (96, 90, 86, 255))
 save(quemado, "block/charred_log"); punta("charred_log_top", (30, 27, 26), (62, 54, 48), (40, 36, 34))
 js(ASSETS / "models/block/charred_log.json", {"parent": "minecraft:block/cube_column", "textures": {"end": f"{MOD}:block/charred_log_top", "side": f"{MOD}:block/charred_log"}})
 js(ASSETS / "blockstates/charred_log.json", {"variants": {"axis=y": {"model": f"{MOD}:block/charred_log"}, "axis=x": {"model": f"{MOD}:block/charred_log", "x": 90, "y": 90}, "axis=z": {"model": f"{MOD}:block/charred_log", "x": 90}}})
@@ -1758,7 +1756,7 @@ poner("dry_fern_sparse", esparcir(uno_cada=2), base="dry_fern_patch")
 poner("cycad_patch", esparcir(1), mata(f"{MOD}:cycad", 10))
 poner("horsetail_patch", esparcir(1), mata(f"{MOD}:horsetail", 26))
 poner("clathropteris_patch", esparcir(2), mata(f"{MOD}:clathropteris", 12))
-poner("gastrolith_patch", esparcir(uno_cada=2), mata(f"{MOD}:gastrolith", 5))
+poner("gastrolith_patch", esparcir(1), mata(f"{MOD}:gastrolith", 7))
 poner("cycad_sparse", esparcir(uno_cada=3), base="cycad_patch")
 manadas("herd_forest", "araucaria_forest", [("patagotitan", 4, 2, 3, 17, .3), ("gasparinisaura", 5, 3, 6, 5, .55)])
 manadas("herd_plain", "red_plain", [("amargasaurus", 1, 2, 5, 13, .4)])

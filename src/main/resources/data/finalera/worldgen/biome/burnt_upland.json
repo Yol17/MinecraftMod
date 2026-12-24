@@ -86,7 +86,8 @@
       "finalera:medullosa_patch",
       "finalera:large_fern_patch",
       "finalera:fern_patch",
-      "finalera:dry_fern_patch"
+      "finalera:dry_fern_patch",
+      "finalera:exuvia_patch"
     ],
     [
       "minecraft:freeze_top_layer"

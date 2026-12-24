@@ -89,7 +89,8 @@
       "finalera:large_fern_patch",
       "finalera:clubmoss_patch",
       "finalera:fern_patch",
-      "finalera:horsetail_patch"
+      "finalera:horsetail_patch",
+      "finalera:exuvia_patch"
     ],
     [
       "minecraft:freeze_top_layer"

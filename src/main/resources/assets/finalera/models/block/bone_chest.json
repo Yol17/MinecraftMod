@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "finalera:block/bone_chest_top",
+    "front": "finalera:block/bone_chest_front",
+    "side": "finalera:block/bone_chest_side"
+  }
+}

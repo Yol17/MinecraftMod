@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "finalera:block/chitin_chest_top",
+    "front": "finalera:block/chitin_chest_front",
+    "side": "finalera:block/chitin_chest_side"
+  }
+}

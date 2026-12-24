@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "finalera:block/hot_stone_oven_top",
+    "front": "finalera:block/hot_stone_oven_front",
+    "side": "finalera:block/hot_stone_oven_side"
+  }
+}

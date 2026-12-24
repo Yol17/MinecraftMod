@@ -13,6 +13,10 @@ public final class ClientScreens {
         Minecraft.getInstance().setScreen(new TimeMachineScreen(pos));
     }
 
+    public static void openRoom(BlockPos pos) {
+        Minecraft.getInstance().setScreen(new RoomScreen(pos));
+    }
+
     private ClientScreens() {
     }
 }

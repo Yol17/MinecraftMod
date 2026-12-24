@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HYH",
+    "HCH",
+    "HYH"
+  ],
+  "key": {
+    "H": {
+      "item": "minecraft:bone_block"
+    },
+    "Y": {
+      "item": "finalera:gypsum"
+    },
+    "C": {
+      "item": "finalera:chitin_chest"
+    }
+  },
+  "result": {
+    "id": "finalera:bone_chest",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AAA",
+    "AFA",
+    "GGG"
+  ],
+  "key": {
+    "A": {
+      "item": "finalera:ash"
+    },
+    "F": {
+      "item": "finalera:peat_furnace"
+    },
+    "G": {
+      "item": "finalera:gypsum"
+    }
+  },
+  "result": {
+    "id": "finalera:volcanic_furnace",
+    "count": 1
+  }
+}

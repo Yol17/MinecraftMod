@@ -21,6 +21,8 @@ public class Fleet extends SavedData {
     private static final Factory<Fleet> FACTORY = new Factory<>(Fleet::new, Fleet::load);
     private final Map<UUID, GlobalPos> ships = new HashMap<>();
     private final Map<UUID, UUID> crew = new HashMap<>();
+    /** Qué lugar ocupa cada una en el mundo de los interiores. */
+    private final Map<UUID, Integer> slots = new HashMap<>();
 
     public static Fleet get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, "finalera_ships");
@@ -34,6 +36,27 @@ public class Fleet extends SavedData {
     public void board(UUID player, UUID ship) {
         crew.put(player, ship);
         setDirty();
+    }
+
+    public GlobalPos at(UUID ship) {
+        return ships.get(ship);
+    }
+
+    public UUID shipOf(UUID player) {
+        return crew.get(player);
+    }
+
+    public int slot(UUID ship) {
+        return slots.computeIfAbsent(ship, id -> {
+            setDirty();
+            return slots.values().stream().mapToInt(Integer::intValue).max().orElse(-1) + 1;
+        });
+    }
+
+    /** Cuál es la máquina que está ahí cerca, o nulo. */
+    public UUID nearest(ResourceKey<Level> dimension, BlockPos pos) {
+        GlobalPos near = near(dimension, pos);
+        return near == null ? null : ships.entrySet().stream().filter(ship -> ship.getValue().equals(near)).findFirst().orElseThrow().getKey();
     }
 
     /** La máquina de un jugador, o nulo si nunca viajó en una. */
@@ -63,6 +86,9 @@ public class Fleet extends SavedData {
             CompoundTag ship = (CompoundTag) any;
             fleet.ships.put(ship.getUUID("Id"), GlobalPos.of(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(ship.getString("Dimension"))),
                     BlockPos.of(ship.getLong("Pos"))));
+            if (ship.contains("Slot")) {
+                fleet.slots.put(ship.getUUID("Id"), ship.getInt("Slot"));
+            }
         }
         for (Tag any : tag.getList("Crew", Tag.TAG_COMPOUND)) {
             CompoundTag member = (CompoundTag) any;
@@ -79,6 +105,9 @@ public class Fleet extends SavedData {
             ship.putUUID("Id", id);
             ship.putString("Dimension", pos.dimension().location().toString());
             ship.putLong("Pos", pos.pos().asLong());
+            if (slots.containsKey(id)) {
+                ship.putInt("Slot", slots.get(id));
+            }
             places.add(ship);
         });
         ListTag members = new ListTag();

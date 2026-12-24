@@ -6,6 +6,10 @@
     "minecraft:lava",
     "minecraft:furnace",
     "minecraft:blast_furnace",
-    "minecraft:smoker"
+    "minecraft:smoker",
+    "finalera:warm_floor",
+    "finalera:peat_furnace",
+    "finalera:volcanic_furnace",
+    "finalera:hot_stone_oven"
   ]
 }

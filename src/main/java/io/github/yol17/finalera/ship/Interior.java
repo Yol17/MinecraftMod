@@ -1,0 +1,556 @@
+package io.github.yol17.finalera.ship;
+
+import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.block.TimeMachineBlock;
+import io.github.yol17.finalera.block.entity.RoomConsoleBlockEntity;
+import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
+import io.github.yol17.finalera.entity.Dinosaur;
+import io.github.yol17.finalera.registry.ModBlocks;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * La máquina por dentro. Es un mundo aparte donde cada máquina tiene su lugar, lejos de las demás: el corazón con el núcleo,
+ * el pasillo que lo rodea y las salas que se le van sumando. Al viajar no se mueve; lo que cambia de época es el amonite de afuera.
+ */
+public final class Interior {
+    public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "interior"));
+    private static final int APART = 2048;
+    private static final int FLOOR = 64;
+    /** El frente es plano: ahí están la puerta y los ventanales. */
+    public static final int FRONT = 9;
+    private static final int[][] SPARE = {{-5, 6}, {-4, 6}, {-3, 7}, {3, 7}, {4, 7}, {5, 6}};
+
+    public static ServerLevel level(MinecraftServer server) {
+        return server.getLevel(LEVEL);
+    }
+
+    public static BlockPos center(int slot) {
+        return new BlockPos(slot * APART, FLOOR, 0);
+    }
+
+    public static int slot(BlockPos pos) {
+        return Math.round(pos.getX() / (float) APART);
+    }
+
+    /** El núcleo de la máquina en la que está ese lugar. */
+    public static BlockPos centerOf(BlockPos pos) {
+        return center(slot(pos));
+    }
+
+    public static AABB area(BlockPos center) {
+        return new AABB(center).inflate(130.0, 60.0, 90.0);
+    }
+
+    /** El núcleo de esa máquina, o nulo si todavía no tiene interior. */
+    public static TimeMachineBlockEntity machine(MinecraftServer server, UUID ship) {
+        BlockPos center = center(Fleet.get(server).slot(ship));
+        return level(server).getBlockEntity(center) instanceof TimeMachineBlockEntity machine && machine.isShip() ? machine : null;
+    }
+
+    /** Igual, pero si es una máquina de una versión anterior le hace el interior. */
+    public static TimeMachineBlockEntity ready(MinecraftServer server, UUID ship) {
+        GlobalPos place = Fleet.get(server).at(ship);
+        ServerLevel outside = place == null ? null : server.getLevel(place.dimension());
+        if (outside != null && machine(server, ship) == null) {
+            outside.getChunk(place.pos());
+            if (outside.getBlockEntity(place.pos()) instanceof TimeMachineBlockEntity old && old.isShip()) {
+                Migration.run(outside, old);
+            }
+        }
+        return machine(server, ship);
+    }
+
+    // ---------- la forma ----------
+
+    private static BlockState nacre() {
+        return ModBlocks.NACRE.get().defaultBlockState();
+    }
+
+    private static BlockState rib() {
+        return ModBlocks.NACRE_RIB.get().defaultBlockState();
+    }
+
+    private static BlockState tile() {
+        return ModBlocks.NACRE_FLOOR.get().defaultBlockState();
+    }
+
+    private static BlockState lamp() {
+        return ModBlocks.NACRE_LAMP.get().defaultBlockState();
+    }
+
+    private static BlockState glass() {
+        return ModBlocks.NACRE_GLASS.get().defaultBlockState();
+    }
+
+    private static BlockState air() {
+        return Blocks.AIR.defaultBlockState();
+    }
+
+    private static int degrees(double x, double z) {
+        return Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(z, x))), 360);
+    }
+
+    /** La parte que existe desde el principio. Nulo donde no hay nada. */
+    static BlockState base(int x, int y, int z) {
+        if (x > FRONT || y < -1 || y > 11) {
+            return null;
+        }
+        double r = Math.hypot(x, z);
+        double wide = x > 0 ? x * 0.55 : x;
+        double flat = wide * wide + z * z;
+        if (x == FRONT) {
+            if (flat / 132.0 + (double) (y * y) / 112.0 >= 1.0) {
+                return null;
+            }
+            if (y == -1) {
+                return tile();
+            }
+            int side = Math.abs(z);
+            if (side == 0 && y <= 1) {
+                return ModBlocks.SHELL_DOOR.get().defaultBlockState();
+            }
+            boolean window = side >= 2 && side <= 7 && y >= 1 && y <= 5 || side <= 1 && y >= 3 && y <= 6 || side >= 2 && side <= 4 && y == 6;
+            return window ? glass() : side == 1 || y == 2 && side == 0 ? rib() : nacre();
+        }
+        int angle = degrees(x, z);
+        // Las tres salidas del corazón al pasillo.
+        int across = z > 0 && Math.abs(x) <= 2 || z < 0 && Math.abs(x) <= 2 ? Math.abs(x) : x < 0 && Math.abs(z) <= 2 ? Math.abs(z) : 9;
+        if (across <= 2 && r >= 8.0 && r < 12.5 && y >= 0 && y <= 3) {
+            if (across <= 1 && y <= 2) {
+                return air();
+            }
+            if (r >= 9.5 && r < 11.5) {
+                return rib();
+            }
+        }
+        if (y >= 0 && flat / 90.0 + (double) (y * y) / 81.0 < 1.0) {
+            return air();
+        }
+        if (x <= 3 && r >= 11.5 && r < 17.0 && y <= 5) {
+            if (y == -1) {
+                return r < 15.5 && (int) r == 13 ? rib() : tile();
+            }
+            if (y <= 3 && r < 15.5 && x <= 2) {
+                return air();
+            }
+            if (y == 4 && r >= 13.0 && r < 14.0 && angle % 22 < 4) {
+                return lamp();
+            }
+            if (y >= 0 && y <= 3 && r >= 15.5) {
+                for (Room room : Room.values()) {
+                    double t = x * room.dx + z * room.dz;
+                    double s = z * room.dx - x * room.dz;
+                    if (t > 0.0 && Math.abs(s) < 2.6) {
+                        // El arco tapiado: ahí va a haber una puerta.
+                        return Math.abs(s) < 1.6 && y <= 2 ? nacre() : rib();
+                    }
+                }
+            }
+            return angle % 30 < 4 ? rib() : nacre();
+        }
+        if (y == -1) {
+            return flat >= 132.0 ? null : Math.abs(r - 4.5) < 0.6 || Math.abs(r - 8.5) < 0.6 && x < 5 ? rib() : tile();
+        }
+        boolean gap = x <= 3 && y <= 5 && r < 11.5;
+        if (flat / 132.0 + (double) (y * y) / 112.0 < 1.0 || gap) {
+            if (y >= 7 && r < 3.6) {
+                return glass();
+            }
+            return y == 4 && angle % 45 < 6 ? lamp() : angle % 30 < 5 ? rib() : nacre();
+        }
+        return null;
+    }
+
+    /** Cómo es una sala en ese nivel, con el pasaje que la une al pasillo. */
+    static BlockState room(Room room, int level, int x, int y, int z) {
+        if (level == 0) {
+            return null;
+        }
+        double t = x * room.dx + z * room.dz;
+        double s = z * room.dx - x * room.dz;
+        int radius = room.radius(level);
+        int height = room.height(level);
+        if (t >= 15.0 && t <= room.start + 2 && Math.abs(s) < 1.6 && y >= -1 && y <= 2) {
+            return y == -1 ? tile() : air();
+        }
+        double far = Math.hypot(t - room.start - radius, s);
+        int angle = degrees(t - room.start - radius, s);
+        boolean corral = room == Room.CORRAL;
+        if (y >= 0) {
+            if (far * far / (radius * radius) + (double) (y * y) / (height * height) < 1.0) {
+                return air();
+            }
+            double out = radius + 1.6;
+            double up = height + 1.6;
+            if (far * far / (out * out) + y * y / (up * up) < 1.0) {
+                boolean ribbed = angle % 24 < (corral ? 3 : 5);
+                if (corral) {
+                    return y == 4 && ribbed ? lamp() : ribbed || y < 3 ? ribbed ? rib() : nacre() : glass();
+                }
+                return y == 3 && angle % 30 < 6 ? lamp() : ribbed ? rib() : nacre();
+            }
+        } else if (far < radius + 1.6 && y >= (corral ? -4 : -1)) {
+            if (!corral) {
+                return Math.abs(far - radius * 0.6) < 0.6 ? rib() : tile();
+            }
+            if (far >= radius) {
+                return nacre();
+            }
+            return y == -4 ? tile() : ground(level, t - room.start - radius, s, y);
+        }
+        if (t >= 16.5 && t <= room.start + 1.5 && Math.abs(s) < 3.1 && y >= -1 && y <= 4) {
+            return y == -1 ? tile() : y == 3 && Math.abs(s) < 0.6 && Math.floorMod((int) t, 4) == 0 ? lamp() : nacre();
+        }
+        return null;
+    }
+
+    /** El suelo del corral. Desde el segundo nivel tiene agua. */
+    private static BlockState ground(int level, double t, double s, int y) {
+        double pond = level == 2 ? Math.hypot(t - 11.0, (s + 7.0) * 0.8) / 4.5 : level == 3 ? Math.hypot((t - 14.0) * 0.8, s + 14.0) / 9.0 : 9.0;
+        if (pond < 1.0) {
+            return y == -1 || y == -2 && pond < 0.75 ? Blocks.WATER.defaultBlockState() : Blocks.SAND.defaultBlockState();
+        }
+        return y == -1 ? pond < 1.25 ? Blocks.SAND.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState();
+    }
+
+    public record Change(BlockPos pos, BlockState state) {
+    }
+
+    /** Lo que hay que cambiar para llevar una sala a ese nivel, desde la puerta hacia el fondo. Lo que ya había adentro no se toca. */
+    public static List<Change> changes(BlockPos center, Room room, int level) {
+        List<Change> changes = new ArrayList<>();
+        int radius = room.radius(level);
+        int cx = (int) Math.round(room.dx * (room.start + radius));
+        int cz = (int) Math.round(room.dz * (room.start + radius));
+        int reach = radius + 3;
+        int far = room.start + 4;
+        int minX = Math.min(cx - reach, (int) Math.min(0, room.dx * far) - 4);
+        int maxX = Math.max(cx + reach, (int) Math.max(0, room.dx * far) + 4);
+        int minZ = Math.min(cz - reach, (int) Math.min(0, room.dz * far) - 4);
+        int maxZ = Math.max(cz + reach, (int) Math.max(0, room.dz * far) + 4);
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                for (int y = -4; y <= room.height(level) + 2; y++) {
+                    BlockState after = room(room, level, x, y, z);
+                    BlockState before = room(room, level - 1, x, y, z);
+                    if (after == null && before == null) {
+                        continue;
+                    }
+                    BlockState wanted = after == null ? air() : after;
+                    boolean lived = before != null && (before.isAir() || y < 0 && !before.is(ModBlocks.NACRE.get()) && !(room == Room.CORRAL && pondHere(room, level, x, y, z)));
+                    if (!lived && wanted != before) {
+                        changes.add(new Change(center.offset(x, y, z), wanted));
+                    }
+                }
+            }
+        }
+        changes.sort(Comparator.comparingDouble(change -> {
+            BlockPos offset = change.pos.subtract(center);
+            return offset.getX() * room.dx + offset.getZ() * room.dz + offset.getY() * 0.3;
+        }));
+        return changes;
+    }
+
+    /** Lo que el jugador haya puesto contra la pared vieja cae al piso en vez de perderse. */
+    public static void apply(ServerLevel level, Change change) {
+        BlockState now = level.getBlockState(change.pos);
+        if (now == change.state) {
+            return;
+        }
+        if (now.getDestroySpeed(level, change.pos) >= 0.0F && !now.isAir() && now.getFluidState().isEmpty() && !now.is(Blocks.DIRT) && !now.is(Blocks.GRASS_BLOCK) && !now.is(Blocks.SAND)) {
+            level.destroyBlock(change.pos, true);
+        }
+        level.setBlock(change.pos, change.state, Voyage.QUIET);
+    }
+
+    private static boolean pondHere(Room room, int level, int x, int y, int z) {
+        BlockState state = room(room, level, x, y, z);
+        return state != null && (state.is(Blocks.WATER) || state.is(Blocks.SAND));
+    }
+
+    // ---------- armarla ----------
+
+    /** Dónde está la consola de cada sala: en la pared del pasillo, al lado de su puerta. */
+    public static BlockPos console(BlockPos center, Room room) {
+        double side = room.dz > 0.0 ? 3.4 : -3.4;
+        double x = room.dx * 15.6 - room.dz * side;
+        double z = room.dz * 15.6 + room.dx * side;
+        double out = 16.0 / Math.hypot(x, z);
+        return center.offset((int) Math.round(x * out), 1, (int) Math.round(z * out));
+    }
+
+    /** El corazón y el pasillo, con lo básico para vivir. */
+    public static TimeMachineBlockEntity build(ServerLevel level, BlockPos center) {
+        for (int x = -18; x <= FRONT; x++) {
+            for (int z = -18; z <= 18; z++) {
+                for (int y = -1; y <= 11; y++) {
+                    BlockState state = base(x, y, z);
+                    if (state != null) {
+                        level.setBlock(center.offset(x, y, z), state, Voyage.QUIET);
+                    }
+                }
+            }
+        }
+        for (Room room : Room.values()) {
+            BlockPos pos = console(center, room);
+            level.setBlock(pos, ModBlocks.ROOM_CONSOLE.get().defaultBlockState(), 2);
+            if (level.getBlockEntity(pos) instanceof RoomConsoleBlockEntity console) {
+                console.assign(room);
+            }
+        }
+        BlockState bed = Blocks.ORANGE_BED.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST);
+        level.setBlock(center.offset(-5, 0, -5), bed.setValue(BedBlock.PART, BedPart.FOOT), Voyage.QUIET);
+        level.setBlock(center.offset(-6, 0, -5), bed.setValue(BedBlock.PART, BedPart.HEAD), Voyage.QUIET);
+        level.setBlock(center.offset(-7, 0, 3), Blocks.CRAFTING_TABLE.defaultBlockState(), 2);
+        level.setBlock(center.offset(-7, 0, 4), Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST), 2);
+        level.setBlock(center.offset(-6, 0, 5), Blocks.CHEST.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST), 2);
+        level.setBlock(center, ModBlocks.TIME_MACHINE.get().defaultBlockState().setValue(TimeMachineBlock.LIT, true).setValue(TimeMachineBlock.FACING, Direction.EAST), 2);
+        return (TimeMachineBlockEntity) level.getBlockEntity(center);
+    }
+
+    public static ChestBlockEntity chest(ServerLevel level, BlockPos center) {
+        return (ChestBlockEntity) level.getBlockEntity(center.offset(-6, 0, 5));
+    }
+
+    /** Lo que queda en el cofre después de la caída. */
+    public static void stock(ServerLevel level, BlockPos center) {
+        ItemStack[] kit = {new ItemStack(Items.STONE_AXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_SHOVEL),
+            new ItemStack(Items.BREAD, 12), new ItemStack(Items.TORCH, 16)};
+        for (int i = 0; i < kit.length; i++) {
+            chest(level, center).setItem(11 + i, kit[i]);
+        }
+    }
+
+    /** Guarda todo eso en cofres nuevos contra la pared. Lo que no entra queda en el piso. */
+    public static void store(ServerLevel level, BlockPos center, List<ItemStack> items) {
+        int next = 0;
+        for (int i = 0; i < SPARE.length && next < items.size(); i++) {
+            BlockPos pos = center.offset(SPARE[i][0], 0, SPARE[i][1]);
+            level.setBlock(pos, Blocks.BARREL.defaultBlockState(), 2);
+            if (level.getBlockEntity(pos) instanceof net.minecraft.world.Container barrel) {
+                for (int slot = 0; slot < barrel.getContainerSize() && next < items.size(); slot++) {
+                    barrel.setItem(slot, items.get(next++));
+                }
+            }
+        }
+        for (; next < items.size(); next++) {
+            Block.popResource(level, center.offset(4, 0, 0), items.get(next));
+        }
+    }
+
+    /** Los muebles de cada nivel. Son del jugador: los puede romper o mover. */
+    public static void furnish(ServerLevel level, BlockPos center, Room room, int stage) {
+        switch (room) {
+            case WORKSHOP -> {
+                if (stage == 1) {
+                    put(level, center, room, stage, 4, 0, Blocks.SMITHING_TABLE);
+                    put(level, center, room, stage, 3, -2, Blocks.ANVIL);
+                    put(level, center, room, stage, 3, 2, Blocks.CRAFTING_TABLE);
+                } else if (stage == 2) {
+                    put(level, center, room, stage, 3, -5, Blocks.GRINDSTONE);
+                    put(level, center, room, stage, 3, 5, Blocks.STONECUTTER);
+                    put(level, center, room, stage, 6, 0, Blocks.BLAST_FURNACE);
+                }
+            }
+            case LABORATORY -> {
+                if (stage == 1) {
+                    put(level, center, room, stage, 4, 0, ModBlocks.PREPARATION_TABLE.get());
+                    put(level, center, room, stage, 3, 2, ModBlocks.DNA_EXTRACTOR.get());
+                } else if (stage == 2) {
+                    put(level, center, room, stage, 3, -5, ModBlocks.DNA_EXTRACTOR.get());
+                    put(level, center, room, stage, 3, 5, Blocks.BOOKSHELF);
+                }
+            }
+            case INCUBATOR -> {
+                int[][] nests = stage == 1 ? new int[][] {{3, -2}, {3, 2}} : stage == 2 ? new int[][] {{5, 0}, {1, -5}, {1, 5}} : new int[][] {{7, 0}, {4, -6}, {4, 6}};
+                for (int[] nest : nests) {
+                    BlockPos pos = spot(center, room, stage, nest[0], nest[1]);
+                    // El piso caliente: arriba va una incubadora y ya anda.
+                    level.setBlock(pos.below(), ModBlocks.WARM_FLOOR.get().defaultBlockState(), 3);
+                    level.setBlock(pos, ModBlocks.INCUBATOR.get().defaultBlockState(), 3);
+                }
+            }
+            case CORRAL -> plant(level, center, stage);
+            case TITANS -> {
+            }
+        }
+    }
+
+    /** Un lugar de la sala: tanto hacia el fondo y tanto al costado, desde el medio. */
+    private static BlockPos spot(BlockPos center, Room room, int stage, double ahead, double aside) {
+        double t = room.start + room.radius(stage) + ahead;
+        return center.offset((int) Math.round(room.dx * t - room.dz * aside), 0, (int) Math.round(room.dz * t + room.dx * aside));
+    }
+
+    private static void put(ServerLevel level, BlockPos center, Room room, int stage, int ahead, int aside, Block block) {
+        BlockPos pos = spot(center, room, stage, ahead, aside);
+        if (level.isEmptyBlock(pos)) {
+            level.setBlock(pos, block.defaultBlockState(), 3);
+        }
+    }
+
+    /** Las plantas del corral, solo en la parte nueva. */
+    private static void plant(ServerLevel level, BlockPos center, int stage) {
+        Room room = Room.CORRAL;
+        int radius = room.radius(stage);
+        java.util.Random random = new java.util.Random(stage * 77L);
+        for (int x = -radius; x <= radius; x++) {
+            for (int z = -radius; z <= radius; z++) {
+                BlockPos pos = spot(center, room, stage, x, z);
+                BlockPos offset = pos.subtract(center);
+                BlockState old = room(room, stage - 1, offset.getX(), 0, offset.getZ());
+                double edge = Math.hypot(x, z) / radius;
+                if (edge > 0.93 || old != null && old.isAir() || !level.isEmptyBlock(pos) || !level.getBlockState(pos.below()).is(Blocks.GRASS_BLOCK) || Math.abs(z) < 3 && x < 0) {
+                    continue;
+                }
+                int dice = random.nextInt(100);
+                Block plant = dice < 9 ? Blocks.SHORT_GRASS : dice < 16 ? Blocks.FERN : dice < 18 ? ModBlocks.CYCAD.get() : dice < 20 ? ModBlocks.TREE_FERN.get() : null;
+                if (stage > 1 && edge > 0.45 && edge < 0.82 && random.nextInt(stage == 2 ? 70 : 90) == 0) {
+                    tree(level, pos, stage == 2 ? 5 : 6 + random.nextInt(4));
+                } else if (plant != null) {
+                    level.setBlock(pos, plant.defaultBlockState(), Voyage.QUIET);
+                }
+            }
+        }
+    }
+
+    private static void tree(ServerLevel level, BlockPos foot, int height) {
+        BlockState leaves = ModBlocks.ARAUCARIA_LEAVES.get().defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+        for (int y = height - 3; y <= height + 1; y++) {
+            int wide = y >= height ? 1 : 2;
+            for (int x = -wide; x <= wide; x++) {
+                for (int z = -wide; z <= wide; z++) {
+                    BlockPos pos = foot.offset(x, y, z);
+                    if (Math.abs(x) + Math.abs(z) <= wide + (y == height - 1 ? 1 : 0) && level.isEmptyBlock(pos)) {
+                        level.setBlock(pos, leaves, Voyage.QUIET);
+                    }
+                }
+            }
+        }
+        for (int y = 0; y < height; y++) {
+            level.setBlock(foot.above(y), ModBlocks.ARAUCARIA_LOG.get().defaultBlockState(), Voyage.QUIET);
+        }
+    }
+
+    // ---------- entrar y salir ----------
+
+    /** Del lado de adentro de la puerta. */
+    public static Vec3 threshold(BlockPos center) {
+        return Vec3.atBottomCenterOf(center.offset(6, 0, 0));
+    }
+
+    /** El dueño entra o sale, y los dinosaurios que lo están siguiendo van con él. */
+    public static void cross(ServerPlayer player, ServerLevel to, Vec3 spot, float yaw) {
+        List<Dinosaur> pack = player.serverLevel().getEntitiesOfClass(Dinosaur.class, player.getBoundingBox().inflate(12.0),
+                pet -> player.getUUID().equals(pet.getOwnerUUID()) && !pet.isOrderedToSit() && !pet.isSleeping() && !pet.isVehicle() && !pet.isLeashed());
+        player.stopRiding();
+        player.setPortalCooldown();
+        player.changeDimension(new DimensionTransition(to, spot, Vec3.ZERO, yaw, 0.0F, DimensionTransition.PLACE_PORTAL_TICKET));
+        for (Dinosaur pet : pack) {
+            if (to.dimension() == LEVEL && pet.getBbHeight() > 7.5F) {
+                player.displayClientMessage(Component.translatable("message.finalera.too_big"), true);
+                continue;
+            }
+            Vec3 place = to.dimension() == LEVEL ? spot.add(-2.5, 0.0, 0.0) : spot.add(3.0 + pet.getBbWidth(), 0.0, 0.0);
+            pet.changeDimension(new DimensionTransition(to, place, Vec3.ZERO, yaw, 0.0F, DimensionTransition.DO_NOTHING));
+        }
+    }
+
+    public static void enter(ServerPlayer player, UUID ship) {
+        BlockPos center = center(Fleet.get(player.server).slot(ship));
+        cross(player, level(player.server), threshold(center), 90.0F);
+    }
+
+    /** Sale por la puerta del amonite. Falso si la máquina está en medio de un viaje. */
+    public static boolean leave(ServerPlayer player) {
+        TimeMachineBlockEntity machine = player.serverLevel().getBlockEntity(centerOf(player.blockPosition())) instanceof TimeMachineBlockEntity found ? found : null;
+        GlobalPos ship = machine == null ? null : Fleet.get(player.server).at(machine.ship());
+        ServerLevel outside = ship == null ? null : player.server.getLevel(ship.dimension());
+        if (outside == null || machine.isInTransit()) {
+            player.displayClientMessage(Component.translatable("message.finalera.door_closed"), true);
+            return false;
+        }
+        cross(player, outside, Shell.threshold(ship.pos()), -90.0F);
+        return true;
+    }
+
+    /** Adentro la vida sigue aunque el jugador esté afuera: se cocina, se incuba y crecen los animales. */
+    public static void onServerTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        ServerLevel inside = level(server);
+        if (inside == null || server.getTickCount() % 100 != 0) {
+            return;
+        }
+        Fleet fleet = Fleet.get(server);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            UUID ship = fleet.shipOf(player.getUUID());
+            if (ship != null) {
+                BlockPos middle = center(fleet.slot(ship)).offset(-40, 0, 0);
+                inside.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(middle), 8, middle);
+                inside.resetEmptyTime();
+            }
+            if (player.level() == inside && player.getY() < FLOOR - 12) {
+                Vec3 back = threshold(centerOf(player.blockPosition()));
+                player.resetFallDistance();
+                player.connection.teleport(back.x, back.y, back.z, 90.0F, 0.0F);
+            }
+        }
+    }
+
+    /** Nada nace solo adentro, aunque el aire sea el de la época. */
+    public static void onSpawns(LevelEvent.PotentialSpawns event) {
+        if (event.getLevel() instanceof ServerLevel level && level.dimension() == LEVEL) {
+            event.setCanceled(true);
+        }
+    }
+
+    public static void onJoin(EntityJoinLevelEvent event) {
+        if (event.getLevel().dimension() != LEVEL || event.getLevel().isClientSide) {
+            return;
+        }
+        Entity entity = event.getEntity();
+        if (entity instanceof LightningBolt bolt) {
+            bolt.setVisualOnly(true);
+        } else if (event.loadedFromDisk() && entity.getTags().contains(Lookout.MIRROR)) {
+            event.setCanceled(true);
+        }
+    }
+
+    private Interior() {
+    }
+}

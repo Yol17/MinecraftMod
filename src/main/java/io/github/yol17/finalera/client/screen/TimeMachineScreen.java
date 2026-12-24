@@ -35,6 +35,7 @@ public class TimeMachineScreen extends Screen {
     private int stop;
     private Button travel;
     private Button load;
+    private Button goHome;
 
     public TimeMachineScreen(BlockPos machine) {
         super(Component.translatable("screen.finalera.time_machine"));
@@ -70,23 +71,30 @@ public class TimeMachineScreen extends Screen {
             return;
         }
         boolean ship = core.isShip();
-        boolean loads = ship && !core.isFree();
         // Desde la última parada no queda más que volver; libre, volver es una opción más.
-        boolean last = loads && core.next() == null;
+        boolean home = ship && core.reaches(null);
+        boolean loads = core.isAtFrontier();
+        int buttons = 1 + (home ? 1 : 0) + (loads ? 1 : 0);
+        int wide = buttons == 3 ? 80 : 100;
+        int x = width / 2 - (buttons * (wide + 6) - 6) / 2;
         int y = top() + HEIGHT - 22;
-        travel = addRenderableWidget(Button.builder(Component.translatable(last ? "screen.finalera.home" : ship ? "screen.finalera.travel" : "screen.finalera.ignite"), button -> {
-            send(last ? TravelPayload.HOME : Era.at(stop).ordinal());
-            onClose();
-        }).bounds(ship && (loads || core.here() != null) ? width / 2 + 4 : width / 2 - 50, y, 100, 20).build());
         if (loads) {
-            load = addRenderableWidget(Button.builder(Component.translatable("screen.finalera.load"), button -> send(TravelPayload.LOAD)).bounds(width / 2 - 104, y, 100, 20).build());
-        } else if (ship && core.here() != null) {
-            addRenderableWidget(Button.builder(Component.translatable("screen.finalera.home"), button -> {
+            load = addRenderableWidget(Button.builder(Component.translatable("screen.finalera.load"), button -> send(TravelPayload.LOAD)).bounds(x, y, wide, 20).build());
+            x += wide + 6;
+        }
+        travel = addRenderableWidget(Button.builder(Component.translatable(ship ? "screen.finalera.travel" : "screen.finalera.ignite"), button -> {
+            send(Era.at(stop).ordinal());
+            onClose();
+        }).bounds(x, y, wide, 20).build());
+        x += wide + 6;
+        if (home) {
+            goHome = addRenderableWidget(Button.builder(Component.translatable("screen.finalera.home"), button -> {
                 send(TravelPayload.HOME);
                 onClose();
-            }).bounds(width / 2 - 104, y, 100, 20).build());
+            }).bounds(x, y, wide, 20).build());
         }
-        Era first = !ship ? TimeMachineBlockEntity.FIRST_TARGET : last ? core.here() : core.next() != null ? core.next() : Era.values()[0];
+        Era next = ship ? core.next() : TimeMachineBlockEntity.FIRST_TARGET;
+        Era first = next != null && core.reaches(next) ? next : core.here() != null ? core.here() : Era.values()[0];
         choose(stop != 0 ? stop : first.millions);
     }
 
@@ -108,10 +116,14 @@ public class TimeMachineScreen extends Screen {
             onClose();
             return;
         }
-        boolean last = core.isShip() && !core.isFree() && core.next() == null;
-        travel.active = !core.isCharging() && (last || isOpen(stop)) && (core.isSupplied() || minecraft.player.isCreative());
+        boolean still = !core.isCharging() && !core.isInTransit();
+        boolean ready = core.isSupplied() || minecraft.player.isCreative();
+        travel.active = still && isOpen(stop) && (ready || !core.isForward(Era.at(stop)));
+        if (goHome != null) {
+            goHome.active = still && (ready || !core.isForward(null));
+        }
         if (load != null) {
-            load.active = !core.isCharging() && !core.isSupplied();
+            load.active = still && !core.isSupplied();
         }
     }
 
@@ -213,7 +225,7 @@ public class TimeMachineScreen extends Screen {
     /** Lo que falta juntar para salir de esta época. */
     private void renderSupplies(GuiGraphics graphics) {
         TimeMachineBlockEntity core = machine();
-        if (core == null || !core.isShip() || core.isFree() || core.here() == null) {
+        if (core == null || !core.isAtFrontier()) {
             return;
         }
         List<Supply> needs = Supply.of(core.here());

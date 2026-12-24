@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.network;
 
+import io.github.yol17.finalera.block.entity.RoomConsoleBlockEntity;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
 import io.github.yol17.finalera.world.Era;
@@ -13,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Del cliente al servidor: "llevame a esta parada", o a casa, o "cargá lo que tengo". El servidor vuelve a comprobar todo. */
+/** Del cliente al servidor: "llevame a esta parada", o a casa, o "cargá lo que tengo", sea en la máquina o en la consola de una sala. El servidor vuelve a comprobar todo. */
 public record TravelPayload(BlockPos machine, int era) implements CustomPacketPayload {
     public static final int HOME = -1;
     public static final int LOAD = -2;
@@ -32,6 +33,10 @@ public record TravelPayload(BlockPos machine, int era) implements CustomPacketPa
 
     private static void handle(TravelPayload payload, IPayloadContext context) {
         Player player = context.player();
+        if (payload.era == LOAD && player.canInteractWithBlock(payload.machine, 4.0) && player.level().getBlockEntity(payload.machine) instanceof RoomConsoleBlockEntity console) {
+            console.load(player);
+            return;
+        }
         if (payload.era >= LOAD && payload.era < Era.values().length && player.canInteractWithBlock(payload.machine, 4.0)
                 && player.level().getBlockEntity(payload.machine) instanceof TimeMachineBlockEntity machine) {
             if (payload.era == LOAD) {

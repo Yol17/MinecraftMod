@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/exuvia",
+        "y": 0
+      },
+      {
+        "model": "finalera:block/exuvia",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/exuvia",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/exuvia",
+        "y": 270
+      }
+    ]
+  }
+}

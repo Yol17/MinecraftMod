@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "SFS",
+    "BBB"
+  ],
+  "key": {
+    "G": {
+      "item": "finalera:gastrolith"
+    },
+    "S": {
+      "item": "finalera:sulfur"
+    },
+    "F": {
+      "item": "finalera:volcanic_furnace"
+    },
+    "B": {
+      "item": "minecraft:basalt"
+    }
+  },
+  "result": {
+    "id": "finalera:hot_stone_oven",
+    "count": 1
+  }
+}

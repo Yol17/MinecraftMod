@@ -57,6 +57,14 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> PEAT = ITEMS.registerSimpleBlockItem(ModBlocks.PEAT);
     public static final DeferredItem<BlockItem> AMMONITE_SHELL = ITEMS.registerSimpleBlockItem(ModBlocks.AMMONITE_SHELL);
     public static final DeferredItem<BlockItem> AMMONITE_RIB = ITEMS.registerSimpleBlockItem(ModBlocks.AMMONITE_RIB);
+    public static final DeferredItem<BlockItem> PEAT_FURNACE = ITEMS.registerSimpleBlockItem(ModBlocks.PEAT_FURNACE);
+    public static final DeferredItem<BlockItem> VOLCANIC_FURNACE = ITEMS.registerSimpleBlockItem(ModBlocks.VOLCANIC_FURNACE);
+    public static final DeferredItem<BlockItem> HOT_STONE_OVEN = ITEMS.registerSimpleBlockItem(ModBlocks.HOT_STONE_OVEN);
+    public static final DeferredItem<BlockItem> CHITIN_CHEST = ITEMS.registerSimpleBlockItem(ModBlocks.CHITIN_CHEST);
+    public static final DeferredItem<BlockItem> BONE_CHEST = ITEMS.registerSimpleBlockItem(ModBlocks.BONE_CHEST);
+    public static final DeferredItem<BlockItem> SEQUOIA_CHEST = ITEMS.registerSimpleBlockItem(ModBlocks.SEQUOIA_CHEST);
+    public static final DeferredItem<BlockItem> EXUVIA = ITEMS.registerSimpleBlockItem(ModBlocks.EXUVIA);
+    public static final DeferredItem<Item> CHITIN = ITEMS.registerSimpleItem("chitin");
     public static final DeferredItem<BlockItem> DRY_FERN = ITEMS.registerSimpleBlockItem(ModBlocks.DRY_FERN);
     public static final DeferredItem<BlockItem> TREE_FERN = ITEMS.registerSimpleBlockItem(ModBlocks.TREE_FERN);
     public static final DeferredItem<BlockItem> CATTAIL = ITEMS.registerSimpleBlockItem(ModBlocks.CATTAIL);

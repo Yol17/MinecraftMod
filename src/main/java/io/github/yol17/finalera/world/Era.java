@@ -70,11 +70,6 @@ public enum Era {
         throw new IllegalArgumentException("Ninguna época tiene " + biome.location());
     }
 
-    /** Hasta dónde llega la burbuja de la máquina, desde el centro: un paso más por cada parada del plan. */
-    public int bubble() {
-        return 4 + java.util.Arrays.stream(Period.values()).flatMap(period -> period.stops.stream()).toList().indexOf(millions);
-    }
-
     public Component title() {
         return Component.translatable("era.finalera." + millions);
     }

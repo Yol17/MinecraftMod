@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "finalera:block/volcanic_furnace_top",
+    "front": "finalera:block/volcanic_furnace_front",
+    "side": "finalera:block/volcanic_furnace_side"
+  }
+}

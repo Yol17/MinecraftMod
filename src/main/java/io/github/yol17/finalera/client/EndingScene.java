@@ -1,5 +1,8 @@
 package io.github.yol17.finalera.client;
 
+import net.minecraft.world.phys.Vec3;
+import io.github.yol17.finalera.ship.Interior;
+import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.world.Ending;
 import io.github.yol17.finalera.world.Era;
@@ -65,17 +68,22 @@ public final class EndingScene {
         if (era != now) {
             era = now;
             before = progress = 0.0F;
-            bearing = mc.player == null ? 0.0F : mc.player.getYRot();
+            bearing = facing(mc);
             firstHour = mc.level == null ? 0L : mc.level.getDayTime();
         }
         // Al salir se ubica adelante; después se queda quieto.
         if (amount < 0.14F && mc.player != null) {
-            bearing = mc.player.getYRot();
+            bearing = facing(mc);
         }
         safe = bubble;
         unfed = 0;
         before = progress;
         progress = amount;
+    }
+
+    /** Desde la máquina todo pasa delante de los ventanales, que miran al este. */
+    private static float facing(Minecraft mc) {
+        return TravelEffects.aboard() != null ? -90.0F : mc.player == null ? 0.0F : mc.player.getYRot();
     }
 
     public static boolean isPlaying() {
@@ -268,20 +276,26 @@ public final class EndingScene {
         }
     }
 
+    /** Dónde cae la ceniza: alrededor del que mira o, desde adentro de la máquina, del otro lado del vidrio. */
+    private static Vec3 focus(Minecraft mc) {
+        TimeMachineBlockEntity machine = TravelEffects.aboard();
+        return machine == null ? mc.player.position() : Vec3.atBottomCenterOf(machine.getBlockPos().offset(Interior.FRONT + 17, 0, 0));
+    }
+
     private static ParticleOptions dust(Block block) {
         return new BlockParticleOption(ParticleTypes.FALLING_DUST, block.defaultBlockState());
     }
 
     private static void fall(Minecraft mc, ParticleOptions kind, double drift) {
         RandomSource random = mc.level.random;
-        mc.level.addParticle(kind, mc.player.getX() + (random.nextDouble() - 0.5) * 30.0, mc.player.getY() + 2.0 + random.nextDouble() * 9.0,
-                mc.player.getZ() + (random.nextDouble() - 0.5) * 30.0, drift, -0.05, drift * 0.5);
+        mc.level.addParticle(kind, focus(mc).x + (random.nextDouble() - 0.5) * 30.0, focus(mc).y + 2.0 + random.nextDouble() * 9.0,
+                focus(mc).z + (random.nextDouble() - 0.5) * 30.0, drift, -0.05, drift * 0.5);
     }
 
     private static void rise(Minecraft mc, ParticleOptions kind, double speed) {
         RandomSource random = mc.level.random;
-        int x = Mth.floor(mc.player.getX() + (random.nextDouble() - 0.5) * 34.0);
-        int z = Mth.floor(mc.player.getZ() + (random.nextDouble() - 0.5) * 34.0);
+        int x = Mth.floor(focus(mc).x + (random.nextDouble() - 0.5) * 34.0);
+        int z = Mth.floor(focus(mc).z + (random.nextDouble() - 0.5) * 34.0);
         BlockPos ground = new BlockPos(x, mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
         mc.level.addParticle(kind, ground.getX() + random.nextDouble(), ground.getY() + 0.1, ground.getZ() + random.nextDouble(), 0.0, speed, 0.0);
     }
@@ -293,7 +307,7 @@ public final class EndingScene {
         double z = Math.cos(Math.toRadians(bearing));
         double ahead = 4.0 + random.nextDouble() * 12.0;
         double across = (random.nextDouble() - 0.5) * 26.0;
-        mc.level.addParticle(kind, mc.player.getX() + x * ahead - z * across, mc.player.getY() + random.nextDouble() * 6.0, mc.player.getZ() + z * ahead + x * across,
+        mc.level.addParticle(kind, focus(mc).x + x * ahead - z * across, focus(mc).y + random.nextDouble() * 6.0, focus(mc).z + z * ahead + x * across,
                 -x * 0.6, 0.02, -z * 0.6);
     }
 

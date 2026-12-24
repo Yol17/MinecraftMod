@@ -737,11 +737,12 @@ js(DATA / "tags/block/grazeable.json",
    {"values": [f"minecraft:{i}" for i in ("grass_block", "short_grass", "tall_grass", "fern", "large_fern", "moss_block")]})
 js(DATA / "tags/block/incubator_heat.json",
    {"values": ["#minecraft:campfires", "#minecraft:fire"]
-              + [f"minecraft:{i}" for i in ("magma_block", "lava", "furnace", "blast_furnace", "smoker")]})
-js(RES / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:time_machine", f"{MOD}:petrified_log", f"{MOD}:coquina", f"{MOD}:ammonite_shell", f"{MOD}:ammonite_rib", f"{MOD}:gypsum", f"{MOD}:sulfur", f"{MOD}:dna_extractor", f"{MOD}:incubator"]})
+              + [f"minecraft:{i}" for i in ("magma_block", "lava", "furnace", "blast_furnace", "smoker")]
+              + [f"{MOD}:{b}" for b in ("warm_floor", "peat_furnace", "volcanic_furnace", "hot_stone_oven")]})
+js(RES / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [*[f"{MOD}:{b}" for b in ("peat_furnace", "volcanic_furnace", "hot_stone_oven", "bone_chest")], f"{MOD}:time_machine", f"{MOD}:petrified_log", f"{MOD}:coquina", f"{MOD}:ammonite_shell", f"{MOD}:ammonite_rib", f"{MOD}:gypsum", f"{MOD}:sulfur", f"{MOD}:dna_extractor", f"{MOD}:incubator"]})
 js(RES / "data/minecraft/tags/block/mineable/shovel.json",
    {"values": [f"{MOD}:sediment", f"{MOD}:loose_sediment", f"{MOD}:tar", f"{MOD}:peat", f"{MOD}:ash"] + [f"{MOD}:{e}_fossil" for e in ESPECIES]})
-js(RES / "data/minecraft/tags/block/mineable/axe.json", {"values": [f"{MOD}:preparation_table"]})
+js(RES / "data/minecraft/tags/block/mineable/axe.json", {"values": [f"{MOD}:{b}" for b in ("preparation_table", "chitin_chest", "sequoia_chest")]})
 
 
 # ---------- plantillas de estructura (NBT) ----------
@@ -1758,6 +1759,7 @@ poner("dry_fern_patch", esparcir(3), mata(f"{MOD}:dry_fern", 22))
 poner("dry_fern_sparse", esparcir(uno_cada=2), base="dry_fern_patch")
 poner("cycad_patch", esparcir(1), mata(f"{MOD}:cycad", 10))
 poner("horsetail_patch", esparcir(1), mata(f"{MOD}:horsetail", 26))
+poner("exuvia_patch", esparcir(uno_cada=2), mata(f"{MOD}:exuvia", 5))
 poner("clathropteris_patch", esparcir(2), mata(f"{MOD}:clathropteris", 12))
 poner("gastrolith_patch", esparcir(1), mata(f"{MOD}:gastrolith", 7))
 poner("cycad_sparse", esparcir(uno_cada=3), base="cycad_patch")
@@ -1802,10 +1804,10 @@ def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7,
 MAMIFERO, TORTUGA, TORTUGA_DE_AGUA = ("vincelestes", 7, 1, 3), ("patagoniaemys", 5, 1, 2), ("yaminuechelys", 7, 1, 3)
 # Cada bioma lleva las plantas de su momento: las que tienen flor (haya austral, palmera, nalca, loto) recién están en la última época.
 bioma("coal_swamp", "9db8a4", "a9b894", "4c5a34", "5f7f3a", [],
-      ["lepidodendron", "sigillaria", "cordaites", "calamites", "psaronius", "medullosa_patch", "fallen_log", "tree_fern_thicket", "large_fern_patch", "clubmoss_patch", "fern_patch", "horsetail_patch"], .9, .95,
+      ["lepidodendron", "sigillaria", "cordaites", "calamites", "psaronius", "medullosa_patch", "fallen_log", "tree_fern_thicket", "large_fern_patch", "clubmoss_patch", "fern_patch", "horsetail_patch", "exuvia_patch"], .9, .95,
       "lagoon_common", polvo={"type": "minecraft:spore_blossom_air"})
 bioma("burnt_upland", "b8b49c", "d2bf98", "5c6244", "a39a55", [],
-      ["dead_lepidodendron", "charred_tree", "walchia_sparse", "cordaites", "psaronius_grove", "medullosa_patch", "fallen_log", "large_fern_patch", "fern_patch", "dry_fern_patch"], 1.0, .3, "lagoon_rare",
+      ["dead_lepidodendron", "charred_tree", "walchia_sparse", "cordaites", "psaronius_grove", "medullosa_patch", "fallen_log", "large_fern_patch", "fern_patch", "dry_fern_patch", "exuvia_patch"], 1.0, .3, "lagoon_rare",
       polvo={"type": "minecraft:ash"})
 bioma("ash_valley", "c0d0d8", "d8d6cc", "6a8c8a", "8f9a5c", [],
       ["hoodoo", "spheres", "dicroidium", "horsetail_patch", "large_fern_patch", "fern_patch", "cycad_sparse", "dry_fern_sparse"], 1.1, .5, "lagoon")
@@ -1881,6 +1883,7 @@ TEXTOS = {
 "message.nest_taken": ("You took an egg", "Te llevaste un huevo"), "message.nest_seen": ("They saw you take the egg!", "¡Te vieron sacar el huevo!"),
 "message.wild_hatched": ("It hatched wild: it will not recognize you", "Nació salvaje: no te va a reconocer"),
 "tooltip.wild": ("Wild egg: it cannot be tamed", "Huevo salvaje: no se domestica")}
+import interior; interior.generar(globals())
 from textos_cuaderno import TEXTOS as TEXTOS_CUADERNO
 TEXTOS |= TEXTOS_CUADERNO
 for k, (en, es) in TEXTOS.items():

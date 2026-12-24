@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TAT",
+    "TCT",
+    "TAT"
+  ],
+  "key": {
+    "T": {
+      "item": "finalera:sequoia_log"
+    },
+    "A": {
+      "item": "finalera:amber"
+    },
+    "C": {
+      "item": "finalera:bone_chest"
+    }
+  },
+  "result": {
+    "id": "finalera:sequoia_chest",
+    "count": 1
+  }
+}

@@ -1,5 +1,10 @@
 package io.github.yol17.finalera.ship;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.GrowingPlantBlock;
+import net.minecraft.world.level.block.StemBlock;
 import io.github.yol17.finalera.registry.ModBlocks;
 import java.util.ArrayDeque;
 import java.util.Arrays;
@@ -8,7 +13,6 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.protocol.game.ClientboundLightUpdatePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.BlockTags;
@@ -133,7 +137,7 @@ public final class Landing {
     static BlockState level(ServerLevel level, BlockPos core, Set<BlockPos> columns, int up) {
         BlockState top = level.getBlockState(ground(level, core.getX(), core.getZ()));
         BlockState below = top.is(BlockTags.DIRT) ? Blocks.DIRT.defaultBlockState() : top;
-        if (!Cargo.isNatural(top)) {
+        if (!isNatural(top)) {
             top = below = Blocks.DIRT.defaultBlockState();
         }
         Set<BlockPos> trunks = new HashSet<>();
@@ -206,19 +210,6 @@ public final class Landing {
         }
     }
 
-    /** El que acaba de llegar puede haber recibido la zona antes de que se calculara la luz: se la manda de nuevo. */
-    public static void sendLight(ServerLevel level, Bubble bubble) {
-        int reach = bubble.half() + 16;
-        ChunkPos from = new ChunkPos(bubble.core().offset(-reach, 0, -reach));
-        ChunkPos to = new ChunkPos(bubble.core().offset(reach, 0, reach));
-        ChunkPos.rangeClosed(from, to).forEach(chunk -> {
-            if (level.getChunkSource().getChunkNow(chunk.x, chunk.z) != null) {
-                level.getChunkSource().chunkMap.getPlayers(chunk, false).forEach(player ->
-                        player.connection.send(new ClientboundLightUpdatePacket(chunk, level.getLightEngine(), null, null)));
-            }
-        });
-    }
-
     private static boolean isTrunk(BlockState state) {
         return state.is(BlockTags.LOGS) || state.is(ModBlocks.CALAMITES.get()) || state.is(ModBlocks.PALM_CROWN.get()) || state.is(ModBlocks.PSARONIUS_CROWN.get());
     }
@@ -241,6 +232,20 @@ public final class Landing {
         seen.forEach(pos -> BlockPos.betweenClosedStream(pos.offset(-3, -3, -3), pos.offset(3, 3, 3))
                 .filter(near -> level.getBlockState(near).getBlock() instanceof LeavesBlock).forEach(near -> leaves.add(near.immutable())));
         leaves.forEach(pos -> level.scheduleTick(pos, level.getBlockState(pos).getBlock(), 1 + level.random.nextInt(20)));
+    }
+
+    /** Cosas que el mundo pone solo. */
+    static boolean isNatural(BlockState state) {
+        Block block = state.getBlock();
+        return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.TERRACOTTA)
+                || state.is(BlockTags.LOGS) || state.is(BlockTags.ICE) || state.is(BlockTags.SNOW) || state.is(Tags.Blocks.GRAVELS) || state.is(Tags.Blocks.ORES)
+                || state.is(BlockTags.LEAVES) && !(block instanceof LeavesBlock && state.getValue(LeavesBlock.PERSISTENT))
+                || block instanceof BushBlock && !(block instanceof CropBlock) && !(block instanceof StemBlock) || block instanceof GrowingPlantBlock
+                || state.is(Blocks.SANDSTONE) || state.is(Blocks.CLAY) || state.is(Blocks.CALCITE) || state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.BONE_BLOCK)
+                || state.is(Blocks.SUSPICIOUS_SAND) || state.is(Blocks.SUSPICIOUS_GRAVEL) || state.is(Blocks.MOSS_CARPET) || state.is(Blocks.VINE) || state.is(Blocks.SUGAR_CANE)
+                || state.is(ModBlocks.CALAMITES.get()) || state.is(ModBlocks.PSARONIUS_TRUNK.get()) || state.is(ModBlocks.PALM_TRUNK.get())
+                || state.is(ModBlocks.GYPSUM.get()) || state.is(ModBlocks.SULFUR.get()) || state.is(Blocks.BASALT) || state.is(Blocks.SMOOTH_BASALT)
+                || state.is(ModBlocks.PETRIFIED_LOG.get()) || state.is(ModBlocks.COQUINA.get()) || state.is(ModBlocks.NEST.get()) || state.is(ModBlocks.RIFT.get());
     }
 
     private Landing() {

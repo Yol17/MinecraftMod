@@ -1,5 +1,9 @@
 package io.github.yol17.finalera.client;
 
+import io.github.yol17.finalera.client.screen.OvenScreen;
+import io.github.yol17.finalera.client.screen.WideChestScreen;
+import io.github.yol17.finalera.registry.ModMenus;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.client.model.AmargasaurusMesh;
 import io.github.yol17.finalera.client.model.AmargasaurusModel;
@@ -38,7 +42,13 @@ public class FinalEraClient {
         modBus.addListener(FinalEraClient::registerRenderers);
         modBus.addListener(FinalEraClient::registerLayers);
         modBus.addListener(FinalEraClient::registerFluids);
+        modBus.addListener(FinalEraClient::registerScreens);
         TravelEffects.register(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
+    }
+
+    private static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenus.WIDE_CHEST.get(), WideChestScreen::new);
+        event.register(ModMenus.OVEN.get(), OvenScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

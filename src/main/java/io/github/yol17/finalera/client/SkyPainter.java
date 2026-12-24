@@ -110,6 +110,26 @@ final class SkyPainter {
         BufferUploader.drawWithShader(buffer.buildOrThrow());
     }
 
+    /** Un aro, más o menos aplastado, que se deshace hacia los dos bordes. */
+    void ring(float bearing, float height, float radius, float width, int color, float strength, float turn) {
+        Vector3f center = at(bearing, height);
+        Vector3f across = new Vector3f(Mth.cos(bearing * Mth.DEG_TO_RAD), 0.0F, Mth.sin(bearing * Mth.DEG_TO_RAD));
+        Vector3f upward = new Vector3f(center).normalize().cross(across).normalize();
+        for (int edge = -1; edge <= 1; edge += 2) {
+            BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+            for (int side = 0; side <= 48; side++) {
+                float angle = side * Mth.TWO_PI / 48.0F;
+                float wave = 1.0F + 0.07F * Mth.sin(angle * 2.0F + turn);
+                for (int half = 0; half <= 1; half++) {
+                    float size = FAR * (float) Math.tan(Math.min((radius + half * edge * width) * wave, 82.0F) * Mth.DEG_TO_RAD);
+                    Vector3f point = new Vector3f(center).add(new Vector3f(across).mul(Mth.cos(angle) * size)).add(new Vector3f(upward).mul(Mth.sin(angle) * size));
+                    vertex(buffer, point.normalize().mul(FAR), alpha(color, half == 0 ? strength : 0.0F));
+                }
+            }
+            BufferUploader.drawWithShader(buffer.buildOrThrow());
+        }
+    }
+
     private static Vector3f rim(Vector3f center, Vector3f across, Vector3f upward, float size, int side, int sides) {
         float angle = side * Mth.TWO_PI / sides;
         return new Vector3f(center).add(new Vector3f(across).mul(Mth.cos(angle) * size)).add(new Vector3f(upward).mul(Mth.sin(angle) * size));

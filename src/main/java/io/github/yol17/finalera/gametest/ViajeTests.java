@@ -1,12 +1,15 @@
 package io.github.yol17.finalera.gametest;
 
+import io.github.yol17.finalera.block.entity.RoomConsoleBlockEntity;
+import io.github.yol17.finalera.ship.Room;
+import io.github.yol17.finalera.ship.Lookout;
+import io.github.yol17.finalera.ship.Interior;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
 import io.github.yol17.finalera.entity.Dinosaur;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModEntities;
 import io.github.yol17.finalera.rift.RiftTravel;
-import io.github.yol17.finalera.ship.Bubble;
 import io.github.yol17.finalera.ship.Fleet;
 import io.github.yol17.finalera.ship.Landing;
 import io.github.yol17.finalera.ship.Shell;
@@ -27,7 +30,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.DimensionTransition;
@@ -42,63 +44,60 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class ViajeTests {
-    private static TimeMachineBlockEntity machine(GameTestHelper helper, ServerLevel level, BlockPos core) {
-        if (level.getBlockEntity(core) instanceof TimeMachineBlockEntity machine) {
-            return machine;
+    private static TimeMachineBlockEntity machine(GameTestHelper helper, UUID ship) {
+        TimeMachineBlockEntity machine = Interior.machine(helper.getLevel().getServer(), ship);
+        if (machine == null) {
+            helper.fail("La máquina no tiene interior");
         }
-        helper.fail("No hay máquina en " + level.dimension().location() + " " + core.toShortString());
-        throw new IllegalStateException();
+        return machine;
+    }
+
+    private static ServerLevel inside(GameTestHelper helper) {
+        ServerLevel inside = Interior.level(helper.getLevel().getServer());
+        inside.resetEmptyTime();
+        return inside;
     }
 
     /** Hace correr el viaje entero sin esperar al reloj del juego. */
-    private static void run(ServerLevel level, TimeMachineBlockEntity machine) {
+    private static void run(ServerLevel inside, TimeMachineBlockEntity machine) {
         for (int i = 0; i < 1000 && machine.isCharging(); i++) {
-            TimeMachineBlockEntity.serverTick(level, machine.getBlockPos(), machine.getBlockState(), machine);
+            TimeMachineBlockEntity.serverTick(inside, machine.getBlockPos(), machine.getBlockState(), machine);
+        }
+        TimeMachineBlockEntity.serverTick(inside, machine.getBlockPos(), machine.getBlockState(), machine);
+    }
+
+    private static void checkShell(GameTestHelper helper, ServerLevel level, BlockPos core, String where) {
+        helper.assertTrue(level.getBlockState(core.offset(3, 0, 0)).is(ModBlocks.SHELL_DOOR.get()) && level.getBlockState(core.offset(3, 1, 0)).is(ModBlocks.SHELL_DOOR.get()), "Falta la puerta en " + where);
+        for (BlockPos floor : BlockPos.betweenClosed(core.offset(-3, -1, -2), core.offset(4, -1, 2))) {
+            helper.assertTrue(level.getBlockState(floor).isSolid(), "El amonite quedó flotando en " + where);
+        }
+        for (int x = 4; x <= 6; x++) {
+            for (int y = 0; y <= 1; y++) {
+                helper.assertTrue(level.getBlockState(core.offset(x, y, 0)).getCollisionShape(level, core.offset(x, y, 0)).isEmpty(), "La puerta quedó tapada en " + where);
+            }
         }
     }
 
     @GameTest(template = "prueba_vacia", batch = "viaje", timeoutTicks = 12000)
-    public static void laBaseViajaHastaCasa(GameTestHelper helper) {
+    public static void deEpocaEnEpocaHastaCasa(GameTestHelper helper) {
         for (Era era : Era.values()) {
             PasadoTests.past(helper, era);
         }
         ServerLevel here = PasadoTests.past(helper, Era.PANTANO);
         UUID id = UUID.randomUUID();
         BlockPos origin = new BlockPos(4000, 80, 4000);
-        BlockPos near = RiftTravel.home(here, origin, Era.PANTANO);
-        BlockPos core = TimeMachineBlockEntity.settle(here, near, id, origin);
-        TimeMachineBlockEntity machine = machine(helper, here, core);
-        System.out.println("BIOMA caída en " + core.toShortString() + " " + here.getBiome(core).getRegisteredName());
-        helper.assertTrue(machine.isShip() && machine.isLit() && machine.bubble().side() == 9, "La máquina caída no arranca con 9x9: " + machine.bubble().side());
-        helper.assertTrue(here.isEmptyBlock(core.offset(3, 0, 0)) && here.isEmptyBlock(core.offset(3, 1, 0)) && here.isEmptyBlock(core.offset(4, 0, 0)), "La puerta está tapada");
-        helper.assertTrue(here.isEmptyBlock(core.offset(1, 0, 1)) && here.isEmptyBlock(core.offset(1, 1, 1)), "No hay lugar para aparecer");
+        BlockPos core = TimeMachineBlockEntity.settle(here, RiftTravel.home(here, origin, Era.PANTANO), id, origin);
+        ServerLevel inside = inside(helper);
+        TimeMachineBlockEntity machine = machine(helper, id);
+        checkShell(helper, here, core, "la caída");
+        helper.assertTrue(machine.isShip() && machine.isLit() && machine.here() == Era.PANTANO && machine.isAtFrontier(), "La máquina caída no quedó lista");
         helper.assertTrue(core.getY() >= here.getSeaLevel(), "Cayó bajo el agua");
-        ChestBlockEntity kit = (ChestBlockEntity) here.getBlockEntity(core.offset(-2, 0, 1));
-        kit.setItem(0, new ItemStack(Items.DIAMOND, 7));
-        BlockPos torch = new BlockPos(4, 1, 4);
-        here.setBlockAndUpdate(core.offset(4, 0, 4), Blocks.COBBLESTONE.defaultBlockState());
-        here.setBlockAndUpdate(core.offset(torch), Blocks.TORCH.defaultBlockState());
-        here.setBlockAndUpdate(core.offset(-3, 1, 4), Blocks.COBBLESTONE.defaultBlockState());
-        here.setBlockAndUpdate(core.offset(-4, 1, 4), Blocks.WALL_TORCH.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST));
-        here.setBlockAndUpdate(core.offset(5, 0, 0), Blocks.GOLD_BLOCK.defaultBlockState());
-        // Un tronco puesto por un jugador viaja; el paisaje, aunque sea del mismo bloque, no.
-        here.setBlockAndUpdate(core.offset(-4, 0, 0), ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState());
-        machine.remember(core.offset(-4, 0, 0), true);
-        here.setBlockAndUpdate(core.offset(0, 0, -4), ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState());
-        here.setBlockAndUpdate(core.offset(1, 0, -4), ModBlocks.PEAT.get().defaultBlockState());
-        // Una pileta contenida y un charco suelto.
-        here.setBlockAndUpdate(core.offset(3, -1, 3), Blocks.WATER.defaultBlockState());
-        Dinosaur pet = ModEntities.GASPARINISAURA.get().create(here);
-        pet.moveTo(core.getX() + 2.5, core.getY(), core.getZ() + 3.5);
-        pet.setCustomName(net.minecraft.network.chat.Component.literal("Prueba"));
-        pet.setNoAi(true);
-        pet.setInvulnerable(true);
-        pet.setPersistenceRequired();
-        here.addFreshEntity(pet);
+        BlockPos center = machine.getBlockPos();
+        Interior.chest(inside, center).setItem(0, new ItemStack(Items.DIAMOND, 7));
 
         // No sale sin cargar, ni va a otro lado que no sea la parada que sigue.
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        helper.assertFalse(machine.start(player, Era.LLANURA), "Salió vacía");
+        helper.assertFalse(machine.start(player, Era.QUEMADO), "Salió vacía");
         for (Supply need : Supply.of(Era.PANTANO)) {
             player.getInventory().add(new ItemStack(need.item(), need.count() + 5));
         }
@@ -107,105 +106,277 @@ public class ViajeTests {
             helper.assertTrue(player.getInventory().countItem(need.item().asItem()) == 5, "Se quedó con de más: " + need);
         }
         helper.assertFalse(machine.start(player, Era.BOSQUE) || machine.start(player, null) || machine.start(player, Era.PANTANO), "Se salteó una parada");
-        Landing.load(here, core);
-        helper.runAfterDelay(60, () -> hop(helper, here, machine, id, pet.getUUID(), 1, player));
-        helper.assertTrue(here.getBlockState(core.offset(5, 0, 0)).is(Blocks.GOLD_BLOCK), "Se llevó algo de afuera de la burbuja");
+        // Lo que se construye afuera se queda ahí.
+        here.setBlockAndUpdate(core.offset(5, 0, 4), Blocks.GOLD_BLOCK.defaultBlockState());
+        hop(helper, inside, machine, id, 1, player, () -> {
+            helper.assertTrue(here.getBlockState(core.offset(5, 0, 4)).is(Blocks.GOLD_BLOCK), "Se llevó lo de afuera");
+            helper.assertTrue(Interior.chest(inside, center).getItem(0).getCount() == 7, "Se perdió lo del cofre");
+            helper.assertTrue(machine.isFree() && machine.here() == null && machine.reaches(Era.COSTA) && machine.reaches(Era.PANTANO), "En casa tendría que poder elegir");
+            helper.succeed();
+        });
+        // A mitad de camino vuelve a mirar la primera parada.
+        backwards = () -> {
+            helper.assertTrue(machine.reaches(Era.PANTANO) && !machine.isForward(Era.PANTANO), "No deja volver a una época conocida");
+            helper.assertTrue(machine.start(helper.makeMockPlayer(GameType.SURVIVAL), Era.PANTANO), "No arranca hacia atrás");
+            wait(helper, inside, machine, here, () -> {
+                run(inside, machine);
+                helper.assertTrue(Fleet.get(here.getServer()).at(id).pos().equals(core), "No volvió al mismo lugar: " + Fleet.get(here.getServer()).at(id));
+                helper.assertTrue(here.getBlockState(core.offset(5, 0, 4)).is(Blocks.GOLD_BLOCK), "Al volver rompió lo construido");
+                checkShell(helper, here, core, "la vuelta");
+                helper.assertFalse(machine.reaches(Era.SALINA) || machine.isAtFrontier(), "Desde atrás no se puede saltear");
+                helper.assertTrue(machine.start(helper.makeMockPlayer(GameType.SURVIVAL), Era.CENIZA), "No deja volver a la parada más nueva");
+                wait(helper, inside, machine, PasadoTests.past(helper, Era.CENIZA), () -> {
+                    run(inside, machine);
+                    helper.assertTrue(machine.here() == Era.CENIZA && machine.isAtFrontier(), "No quedó en la parada más nueva");
+                    hop(helper, inside, machine, id, 3, helper.makeMockPlayer(GameType.CREATIVE), ending);
+                });
+            });
+        };
     }
 
-    /** Un salto a la parada que sigue. Entre uno y otro corre el juego un rato, como en una partida. */
-    private static void hop(GameTestHelper helper, ServerLevel level, TimeMachineBlockEntity machine, UUID id, UUID pet, int stop, Player player) {
+    private static Runnable backwards;
+    private static Runnable ending;
+
+    /** Un salto a la parada que sigue. */
+    private static void hop(GameTestHelper helper, ServerLevel inside, TimeMachineBlockEntity machine, UUID id, int stop, Player player, Runnable done) {
+        ending = done;
         Era target = stop < Era.values().length ? Era.values()[stop] : null;
+        GlobalPos old = Fleet.get(inside.getServer()).at(id);
+        ServerLevel before = inside.getServer().getLevel(old.dimension());
+        ServerLevel there = target == null ? inside.getServer().overworld() : PasadoTests.past(helper, target);
         helper.assertTrue(machine.start(player, target), "No arranca hacia " + target);
-        // Mientras los aros giran, el otro lado se va cargando.
-        wait(helper, level, machine, target == null ? level.getServer().overworld() : PasadoTests.past(helper, target), () -> jump(helper, level, machine, id, pet, stop, target));
+        wait(helper, inside, machine, there, () -> {
+            long start = System.nanoTime();
+            helper.assertTrue(machine.isCharging(), "Salió antes de tiempo hacia " + target);
+            run(inside, machine);
+            GlobalPos now = Fleet.get(inside.getServer()).at(id);
+            helper.assertTrue(now.dimension() == there.dimension() && machine.here() == target, "Quedó en " + now + " y no en " + target);
+            checkShell(helper, there, now.pos(), String.valueOf(target));
+            helper.assertTrue(before.isEmptyBlock(old.pos()) && before.isEmptyBlock(old.pos().offset(3, 0, 0)), "Quedó un amonite en la época vieja");
+            helper.assertTrue(machine.loaded(0) == 0, "Quedó cargada en " + target);
+            System.out.println("BIOMA aa viaje a " + (target == null ? "casa" : target.millions) + ": " + now.pos().toShortString() + " " + there.getBiome(now.pos()).getRegisteredName()
+                    + ", " + (System.nanoTime() - start) / 1000000 + " ms");
+            if (target == null) {
+                done.run();
+            } else if (target == Era.CENIZA) {
+                backwards.run();
+            } else {
+                hop(helper, inside, machine, id, stop + 1, helper.makeMockPlayer(GameType.CREATIVE), done);
+            }
+        });
     }
 
     /** El servidor de pruebas corre a toda velocidad y no espera a nadie: el destino se genera acá mismo. */
-    private static void wait(GameTestHelper helper, ServerLevel level, TimeMachineBlockEntity machine, ServerLevel there, Runnable then) {
+    private static void wait(GameTestHelper helper, ServerLevel inside, TimeMachineBlockEntity machine, ServerLevel there, Runnable then) {
         BlockPos near = machine.arrival();
         for (int x = -4; x <= 4; x++) {
             for (int z = -4; z <= 4; z++) {
                 there.getChunk((near.getX() >> 4) + x, (near.getZ() >> 4) + z);
             }
         }
-        Landing.load(level, machine.getBlockPos());
-        machine.keepLoading(level);
+        machine.keepLoading(inside);
         helper.runAfterDelay(30, () -> {
-            helper.assertTrue(machine.isReady(level), "El destino no quedó cargado");
+            helper.assertTrue(machine.isReady(inside), "El destino no quedó cargado");
             then.run();
         });
     }
 
-    private static void jump(GameTestHelper helper, ServerLevel level, TimeMachineBlockEntity machine, UUID id, UUID pet, int stop, Era target) {
-        Bubble old = machine.bubble();
-        var pieces = machine.cargo(level).pieces();
-        helper.assertTrue(pieces.values().stream().noneMatch(state -> state.is(Blocks.WATER)), "Se lleva un charco de " + level.dimension().location());
-        long start = System.nanoTime();
-        helper.assertTrue(machine.isCharging(), "Salió antes de tiempo hacia " + target);
-        run(level, machine);
-        GlobalPos now = Fleet.get(level.getServer()).of(crew(level, id));
-        ServerLevel there = target == null ? level.getServer().overworld() : PasadoTests.past(helper, target);
-        helper.assertTrue(now.dimension() == there.dimension(), "Quedó en " + now + " y no en " + target);
-        pieces.forEach((offset, state) -> {
-            BlockState now2 = there.getBlockState(now.pos().offset(offset));
-            helper.assertTrue(state.is(ModBlocks.TIME_MACHINE.get()) || state == now2, "Cambió un bloque al llegar a " + target + ": " + state + " -> " + now2);
-        });
-        helper.assertTrue(there.getBlockState(now.pos().offset(-4, 0, 0)).is(ModBlocks.LEPIDODENDRON_LOG.get()), "No llegó el tronco puesto por el jugador a " + target);
-        long strange = BlockPos.betweenClosedStream(new Bubble(now.pos(), old.half()).box()).map(there::getBlockState)
-                .filter(state -> state.is(ModBlocks.PEAT.get()) || state.is(ModBlocks.LEPIDODENDRON_LOG.get()) || state.is(ModBlocks.CALAMITES.get())).count();
-        helper.assertTrue(strange == 1 || target == Era.QUEMADO, "Llegó paisaje del pantano a " + target + ": " + strange);
-        helper.assertTrue(level.isEmptyBlock(old.core()) && level.isEmptyBlock(old.core().offset(-2, 0, 1)), "Quedó una copia en la época vieja");
-        TimeMachineBlockEntity arrived = machine(helper, there, now.pos());
-        helper.assertTrue(arrived.bubble().half() == (target == null ? old.half() : target.bubble()) && arrived.loaded(0) == 0, "Mal tamaño o quedó cargada en " + target);
-        for (BlockPos floor : BlockPos.betweenClosed(now.pos().offset(-3, -2, -2), now.pos().offset(4, -2, 2))) {
-            helper.assertTrue(there.getBlockState(floor).isSolid(), "La casita quedó flotando en " + target);
+    /** Todas las salas en su tamaño más grande, y desde el corazón no se cae nadie al vacío. */
+    @GameTest(template = "prueba_vacia", batch = "interior", timeoutTicks = 4000)
+    public static void lasSalasCrecenYNoTienenAgujeros(GameTestHelper helper) {
+        ServerLevel inside = inside(helper);
+        BlockPos center = Interior.center(500);
+        Interior.build(inside, center);
+        int alone = flood(helper, inside, center, "recién hecha");
+        for (Room room : Room.values()) {
+            BlockPos pos = Interior.console(center, room);
+            helper.assertTrue(inside.getBlockEntity(pos) instanceof RoomConsoleBlockEntity, "Falta la consola de " + room);
+            helper.assertTrue(java.util.Arrays.stream(Direction.values()).anyMatch(side -> inside.isEmptyBlock(pos.relative(side))), "La consola de " + room + " no se alcanza");
         }
-        for (int x = 5; x <= 6; x++) {
-            helper.assertTrue(there.getBlockState(now.pos().offset(x, 0, 0)).getCollisionShape(there, now.pos().offset(x, 0, 0)).isEmpty(), "La puerta quedó tapada en " + target);
+        RoomConsoleBlockEntity shop = (RoomConsoleBlockEntity) inside.getBlockEntity(Interior.console(center, Room.WORKSHOP));
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        helper.assertFalse(shop.load(player), "Creció sin materiales");
+        for (Supply need : shop.needs()) {
+            player.getInventory().add(new ItemStack(need.item(), need.count()));
         }
-        System.out.println("BIOMA aa viaje a " + (target == null ? "casa" : target.millions) + ": " + now.pos().toShortString() + " " + there.getBiome(now.pos()).getRegisteredName()
-                + ", lado " + arrived.bubble().side() + ", desnivel " + slope(there, arrived.bubble()) + ", " + (System.nanoTime() - start) / 1000000 + " ms");
-        // En una partida, los jugadores mantienen cargada la zona.
-        Landing.load(there, now.pos());
-        helper.runAfterDelay(60, () -> {
-            ChestBlockEntity chest = (ChestBlockEntity) there.getBlockEntity(now.pos().offset(-2, 0, 1));
-            helper.assertTrue(chest != null && chest.getItem(0).is(Items.DIAMOND) && chest.getItem(0).getCount() == 7, "Se perdió lo del cofre en " + target);
-            helper.assertTrue(there.getBlockState(now.pos().offset(-4, 1, 4)).is(Blocks.WALL_TORCH) && there.getBlockState(now.pos().offset(4, 1, 4)).is(Blocks.TORCH), "Se cayeron las antorchas en " + target);
-            List<Dinosaur> close = there.getEntitiesOfClass(Dinosaur.class, new AABB(now.pos().offset(2, 0, 3)).inflate(3.0));
-            helper.assertTrue(close.stream().anyMatch(one -> one.getUUID().equals(pet)), "El dinosaurio no llegó a " + target + ": " + close);
-            helper.assertTrue(level.getEntity(pet) == null, "Quedó otro dinosaurio atrás");
-            helper.assertTrue(there.getEntitiesOfClass(Dinosaur.class, Shell.room(now.pos())).isEmpty(), "Un animal quedó metido en la casita, en " + target);
-            if (target != null) {
-                hop(helper, there, arrived, id, pet, stop + 1, helper.makeMockPlayer(GameType.CREATIVE));
-                return;
+        helper.assertTrue(shop.load(player) && shop.stage() == 1 && shop.isGrowing(), "No creció con todos los materiales");
+        for (int stage = 1; stage <= 3; stage++) {
+            for (Room room : Room.values()) {
+                RoomConsoleBlockEntity console = (RoomConsoleBlockEntity) inside.getBlockEntity(Interior.console(center, room));
+                if (stage > room.levels()) {
+                    continue;
+                }
+                if (console.stage() < stage) {
+                    console.grow();
+                }
+                for (int i = 0; i < 400 && console.isGrowing(); i++) {
+                    RoomConsoleBlockEntity.serverTick(inside, console.getBlockPos(), console.getBlockState(), console);
+                }
+                helper.assertFalse(console.isGrowing(), "No terminó de crecer " + room);
             }
-            helper.assertTrue(there.dimension() == Level.OVERWORLD && arrived.isFree() && arrived.reaches(Era.COSTA) && arrived.reaches(Era.PANTANO), "En casa tendría que poder elegir");
+            int size = flood(helper, inside, center, "nivel " + stage);
+            helper.assertTrue(size > alone, "Las salas quedaron tapiadas");
+            for (Room room : Room.values()) {
+                if (stage <= room.levels()) {
+                    double t = room.start + room.radius(stage);
+                    BlockPos middle = center.offset((int) Math.round(room.dx * t), 2, (int) Math.round(room.dz * t));
+                    helper.assertTrue(reached.contains(middle), "No se llega al medio de " + room + " en el nivel " + stage);
+                }
+            }
+            System.out.println("BIOMA ab interior nivel " + stage + ": " + size + " bloques de aire");
+            // Lo que ya estaba adentro no se pierde al agrandar.
+            BlockPos gold = center.offset(0, 0, 27);
+            if (stage == 1) {
+                inside.setBlockAndUpdate(gold, Blocks.GOLD_BLOCK.defaultBlockState());
+            } else {
+                helper.assertTrue(inside.getBlockState(gold).is(Blocks.GOLD_BLOCK), "Al crecer borró lo que había");
+            }
+        }
+        helper.succeed();
+    }
+
+    private static java.util.Set<BlockPos> reached;
+
+    /** Todo lo que se puede recorrer volando desde el núcleo. Si se escapa, hay un agujero. */
+    private static int flood(GameTestHelper helper, ServerLevel level, BlockPos center, String when) {
+        reached = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> edge = new java.util.ArrayDeque<>(List.of(center.offset(3, 1, 0)));
+        reached.add(edge.peek());
+        while (!edge.isEmpty()) {
+            BlockPos pos = edge.poll();
+            helper.assertTrue(pos.getY() >= center.getY() - 4 && pos.getY() < center.getY() + 40 && pos.getX() <= center.getX() + Interior.FRONT && reached.size() < 200000,
+                    "Hay un agujero (" + when + ") cerca de " + pos.subtract(center).toShortString());
+            for (Direction side : Direction.values()) {
+                BlockPos next = pos.relative(side);
+                BlockState state = level.getBlockState(next);
+                if (!state.is(ModBlocks.SHELL_DOOR.get()) && !state.isCollisionShapeFullBlock(level, next) && reached.add(next)) {
+                    edge.add(next);
+                }
+            }
+        }
+        return reached.size();
+    }
+
+    /** Lo que se ve por la ventana es lo que hay afuera, animales incluidos. */
+    @GameTest(template = "prueba_vacia", batch = "ventana", timeoutTicks = 4000)
+    public static void laVentanaMuestraLoDeAfuera(GameTestHelper helper) {
+        ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
+        UUID id = UUID.randomUUID();
+        BlockPos origin = new BlockPos(-9000, 80, 3000);
+        BlockPos core = TimeMachineBlockEntity.settle(past, RiftTravel.home(past, origin, Era.PANTANO), id, origin);
+        ServerLevel inside = inside(helper);
+        TimeMachineBlockEntity machine = machine(helper, id);
+        BlockPos center = machine.getBlockPos();
+        for (int x = -1; x <= 5; x++) {
+            for (int z = -4; z <= 4; z++) {
+                past.getChunk((core.getX() >> 4) + x, (core.getZ() >> 4) + z);
+            }
+        }
+        past.setBlockAndUpdate(core.offset(12, 0, 0), Blocks.GOLD_BLOCK.defaultBlockState());
+        Dinosaur visitor = ModEntities.CARNOTAURUS.get().create(past);
+        visitor.moveTo(core.getX() + 15.5, core.getY() + 1.0, core.getZ() + 0.5);
+        visitor.setNoAi(true);
+        visitor.setInvulnerable(true);
+        past.addFreshEntity(visitor);
+        Lookout.keep(past, core);
+        helper.runAfterDelay(20, () -> {
+            long start = System.nanoTime();
+            for (int i = 0; i < 200 && !machine.lookout().isFull(); i++) {
+                machine.lookout().tick(inside, center, past, core);
+            }
+            helper.assertTrue(machine.lookout().isFull(), "La vista no se terminó de armar");
+            long spent = (System.nanoTime() - start) / 1000000L;
+            BlockPos shift = center.offset(Interior.FRONT + 1 - 5, 0, 0).subtract(core);
+            helper.assertTrue(inside.getBlockState(core.offset(12, 0, 0).offset(shift)).is(Blocks.GOLD_BLOCK), "No se ve el bloque de oro");
+            int same = 0;
+            for (int x = 10; x < 60; x += 3) {
+                for (int z = -50; z <= 50; z += 5) {
+                    BlockPos ground = Landing.ground(past, core.getX() + x, core.getZ() + z);
+                    same += inside.getBlockState(ground.offset(shift)) == past.getBlockState(ground) ? 1 : 0;
+                }
+            }
+            helper.assertTrue(same > 330, "La vista no se parece al terreno: " + same + " de 357");
+            machine.lookout().tick(inside, center, past, core);
+            List<Dinosaur> mirrors = inside.getEntitiesOfClass(Dinosaur.class, new AABB(core.offset(15, 1, 0).offset(shift)).inflate(4.0));
+            helper.assertTrue(mirrors.size() == 1 && mirrors.getFirst().isNoAi(), "No se ve al Carnotaurus: " + mirrors);
+            helper.assertTrue(inside.getBiome(center).is(past.getBiome(core).unwrapKey().orElseThrow()), "El aire no es el de afuera");
+            machine.lookout().dissolve();
+            for (int i = 0; i < 60; i++) {
+                machine.lookout().tick(inside, center, past, core);
+            }
+            helper.assertTrue(inside.isEmptyBlock(core.offset(12, 0, 0).offset(shift)) && mirrors.getFirst().isRemoved(), "La vista no se deshizo");
+            System.out.println("BIOMA ac ventana: " + same + "/357, " + spent + " ms en total");
+            visitor.discard();
             helper.succeed();
         });
     }
 
-    /** Un tripulante cualquiera, para preguntar dónde está la máquina. */
-    private static UUID crew(ServerLevel level, UUID ship) {
-        UUID member = new UUID(7L, 7L);
-        Fleet.get(level.getServer()).board(member, ship);
-        return member;
+    /** Una partida de una versión anterior, con la casita afuera. */
+    @GameTest(template = "prueba_vacia", batch = "mudanza", timeoutTicks = 4000)
+    public static void laMaquinaViejaSeMuda(GameTestHelper helper) {
+        ServerLevel past = PasadoTests.past(helper, Era.QUEMADO);
+        UUID id = UUID.randomUUID();
+        BlockPos core = RiftTravel.home(past, new BlockPos(5000, 80, -5000), Era.QUEMADO);
+        core = Landing.find(past, core, 6, id);
+        Landing.clear(past, new io.github.yol17.finalera.ship.Bubble(core, 6));
+        past.setBlockAndUpdate(core, ModBlocks.TIME_MACHINE.get().defaultBlockState().setValue(io.github.yol17.finalera.block.TimeMachineBlock.LIT, true));
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tag.putUUID("Ship", id);
+        tag.putLong("Origin", new BlockPos(1, 70, 2).asLong());
+        tag.putIntArray("Loaded", new int[] {5, 9});
+        tag.putInt("Half", 5);
+        TimeMachineBlockEntity old = (TimeMachineBlockEntity) past.getBlockEntity(core);
+        old.loadWithComponents(tag, past.registryAccess());
+        past.setBlockAndUpdate(core.offset(-2, 0, 1), Blocks.CHEST.defaultBlockState());
+        ((ChestBlockEntity) past.getBlockEntity(core.offset(-2, 0, 1))).setItem(3, new ItemStack(Items.DIAMOND, 9));
+        past.setBlockAndUpdate(core.offset(5, 0, 5), Blocks.GOLD_BLOCK.defaultBlockState());
+        Fleet.get(past.getServer()).moved(id, past.dimension(), core);
+        TimeMachineBlockEntity.serverTick(past, core, past.getBlockState(core), old);
+        TimeMachineBlockEntity machine = machine(helper, id);
+        checkShell(helper, past, core, "la mudanza");
+        helper.assertTrue(machine.here() == Era.QUEMADO && machine.isAtFrontier() && machine.loaded(0) == 5 && machine.loaded(1) == 9 && machine.origin().equals(new BlockPos(1, 70, 2)), "Se perdió el progreso");
+        helper.assertTrue(past.getBlockState(core.offset(5, 0, 5)).is(Blocks.GOLD_BLOCK), "Se perdió lo construido afuera");
+        ServerLevel inside = inside(helper);
+        long diamonds = BlockPos.betweenClosedStream(machine.getBlockPos().offset(-9, 0, -9), machine.getBlockPos().offset(9, 2, 9)).map(inside::getBlockEntity)
+                .filter(net.minecraft.world.Container.class::isInstance).mapToInt(box -> ((net.minecraft.world.Container) box).countItem(Items.DIAMOND)).sum();
+        helper.assertTrue(diamonds == 9, "Se perdieron cosas del cofre: " + diamonds);
+        helper.succeed();
     }
 
-    /** Cuánto sube o baja el terreno en el espacio nuevo. */
-    private static int slope(ServerLevel level, Bubble bubble) {
-        int low = Integer.MAX_VALUE;
-        int high = Integer.MIN_VALUE;
-        for (int x = -bubble.half(); x <= bubble.half(); x += 2) {
-            for (int z = -bubble.half(); z <= bubble.half(); z += 2) {
-                int y = Landing.ground(level, bubble.core().getX() + x, bubble.core().getZ() + z).getY();
-                low = Math.min(low, y);
-                high = Math.max(high, y);
-            }
+    /** Hornos y cofres mejorados. */
+    @GameTest(template = "prueba_vacia", batch = "muebles", timeoutTicks = 600)
+    public static void hornosYCofresMejorados(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos peat = helper.absolutePos(new BlockPos(1, 2, 1));
+        BlockPos volcanic = helper.absolutePos(new BlockPos(3, 2, 1));
+        BlockPos oven = helper.absolutePos(new BlockPos(1, 2, 3));
+        BlockPos chest = helper.absolutePos(new BlockPos(3, 2, 3));
+        level.setBlockAndUpdate(peat, ModBlocks.PEAT_FURNACE.get().defaultBlockState());
+        level.setBlockAndUpdate(volcanic, ModBlocks.VOLCANIC_FURNACE.get().defaultBlockState());
+        level.setBlockAndUpdate(oven, ModBlocks.HOT_STONE_OVEN.get().defaultBlockState());
+        level.setBlockAndUpdate(chest, ModBlocks.SEQUOIA_CHEST.get().defaultBlockState());
+        var first = (net.minecraft.world.Container) level.getBlockEntity(peat);
+        var second = (net.minecraft.world.Container) level.getBlockEntity(volcanic);
+        var third = (net.minecraft.world.Container) level.getBlockEntity(oven);
+        var box = (net.minecraft.world.Container) level.getBlockEntity(chest);
+        helper.assertTrue(box.getContainerSize() == 108, "El cofre no es grande");
+        first.setItem(0, new ItemStack(Items.RAW_IRON, 4));
+        first.setItem(1, new ItemStack(Items.COAL, 1));
+        second.setItem(0, new ItemStack(Items.RAW_IRON, 4));
+        for (int i = 0; i < 6; i++) {
+            third.setItem(i, new ItemStack(Items.RAW_IRON, 2));
         }
-        return high - low;
+        net.minecraft.world.level.block.Block.popResource(level, chest.above(), new ItemStack(Items.EMERALD, 5));
+        helper.runAfterDelay(230, () -> {
+            helper.assertTrue(first.getItem(2).getCount() == 2, "El horno de turba no cocina el doble de rápido: " + first.getItem(2));
+            helper.assertTrue(second.getItem(2).getCount() == 2, "El horno volcánico no anda sin combustible: " + second.getItem(2));
+            helper.assertTrue(third.countItem(Items.IRON_INGOT) == 12, "El horno de piedras no cocina las seis bocas: " + third.countItem(Items.IRON_INGOT));
+            helper.assertTrue(box.countItem(Items.EMERALD) == 5, "El cofre no juntó lo del piso");
+            helper.succeed();
+        });
     }
 
-    /** El que muere durante el viaje revive al lado de la máquina, no en el presente. */
+    /** El que muere durante el viaje revive adentro de la máquina, no en el presente. */
     @GameTest(template = "prueba_vacia", batch = "viaje_muerte", timeoutTicks = 4000)
     public static void seReviveEnLaMaquina(GameTestHelper helper) {
         ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
@@ -217,10 +388,14 @@ public class ViajeTests {
         helper.assertTrue(before.getDimensionTransition().newLevel() == helper.getLevel(), "El que nunca viajó revive en casa");
         Fleet.get(past.getServer()).board(player.getUUID(), id);
         PlayerRespawnPositionEvent after = respawn(helper, player);
-        helper.assertTrue(after.getDimensionTransition().newLevel() == past, "No revive en la época de la máquina");
-        helper.assertTrue(after.getDimensionTransition().pos().distanceTo(core.getCenter()) < 9.0, "Revive lejos: " + after.getDimensionTransition().pos());
+        BlockPos center = machine(helper, id).getBlockPos();
+        helper.assertTrue(after.getDimensionTransition().newLevel() == inside(helper), "No revive adentro de la máquina");
+        helper.assertTrue(after.getDimensionTransition().pos().distanceTo(center.getCenter()) < 9.0, "Revive lejos: " + after.getDimensionTransition().pos());
         Player owner = helper.makeMockPlayer(GameType.SURVIVAL);
-        helper.assertTrue(past.getBlockState(core).getDestroyProgress(owner, past, core) == 0.0F, "La máquina caída se puede romper");
+        helper.assertTrue(inside(helper).getBlockState(center).getDestroyProgress(owner, inside(helper), center) == 0.0F, "La máquina se puede romper");
+        var hit = new net.neoforged.neoforge.event.level.BlockEvent.BreakEvent(past, core.offset(0, 5, 0), past.getBlockState(core.offset(0, 5, 0)), owner);
+        Shell.onBreak(hit);
+        helper.assertTrue(hit.isCanceled(), "El amonite se puede romper");
         helper.succeed();
     }
 

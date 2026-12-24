@@ -1,5 +1,7 @@
 package io.github.yol17.finalera.rift;
 
+import java.util.UUID;
+import io.github.yol17.finalera.ship.Interior;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import io.github.yol17.finalera.registry.ModBlocks;
@@ -170,14 +172,16 @@ public final class RiftTravel {
     /** Para el que quedó en otra época cuando la máquina se fue. */
     private static int goToShip(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        GlobalPos ship = Fleet.get(player.server).of(player.getUUID());
-        ServerLevel level = ship == null ? null : player.server.getLevel(ship.dimension());
-        if (level == null || level == player.level() && !player.hasPermissions(2)) {
-            context.getSource().sendFailure(Component.translatable(level == null ? "message.finalera.no_ship" : "message.finalera.ship_here", level == null ? "" : ship.pos().toShortString()));
+        Fleet fleet = Fleet.get(player.server);
+        GlobalPos ship = fleet.of(player.getUUID());
+        UUID id = fleet.shipOf(player.getUUID());
+        // Está ahí nomás: que camine.
+        boolean here = ship != null && ship.dimension() == player.level().dimension() && !player.hasPermissions(2);
+        if (ship == null || here || Interior.ready(player.server, id) == null) {
+            context.getSource().sendFailure(Component.translatable(here ? "message.finalera.ship_here" : "message.finalera.no_ship", here ? ship.pos().toShortString() : ""));
             return 0;
         }
-        player.stopRiding();
-        player.changeDimension(arrive(level, ship.pos(), player));
+        Interior.enter(player, id);
         return 1;
     }
 
@@ -226,10 +230,13 @@ public final class RiftTravel {
         if (!(event.getEntity() instanceof ServerPlayer player) || event.isFromEndFight()) {
             return;
         }
-        GlobalPos ship = Fleet.get(player.server).of(player.getUUID());
-        ServerLevel level = ship == null || Era.of(ship.dimension()) == null ? null : player.server.getLevel(ship.dimension());
-        if (level != null) {
-            event.setDimensionTransition(new DimensionTransition(level, Vec3.atBottomCenterOf(safeSpot(level, ship.pos())), Vec3.ZERO, 0.0F, 0.0F, DimensionTransition.DO_NOTHING));
+        Fleet fleet = Fleet.get(player.server);
+        GlobalPos ship = fleet.of(player.getUUID());
+        // Con la cama de adentro ya se revive donde corresponde.
+        if (ship != null && Era.of(ship.dimension()) != null && event.getDimensionTransition().newLevel().dimension() != Interior.LEVEL
+                && Interior.ready(player.server, fleet.shipOf(player.getUUID())) != null) {
+            Vec3 spot = Interior.threshold(Interior.center(fleet.slot(fleet.shipOf(player.getUUID()))));
+            event.setDimensionTransition(new DimensionTransition(Interior.level(player.server), spot, Vec3.ZERO, 90.0F, 0.0F, DimensionTransition.DO_NOTHING));
         }
     }
 

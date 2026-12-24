@@ -1,0 +1,13 @@
+{
+  "type": "finalera:interior",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "finalera:time_shell",
+      "lakes": false,
+      "features": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}

@@ -1,33 +1,27 @@
 package io.github.yol17.finalera.client;
 
+import io.github.yol17.finalera.client.screen.DoorScreen;
+import io.github.yol17.finalera.ship.Interior;
 import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
 import io.github.yol17.finalera.client.screen.TimeTunnelScreen;
-import io.github.yol17.finalera.ship.Bubble;
 import io.github.yol17.finalera.world.Ending;
 import io.github.yol17.finalera.world.Era;
 import io.github.yol17.finalera.world.EraWeather;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FogType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import org.joml.Vector3f;
 
-/** Lo que se siente cerca de la máquina: temblor, niebla, destello y el borde de la burbuja. Todo con lo que ya trae el juego. */
+/** Lo que se siente cerca de la máquina: temblor, niebla y destello. Todo con lo que ya trae el juego. */
 public final class TravelEffects {
-    private static final DustParticleOptions AMBER = new DustParticleOptions(new Vector3f(1.0F, 0.68F, 0.22F), 1.1F);
     /** De 0 a 1: cuánto se descontrola todo. */
     private static float power;
     private static float oldPower;
@@ -36,6 +30,8 @@ public final class TravelEffects {
     private static float wanted;
     private static int time;
     private static boolean accident;
+    private static TimeMachineBlockEntity aboard;
+    private static int transit;
 
     public static void register(IEventBus modBus, IEventBus gameBus) {
         modBus.addListener(TravelEffects::tunnels);
@@ -46,10 +42,16 @@ public final class TravelEffects {
         gameBus.addListener(TravelEffects::close);
         gameBus.addListener(TravelEffects::blind);
         gameBus.addListener(EndingScene::paint);
+        gameBus.addListener(TunnelView::paint);
+        gameBus.addListener(TunnelView::caption);
     }
 
     /** Entre épocas se ve el túnel en lugar de la pantalla de carga. */
     private static void tunnels(RegisterDimensionTransitionScreenEvent event) {
+        // La puerta del amonite no es un viaje. La única vez que se cae directo adentro es en el accidente.
+        event.registerConditionalEffect(Interior.LEVEL, Level.OVERWORLD, (received, reason) -> accident ? new TimeTunnelScreen(received, reason, 0, Era.PANTANO.millions) : new DoorScreen(received, reason));
+        event.registerIncomingEffect(Interior.LEVEL, DoorScreen::new);
+        event.registerOutgoingEffect(Interior.LEVEL, DoorScreen::new);
         for (Era to : Era.values()) {
             event.registerConditionalEffect(to.dimension, Level.OVERWORLD, (received, reason) -> new TimeTunnelScreen(received, reason, 0, to.millions));
             event.registerConditionalEffect(Level.OVERWORLD, to.dimension, (received, reason) -> new TimeTunnelScreen(received, reason, to.millions, 0));
@@ -67,46 +69,41 @@ public final class TravelEffects {
         if (mc.player == null) {
             return;
         }
+        if (machine.isShip()) {
+            aboard = machine;
+            if (transit > 0 && machine.transit() == 0) {
+                arrive(false);
+            }
+            if (transit == 0 && machine.transit() > 0) {
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PORTAL_TRAVEL, 1.1F, 0.35F));
+                dazzle(1.0F);
+            }
+            transit = machine.transit();
+        }
         double distance = Math.sqrt(mc.player.distanceToSqr(machine.getBlockPos().getCenter()));
         if (progress > 0.0F) {
             accident = !machine.isShip();
             // El accidente sacude mucho más que un viaje normal.
             // Si se está viendo el final de la época, la niebla violeta espera al último momento.
             float strength = machine.showsEnding() ? (float) Math.pow(progress, 14.0) * 0.8F : machine.isShip() ? progress * 0.55F : progress * progress;
-            if (machine.showsEnding() && distance < 60.0) {
-                EndingScene.feed(machine.here(), progress, machine.bubble().area());
+            if (machine.showsEnding()) {
+                EndingScene.feed(machine.here(), progress, null);
             }
-            wanted = Math.max(wanted, strength * (float) Mth.clamp(1.4 - distance / 28.0, 0.0, 1.0));
-        }
-        if (machine.isShip() && distance < 56.0) {
-            border(level, machine.bubble(), progress);
-            if (!machine.isFree() && machine.here() == Era.PANTANO && !machine.isSupplied() && level.random.nextInt(4) == 0) {
-                BlockPos core = machine.getBlockPos();
-                level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, core.getX() + 0.5, core.getY() + 6.0, core.getZ() + 0.5, 0.0, 0.06, 0.0);
-            }
+            // Desde cualquier sala se siente; en la calle, solo cerca.
+            wanted = Math.max(wanted, strength * (float) (machine.isShip() ? 1.0 : Mth.clamp(1.4 - distance / 28.0, 0.0, 1.0)));
         }
     }
 
-    /** El borde se marca en el piso, con las esquinas más altas. */
-    private static void border(Level level, Bubble bubble, float progress) {
-        RandomSource random = level.random;
-        BlockPos core = bubble.core();
-        int points = Math.round((2 + bubble.half() / 3.0F) * (1.0F + progress * 6.0F));
-        for (int i = 0; i < points; i++) {
-            boolean corner = random.nextInt(5) == 0;
-            double along = corner ? bubble.side() * random.nextInt(2) : random.nextDouble() * bubble.side();
-            double across = bubble.side() * random.nextInt(2);
-            boolean turn = random.nextBoolean();
-            double x = core.getX() - bubble.half() + (turn ? along : across);
-            double z = core.getZ() - bubble.half() + (turn ? across : along);
-            int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x - 0.01), Mth.floor(z - 0.01));
-            double y = (Math.abs(ground - core.getY()) > 4 ? core.getY() : ground) + 0.1 + random.nextDouble() * (corner ? 2.5 : 0.3);
-            if (progress > 0.0F && random.nextInt(3) == 0) {
-                level.addParticle(ParticleTypes.END_ROD, x, y, z, 0.0, 0.1 + progress * 0.25, 0.0);
-            } else {
-                level.addParticle(AMBER, x, y, z, 0.0, 0.02, 0.0);
-            }
-        }
+    /** La máquina en la que se está, o nulo. */
+    static TimeMachineBlockEntity aboard() {
+        Minecraft mc = Minecraft.getInstance();
+        return aboard != null && mc.level != null && mc.level.dimension() == Interior.LEVEL && !aboard.isRemoved() ? aboard : null;
+    }
+
+    /** La época que se tiene alrededor, o del otro lado del vidrio. */
+    static Era era(Minecraft mc) {
+        TimeMachineBlockEntity machine = aboard();
+        return machine != null ? machine.here() : mc.level == null ? null : Era.of(mc.level.dimension());
     }
 
     /** Si el viaje que empieza es el primero, el que sale mal. Se pregunta una sola vez. */
@@ -166,7 +163,7 @@ public final class TravelEffects {
 
     /** El clima de donde está el jugador, solo si tiene neblina. */
     private static EraWeather.Climate climate(Minecraft mc) {
-        Era era = mc.level == null ? null : Era.of(mc.level.dimension());
+        Era era = era(mc);
         EraWeather.Climate climate = era == null ? null : EraWeather.of(era);
         return climate == null || climate.sight() == 0.0F ? null : climate;
     }
@@ -189,6 +186,11 @@ public final class TravelEffects {
             event.setGreen(Mth.lerp(scene, event.getGreen(), (color >> 8 & 255) / 255.0F));
             event.setBlue(Mth.lerp(scene, event.getBlue(), (color & 255) / 255.0F));
         }
+        if (TunnelView.isOpen() && event.getCamera().getFluidInCamera() == FogType.NONE) {
+            event.setRed(0.05F);
+            event.setGreen(0.03F);
+            event.setBlue(0.07F);
+        }
         float amount = power(event.getPartialTick()) * 0.85F;
         event.setRed(Mth.lerp(amount, event.getRed(), 0.62F));
         event.setGreen(Mth.lerp(amount, event.getGreen(), 0.3F));
@@ -207,6 +209,11 @@ public final class TravelEffects {
                 near = event.getMode() == FogRenderer.FogMode.FOG_SKY ? 0.0F : sight * 0.08F;
                 far = sight;
             }
+        }
+        // La vista por la ventana se termina: que se pierda en la bruma y no de golpe.
+        if (aboard() != null && event.getType() == FogType.NONE && event.getMode() == FogRenderer.FogMode.FOG_TERRAIN && far > 72.0F) {
+            near = Math.min(near, 34.0F);
+            far = 72.0F;
         }
         float scene = EndingScene.weight((float) event.getPartialTick());
         if (scene > 0.0F && EndingScene.sight() > 0.0F && event.getType() == FogType.NONE && EndingScene.sight() < far) {

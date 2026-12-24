@@ -1,5 +1,10 @@
 package io.github.yol17.finalera.gametest;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.GlobalPos;
+import io.github.yol17.finalera.block.entity.RoomConsoleBlockEntity;
+import io.github.yol17.finalera.ship.Room;
+import io.github.yol17.finalera.ship.Interior;
 import com.mojang.blaze3d.platform.NativeImage;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.TimeMachineBlock;
@@ -86,6 +91,10 @@ public final class Fotografo {
             screens(mc);
             return;
         }
+        if (SCENE.equals("salas")) {
+            rooms(mc);
+            return;
+        }
         if (!SCENE.equals("carnotaurus")) {
             landscape(mc);
             return;
@@ -165,7 +174,7 @@ public final class Fotografo {
                 shoot(mc, "cuaderno_d");
             }
         }
-        if (SCENE.equals("cuaderno") && ticks == 150 || arrived == 1130 || ticks == 5000) {
+        if (SCENE.equals("cuaderno") && ticks == 150 || arrived == 1130 || ticks == 6000) {
             System.out.println("FOTO listo");
             mc.stop();
         }
@@ -191,77 +200,150 @@ public final class Fotografo {
             }
             return;
         }
-        Era here = Era.of(mc.level.dimension());
-        if (here == null) {
+        if (mc.level.dimension() != Interior.LEVEL && arrived == 0) {
             return;
         }
         arrived++;
+        // Recién caído: el corazón y los ventanales.
         if (arrived == 1) {
             System.out.println("FOTO cae en el tick " + ticks);
         }
-        if (arrived == 200) {
-            shoot(mc, "viaje_2");
-            onServer(mc, player -> look(player, 11.0, 5.0, 9.0));
+        if (arrived == 170) {
+            onServer(mc, player -> stand(player, 7.0, 0.0, 3.5, 118.0F, 2.0F));
         }
-        if (arrived == 500) {
+        if (arrived == 260) {
+            shoot(mc, "viaje_2");
+            onServer(mc, player -> stand(player, -4.0, 0.0, 0.5, -90.0F, -2.0F));
+        }
+        if (arrived == 320) {
             shoot(mc, "viaje_3");
-            mc.options.hideGui = false;
             onServer(mc, player -> {
-                BlockPos core = ship(player);
-                for (int z = -4; z <= 4; z++) {
-                    player.serverLevel().setBlockAndUpdate(core.offset(-4, 0, z), Blocks.COBBLESTONE_WALL.defaultBlockState());
-                    player.serverLevel().setBlockAndUpdate(core.offset(-4, 1, z), Blocks.TORCH.defaultBlockState());
-                }
-                look(player, 2.5, 0.0, 3.9);
+                GlobalPos ship = Fleet.get(player.server).of(player.getUUID());
+                ServerLevel past = player.server.getLevel(ship.dimension());
+                Vec3 spot = Vec3.atBottomCenterOf(ship.pos().offset(12, 3, 7));
                 player.setGameMode(GameType.CREATIVE);
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+                player.teleportTo(past, spot.x, spot.y, spot.z, 120.0F, 12.0F);
             });
         }
-        if (arrived == 540) {
-            core = null;
-            onServer(mc, player -> core = ship(player));
-        }
-        if (arrived == 560) {
-            ClientScreens.openTimeMachine(core);
-        }
-        if (arrived == 580) {
+        if (arrived == 480) {
             shoot(mc, "viaje_4");
-            mc.setScreen(null);
-            onServer(mc, player -> ((TimeMachineBlockEntity) player.serverLevel().getBlockEntity(core)).start(player, Era.QUEMADO));
+            onServer(mc, player -> Interior.enter(player, Fleet.get(player.server).shipOf(player.getUUID())));
         }
-        if (arrived == 760 && here == Era.PANTANO) {
-            shoot(mc, "c_final");
+        if (arrived == 540) {
+            onServer(mc, player -> {
+                stand(player, -4.0, 0.0, 0.5, -90.0F, -2.0F);
+                machine(player).start(player, Era.QUEMADO);
+            });
         }
-        if (arrived >= 800 && here == Era.PANTANO) {
-            arrived = 800;
+        if (arrived == 760) {
+            shoot(mc, "viaje_5");
         }
-        if (arrived == 860) {
-            onServer(mc, player -> look(player, 8.0, 4.0, 5.0));
+        TimeMachineBlockEntity core = mc.level.getBlockEntity(Interior.centerOf(mc.player.blockPosition())) instanceof TimeMachineBlockEntity found ? found : null;
+        if (core != null && core.isInTransit() && core.transit() < 70 && !passed) {
+            passed = true;
+            shoot(mc, "a_ventana");
+            arrived = 1000;
         }
-        if (arrived == 1100) {
+        if (arrived >= 990 && arrived < 1000) {
+            arrived = 980;
+        }
+        if (arrived == 1125) {
             shoot(mc, "b_llegada");
         }
     }
 
+    private static boolean passed;
+
+    private static TimeMachineBlockEntity machine(ServerPlayer player) {
+        return Interior.machine(player.server, Fleet.get(player.server).shipOf(player.getUUID()));
+    }
+
+    /** Se para en ese lugar, contando desde el núcleo de la máquina en la que está. */
+    private static void stand(ServerPlayer player, double x, double y, double z, float yaw, float pitch) {
+        BlockPos center = Interior.centerOf(player.blockPosition());
+        player.connection.teleport(center.getX() + 0.5 + x, center.getY() + y, center.getZ() + 0.5 + z, yaw, pitch);
+    }
+
+    /** Todas las salas, ya crecidas. */
+    private static void rooms(Minecraft mc) throws Exception {
+        record View(String name, double x, double y, double z, float yaw, float pitch) {
+        }
+        List<View> views = List.of(new View("s1_pasillo", -9.5, 0.0, 9.5, 135.0F, 2.0F), new View("s2_taller", -2.0, 0.0, 21.5, 0.0F, 2.0F),
+                new View("s3_laboratorio", -16.0, 0.0, 16.0, 45.0F, 2.0F), new View("s4_incubadora", -16.0, 0.0, -16.0, 135.0F, 8.0F),
+                new View("s5_corral", -31.0, 1.0, 0.0, 90.0F, -4.0F), new View("s6_consola", -13.0, 0.0, 1.0, 90.0F, 0.0F), new View("s7_arriba", -4.0, 62.0, 52.0, 150.0F, 48.0F));
+        if (ticks == 40) {
+            onServer(mc, player -> {
+                ServerLevel past = player.server.getLevel(Era.SABANA.dimension);
+                java.util.UUID id = java.util.UUID.randomUUID();
+                BlockPos origin = new BlockPos(0, 80, 0);
+                TimeMachineBlockEntity.settle(past, io.github.yol17.finalera.rift.RiftTravel.home(past, origin, Era.SABANA), id, origin);
+                Fleet.get(player.server).board(player.getUUID(), id);
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+                Interior.enter(player, id);
+                BlockPos center = Interior.center(Fleet.get(player.server).slot(id));
+                ServerLevel inside = Interior.level(player.server);
+                for (Room room : Room.values()) {
+                    RoomConsoleBlockEntity console = (RoomConsoleBlockEntity) inside.getBlockEntity(Interior.console(center, room));
+                    for (int stage = 0; stage < room.levels(); stage++) {
+                        console.grow();
+                        while (console.isGrowing()) {
+                            RoomConsoleBlockEntity.serverTick(inside, console.getBlockPos(), console.getBlockState(), console);
+                        }
+                    }
+                }
+                Carnotaurus guest = ModEntities.CARNOTAURUS.get().create(inside);
+                guest.moveTo(center.getX() - 48.0, center.getY(), center.getZ() + 6.0, -60.0F, 0.0F);
+                guest.setPersistenceRequired();
+                inside.addFreshEntity(guest);
+                inside.setBlockAndUpdate(center.offset(-2, 0, 24), ModBlocks.PEAT_FURNACE.get().defaultBlockState());
+                inside.setBlockAndUpdate(center.offset(0, 0, 24), ModBlocks.VOLCANIC_FURNACE.get().defaultBlockState().setValue(io.github.yol17.finalera.block.EraFurnaceBlock.LIT, true));
+                inside.setBlockAndUpdate(center.offset(2, 0, 24), ModBlocks.HOT_STONE_OVEN.get().defaultBlockState());
+                inside.setBlockAndUpdate(center.offset(-4, 0, 25), ModBlocks.CHITIN_CHEST.get().defaultBlockState());
+                inside.setBlockAndUpdate(center.offset(-5, 0, 25), ModBlocks.BONE_CHEST.get().defaultBlockState());
+                inside.setBlockAndUpdate(center.offset(-6, 0, 26), ModBlocks.SEQUOIA_CHEST.get().defaultBlockState());
+            });
+        }
+        if (ticks > 60 && mc.screen != null && ticks % 60 != 59 && !(mc.screen instanceof io.github.yol17.finalera.client.screen.RoomScreen)) {
+            mc.setScreen(null);
+        }
+        if (ticks < 300) {
+            return;
+        }
+        int turn = (ticks - 300) / 100;
+        int step = (ticks - 300) % 100;
+        if (turn == views.size()) {
+            System.out.println("FOTO listo");
+            mc.stop();
+            return;
+        }
+        View view = views.get(turn);
+        if (step == 0) {
+            onServer(mc, player -> stand(player, view.x, view.y, view.z, view.yaw, view.pitch));
+        }
+        if (step == 80 && view.name.equals("s6_consola")) {
+            mc.options.hideGui = false;
+            BlockPos console = Interior.console(Interior.centerOf(mc.player.blockPosition()), Room.CORRAL);
+            onServer(mc, player -> {
+                net.minecraft.nbt.CompoundTag tag = player.serverLevel().getBlockEntity(console).saveWithoutMetadata(player.registryAccess());
+                tag.putInt("Stage", 1);
+                player.serverLevel().getBlockEntity(console).loadWithComponents(tag, player.registryAccess());
+                player.serverLevel().sendBlockUpdated(console, player.serverLevel().getBlockState(console), player.serverLevel().getBlockState(console), 2);
+            });
+            ClientScreens.openRoom(console);
+        }
+        if (step == 98) {
+            shoot(mc, view.name);
+            mc.setScreen(null);
+        }
+    }
+
     private static int tunnel;
-    private static volatile BlockPos core;
 
     private static void onServer(Minecraft mc, java.util.function.Consumer<ServerPlayer> action) {
         mc.getSingleplayerServer().execute(() -> action.accept(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst()));
-    }
-
-    private static BlockPos ship(ServerPlayer player) {
-        return Fleet.get(player.server).of(player.getUUID()).pos();
-    }
-
-    /** Se para a esa distancia del núcleo, mirándolo. */
-    private static void look(ServerPlayer player, double x, double y, double z) {
-        BlockPos center = ship(player);
-        player.setGameMode(GameType.CREATIVE);
-        player.getAbilities().flying = true;
-        player.onUpdateAbilities();
-        float yaw = (float) Math.toDegrees(Math.atan2(x, -z));
-        float pitch = (float) Math.toDegrees(Math.atan2(y - 0.5, Math.hypot(x, z)));
-        player.connection.teleport(center.getX() + 0.5 + x, center.getY() + y, center.getZ() + 0.5 + z, yaw, pitch);
     }
 
     private static void landscape(Minecraft mc) throws Exception {

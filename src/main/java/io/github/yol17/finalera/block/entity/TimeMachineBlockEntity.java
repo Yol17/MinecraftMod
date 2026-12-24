@@ -1,12 +1,16 @@
 package io.github.yol17.finalera.block.entity;
 
+import net.minecraft.core.GlobalPos;
+import io.github.yol17.finalera.world.EraWeather;
+import io.github.yol17.finalera.ship.Migration;
+import io.github.yol17.finalera.ship.Lookout;
+import io.github.yol17.finalera.ship.Interior;
 import io.github.yol17.finalera.block.TimeMachineBlock;
 import io.github.yol17.finalera.client.TravelEffects;
 import io.github.yol17.finalera.entity.Dinosaur;
 import io.github.yol17.finalera.registry.ModBlockEntities;
 import io.github.yol17.finalera.rift.RiftTravel;
 import io.github.yol17.finalera.ship.Bubble;
-import io.github.yol17.finalera.ship.Cargo;
 import io.github.yol17.finalera.ship.Fleet;
 import io.github.yol17.finalera.ship.Landing;
 import io.github.yol17.finalera.ship.Shell;
@@ -14,7 +18,6 @@ import io.github.yol17.finalera.ship.Supply;
 import io.github.yol17.finalera.ship.Voyage;
 import io.github.yol17.finalera.world.Ending;
 import io.github.yol17.finalera.world.Era;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -38,11 +41,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -51,8 +52,8 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
- * El núcleo. Recién construido se descontrola y tira a todos al Carbonífero. Desde ahí es una nave: se carga con lo que
- * da cada época y sube a la siguiente, con todo lo que haya en su burbuja.
+ * El núcleo. Recién construido se descontrola y tira a todos al Carbonífero. Desde ahí vive adentro del amonite, en {@link Interior}:
+ * se carga con lo que da cada época para subir a la siguiente, y a las que ya visitó vuelve cuando quiera.
  */
 public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntity {
     public static final int CHARGE_TICKS = 100;
@@ -66,28 +67,32 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     private static final RawAnimation FRENZY = RawAnimation.begin().thenLoop("frenzy");
 
     private final AnimatableInstanceCache animations = GeckoLibUtil.createInstanceCache(this);
+    /** Cuánto dura el túnel, como mínimo. */
+    public static final int TRANSIT_TICKS = 130;
+    private static final int PLACES = Era.values().length + 1;
     /** Nulo hasta el accidente. */
     private UUID ship;
-    private int half;
     private final int[] loaded = new int[Supply.KINDS];
-    /** De dónde salió, en el presente. */
-    private BlockPos origin = BlockPos.ZERO;
+    /** Dónde está el amonite; nulo es el presente. */
+    private Era era;
+    /** La parada más nueva a la que llegó. */
+    private int farthest;
     /** Ya volvió a casa una vez: puede ir a donde quiera. */
     private boolean free;
-
-    /** Tierra, troncos y plantas que puso un jugador, respecto del núcleo: sin anotarlos se confunden con el paisaje. */
-    private LongOpenHashSet placed = new LongOpenHashSet();
-    /** Falso en las máquinas de versiones viejas, que no anotaban. */
-    private boolean tracked;
-
-    /** Recién llegada: cuánto falta para terminar de avisar cómo quedó la luz. */
-    private int relight;
+    /** Dónde quedó apoyada en cada época, para volver al mismo lugar. La última es el presente. */
+    private final long[] places = new long[PLACES];
 
     /** A dónde va; nulo es el presente. */
     private Era target;
     private int charge;
     private BlockPos arrival;
     private int patience;
+    /** Es la primera vez que hace ese salto. */
+    private boolean forward;
+    /** Lo que falta de túnel, y de qué año salió. */
+    private int transit;
+    private int leaving;
+    private final Lookout lookout = new Lookout();
 
     public TimeMachineBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.TIME_MACHINE.get(), pos, state);
@@ -109,8 +114,42 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         return free;
     }
 
-    public Bubble bubble() {
-        return new Bubble(worldPosition, half);
+    public UUID ship() {
+        return ship;
+    }
+
+    /** Entre una época y otra. */
+    public boolean isInTransit() {
+        return transit > 0;
+    }
+
+    public int transit() {
+        return transit;
+    }
+
+    public int leaving() {
+        return leaving;
+    }
+
+    public Lookout lookout() {
+        return lookout;
+    }
+
+    /** La deja lista en ese punto del viaje. */
+    public void launch(UUID ship, Era era, int farthest, boolean free, BlockPos origin, BlockPos outside) {
+        this.ship = ship;
+        this.era = era;
+        this.farthest = farthest;
+        this.free = free;
+        places[PLACES - 1] = origin.asLong();
+        places[era == null ? PLACES - 1 : era.ordinal()] = outside.asLong();
+        lookout.show();
+        sync();
+    }
+
+    public void inherit(int[] cargo) {
+        System.arraycopy(cargo, 0, loaded, 0, loaded.length);
+        sync();
     }
 
     public int loaded(int kind) {
@@ -118,13 +157,22 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     }
 
     public Era here() {
-        return level == null ? null : Era.of(level.dimension());
+        return isShip() ? era : level == null ? null : Era.of(level.dimension());
+    }
+
+    /** Está en la última parada que alcanzó: lo que se cargue sirve para la que sigue. */
+    public boolean isAtFrontier() {
+        return isShip() && !free && era != null && era.ordinal() == farthest;
     }
 
     /** La parada que sigue, o nulo si después viene el presente. */
     public Era next() {
-        Era here = here();
-        return here == null || here.ordinal() + 1 == Era.values().length ? null : Era.values()[here.ordinal() + 1];
+        return farthest + 1 >= Era.values().length ? null : Era.values()[farthest + 1];
+    }
+
+    /** Un salto que nunca hizo. Los demás son gratis. */
+    public boolean isForward(Era era) {
+        return isShip() && !free && (era == null || era.ordinal() > farthest);
     }
 
     /** Si el reloj deja elegir ese destino. Nulo es el presente. */
@@ -135,15 +183,15 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         if (!isShip()) {
             return level.dimension() == Level.OVERWORLD && era == FIRST_TARGET;
         }
-        return free ? era != here() : here() != null && era == next();
+        return era != here() && (!isForward(era) || isAtFrontier() && era == next());
     }
 
     /** Tiene todo lo que pide la época. */
     public boolean isSupplied() {
-        if (!isShip() || free || here() == null) {
+        if (!isAtFrontier()) {
             return true;
         }
-        List<Supply> needs = Supply.of(here());
+        List<Supply> needs = Supply.of(era);
         for (int i = 0; i < needs.size(); i++) {
             if (loaded[i] < needs.get(i).count()) {
                 return false;
@@ -152,21 +200,9 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         return true;
     }
 
-    public void remember(BlockPos pos, boolean put) {
-        BlockPos offset = pos.subtract(worldPosition);
-        if (isShip() && Math.max(Math.abs(offset.getX()), Math.abs(offset.getZ())) <= half && (put ? placed.add(offset.asLong()) : placed.remove(offset.asLong()))) {
-            setChanged();
-        }
-    }
-
-    /** Lo que viajaría ahora mismo. */
-    public Cargo cargo(ServerLevel server) {
-        return Cargo.of(server, bubble(), placed, tracked);
-    }
-
     /** Pasa del inventario a la máquina lo que haga falta, nada más. */
     public boolean load(Player player) {
-        if (!isShip() || free || here() == null || isCharging()) {
+        if (!isAtFrontier() || isBusy()) {
             return false;
         }
         List<Supply> needs = Supply.of(here());
@@ -191,15 +227,16 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
 
     /** Empieza el viaje, si se puede. En creativo no hace falta cargarla. */
     public boolean start(Player player, Era era) {
-        if (!isLit() || isCharging() || !reaches(era) || !isSupplied() && !player.isCreative()) {
+        if (!isLit() || isBusy() || !reaches(era) || isForward(era) && !isSupplied() && !player.isCreative()) {
             return false;
         }
+        forward = isForward(era);
         target = isShip() ? era : Era.PANTANO;
         charge = length();
         patience = MAX_WAIT;
         if (level instanceof ServerLevel server) {
             ServerLevel there = destination(server);
-            arrival = there == null ? null : target == null ? origin : RiftTravel.home(there, worldPosition, target);
+            arrival = there == null ? null : landing(server, there);
             if (arrival != null) {
                 Landing.load(there, arrival);
             }
@@ -209,6 +246,17 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         level.playSound(null, worldPosition, SoundEvents.PORTAL_TRIGGER, SoundSource.BLOCKS, 0.7F, 0.8F);
         sync();
         return true;
+    }
+
+    private boolean isBusy() {
+        return isCharging() || isInTransit();
+    }
+
+    /** Donde ya estuvo, vuelve al mismo lugar. */
+    private BlockPos landing(ServerLevel server, ServerLevel there) {
+        long known = places[target == null ? PLACES - 1 : target.ordinal()];
+        GlobalPos now = isShip() ? Fleet.get(server.getServer()).at(ship) : null;
+        return known != 0L ? BlockPos.of(known) : RiftTravel.home(there, now == null ? worldPosition : now.pos(), target);
     }
 
     private ServerLevel destination(ServerLevel server) {
@@ -240,7 +288,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     }
 
     public boolean showsEnding() {
-        return isShip() && !free && here() != null;
+        return isShip() && forward && era != null;
     }
 
     private double progress() {
@@ -248,10 +296,17 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, TimeMachineBlockEntity machine) {
-        if (machine.relight > 0 && level instanceof ServerLevel here && --machine.relight % 40 == 0) {
-            Landing.sendLight(here, machine.bubble());
+        if (!(level instanceof ServerLevel server)) {
+            return;
         }
-        if (!machine.isCharging() || !(level instanceof ServerLevel server)) {
+        if (machine.isShip()) {
+            if (level.dimension() != Interior.LEVEL) {
+                Migration.run(server, machine);
+                return;
+            }
+            machine.live(server);
+        }
+        if (!machine.isCharging()) {
             return;
         }
         ServerLevel there = machine.destination(server);
@@ -268,7 +323,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             machine.triggerAnim("rings", "frenzy");
         }
         Vec3 core = Vec3.atBottomCenterOf(pos).add(0.0, 1.95, 0.0);
-        double reach = machine.isShip() ? machine.half : REACH;
+        double reach = REACH;
         // Un remolino que se cierra sobre el núcleo.
         for (int i = 0; i < 4; i++) {
             double angle = machine.charge * 0.35 + i * Math.PI / 2.0;
@@ -291,7 +346,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
                         .forEach(player -> player.displayClientMessage(Component.translatable("message.finalera.machine_broken"), true));
                 machine.sync();
             } else if (machine.isShip()) {
-                machine.sail(server, there);
+                machine.depart(server, there);
             } else {
                 machine.crash(server, there);
             }
@@ -329,7 +384,10 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         travelers.addAll(server.getEntitiesOfClass(Dinosaur.class, area, dinosaur -> dinosaur.getOwner() != null && travelers.contains(dinosaur.getOwner())));
         travelers.forEach(Entity::stopRiding);
         UUID id = UUID.randomUUID();
-        BlockPos core = settle(past, arrival, id, worldPosition);
+        settle(past, arrival, id, worldPosition);
+        ServerLevel inside = Interior.level(server.getServer());
+        BlockPos core = Interior.center(Fleet.get(server.getServer()).slot(id));
+        Interior.stock(inside, core);
         Fleet fleet = Fleet.get(server.getServer());
         int guests = 0;
         for (Entity traveler : travelers) {
@@ -337,68 +395,110 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             if (player) {
                 fleet.board(traveler.getUUID(), id);
                 // Despierta mirando el núcleo.
-                traveler.setYRot(125.0F);
+                traveler.setYRot(124.0F);
                 traveler.setXRot(8.0F);
             }
-            // Los jugadores adentro; los dinosaurios, que no entran, al lado de la puerta.
-            Vec3 spot = player ? Vec3.atBottomCenterOf(core.offset(1, 0, 1)) : Vec3.atBottomCenterOf(RiftTravel.safeSpot(past, core.offset(9, 0, guests++ * 4)));
-            Voyage.carry(traveler, past, spot);
+            // Los que son demasiado altos para el corazón quedan afuera, al lado de la puerta.
+            if (!player && traveler.getBbHeight() > 7.5F) {
+                Voyage.carry(traveler, past, Shell.threshold(Fleet.get(server.getServer()).at(id).pos()).add(4.0 + guests++ * 4, 0.0, 0.0));
+            } else {
+                Voyage.carry(traveler, inside, Vec3.atBottomCenterOf(player ? core.offset(3, 0, 2) : core.offset(4, 0, -3)));
+            }
         }
         server.setBlockAndUpdate(worldPosition, Blocks.FIRE.defaultBlockState().canSurvive(server, worldPosition) ? Blocks.FIRE.defaultBlockState() : Blocks.AIR.defaultBlockState());
         server.playSound(null, worldPosition, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 1.0F, 0.6F);
     }
 
-    /** Arma la casita en el lugar de la caída y la deja lista para empezar a cargar. Devuelve dónde quedó el núcleo. */
+    /** Clava el amonite en el lugar de la caída y arma lo de adentro. Devuelve dónde quedó, afuera. */
     public static BlockPos settle(ServerLevel past, BlockPos near, UUID id, BlockPos origin) {
-        int half = Era.of(past.dimension()).bubble();
-        BlockPos core = Landing.find(past, near, half, id);
-        Landing.clear(past, new Bubble(core, half));
-        Shell.build(past, core);
-        if (past.getBlockEntity(core) instanceof TimeMachineBlockEntity machine) {
-            machine.ship = id;
-            machine.origin = origin;
-            machine.tracked = true;
-            machine.relight = 201;
-            machine.half = half;
-            machine.sync();
-        }
-        Fleet.get(past.getServer()).moved(id, past.dimension(), core);
-        return core;
+        BlockPos outside = Landing.find(past, near, Shell.HALF, id);
+        Landing.clear(past, new Bubble(outside, Shell.HALF));
+        Shell.build(past, outside);
+        Fleet fleet = Fleet.get(past.getServer());
+        fleet.moved(id, past.dimension(), outside);
+        Era era = Era.of(past.dimension());
+        Interior.build(Interior.level(past.getServer()), Interior.center(fleet.slot(id))).launch(id, era, era == null ? 0 : era.ordinal(), false, origin, outside);
+        return outside;
     }
 
-    /** Sube a la época que sigue con todo lo que hay en la burbuja, que allá es más grande. */
-    private void sail(ServerLevel server, ServerLevel there) {
-        Fleet fleet = Fleet.get(server.getServer());
-        UUID id = ship;
-        int wider = target == null ? half : Math.max(half, target.bubble());
-        BlockPos core = Landing.find(there, arrival, wider, id);
-        fleet.moved(id, there.dimension(), core);
-        Cargo cargo = cargo(server);
-        List<Entity> arrived = Voyage.move(server, bubble(), cargo, there, core);
-        for (Entity traveler : arrived) {
-            if (traveler instanceof Player) {
-                fleet.board(traveler.getUUID(), id);
+    /** Lo de todos los días: mirar para afuera y, si está viajando, llegar. */
+    private void live(ServerLevel inside) {
+        if (inside.players().stream().noneMatch(player -> Interior.area(worldPosition).contains(player.position()))) {
+            transit = 0;
+            return;
+        }
+        GlobalPos place = Fleet.get(inside.getServer()).at(ship);
+        ServerLevel outside = place == null ? null : inside.getServer().getLevel(place.dimension());
+        if (outside == null) {
+            return;
+        }
+        if (inside.getGameTime() % 40L == 0L) {
+            Lookout.keep(outside, place.pos());
+            EraWeather.follow(outside);
+        }
+        // Sobre el final de la cuenta, el paisaje se deshace.
+        if (charge > 0 && charge < 55) {
+            lookout.dissolve();
+        }
+        lookout.tick(inside, worldPosition, outside, place.pos());
+        // No llega hasta que se vea algo por la ventana.
+        if (transit > 1 || transit == 1 && (lookout.isFull() || --patience <= 0)) {
+            transit--;
+            if (transit == 0) {
+                sync();
+                Component welcome = era == null ? Component.translatable("message.finalera.welcome_home") : era.welcome();
+                inside.players().stream().filter(player -> Interior.area(worldPosition).contains(player.position())).forEach(player -> player.displayClientMessage(welcome, true));
             }
         }
-        if (there.getBlockEntity(core) instanceof TimeMachineBlockEntity machine) {
-            machine.half = wider;
-            machine.placed = cargo.memory();
-            machine.tracked = true;
-            machine.relight = 201;
-            machine.free |= target == null;
-            java.util.Arrays.fill(machine.loaded, 0);
-            machine.sync();
+    }
+
+    /** Mueve el amonite a la otra época. Lo de adentro, y los que están adentro, ni se enteran. */
+    private void depart(ServerLevel inside, ServerLevel there) {
+        Fleet fleet = Fleet.get(inside.getServer());
+        GlobalPos old = fleet.at(ship);
+        ServerLevel before = inside.getServer().getLevel(old.dimension());
+        int stop = target == null ? PLACES - 1 : target.ordinal();
+        // Donde ya estuvo no se empareja nada: puede haber algo construido alrededor.
+        boolean known = places[stop] == arrival.asLong() && (stop < PLACES - 1 || free);
+        BlockPos outside = known ? arrival : Landing.find(there, arrival, Shell.HALF, ship);
+        if (known) {
+            Shell.free(there, outside);
+        } else {
+            Landing.clear(there, new Bubble(outside, Shell.HALF));
         }
-        for (ServerPlayer left : server.players()) {
-            if (fleet.belongs(left.getUUID(), id)) {
-                left.sendSystemMessage(Component.translatable("message.finalera.left_behind"));
+        Shell.build(there, outside);
+        if (before != null) {
+            before.getChunk(old.pos());
+            Shell.remove(before, old.pos());
+            for (ServerPlayer left : before.players()) {
+                if (fleet.belongs(left.getUUID(), ship)) {
+                    left.sendSystemMessage(Component.translatable("message.finalera.left_behind"));
+                }
             }
         }
+        fleet.moved(ship, there.dimension(), outside);
+        places[stop] = outside.asLong();
+        leaving = era == null ? 0 : showsEnding() ? Ending.of(era).millions() : era.millions;
+        if (forward) {
+            farthest = Math.max(farthest, target == null ? farthest : target.ordinal());
+            free |= target == null;
+            java.util.Arrays.fill(loaded, 0);
+        }
+        era = target;
+        forward = false;
+        transit = TRANSIT_TICKS;
+        patience = MAX_WAIT;
+        lookout.show();
+        Lookout.keep(there, outside);
+        sync();
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, TimeMachineBlockEntity machine) {
         if (machine.charge > 1) {
             machine.charge--;
+        }
+        if (machine.transit > 1) {
+            machine.transit--;
         }
         TravelEffects.around(level, machine, machine.isCharging() ? (float) machine.progress() : 0.0F);
     }
@@ -415,12 +515,11 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         super.saveAdditional(tag, registries);
         if (ship != null) {
             tag.putUUID("Ship", ship);
-            tag.putInt("Half", half);
-            tag.putLong("Origin", origin.asLong());
+            tag.putInt("Era", era == null ? 0 : era.millions);
+            tag.putInt("Farthest", farthest);
+            tag.putLongArray("Places", places);
             tag.putIntArray("Loaded", loaded);
             tag.putBoolean("Free", free);
-            tag.putBoolean("Tracked", tracked);
-            tag.putLongArray("Placed", placed.toLongArray());
         }
     }
 
@@ -428,26 +527,45 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         ship = tag.hasUUID("Ship") ? tag.getUUID("Ship") : null;
-        half = tag.getInt("Half");
-        origin = BlockPos.of(tag.getLong("Origin"));
+        era = Era.at(tag.getInt("Era"));
+        farthest = tag.getInt("Farthest");
         free = tag.getBoolean("Free");
-        tracked = tag.getBoolean("Tracked");
-        placed = new LongOpenHashSet(tag.getLongArray("Placed"));
+        long[] spots = tag.getLongArray("Places");
+        for (int i = 0; i < places.length; i++) {
+            places[i] = i < spots.length ? spots[i] : 0L;
+        }
+        // Las de antes guardaban solo de dónde habían salido.
+        if (tag.contains("Origin")) {
+            places[PLACES - 1] = tag.getLong("Origin");
+        }
         int[] saved = tag.getIntArray("Loaded");
         for (int i = 0; i < loaded.length; i++) {
             loaded[i] = i < saved.length ? saved[i] : 0;
         }
         if (tag.contains("Charge")) {
             charge = tag.getInt("Charge");
+            forward = tag.getBoolean("Forward");
+            transit = tag.getInt("Transit");
+            leaving = tag.getInt("Leaving");
         }
+    }
+
+    public BlockPos origin() {
+        return BlockPos.of(places[PLACES - 1]);
+    }
+
+    public int[] cargo() {
+        return loaded.clone();
     }
 
     /** El viaje en curso solo le interesa a la pantalla: si se cierra el mundo a mitad de camino, se cancela. */
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = saveWithoutMetadata(registries);
-        tag.remove("Placed");
         tag.putInt("Charge", charge);
+        tag.putBoolean("Forward", forward);
+        tag.putInt("Transit", transit);
+        tag.putInt("Leaving", leaving);
         return tag;
     }
 

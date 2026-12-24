@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.world;
 
+import io.github.yol17.finalera.ship.Interior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.horse.SkeletonHorse;
@@ -64,7 +65,37 @@ public class EraWeather extends DerivedLevelData {
         return storms(era, getGameTime());
     }
 
+    /** Adentro de la máquina, por las ventanas se ve el mismo tiempo que afuera. */
+    private static class Borrowed extends DerivedLevelData {
+        private static ServerLevel outside;
+
+        Borrowed(WorldData world, ServerLevelData present) {
+            super(world, present);
+        }
+
+        @Override
+        public boolean isRaining() {
+            return outside != null && outside.getLevelData().isRaining();
+        }
+
+        @Override
+        public boolean isThundering() {
+            return outside != null && outside.getLevelData().isThundering();
+        }
+    }
+
+    /** Qué época tiene del otro lado del vidrio la máquina que está ocupada. */
+    public static void follow(ServerLevel outside) {
+        Borrowed.outside = outside;
+    }
+
     public static void install(ServerLevel level) {
+        if (level.dimension() == Interior.LEVEL) {
+            Borrowed.outside = null;
+            Borrowed sky = new Borrowed(level.getServer().getWorldData(), level.getServer().getWorldData().overworldData());
+            level.serverLevelData = sky;
+            level.levelData = sky;
+        }
         Era era = Era.of(level.dimension());
         if (era != null && of(era) != null) {
             EraWeather weather = new EraWeather(era, level.getServer().getWorldData(), level.getServer().getWorldData().overworldData());
@@ -81,7 +112,7 @@ public class EraWeather extends DerivedLevelData {
 
     /** La hora es una sola y la lleva el presente: si se duerme en otra época, hay que adelantarla allá. */
     public static void onWake(SleepFinishedTimeEvent event) {
-        if (event.getLevel() instanceof ServerLevel level && Era.of(level.dimension()) != null) {
+        if (event.getLevel() instanceof ServerLevel level && (Era.of(level.dimension()) != null || level.dimension() == Interior.LEVEL)) {
             level.getServer().overworld().setDayTime(event.getNewTime());
         }
     }

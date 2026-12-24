@@ -1,90 +1,118 @@
 package io.github.yol17.finalera.ship;
 
-import io.github.yol17.finalera.block.TimeMachineBlock;
 import io.github.yol17.finalera.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BedPart;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
 
-/** La casita: una concha de amonite parada, con el núcleo adentro y la boca de puerta. */
+/** La máquina vista de afuera: un amonite chico, macizo, con la puerta en la boca. Todo lo demás está en {@link Interior}. */
 public final class Shell {
-    /** El costado, de arriba hacia abajo: L concha, D surco de la espiral, G luz. La última fila es el piso. */
+    /** Cuánto lugar ocupa hacia cada lado, con un poco de aire alrededor. */
+    public static final int HALF = 6;
+    /** El costado, de arriba hacia abajo: L concha, D surco de la espiral, G luz. */
     private static final String[] SPIRAL = {
         "..LLL..",
         ".DDDDD.",
         "LDLLLDL",
         "LDLGLDL",
         "LDLDDDL",
-        ".DLLLL.",
-        "..DDD.."};
+        ".DLLLL."};
 
-    /** El lugar de adentro. */
-    public static AABB room(BlockPos core) {
-        return new AABB(core).inflate(1.5, 0.0, 0.5).expandTowards(0.0, 1.5, 0.0);
+    /** Qué bloque lleva ahí, o nulo. */
+    static BlockState at(int x, int y, int z) {
+        BlockState shell = ModBlocks.AMMONITE_SHELL.get().defaultBlockState();
+        BlockState rib = ModBlocks.AMMONITE_RIB.get().defaultBlockState();
+        if (x == 4) {
+            // El labio de la boca.
+            return z == 0 && (y == 0 || y == 1) || Math.abs(z) > 1 || y < 0 || y > 2 ? null : rib;
+        }
+        if (x < -3 || x > 3 || y < 0 || y > 5 || Math.abs(z) > 2) {
+            return null;
+        }
+        if (x == 3 && z == 0 && y <= 1) {
+            return ModBlocks.SHELL_DOOR.get().defaultBlockState();
+        }
+        char mark = SPIRAL[5 - y].charAt(x + 3);
+        if (mark == '.' && !(y == 0 && Math.abs(z) < 2)) {
+            return null;
+        }
+        if (Math.abs(z) == 2) {
+            return mark == 'G' ? Blocks.OCHRE_FROGLIGHT.defaultBlockState() : mark == 'D' ? rib : shell;
+        }
+        return x % 2 == 0 ? shell : rib;
     }
 
     public static void build(ServerLevel level, BlockPos core) {
-        BlockState shell = ModBlocks.AMMONITE_SHELL.get().defaultBlockState();
-        BlockState rib = ModBlocks.AMMONITE_RIB.get().defaultBlockState();
-        for (int row = 0; row < 7; row++) {
-            int y = 5 - row;
-            for (int x = -3; x <= 3; x++) {
-                char mark = SPIRAL[row].charAt(x + 3);
-                if (mark != '.') {
-                    BlockState side = mark == 'G' ? Blocks.OCHRE_FROGLIGHT.defaultBlockState() : mark == 'D' ? rib : shell;
-                    level.setBlock(core.offset(x, y, -2), side, Voyage.QUIET);
-                    level.setBlock(core.offset(x, y, 2), side, Voyage.QUIET);
-                }
-                for (int z = -1; z <= 1; z++) {
-                    boolean room = y >= 0 && y <= 2 && Math.abs(x) <= 2;
-                    boolean door = x == 3 && z == 0 && (y == 0 || y == 1);
-                    if (!room && !door && (mark != '.' || y == 0 || y == -1)) {
-                        level.setBlock(core.offset(x, y, z), y == -1 ? Blocks.CUT_COPPER.defaultBlockState() : x % 2 == 0 ? shell : rib, Voyage.QUIET);
+        each(core, (pos, state) -> level.setBlock(pos, state, Voyage.QUIET));
+    }
+
+    /** La saca de la época que deja. */
+    public static void remove(ServerLevel level, BlockPos core) {
+        each(core, (pos, state) -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), Voyage.QUIET));
+    }
+
+    private static void each(BlockPos core, java.util.function.BiConsumer<BlockPos, BlockState> action) {
+        for (int y = 5; y >= 0; y--) {
+            for (int x = -3; x <= 4; x++) {
+                for (int z = -2; z <= 2; z++) {
+                    BlockState state = at(x, y, z);
+                    if (state != null) {
+                        action.accept(core.offset(x, y, z), state);
                     }
                 }
             }
         }
-        // El labio de la boca.
-        for (int y = 0; y <= 2; y++) {
-            level.setBlock(core.offset(4, y, -1), rib, Voyage.QUIET);
-            level.setBlock(core.offset(4, y, 1), rib, Voyage.QUIET);
+    }
+
+    /** Hace lugar para posarse donde ya estuvo. Lo que haya puesto alguien ahí cae al piso. */
+    public static void free(ServerLevel level, BlockPos core) {
+        each(core, (pos, state) -> clear(level, pos));
+        for (int y = 0; y <= 1; y++) {
+            clear(level, core.offset(4, y, 0));
+            clear(level, core.offset(5, y, 0));
         }
-        for (int z = -1; z <= 1; z++) {
-            level.setBlock(core.offset(4, 3, z), rib, Voyage.QUIET);
-            level.setBlock(core.offset(4, -1, z), Blocks.CUT_COPPER.defaultBlockState(), Voyage.QUIET);
+    }
+
+    private static void clear(ServerLevel level, BlockPos pos) {
+        if (!level.isEmptyBlock(pos) && level.getBlockState(pos).getDestroySpeed(level, pos) >= 0.0F) {
+            level.destroyBlock(pos, true);
         }
-        // Los golpes de la caída.
-        for (int[] gap : new int[][] {{-1, 5, 0}, {1, 5, 1}, {-2, 4, 1}, {4, 3, -1}}) {
-            level.setBlock(core.offset(gap[0], gap[1], gap[2]), Blocks.AIR.defaultBlockState(), Voyage.QUIET);
+    }
+
+    /** Del lado de afuera de la puerta. */
+    public static Vec3 threshold(BlockPos core) {
+        return Vec3.atBottomCenterOf(core.offset(5, 0, 0));
+    }
+
+    private static boolean isPart(ServerLevel level, BlockPos pos) {
+        GlobalPos ship = Fleet.get(level.getServer()).near(level.dimension(), pos);
+        if (ship == null) {
+            return false;
         }
-        for (int[] piece : new int[][] {{1, 4}, {-3, -4}, {4, 3}}) {
-            BlockPos pos = core.offset(piece[0], 0, piece[1]);
-            if (level.isEmptyBlock(pos)) {
-                level.setBlock(pos, piece[0] == 1 ? rib : shell, Voyage.QUIET);
+        BlockPos offset = pos.subtract(ship.pos());
+        return at(offset.getX(), offset.getY(), offset.getZ()) != null;
+    }
+
+    /** No se rompe: es la única forma de volver. */
+    public static void onBreak(BlockEvent.BreakEvent event) {
+        if (event.getLevel() instanceof ServerLevel level && isPart(level, event.getPos())) {
+            event.setCanceled(true);
+            if (event.getPlayer() instanceof ServerPlayer player) {
+                player.displayClientMessage(Component.translatable("message.finalera.shell_hard"), true);
             }
         }
-        level.setBlock(core, ModBlocks.TIME_MACHINE.get().defaultBlockState().setValue(TimeMachineBlock.LIT, true).setValue(TimeMachineBlock.FACING, Direction.EAST), 2);
-        level.setBlock(core.offset(-2, 0, -1), Blocks.CRAFTING_TABLE.defaultBlockState(), 2);
-        level.setBlock(core.offset(-2, 0, 0), Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST), 2);
-        level.setBlock(core.offset(-2, 0, 1), Blocks.CHEST.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST), 2);
-        BlockState bed = Blocks.ORANGE_BED.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST);
-        level.setBlock(core.offset(1, 0, -1), bed.setValue(BedBlock.PART, BedPart.FOOT), Voyage.QUIET);
-        level.setBlock(core.offset(0, 0, -1), bed.setValue(BedBlock.PART, BedPart.HEAD), Voyage.QUIET);
-        if (level.getBlockEntity(core.offset(-2, 0, 1)) instanceof ChestBlockEntity chest) {
-            ItemStack[] kit = {new ItemStack(Items.STONE_AXE), new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.STONE_SHOVEL),
-                new ItemStack(Items.BREAD, 12), new ItemStack(Items.TORCH, 16)};
-            for (int i = 0; i < kit.length; i++) {
-                chest.setItem(10 + i, kit[i]);
-            }
+    }
+
+    public static void onExplosion(ExplosionEvent.Detonate event) {
+        if (event.getLevel() instanceof ServerLevel level) {
+            event.getAffectedBlocks().removeIf(pos -> isPart(level, pos));
         }
     }
 

@@ -1,5 +1,11 @@
 package io.github.yol17.finalera.registry;
 
+import net.minecraft.world.level.block.TransparentBlock;
+import io.github.yol17.finalera.block.EraChestBlock;
+import io.github.yol17.finalera.block.HotStoneOvenBlock;
+import io.github.yol17.finalera.block.EraFurnaceBlock;
+import io.github.yol17.finalera.block.RoomConsoleBlock;
+import io.github.yol17.finalera.block.ShellDoorBlock;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.DnaExtractorBlock;
 import io.github.yol17.finalera.block.FloatingPlantBlock;
@@ -169,9 +175,42 @@ public final class ModBlocks {
     public static final DeferredBlock<TimeMachineBlock> TIME_MACHINE = BLOCKS.registerBlock("time_machine", TimeMachineBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(3.0F, 1200.0F).sound(SoundType.COPPER).noOcclusion().lightLevel(state -> state.getValue(TimeMachineBlock.LIT) ? 9 : 0)
                     .pushReaction(PushReaction.BLOCK));
+    // El interior de la máquina: no se rompe, porque detrás no hay nada.
+    public static final DeferredBlock<Block> NACRE = BLOCKS.registerSimpleBlock("nacre", inner(MapColor.QUARTZ));
+    public static final DeferredBlock<Block> NACRE_RIB = BLOCKS.registerSimpleBlock("nacre_rib", inner(MapColor.TERRACOTTA_ORANGE));
+    public static final DeferredBlock<Block> NACRE_FLOOR = BLOCKS.registerSimpleBlock("nacre_floor", inner(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<Block> NACRE_LAMP = BLOCKS.registerSimpleBlock("nacre_lamp", inner(MapColor.COLOR_ORANGE).lightLevel(state -> 15));
+    /** Siempre caliente: una incubadora encima ya funciona. */
+    public static final DeferredBlock<Block> WARM_FLOOR = BLOCKS.registerSimpleBlock("warm_floor", inner(MapColor.COLOR_ORANGE).lightLevel(state -> 7));
+    public static final DeferredBlock<TransparentBlock> NACRE_GLASS = BLOCKS.registerBlock("nacre_glass", TransparentBlock::new,
+            inner(MapColor.NONE).sound(SoundType.GLASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
+    public static final DeferredBlock<ShellDoorBlock> SHELL_DOOR = BLOCKS.registerBlock("shell_door", ShellDoorBlock::new,
+            inner(MapColor.COLOR_PINK).noCollission().noOcclusion().lightLevel(state -> 10).sound(SoundType.AMETHYST));
+    public static final DeferredBlock<RoomConsoleBlock> ROOM_CONSOLE = BLOCKS.registerBlock("room_console", RoomConsoleBlock::new, inner(MapColor.COLOR_ORANGE).lightLevel(state -> 6).sound(SoundType.COPPER));
+
+    public static final DeferredBlock<EraFurnaceBlock> PEAT_FURNACE = BLOCKS.registerBlock("peat_furnace", properties -> new EraFurnaceBlock(properties, false),
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3.5F).sound(SoundType.STONE).lightLevel(state -> state.getValue(EraFurnaceBlock.LIT) ? 13 : 0));
+    public static final DeferredBlock<EraFurnaceBlock> VOLCANIC_FURNACE = BLOCKS.registerBlock("volcanic_furnace", properties -> new EraFurnaceBlock(properties, true),
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(3.5F, 1200.0F).sound(SoundType.TUFF).lightLevel(state -> state.getValue(EraFurnaceBlock.LIT) ? 13 : 0));
+    public static final DeferredBlock<HotStoneOvenBlock> HOT_STONE_OVEN = BLOCKS.registerBlock("hot_stone_oven", HotStoneOvenBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3.5F, 1200.0F).sound(SoundType.BASALT).lightLevel(state -> 13));
+    public static final DeferredBlock<EraChestBlock> CHITIN_CHEST = BLOCKS.registerBlock("chitin_chest", properties -> new EraChestBlock(properties, 54, false), chest(MapColor.COLOR_BROWN, SoundType.WOOD));
+    public static final DeferredBlock<EraChestBlock> BONE_CHEST = BLOCKS.registerBlock("bone_chest", properties -> new EraChestBlock(properties, 108, false), chest(MapColor.SAND, SoundType.BONE_BLOCK));
+    public static final DeferredBlock<EraChestBlock> SEQUOIA_CHEST = BLOCKS.registerBlock("sequoia_chest", properties -> new EraChestBlock(properties, 108, true), chest(MapColor.TERRACOTTA_ORANGE, SoundType.WOOD));
+    /** La muda de una Arthropleura: el caparazón que dejó al crecer. */
+    public static final DeferredBlock<PrehistoricPlantBlock> EXUVIA = BLOCKS.registerBlock("exuvia", PrehistoricPlantBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).noCollission().instabreak().sound(SoundType.NETHER_WART).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<RiftBlock> RIFT = BLOCKS.registerBlock("rift", RiftBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1.0F, 3600000.0F).noCollission().noLootTable()
                     .lightLevel(state -> 12).sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK));
+
+    private static BlockBehaviour.Properties inner(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.CALCITE).pushReaction(PushReaction.BLOCK);
+    }
+
+    private static BlockBehaviour.Properties chest(MapColor color, SoundType sound) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(2.5F).sound(sound);
+    }
 
     private static BlockBehaviour.Properties shell(MapColor color) {
         return BlockBehaviour.Properties.of().mapColor(color).strength(1.5F, 6.0F).sound(SoundType.CALCITE);

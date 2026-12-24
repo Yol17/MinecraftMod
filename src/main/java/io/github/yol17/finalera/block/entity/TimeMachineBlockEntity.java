@@ -1,5 +1,7 @@
 package io.github.yol17.finalera.block.entity;
 
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.GlobalPos;
 import io.github.yol17.finalera.world.EraWeather;
 import io.github.yol17.finalera.ship.Migration;

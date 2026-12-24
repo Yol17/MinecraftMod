@@ -210,17 +210,25 @@ public class NotebookScreen extends Screen {
         graphics.drawString(font, found + "/" + pages.size(), left + 97, top + 28, INK, false);
         graphics.fill(left + 98, top + 40, left + 106, top + 73, FADED);
         graphics.fill(left + 99, top + 72 - 31 * found / pages.size(), left + 105, top + 72, found == pages.size() ? 0xFF5E8A3A : 0xFFD8942E);
+        // Con muchas páginas, casilleros más chicos para que entren sin pisar el índice.
+        boolean many = pages.size() > 15;
+        int columns = many ? 7 : 5;
+        int cell = many ? 19 : CELL;
         for (int i = 0; i < pages.size(); i++) {
             Page page = pages.get(i);
-            int x = left + i % 5 * CELL;
-            int y = top + 81 + i / 5 * CELL;
-            graphics.blit(TEXTURE, x, y, page == selected ? 24 : 0, 208, 22, 22, 512, 256);
+            int x = left + i % columns * cell;
+            int y = top + 81 + i / columns * (cell + (many ? 3 : 0));
+            graphics.pose().pushPose();
+            graphics.pose().translate(x, y, 0.0F);
+            graphics.pose().scale((cell - 2) / 22.0F, (cell - 2) / 22.0F, 1.0F);
+            graphics.blit(TEXTURE, 0, 0, page == selected ? 24 : 0, 208, 22, 22, 512, 256);
             if (notes.has(page)) {
-                graphics.renderItem(page.icon(), x + 3, y + 3);
+                graphics.renderItem(page.icon(), 3, 3);
             } else {
-                graphics.drawString(font, "?", x + 9, y + 7, FADED, false);
+                graphics.drawString(font, "?", 9, 7, FADED, false);
             }
-            links.add(new Link(x, y, 22, 22, () -> selected = page));
+            graphics.pose().popPose();
+            links.add(new Link(x, y, cell - 2, cell - 2, () -> selected = page));
         }
         renderPage(graphics, notes, right, top, mouseX);
     }

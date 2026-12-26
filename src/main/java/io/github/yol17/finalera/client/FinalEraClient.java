@@ -81,6 +81,9 @@ public class FinalEraClient {
         event.registerEntityRenderer(ModEntities.MAZOTHAIROS.get(), context -> new WildlifeRenderer<>(context, "mazothairos", 0.44F, 0.2F, 180.0F));
         event.registerEntityRenderer(ModEntities.ARTHROLYCOSA.get(), context -> new WildlifeRenderer<>(context, "arthrolycosa", 0.44F, 0.2F, 180.0F));
         event.registerEntityRenderer(ModEntities.EOPHRYNUS.get(), context -> new WildlifeRenderer<>(context, "eophrynus", 0.38F, 0.15F, 180.0F));
+        event.registerEntityRenderer(ModEntities.PHOLIDERPETON.get(), context -> new WildlifeRenderer<>(context, "pholiderpeton", 0.72F, 0.6F, 90.0F));
+        event.registerEntityRenderer(ModEntities.STREPSODUS.get(), context -> new WildlifeRenderer<>(context, "strepsodus", 0.95F, 0.6F, 90.0F));
+        event.registerEntityRenderer(ModEntities.HIBBERTOPTERUS.get(), context -> new WildlifeRenderer<>(context, "hibbertopterus", 0.8F, 0.7F, 180.0F));
         event.registerEntityRenderer(ModEntities.ORTHACANTHUS.get(), context -> new WildlifeRenderer<>(context, "orthacanthus", 1.0F, 0.4F, 90.0F));
         event.registerEntityRenderer(ModEntities.TULLIMONSTRUM.get(), context -> new WildlifeRenderer<>(context, "tullimonstrum", 0.55F, 0.1F, 90.0F));
         event.registerEntityRenderer(ModEntities.BANDRINGA.get(), context -> new WildlifeRenderer<>(context, "bandringa", 0.65F, 0.15F, 90.0F));

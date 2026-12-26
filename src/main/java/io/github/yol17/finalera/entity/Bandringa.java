@@ -24,7 +24,7 @@ public class Bandringa extends WaterFauna {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(1, new PanicGoal(this, 1.6));
-        goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Orthacanthus.class, 7.0F, 1.3, 1.6));
+        goalSelector.addGoal(2, new AvoidEntityGoal<>(this, WaterHunter.class, 7.0F, 1.3, 1.6));
         goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Player.class, 4.0F, 1.2, 1.5, WildAnimal::scary));
         goalSelector.addGoal(5, new RandomSwimmingGoal(this, 1.0, 20));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));

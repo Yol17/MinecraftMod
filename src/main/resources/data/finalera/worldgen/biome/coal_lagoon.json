@@ -35,6 +35,18 @@
         "weight": 10,
         "minCount": 1,
         "maxCount": 1
+      },
+      {
+        "type": "finalera:pholiderpeton",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "finalera:strepsodus",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 1
       }
     ],
     "water_ambient": [

@@ -1,5 +1,8 @@
 package io.github.yol17.finalera.gametest;
 
+import io.github.yol17.finalera.entity.Hibbertopterus;
+import io.github.yol17.finalera.entity.Strepsodus;
+import io.github.yol17.finalera.entity.Pholiderpeton;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Anthracodromeus;
 import io.github.yol17.finalera.entity.Arthrolycosa;
@@ -42,7 +45,8 @@ public class CarboniferoTests {
     private static List<EntityType<? extends Mob>> all() {
         return List.of(ModEntities.MELANEDAPHODON.get(), ModEntities.CARBONODRACO.get(), ModEntities.ANTHRACODROMEUS.get(), ModEntities.AMPHIBAMUS.get(),
                 ModEntities.PHLEGETHONTIA.get(), ModEntities.ARTHROPLEURA.get(), ModEntities.MAZOTHAIROS.get(), ModEntities.ARTHROLYCOSA.get(),
-                ModEntities.EOPHRYNUS.get(), ModEntities.ORTHACANTHUS.get(), ModEntities.TULLIMONSTRUM.get(), ModEntities.BANDRINGA.get());
+                ModEntities.EOPHRYNUS.get(), ModEntities.ORTHACANTHUS.get(), ModEntities.TULLIMONSTRUM.get(), ModEntities.BANDRINGA.get(),
+                ModEntities.PHOLIDERPETON.get(), ModEntities.HIBBERTOPTERUS.get(), ModEntities.STREPSODUS.get());
     }
 
     private static void floor(GameTestHelper helper) {
@@ -170,6 +174,106 @@ public class CarboniferoTests {
         helper.succeedWhen(() -> helper.assertTrue(!prey.isAlive() || prey.getHealth() < prey.getMaxHealth(), "No lo mordió; está a " + shark.distanceTo(prey) + ", en el agua: " + shark.isInWater()));
     }
 
+    /** Pileta honda, con una orilla de pasto en z menor que 9. */
+    private static void pool(GameTestHelper helper) {
+        for (int x = 0; x < 17; x++) {
+            for (int z = 0; z < 25; z++) {
+                for (int y = 0; y < 6; y++) {
+                    boolean land = z < 9 || y == 0 || x == 0 || x == 16 || z == 24;
+                    helper.setBlock(new BlockPos(x, y, z), y == 5 && land ? Blocks.GRASS_BLOCK : land ? Blocks.STONE : y == 5 ? Blocks.AIR : Blocks.WATER);
+                }
+            }
+        }
+        for (int x = 0; x < 17; x++) {
+            for (int z = 0; z < 9; z++) {
+                helper.setBlock(new BlockPos(x, 5, z), Blocks.AIR);
+                helper.setBlock(new BlockPos(x, 4, z), Blocks.GRASS_BLOCK);
+            }
+        }
+    }
+
+    @GameTest(template = "prueba_grande", batch = "arrastra", timeoutTicks = 600)
+    public static void elPholiderpetonArrastraAlAgua(GameTestHelper helper) {
+        pool(helper);
+        Pholiderpeton hunter = helper.spawn(ModEntities.PHOLIDERPETON.get(), new BlockPos(8, 3, 12));
+        Mob victim = helper.spawnWithNoFreeWill(ModEntities.MELANEDAPHODON.get(), new BlockPos(8, 5, 7));
+        boolean[] caught = new boolean[1];
+        helper.succeedWhen(() -> {
+            if (!caught[0] && hunter.getTarget() == null) {
+                hunter.setTarget(victim);
+            }
+            caught[0] |= hunter.isHolding();
+            helper.assertTrue(caught[0] && victim.isInWater(), "Atrapado: " + caught[0] + ", la presa en " + helper.relativePos(victim.blockPosition()) + ", el cazador en "
+                    + helper.relativePos(hunter.blockPosition()) + ", objetivo " + hunter.getTarget());
+            // Y si le pegan, suelta.
+            hunter.invulnerableTime = 0;
+            hunter.hurt(helper.getLevel().damageSources().cactus(), 6.0F);
+            helper.assertFalse(hunter.isHolding(), "No soltó");
+        });
+    }
+
+    @GameTest(template = "prueba_grande", batch = "acecha", timeoutTicks = 2400)
+    public static void elPholiderpetonEsperaEnLaOrilla(GameTestHelper helper) {
+        pool(helper);
+        Pholiderpeton hunter = helper.spawn(ModEntities.PHOLIDERPETON.get(), new BlockPos(8, 2, 18));
+        helper.succeedWhen(() -> helper.assertTrue(hunter.isLurking(), "Anda por " + helper.relativePos(hunter.blockPosition())));
+    }
+
+    @GameTest(template = "prueba_grande", batch = "strepsodus", timeoutTicks = 900)
+    public static void elStrepsodusSoloSienteLoQueSeMueve(GameTestHelper helper) {
+        pool(helper);
+        Strepsodus giant = helper.spawn(ModEntities.STREPSODUS.get(), new BlockPos(8, 2, 20));
+        ServerPlayer player = visitor(helper, 8.5, 2.0, 11.5);
+        double x = player.getX();
+        boolean[] calm = {true};
+        helper.onEachTick(() -> {
+            if (helper.getTick() < 200) {
+                calm[0] &= giant.getTarget() == null;
+            } else {
+                // Recién ahora empieza a nadar de un lado al otro.
+                player.setPos(x + Math.sin(helper.getTick() * 0.15) * 2.0, player.getY(), player.getZ());
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(helper.getTick() > 200, "Todavía quieto");
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "No lo encontró al moverse; objetivo " + giant.getTarget() + ", a " + giant.distanceTo(player));
+            leave(helper, player);
+            helper.assertTrue(calm[0], "Lo encontró aunque estaba quieto");
+        });
+    }
+
+    @GameTest(template = "prueba_grande", batch = "fondo", timeoutTicks = 900)
+    public static void elHibbertopterusCaminaPorElFondo(GameTestHelper helper) {
+        pool(helper);
+        Hibbertopterus walker = helper.spawn(ModEntities.HIBBERTOPTERUS.get(), new BlockPos(8, 1, 16));
+        double[] walked = new double[1];
+        helper.onEachTick(() -> walked[0] += Math.hypot(walker.getX() - walker.xo, walker.getZ() - walker.zo));
+        helper.runAfterDelay(800, () -> {
+            helper.assertTrue(walker.isAlive() && walker.getHealth() == walker.getMaxHealth(), "Se ahogó o se lastimó: " + walker.getHealth());
+            helper.assertTrue(walked[0] > 4.0, "Caminó " + walked[0]);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "prueba_vacia", batch = "poblar310b", timeoutTicks = 6000)
+    public static void laLagunaTieneLugarParaElStrepsodus(GameTestHelper helper) {
+        ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
+        BlockPos center = PasadoTests.find(helper, past, ModBiomes.COAL_LAGOON);
+        var random = past.getRandom();
+        int fits = 0;
+        for (int i = 0; i < 1500; i++) {
+            int x = center.getX() + random.nextInt(96) - 48;
+            int z = center.getZ() + random.nextInt(96) - 48;
+            past.getChunk(x >> 4, z >> 4);
+            BlockPos spot = new BlockPos(x, past.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
+            fits += SpawnPlacements.isSpawnPositionOk(ModEntities.STREPSODUS.get(), past, spot)
+                    && SpawnPlacements.checkSpawnRules(ModEntities.STREPSODUS.get(), past, MobSpawnType.NATURAL, spot, random) ? 1 : 0;
+        }
+        System.out.println("BIOMA a lugares para el Strepsodus: " + fits + " de 1500");
+        helper.assertTrue(fits > 60, "Solo " + fits);
+        helper.succeed();
+    }
+
     /** Que vayan a algún lado, en vez de quedarse girando de punta. */
     @GameTest(template = "prueba_grande", batch = "nado", timeoutTicks = 700)
     public static void losPecesNoSeQuedanDandoVueltas(GameTestHelper helper) {
@@ -241,6 +345,10 @@ public class CarboniferoTests {
         }
         System.out.println("BIOMA a lugares para la fauna del pantano: " + fits + " de " + tries + "; con agua " + ponds);
         for (EntityType<? extends Mob> type : all()) {
+            // Ese vive en la laguna honda, y se mira aparte.
+            if (type == ModEntities.STREPSODUS.get()) {
+                continue;
+            }
             helper.assertTrue(fits.getOrDefault(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath(), 0) > 0, "No tiene dónde aparecer: " + type + " " + fits + " de " + tries);
         }
         helper.succeed();

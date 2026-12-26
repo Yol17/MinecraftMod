@@ -195,6 +195,12 @@ public final class ModItems {
             properties -> new DeferredSpawnEggItem(ModEntities.ARTHROLYCOSA, 0x5C4632, 0x967650, properties));
     public static final DeferredItem<DeferredSpawnEggItem> EOPHRYNUS_SPAWN_EGG = ITEMS.registerItem("eophrynus_spawn_egg",
             properties -> new DeferredSpawnEggItem(ModEntities.EOPHRYNUS, 0x464040, 0x967E64, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> PHOLIDERPETON_SPAWN_EGG = ITEMS.registerItem("pholiderpeton_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.PHOLIDERPETON, 0x3E462E, 0xDEA828, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> STREPSODUS_SPAWN_EGG = ITEMS.registerItem("strepsodus_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.STREPSODUS, 0x604E34, 0xC43C22, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> HIBBERTOPTERUS_SPAWN_EGG = ITEMS.registerItem("hibbertopterus_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.HIBBERTOPTERUS, 0x6C4A2C, 0x12100F, properties));
     public static final DeferredItem<DeferredSpawnEggItem> ORTHACANTHUS_SPAWN_EGG = ITEMS.registerItem("orthacanthus_spawn_egg",
             properties -> new DeferredSpawnEggItem(ModEntities.ORTHACANTHUS, 0x524E3A, 0xC4B892, properties));
     public static final DeferredItem<DeferredSpawnEggItem> TULLIMONSTRUM_SPAWN_EGG = ITEMS.registerItem("tullimonstrum_spawn_egg",

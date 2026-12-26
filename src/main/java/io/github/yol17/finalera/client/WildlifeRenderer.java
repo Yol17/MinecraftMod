@@ -69,9 +69,9 @@ public class WildlifeRenderer<T extends Mob & Wildlife> extends GeoEntityRendere
             if (look == null || animal.isDeadOrDying()) {
                 return;
             }
-            if (animal instanceof WaterFauna) {
+            if (animal instanceof WaterFauna swimmer) {
                 body.setRotX(body.getRotX() + look.headPitch() * Mth.DEG_TO_RAD);
-                if (!animal.isInWater() && animal.onGround()) {
+                if (swimmer.flopsAshore() && !animal.isInWater() && animal.onGround()) {
                     body.setRotZ(body.getRotZ() + Mth.HALF_PI);
                 }
                 return;

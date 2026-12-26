@@ -1631,7 +1631,7 @@ for tipo in ("block", "item"):
 js(RES / "data/minecraft/tags/block/mineable/axe.json",
    {"values": [f"{MOD}:preparation_table", f"{MOD}:resin_log", f"{MOD}:palm_trunk", f"{MOD}:psaronius_trunk", f"{MOD}:charred_log", f"{MOD}:calamites"] + [f"{MOD}:{n}_{q}" for n in MADERAS for q in ("log", "planks")] + [f"{MOD}:{n}_wood" for n in CORTEZAS]})
 js(RES / "data/minecraft/tags/block/mineable/hoe.json", {"values": [f"{MOD}:{n}_leaves" for n in MADERAS]})
-js(RES / "data/minecraft/tags/entity_type/can_breathe_under_water.json", {"values": [f"{MOD}:{b}" for b in ("yaminuechelys", "amphibamus", "phlegethontia", "orthacanthus", "tullimonstrum", "bandringa")]})
+js(RES / "data/minecraft/tags/entity_type/can_breathe_under_water.json", {"values": [f"{MOD}:{b}" for b in ("yaminuechelys", "strepsodus", "pholiderpeton", "hibbertopterus", "amphibamus", "phlegethontia", "orthacanthus", "tullimonstrum", "bandringa")]})
 js(DATA / "tags/block/past_ground.json", {"values": ["#minecraft:dirt", "#minecraft:sand", "#minecraft:terracotta", "minecraft:gravel",
                                                       "minecraft:clay", "minecraft:stone", "minecraft:andesite", "minecraft:tuff", "minecraft:sandstone", f"{MOD}:coquina"]})
 for e in ("gasparinisaura", "amargasaurus", "patagotitan", "patagopelta"):
@@ -1803,9 +1803,9 @@ def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7,
 
 
 from carbonifero import FORMAS as CARBONIFERO
-PANTANO = [("melanedaphodon", 10, 2, 4), ("anthracodromeus", 9, 1, 2), ("carbonodraco", 6, 1, 2), ("amphibamus", 14, 2, 4), ("phlegethontia", 9, 1, 1), ("arthropleura", 7, 1, 1)]
+PANTANO = [("melanedaphodon", 10, 2, 4), ("anthracodromeus", 9, 1, 2), ("carbonodraco", 6, 1, 2), ("amphibamus", 14, 2, 4), ("phlegethontia", 9, 1, 1), ("arthropleura", 7, 1, 1), ("hibbertopterus", 7, 1, 1)]
 BICHOS = [("mazothairos", 10, 1, 3), ("arthrolycosa", 9, 1, 2), ("eophrynus", 7, 1, 2)]
-AGUA_CHICOS, AGUA_GRANDES = [("tullimonstrum", 10, 2, 5), ("bandringa", 8, 1, 3)], [("orthacanthus", 10, 1, 1)]
+AGUA_CHICOS, AGUA_GRANDES = [("tullimonstrum", 10, 2, 5), ("bandringa", 8, 1, 3)], [("orthacanthus", 10, 1, 1), ("pholiderpeton", 6, 1, 1), ("strepsodus", 5, 1, 1)]
 
 
 def botin(bicho, *cosas):
@@ -1820,12 +1820,13 @@ def botin(bicho, *cosas):
 CARNE = f"{MOD}:raw_meat"
 botin("melanedaphodon", (CARNE, 2, 3, 1)); botin("carbonodraco", (CARNE, 1, 1, .6)); botin("anthracodromeus", (CARNE, 1, 1, .4)); botin("amphibamus", (CARNE, 1, 1, .5))
 botin("phlegethontia", (CARNE, 1, 1, .7)); botin("arthropleura", (f"{MOD}:chitin", 3, 6, 1)); botin("mazothairos", (f"{MOD}:chitin", 1, 1, .5)); botin("eophrynus", (f"{MOD}:chitin", 1, 1, .7))
+botin("pholiderpeton", (CARNE, 3, 5, 1), ("minecraft:bone", 1, 2, 1)); botin("strepsodus", (CARNE, 3, 6, 1), ("minecraft:bone", 1, 2, 1)); botin("hibbertopterus", (f"{MOD}:chitin", 3, 5, 1))
 botin("arthrolycosa", ("minecraft:string", 1, 2, .8), (f"{MOD}:chitin", 1, 1, .15)); botin("orthacanthus", (CARNE, 2, 4, 1), ("minecraft:bone", 0, 1, 1)); botin("tullimonstrum", (CARNE, 1, 1, .5)); botin("bandringa", (CARNE, 1, 1, 1))
 for tipo, ticks in (("smelting", 200), ("smoking", 100), ("campfire_cooking", 600)):
     js(DATA / f"recipe/cooked_meat_{tipo}.json", {"type": f"minecraft:{tipo}", "category": "food", "cookingtime": ticks, "experience": .35, "ingredient": {"item": CARNE}, "result": {"id": f"{MOD}:cooked_meat"}})
 js(RES / "data/minecraft/tags/item/meat.json", {"values": [CARNE, f"{MOD}:cooked_meat"]})
-js(RES / "data/minecraft/tags/entity_type/arthropod.json", {"values": [f"{MOD}:{b}" for b in ("arthropleura", "mazothairos", "arthrolycosa", "eophrynus")]})
-js(RES / "data/minecraft/tags/entity_type/aquatic.json", {"values": [f"{MOD}:{b}" for b in ("orthacanthus", "tullimonstrum", "bandringa")]})
+js(RES / "data/minecraft/tags/entity_type/arthropod.json", {"values": [f"{MOD}:{b}" for b in ("arthropleura", "mazothairos", "arthrolycosa", "eophrynus", "hibbertopterus")]})
+js(RES / "data/minecraft/tags/entity_type/aquatic.json", {"values": [f"{MOD}:{b}" for b in ("orthacanthus", "tullimonstrum", "bandringa", "strepsodus", "pholiderpeton")]})
 for e in ("carnotaurus", "buitreraptor"):
     p = DATA / f"tags/item/{e}_food.json"; t = json.loads(p.read_text())
     t["values"] += [i for i in (CARNE, f"{MOD}:cooked_meat") if i not in t["values"]]; js(p, t)
@@ -1845,7 +1846,7 @@ MAMIFERO, TORTUGA, TORTUGA_DE_AGUA = ("vincelestes", 7, 1, 3), ("patagoniaemys",
 # Cada bioma lleva las plantas de su momento: las que tienen flor (haya austral, palmera, nalca, loto) recién están en la última época.
 bioma("coal_swamp", "9db8a4", "a9b894", "4c5a34", "5f7f3a", PANTANO,
       ["lepidodendron", "sigillaria", "cordaites", "calamites", "psaronius", "medullosa_patch", "fallen_log", "tree_fern_thicket", "large_fern_patch", "clubmoss_patch", "fern_patch", "horsetail_patch", "exuvia_patch"], .9, .95,
-      "lagoon_common", polvo={"type": "minecraft:spore_blossom_air"}, bichos=BICHOS, agua_chicos=AGUA_CHICOS, agua_grandes=[("orthacanthus", 3, 1, 1)], vida=.3)
+      "lagoon_common", polvo={"type": "minecraft:spore_blossom_air"}, bichos=BICHOS, agua_chicos=AGUA_CHICOS, agua_grandes=[("orthacanthus", 4, 1, 1), ("pholiderpeton", 3, 1, 1)], vida=.3)
 bioma("burnt_upland", "b8b49c", "d2bf98", "5c6244", "a39a55", [("arthropleura", 4, 1, 1)],
       ["dead_lepidodendron", "charred_tree", "walchia_sparse", "cordaites", "psaronius_grove", "medullosa_patch", "fallen_log", "large_fern_patch", "fern_patch", "dry_fern_patch", "exuvia_patch"], 1.0, .3, "lagoon_rare",
       polvo={"type": "minecraft:ash"})

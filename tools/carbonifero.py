@@ -171,6 +171,33 @@ FORMAS = {
       **espejo({"r_fin": ("body", (-3.5, 3, -3), (0, .35, -.35), [(-7, -.5, -1, 7, 1, 4)], "aleta"), "r_pelvic": ("b1", (-2.5, 3, 4), (0, .4, -.5), [(-4, -.5, -1, 4, 1, 3)], "aleta")})}, zonas={
     "cuerpo": dict(c=(82, 78, 58), panza=(196, 184, 146), motas=(.12, (54, 52, 40)), brillo=.08), "cabeza": dict(c=(76, 72, 54), panza=(196, 184, 146), motas=(.1, (54, 52, 40))),
     "aleta": dict(c=(66, 62, 46), rayas=.78), "diente": dict(c=(232, 224, 198)), "ojo": dict(c=(206, 176, 60)), "panza": dict(c=(196, 184, 146))}),
+"Pholiderpeton": dict(tam=(256, 128), escala=.72, partes=lagarto((10, 8, 22), (9, 7, 5, 0, 0), [(-5, -3, -7, 10, 5, 8), (-4, -2, -13, 8, 4, 6)],
+      (9, [(9, 8, 0, 0), (7, 8, 0, 0), (5, 8, 0, 0), (4, 7, 0, 0), (2, 6, 0, 0), (1, 4, 0, 0)]),
+      [(("arm", 4.5, -8, 4, 3), dict(pie=(4, 4))), (("leg", 4.5, 8, 4, 3), dict(pie=(4, 4)))], 18.5,
+      {"jaw": mandibula(8, 2, 12, 2), "eyes": ojos(4, -4.2, -6, 2, 0), "teeth": ("head", (0, 1.6, 0), 0, [(-3.5, 0, -12.6, 7, 1, 11)], "diente"),
+       "fin1": aleta("b2", (0, -3.7, 0), 0, (-.5, -2, 0, 1, 2, 9)), "fin2": aleta("b3", (0, -3.7, 0), 0, (-.5, -3, 0, 1, 3, 9)), "fin3": aleta("b4", (0, -3.2, 0), 0, (-.5, -3, 0, 1, 3, 9)),
+       "fin4": aleta("b5", (0, -2.7, 0), 0, (-.5, -3, 0, 1, 3, 9)), "fin5": aleta("b4", (0, 3.2, 0), 0, (-.5, 0, 0, 1, 2, 9)), "fin6": aleta("b5", (0, 2.7, 0), 0, (-.5, 0, 0, 1, 2, 9))}), zonas={
+    "cuerpo": dict(c=(62, 70, 46), panza=(176, 158, 104), banda=(9, 2, (42, 48, 34)), motas=(.14, (92, 98, 58)), brillo=.1), "cabeza": dict(c=(56, 62, 42), panza=(176, 158, 104), motas=(.16, (92, 98, 58)), brillo=.1),
+    "pata": dict(c=(60, 66, 44), motas=(.14, (92, 98, 58))), "aleta": dict(c=(48, 54, 38), rayas=.8), "ojo": dict(c=(222, 168, 40), pupila=(16, 14, 10)), "diente": dict(c=(236, 228, 200)), "panza": dict(c=(172, 152, 100))}),
+"Strepsodus": dict(tam=(256, 128), escala=.95, partes={
+      "body": ("root", (0, 15, -4), 0, [(-5, -5.5, -8, 10, 11, 16)], "cuerpo"),
+      "head": ("body", (0, 0, -7.5), 0, [(-4.5, -4.5, -8, 9, 7, 9), (-3.5, -3, -12, 7, 5, 4)], "cabeza"), "eyes": ojos(4.5, -2.5, -8, 1),
+      "jaw": ("head", (0, 2, 0), .06, [(-3.5, 0, -11.5, 7, 3, 12)], "panza"),
+      "teeth": ("head", (0, 1.6, 0), 0, [(-3, 0, -11.8, 6, 1, 9)], "diente"), "fangs": ("head", (0, 1.6, 0), 0, [(-3.2, 0, -11.9, 1, 3, 1), (2.2, 0, -11.9, 1, 3, 1), (-3.3, 0, -7, 1, 2, 1), (2.3, 0, -7, 1, 2, 1)], "diente"),
+      **cadena("b", 7.5, [(9, 10, 0, 0), (7, 8, 0, 0), (5, 6, 0, 0), (3, 5, 0, 0)], 8, "cuerpo"),
+      "d1": aleta("b2", (0, -3.5, 1), .5, (-.5, -7, 0, 1, 7, 4)), "d2": aleta("b3", (0, -2.5, 1), .5, (-.5, -7, 0, 1, 7, 5)), "anal": aleta("b3", (0, 2.5, 1), -.5, (-.5, 0, 0, 1, 7, 5)),
+      "caudal": aleta("b4", (0, 0, 5), 0, (-.5, -7, 0, 1, 14, 4), (-.5, -5, 4, 1, 10, 3), (-.5, -2, 7, 1, 4, 3)),
+      **espejo({"r_fin": ("body", (-4.5, 3.5, -4), (0, .5, -.4), [(-4, -1, -2, 4, 2, 4), (-12, -.5, -3, 8, 1, 7)], "aleta"), "r_pelvic": ("b1", (-3.5, 4, 5), (0, .5, -.5), [(-5, -.5, -1, 5, 1, 4)], "aleta")})}, zonas={
+    "cuerpo": dict(c=(96, 78, 52), panza=(188, 168, 122), escamas=.74, motas=(.08, (126, 104, 66)), brillo=.1), "cabeza": dict(c=(78, 64, 46), panza=(180, 160, 116), motas=(.14, (54, 44, 34))),
+    "aleta": dict(c=(72, 58, 42), rayas=.78), "ojo": dict(c=(196, 60, 34)), "diente": dict(c=(240, 232, 206)), "panza": dict(c=(184, 162, 116))}),
+"Hibbertopterus": dict(tam=(256, 128), escala=.8, partes={
+      "body": ("root", (0, 16, -4), 0, [(-11, -3, -8, 22, 5, 14), (-8, -4.5, -6, 16, 2, 11), (-9, -2.5, -11, 18, 4, 3)], "placa"),
+      "head": ("body", (0, 0, -6), 0, [(-5, -5.2, -3, 10, 2, 5)], "placa"), "eyes": ("head", (0, 0, 0), 0, [(-4.4, -5.8, -2, 2, 2, 3), (2.4, -5.8, -2, 2, 2, 3)], "ojo"),
+      **cadena("b", 5.5, [(20, 5, -.5, 0), (18, 5, 0, .02), (15, 4, .5, .03), (12, 4, 0, .03), (9, 4, 0, .02), (6, 3, .5, 0)], 5, "placa"),
+      "telson": ("b6", (0, 0, 5), .05, [(-1.5, -1.5, 0, 3, 3, 14), (-.5, -2.5, 2, 1, 1, 10)], "placa"),
+      **{k: v for i, (z, L, H, g) in enumerate([(-3, 7, 8, -.3), (0, 8, 9, .1), (3, 9, 10, .5)]) for k, v in pata_arana(f"leg{i + 1}", 8, z, L, H, g, 16, .45, .3, 2).items()},
+      **espejo({f"r_blade{i}": ("body", (-x, 1.5, -9), (.5, g, 0), [(-1, 0, -1, 2, 6, 2), (-2, 5, -2, 4, 1, 1), (-2, 3, -2, 4, 1, 1)], "pata") for i, x, g in ((1, 2.5, .1), (2, 6, .3))})}, zonas={
+    "placa": dict(c=(108, 74, 44), panza=(170, 132, 84), borde=.66, banda=(5, 1, (66, 42, 28)), motas=(.16, (76, 50, 32))), "pata": dict(c=(140, 98, 56), motas=(.14, (98, 64, 38))), "ojo": dict(c=(18, 16, 18), brillo=.4)}),
 "Tullimonstrum": dict(tam=(64, 64), escala=0.55, partes={
       "body": ("root", (0, 17, 0), 0, [(-2.5, -2, -6, 5, 4, 12)], "cuerpo"),
       "f1": ("body", (0, 0, -5.5), .1, [(-1, -1, -7, 2, 2, 7)], "trompa"), "head": ("f1", (0, 0, -6.5), -.15, [(-1, -1, -6, 2, 2, 6)], "trompa"),
@@ -219,6 +246,7 @@ def pintar(c, uv, caras):
                             if 6 <= u % 9 <= 7 and v % 5 in (1, 2): col = tuple(int(t * .8) for t in nervio)
                         f = 1 + (r.random() - .5) * .13
                         if "rayas" in z and (y if cara in ("up", "down") else x) % 2: f *= z["rayas"]
+                        if "escamas" in z and (y + (x // 3) % 2) % 3 == 0 and k < .8: f *= z["escamas"]
                         if "borde" in z and (largo == 0 or cara == "up" and x in (0, cw - 1)): f *= z["borde"]
                         if "brillo" in z and cara == "up" and x == cw // 2: f += z["brillo"]
                         if cara != "up": f *= .94
@@ -372,7 +400,45 @@ def nadador(p, amp, dur, ondas_=.7, aletas=.2, crece=.35, trompa=False):
     return {"swim": nado(dur, amp), "run": nado(dur * .5, amp * 1.25), "idle": nado(dur * 2, amp * .5), "attack": mordida(.45, .65, 1.5 if not trompa else 3, "head" if not trompa else "f1")}
 
 
+def animar_pholiderpeton(p):
+    A = lagartija(p, .9, .5, .6, abre=.75)
+    def nado(dur, amp):
+        r = {**ola(p, amp, .9, crece=.12, frente=False), "body.r": lambda f: (0, -amp * .5 * s(TAU * f + .5), 0), "f1.r": lambda f: (0, amp * .3 * s(TAU * f + .5), 0), "head.r": lambda f: (0, amp * .3 * s(TAU * f + .5), 0)}
+        # Nada con la cola; las patas van pegadas al cuerpo.
+        for l, g in (("r", 1), ("l", -1)):
+            for q in ("arm", "leg"): r[f"{l}_{q}.r"] = lambda f, g=g: (0, g * .9 + .1 * s(TAU * f), g * -.25)
+        return ciclo(dur, r)
+    return {**A, "swim": nado(1.5, .2), "run": nado(.7, .26),
+            "lurk": ciclo(6.0, {**ola(p, .05, .9, frente=False), "body.r": lambda f: (.02 * s(TAU * f), 0, 0), "f1.r": lambda f: (-.05, 0, 0), "head.r": lambda f: (-.06, .06 * s(TAU * f), 0),
+                                **{f"{l}_{q}.r": (lambda f, g=g: (0, g * .3, g * -.3)) for l, g in (("r", 1), ("l", -1)) for q in ("arm", "leg")}}, 24),
+            # Sacude la presa de lado a lado.
+            "grab": ciclo(.6, {**ola(p, .22, .8, frente=False), "body.r": lambda f: (0, .15 * s(TAU * f), .35 * s(TAU * f)), "f1.r": lambda f: (0, -.35 * s(TAU * f), 0), "head.r": lambda f: (0, -.45 * s(TAU * f + .4), .2 * s(TAU * f)), "jaw.r": lambda f: (.3, 0, 0)})}
+
+
+def animar_hibbertopterus(p):
+    def marcha(dur, amp, alza):
+        r = {}
+        for i in range(3):
+            for l, g in (("r", 1), ("l", -1)):
+                q = (i % 2) * .5 + (0 if g > 0 else .5)
+                r[f"{l}_leg{i + 1}.r"] = lambda f, q=q, g=g: (0, g * amp * s(TAU * (f + q)), g * alza * max(0, math.cos(TAU * (f + q))))
+        for i in (1, 2):
+            for l, q in (("r", 0), ("l", .5)): r[f"{l}_blade{i}.r"] = lambda f, q=q, i=i: (.25 * s(TAU * (f + q + i * .2)), 0, 0)
+        # Avanza a los tirones, arrastrando la cola.
+        r["body.r"] = lambda f: (.03 * s(TAU * 2 * f), .04 * s(TAU * f), .04 * s(TAU * f)); r["body.p"] = lambda f: (0, -.5 * abs(s(TAU * f)), 0)
+        for i in range(1, 7): r[f"b{i}.r"] = lambda f, i=i: (0, .03 * s(TAU * f - .5 * i), 0)
+        r["head.r"] = lambda f: (0, 0, 0)
+        return ciclo(dur, r)
+    A = {"walk": marcha(1.4, .3, .3), "run": marcha(.8, .4, .35), "idle": ciclo(6.0, {"body.p": lambda f: (0, .3 * s(TAU * f), 0), "telson.r": lambda f: (0, .1 * s(TAU * f), 0), "head.r": lambda f: (0, 0, 0), "body.r": lambda f: (0, 0, 0),
+        **{f"{l}_blade{i}.r": (lambda f, q=q: (.1 * s(TAU * (2 * f + q)), 0, 0)) for l, q in (("r", 0), ("l", .4)) for i in (1, 2)}}, 24)}
+    A["eat"] = golpe(2.4, {"body.r": [(0, (0, 0, 0)), (.4, (.12, 0, 0)), (2, (.12, 0, 0)), (2.4, (0, 0, 0))],
+        **{f"{l}_blade{i}.r": [(0, (0, 0, 0))] + [(.3 + .22 * j, ((-.8 if (j + d + i) % 2 else .5), 0, 0)) for j in range(8)] + [(2.4, (0, 0, 0))] for l, d in (("r", 0), ("l", 1)) for i in (1, 2)}})
+    A["attack"] = golpe(.7, {"body.r": [(0, (0, 0, 0)), (.25, (-.25, 0, 0), SALE), (.4, (.15, 0, 0), ENTRA), (.7, (0, 0, 0))], **{f"{l}_blade{i}.r": [(0, (0, 0, 0)), (.25, (-1.1, 0, 0), SALE), (.4, (.5, 0, 0), ENTRA), (.7, (0, 0, 0))] for l in "rl" for i in (1, 2)}})
+    return A
+
+
 ANIMACIONES = {
+    "Pholiderpeton": animar_pholiderpeton, "Strepsodus": lambda p: nadador(p, .15, 1.6, aletas=.3), "Hibbertopterus": animar_hibbertopterus,
     "Arthropleura": animar_arthropleura,
     "Melanedaphodon": lambda p: lagartija(p, 1.1, .5, .6, .4, pasta=True),
     "Carbonodraco": lambda p: lagartija(p, .6, .55, .55),

@@ -63,12 +63,8 @@ public abstract class WaterFauna extends WaterAnimal implements Wildlife {
 
     @Override
     public void aiStep() {
-        // En seco, coletea para volver al agua.
-        if (!isInWater() && onGround() && verticalCollision && !isNoAi()) {
-            setDeltaMovement(getDeltaMovement().add((random.nextFloat() - 0.5F) * 0.1F, 0.32, (random.nextFloat() - 0.5F) * 0.1F));
-            setOnGround(false);
-            hasImpulse = true;
-            playSound(SoundEvents.COD_FLOP, getSoundVolume(), getVoicePitch());
+        if (!isInWater() && onGround() && !isNoAi() && !level().isClientSide) {
+            stranded();
         }
         super.aiStep();
         if (!level().isClientSide && !isNoAi()) {
@@ -77,6 +73,24 @@ public abstract class WaterFauna extends WaterAnimal implements Wildlife {
             float pitch = isInWater() ? (float) (-Mth.atan2(way.y, Math.max(way.horizontalDistance(), 0.04)) * Mth.RAD_TO_DEG) : 0.0F;
             setXRot(Mth.approach(getXRot(), Mth.clamp(pitch, -35.0F, 35.0F), 3.0F));
         }
+    }
+
+    /** Qué hace en seco: coletear para volver al agua. */
+    protected void stranded() {
+        setDeltaMovement(getDeltaMovement().add((random.nextFloat() - 0.5F) * 0.1F, 0.32, (random.nextFloat() - 0.5F) * 0.1F));
+        setOnGround(false);
+        hasImpulse = true;
+        playSound(SoundEvents.COD_FLOP, getSoundVolume(), getVoicePitch());
+    }
+
+    /** Si en seco queda de costado, como un pez. */
+    public boolean flopsAshore() {
+        return true;
+    }
+
+    /** Solo donde hay lugar para un animal grande. */
+    public static boolean canSpawnDeep(EntityType<? extends WaterFauna> type, LevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
+        return canSpawn(type, level, reason, pos, random) && level.getFluidState(pos.below(3)).is(FluidTags.WATER);
     }
 
     @Override

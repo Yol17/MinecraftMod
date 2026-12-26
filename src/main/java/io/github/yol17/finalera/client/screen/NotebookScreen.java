@@ -217,7 +217,7 @@ public class NotebookScreen extends Screen {
         for (int i = 0; i < pages.size(); i++) {
             Page page = pages.get(i);
             int x = left + i % columns * cell;
-            int y = top + 81 + i / columns * (cell + (many ? 3 : 0));
+            int y = top + 81 + i / columns * (cell + (many && pages.size() <= 21 ? 3 : 0));
             graphics.pose().pushPose();
             graphics.pose().translate(x, y, 0.0F);
             graphics.pose().scale((cell - 2) / 22.0F, (cell - 2) / 22.0F, 1.0F);

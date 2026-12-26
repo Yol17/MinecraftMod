@@ -346,9 +346,9 @@ public final class Fotografo {
 
     /** Los animales del pantano, posando de a tres; los de agua, en una pecera. */
     private static void fauna(Minecraft mc) throws Exception {
-        List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = List.of(ModEntities.ARTHROPLEURA.get(), ModEntities.MELANEDAPHODON.get(), ModEntities.CARBONODRACO.get(),
+        List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = List.of(ModEntities.HIBBERTOPTERUS.get(), ModEntities.MELANEDAPHODON.get(), ModEntities.PHOLIDERPETON.get(),
                 ModEntities.ANTHRACODROMEUS.get(), ModEntities.AMPHIBAMUS.get(), ModEntities.PHLEGETHONTIA.get(), ModEntities.ARTHROLYCOSA.get(), ModEntities.EOPHRYNUS.get(), ModEntities.MAZOTHAIROS.get(),
-                ModEntities.ORTHACANTHUS.get(), ModEntities.TULLIMONSTRUM.get(), ModEntities.BANDRINGA.get());
+                ModEntities.STREPSODUS.get(), ModEntities.ORTHACANTHUS.get(), ModEntities.PHOLIDERPETON.get());
         int turn = (ticks - 40) / 60;
         int step = (ticks - 40) % 60;
         if (ticks < 40) {
@@ -394,8 +394,8 @@ public final class Fotografo {
                 for (int i = 0; i < cast.size(); i++) {
                     net.minecraft.world.entity.Mob one = cast.get(i).create(level);
                     boolean trunk = turn == 4;
-                    double x = trunk ? 0.5 + (i == 0 ? 0.0 : 0.85) : turn == 5 ? i * 3.2 - 1.2 : wet && i == 0 ? -2.8 : (i - 1) * gap;
-                    one.moveTo(x, trunk ? -58.5 : wet ? -58.8 : turn == 2 && i == 2 ? -59.2 : -60.0, trunk ? (i == 0 ? 1.2 : 0.5) : 0.0, trunk ? (i == 0 ? 180.0F : 90.0F) : turn == 5 ? 20.0F : 55.0F, 0.0F);
+                    double x = trunk ? 0.5 + (i == 0 ? 0.0 : 0.85) : turn == 5 ? i * 3.2 - 1.2 : wet ? i * 2.6 - 3.0 : (i - 1) * gap;
+                    one.moveTo(x, trunk ? -58.5 : wet ? (i == 1 ? -59.6 : -58.4) : turn == 2 && i == 2 ? -59.2 : -60.0, trunk ? (i == 0 ? 1.2 : 0.5) : 0.0, trunk ? (i == 0 ? 180.0F : 90.0F) : turn == 5 ? 20.0F : 55.0F, 0.0F);
                     one.yBodyRot = one.getYRot();
                     // La cabeza de costado: si algo se acumula cuadro a cuadro, se nota.
                     one.yHeadRot = one.getYRot() + (turn < 3 ? -35.0F : 0.0F);
@@ -413,7 +413,7 @@ public final class Fotografo {
                 player.getAbilities().flying = true;
                 player.onUpdateAbilities();
                 boolean near = turn == 1 || turn == 2;
-                player.connection.teleport(turn >= 4 ? 2.0 : turn == 3 ? 0.5 : 0.0, near ? -60.5 : turn == 0 ? -59.9 : turn == 3 ? -59.2 : -59.6, near ? 1.9 : turn == 3 ? 3.7 : turn == 0 ? 4.6 : 3.6, turn >= 4 ? 150.0F : 180.0F, near ? 32.0F : turn == 3 ? 6.0F : 18.0F);
+                player.connection.teleport(turn >= 4 ? 2.0 : turn == 3 ? 0.5 : 0.0, near ? -60.5 : turn == 0 ? -59.9 : turn == 3 ? -59.2 : -59.6, near ? 1.9 : turn == 3 ? 3.7 : turn == 0 ? 5.4 : 3.6, turn >= 4 ? 150.0F : 180.0F, near ? 32.0F : turn == 3 ? 6.0F : 18.0F);
             });
         }
         if (turn == 5 && step == 24) {

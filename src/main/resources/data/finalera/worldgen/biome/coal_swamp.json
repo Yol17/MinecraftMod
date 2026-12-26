@@ -50,6 +50,12 @@
     "water_creature": [
       {
         "type": "finalera:orthacanthus",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "finalera:pholiderpeton",
         "weight": 3,
         "minCount": 1,
         "maxCount": 1
@@ -102,6 +108,12 @@
       },
       {
         "type": "finalera:arthropleura",
+        "weight": 7,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "finalera:hibbertopterus",
         "weight": 7,
         "minCount": 1,
         "maxCount": 1

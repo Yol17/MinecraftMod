@@ -1,5 +1,8 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.entity.Hibbertopterus;
+import io.github.yol17.finalera.entity.Strepsodus;
+import io.github.yol17.finalera.entity.Pholiderpeton;
 import io.github.yol17.finalera.entity.WildAnimal;
 import io.github.yol17.finalera.entity.WaterFauna;
 import io.github.yol17.finalera.entity.Bandringa;
@@ -87,6 +90,9 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Mazothairos>> MAZOTHAIROS = wild("mazothairos", Mazothairos::new, MobCategory.AMBIENT, 0.82F, 0.48F, 0.28F);
     public static final DeferredHolder<EntityType<?>, EntityType<Arthrolycosa>> ARTHROLYCOSA = wild("arthrolycosa", Arthrolycosa::new, MobCategory.AMBIENT, 0.81F, 0.44F, 0.29F);
     public static final DeferredHolder<EntityType<?>, EntityType<Eophrynus>> EOPHRYNUS = wild("eophrynus", Eophrynus::new, MobCategory.AMBIENT, 0.66F, 0.37F, 0.22F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Pholiderpeton>> PHOLIDERPETON = wild("pholiderpeton", Pholiderpeton::new, MobCategory.WATER_CREATURE, 1.4F, 0.8F, 0.6F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Strepsodus>> STREPSODUS = wild("strepsodus", Strepsodus::new, MobCategory.WATER_CREATURE, 1.4F, 1.1F, 0.6F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Hibbertopterus>> HIBBERTOPTERUS = wild("hibbertopterus", Hibbertopterus::new, MobCategory.CREATURE, 1.5F, 0.75F, 0.5F);
     public static final DeferredHolder<EntityType<?>, EntityType<Orthacanthus>> ORTHACANTHUS = wild("orthacanthus", Orthacanthus::new, MobCategory.WATER_CREATURE, 1.0F, 0.8F, 0.4F);
     public static final DeferredHolder<EntityType<?>, EntityType<Tullimonstrum>> TULLIMONSTRUM = wild("tullimonstrum", Tullimonstrum::new, MobCategory.WATER_AMBIENT, 0.52F, 0.39F, 0.2F);
     public static final DeferredHolder<EntityType<?>, EntityType<Bandringa>> BANDRINGA = wild("bandringa", Bandringa::new, MobCategory.WATER_AMBIENT, 0.65F, 0.41F, 0.24F);
@@ -114,6 +120,9 @@ public final class ModEntities {
         event.put(MAZOTHAIROS.get(), Mazothairos.createAttributes().build());
         event.put(ARTHROLYCOSA.get(), Arthrolycosa.createAttributes().build());
         event.put(EOPHRYNUS.get(), Eophrynus.createAttributes().build());
+        event.put(PHOLIDERPETON.get(), Pholiderpeton.createAttributes().build());
+        event.put(STREPSODUS.get(), Strepsodus.createAttributes().build());
+        event.put(HIBBERTOPTERUS.get(), Hibbertopterus.createAttributes().build());
         event.put(ORTHACANTHUS.get(), Orthacanthus.createAttributes().build());
         event.put(TULLIMONSTRUM.get(), Tullimonstrum.createAttributes().build());
         event.put(BANDRINGA.get(), Bandringa.createAttributes().build());
@@ -154,6 +163,12 @@ public final class ModEntities {
                 WildAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(EOPHRYNUS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 WildAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(PHOLIDERPETON.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WaterFauna::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(STREPSODUS.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WaterFauna::canSpawnDeep, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(HIBBERTOPTERUS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WildAnimal::canSpawnAshore, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ORTHACANTHUS.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 WaterFauna::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(TULLIMONSTRUM.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

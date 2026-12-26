@@ -78,7 +78,7 @@ public final class Motion {
             boolean moving = pace > stride * 0.12;
             if (pose == null || animal.isDeadOrDying()) {
                 pose = animal.isDeadOrDying() ? "idle" : flies && !animal.onGround() ? "fly" : running ? flies ? "fly" : "run"
-                        : swims && animal.isInWater() ? moving || animal instanceof WaterAnimal ? "swim" : "idle" : moving ? flies ? "fly" : "walk" : "idle";
+                        : swims && animal.isInWater() ? moving || animal instanceof WaterAnimal ? "swim" : "idle" : moving ? flies ? "fly" : animal instanceof WaterAnimal ? "swim" : "walk" : "idle";
             }
             return state.setAndContinue(loop(pose));
         }).setAnimationSpeedHandler(owner -> owner.pose() != null || flies || pace < stride * 0.12 ? 1.0 : Mth.clamp(pace / stride / (running ? 2.0 : 1.0), 0.5, 2.2)));

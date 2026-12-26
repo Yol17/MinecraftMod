@@ -140,7 +140,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
     private static boolean marsh(WorldGenLevel level, BlockPos ground) {
         int water = level.getSeaLevel() - 1;
         int above = ground.getY() - water;
-        if (above < 0 || above > 9 || !isSoil(level.getBlockState(ground))) {
+        if (above < 0 || above > 7 || !isSoil(level.getBlockState(ground))) {
             return false;
         }
         BlockState cover = level.getBlockState(ground.above());

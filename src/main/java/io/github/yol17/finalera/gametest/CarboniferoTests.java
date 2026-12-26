@@ -247,6 +247,8 @@ public class CarboniferoTests {
         pool(helper);
         Hibbertopterus walker = helper.spawn(ModEntities.HIBBERTOPTERUS.get(), new BlockPos(8, 1, 16));
         double[] walked = new double[1];
+        // Sin nadie cerca, el juego deja quietos a los animales.
+        helper.onEachTick(() -> walker.setNoActionTime(0));
         helper.onEachTick(() -> walked[0] += Math.hypot(walker.getX() - walker.xo, walker.getZ() - walker.zo));
         helper.runAfterDelay(800, () -> {
             helper.assertTrue(walker.isAlive() && walker.getHealth() == walker.getMaxHealth(), "Se ahogó o se lastimó: " + walker.getHealth());

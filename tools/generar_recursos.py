@@ -1678,9 +1678,9 @@ def clima(cont=TODO, ero=TODO, hum=TODO, rara=TODO):
 MAR = [-2.0, -0.19]; ORILLA = [-0.19, .05]; ADENTRO = [.05, 2.0]; TIERRA = [-0.19, 2.0]
 # Cañaveral: los bajos planos y húmedos cerca del agua. Refugio: las dos orillas de los ríos, donde todavía hay humedad.
 # El bioma que los rodea va en pedazos, para que no se pisen.
-BAJO, PLANO, CERCA = [-.16, .1], [.45, 2.0], [-.14, .14]
+BAJO, PLANO, CERCA = [-.16, .25], [.55, 2.0], [-.14, .14]
 CANAVERAL = [dict(cont=BAJO, ero=PLANO, hum=[-.05, 2.0])]
-RESTO_310 = [dict(cont=TIERRA, ero=[-2.0, .45]), dict(cont=[-.19, -.16], ero=PLANO), dict(cont=[.1, 2.0], ero=PLANO), dict(cont=BAJO, ero=PLANO, hum=[-2.0, -.05])]
+RESTO_310 = [dict(cont=TIERRA, ero=[-2.0, .55]), dict(cont=[-.19, -.16], ero=PLANO), dict(cont=[.25, 2.0], ero=PLANO), dict(cont=BAJO, ero=PLANO, hum=[-2.0, -.05])]
 REFUGIO = [dict(cont=[0.0, 2.0], rara=CERCA, hum=[-.1, 2.0])]
 RESTO_305 = [dict(cont=TIERRA, rara=[-2.0, -.14]), dict(cont=TIERRA, rara=[.14, 2.0]), dict(cont=[-.19, 0.0], rara=CERCA), dict(cont=[0.0, 2.0], rara=CERCA, hum=[-2.0, -.1])]
 EPOCAS = {"carboniferous_310": {"coal_lagoon": MAR, "coal_swamp": RESTO_310, "calamites_marsh": CANAVERAL},

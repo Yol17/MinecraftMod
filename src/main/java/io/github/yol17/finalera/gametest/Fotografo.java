@@ -630,7 +630,9 @@ public final class Fotografo {
 
     private static boolean inside(ServerLevel past, ResourceKey<Biome> key, int x, int z) {
         for (int[] step : new int[][] {{0, 0}, {48, 0}, {-48, 0}, {0, 48}, {0, -48}}) {
-            if (!past.getNoiseBiome(x + step[0] >> 2, 20, z + step[1] >> 2).is(key)) {
+            // El refugio es una franja angosta a lo largo del río.
+            int scale = key == io.github.yol17.finalera.world.ModBiomes.LAST_REFUGE ? 4 : 1;
+            if (!past.getNoiseBiome(x + step[0] / scale >> 2, 20, z + step[1] / scale >> 2).is(key)) {
                 return false;
             }
         }

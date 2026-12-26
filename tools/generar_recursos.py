@@ -1670,14 +1670,21 @@ js(DATA / "dimension_type/past.json", {
     "height": 384, "infiniburn": "#minecraft:infiniburn_overworld", "effects": "minecraft:overworld",
     "monster_spawn_light_level": {"type": "minecraft:uniform", "min_inclusive": 0, "max_inclusive": 7}, "monster_spawn_block_light_limit": 0})
 TODO = [-2.0, 2.0]
-def clima(cont=TODO, ero=TODO, hum=TODO):
-    return {"temperature": TODO, "humidity": hum, "continentalness": cont, "erosion": ero, "weirdness": TODO, "depth": TODO, "offset": 0.0}
+def clima(cont=TODO, ero=TODO, hum=TODO, rara=TODO):
+    return {"temperature": TODO, "humidity": hum, "continentalness": cont, "erosion": ero, "weirdness": rara, "depth": TODO, "offset": 0.0}
 # Mismos ajustes de ruido que el mundo normal: con la misma semilla, el relieve coincide.
 # Las paradas que ya existen, de la más antigua a la más nueva. Cada una es un mundo aparte con el mismo relieve,
 # para que se puedan ir abriendo de a una sin que se llegue caminando a la siguiente.
 MAR = [-2.0, -0.19]; ORILLA = [-0.19, .05]; ADENTRO = [.05, 2.0]; TIERRA = [-0.19, 2.0]
-EPOCAS = {"carboniferous_310": {"coal_lagoon": MAR, "coal_swamp": TIERRA},
-          "carboniferous_305": {"crinoid_sea": MAR, "burnt_upland": TIERRA},
+# Cañaveral: los bajos planos y húmedos cerca del agua. Refugio: las dos orillas de los ríos, donde todavía hay humedad.
+# El bioma que los rodea va en pedazos, para que no se pisen.
+BAJO, PLANO, CERCA = [-.11, .3], [.45, 2.0], [-.14, .14]
+CANAVERAL = [dict(cont=BAJO, ero=PLANO, hum=[-.05, 2.0])]
+RESTO_310 = [dict(cont=TIERRA, ero=[-2.0, .45]), dict(cont=[-.19, -.11], ero=PLANO), dict(cont=[.3, 2.0], ero=PLANO), dict(cont=BAJO, ero=PLANO, hum=[-2.0, -.05])]
+REFUGIO = [dict(cont=[0.0, 2.0], rara=CERCA, hum=[-.1, 2.0])]
+RESTO_305 = [dict(cont=TIERRA, rara=[-2.0, -.14]), dict(cont=TIERRA, rara=[.14, 2.0]), dict(cont=[-.19, 0.0], rara=CERCA), dict(cont=[0.0, 2.0], rara=CERCA, hum=[-2.0, -.1])]
+EPOCAS = {"carboniferous_310": {"coal_lagoon": MAR, "coal_swamp": RESTO_310, "calamites_marsh": CANAVERAL},
+          "carboniferous_305": {"crinoid_sea": MAR, "burnt_upland": RESTO_305, "last_refuge": REFUGIO},
           "triassic_230": {"primeval_sea": MAR, "ash_valley": TIERRA},
           "triassic_205": {"primeval_sea": MAR, "gypsum_flats": TIERRA},
           "jurassic_190": {"primeval_sea": MAR, "polar_forest": TIERRA},
@@ -1689,7 +1696,7 @@ EPOCAS = {"carboniferous_310": {"coal_lagoon": MAR, "coal_swamp": TIERRA},
 for d, zonas in EPOCAS.items():
     js(DATA / f"dimension/{d}.json", {"type": f"{MOD}:past", "generator": {
         "type": "minecraft:noise", "settings": "minecraft:overworld", "biome_source": {"type": "minecraft:multi_noise", "biomes": [
-            {"biome": f"{MOD}:{b}", "parameters": clima(cont)} for b, cont in zonas.items()]}}})
+            {"biome": f"{MOD}:{b}", "parameters": clima(**z)} for b, zona in zonas.items() for z in (zona if isinstance(zona[0], dict) else [dict(cont=zona)])]}}})
 
 
 def rasgo(nombre, colocacion, config=None):
@@ -1745,6 +1752,8 @@ poner("lepidodendron", esparcir(5, mapa=SUELO))
 poner("sigillaria", esparcir(2, mapa=SUELO))
 poner("cordaites", monte(4, 6))
 poner("calamites", esparcir(2, mapa=SUELO))
+poner("calamites_thicket", esparcir(11, mapa=SUELO), base="calamites")
+poner("lepidodendron_sparse", esparcir(1, mapa=SUELO), base="lepidodendron")
 poner("psaronius", esparcir(2, mapa=SUELO))
 poner("basalt_columns", esparcir(uno_cada=5, mapa=SUELO))
 poner("hot_spring", esparcir(uno_cada=7, mapa="WORLD_SURFACE"))
@@ -1806,7 +1815,7 @@ js(DATA / "worldgen/placed_feature/coal_seam.json", {"feature": f"{MOD}:coal_sea
     {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": 35}, "max_inclusive": {"absolute": 72}}}, {"type": "minecraft:biome"}]})
 
 
-def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7, lluvia=.6, lagunas=None, mar=(), peces=0, polvo=None, bichos=(), agua_chicos=(), agua_grandes=(), vida=.07):
+def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7, lluvia=.6, lagunas=None, mar=(), peces=0, polvo=None, bichos=(), agua_chicos=(), agua_grandes=(), vida=.07, manantiales=0):
     hexa = lambda h: int(h, 16)
     assert set(vegetacion) <= set(ORDEN), set(vegetacion) - set(ORDEN)
     lista = lambda grupo: [{"type": f"{MOD}:{e}", "weight": p, "minCount": a, "maxCount": b} for e, p, a, b in grupo]
@@ -1823,7 +1832,7 @@ def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7,
         "spawn_costs": {}, "creature_spawn_probability": vida,
         "carvers": {"air": ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"]},
         "features": [[f"{MOD}:past_surface"], [f"{MOD}:{lagunas}"] if lagunas else [], [], [], [], [],
-                     VETAS + ([f"{MOD}:coal_seam"] if nombre in ("coal_swamp", "coal_lagoon") else []), [], [],
+                     VETAS + ([f"{MOD}:coal_seam"] if nombre in ("coal_swamp", "coal_lagoon", "calamites_marsh") else []), [], ["minecraft:spring_water"] if manantiales else [],
                      [f"minecraft:{v}" for v in mar] + [f"{MOD}:{v}" for v in ORDEN if v in vegetacion], ["minecraft:freeze_top_layer"]]})
 
 
@@ -1878,6 +1887,12 @@ MAMIFERO, TORTUGA, TORTUGA_DE_AGUA = ("vincelestes", 7, 1, 3), ("patagoniaemys",
 bioma("coal_swamp", "9db8a4", "a9b894", "4c5a34", "5f7f3a", PANTANO,
       ["lepidodendron", "sigillaria", "cordaites", "calamites", "psaronius", "medullosa_patch", "fallen_log", "tree_fern_thicket", "large_fern_patch", "clubmoss_patch", "fern_patch", "horsetail_patch", "exuvia_patch"], .9, .95,
       "lagoon_common", polvo={"type": "minecraft:spore_blossom_air"}, bichos=BICHOS, agua_chicos=AGUA_CHICOS, agua_grandes=[("orthacanthus", 4, 1, 1), ("pholiderpeton", 3, 1, 1)], vida=.3)
+bioma("calamites_marsh", "93ab98", "a3b494", "5a6238", "6f8f3c", [("amphibamus", 14, 3, 5), ("phlegethontia", 12, 1, 2), ("hibbertopterus", 9, 1, 2), ("anthracodromeus", 7, 1, 2), ("arthropleura", 5, 1, 1), ("melanedaphodon", 5, 1, 3)],
+      ["calamites_thicket", "psaronius", "medullosa_patch", "horsetail_patch", "clubmoss_patch", "exuvia_patch"], .95, 1.0,
+      polvo={"type": "minecraft:spore_blossom_air"}, bichos=[("mazothairos", 12, 1, 3), ("arthrolycosa", 7, 1, 2)], agua_chicos=AGUA_CHICOS, agua_grandes=[("pholiderpeton", 8, 1, 1), ("orthacanthus", 4, 1, 1)], vida=.32)
+bioma("last_refuge", "a9c2b4", "bccaa6", "4a7a5c", "5f9a40", [("desmatodon", 9, 2, 4), ("petrolacosaurus", 12, 2, 3), ("ianthasaurus", 9, 1, 3), ("ianthodon", 5, 1, 2), ("megarachne", 10, 1, 2), ("arthropleura", 8, 1, 1), ("ophiacodon", 3, 1, 1)],
+      ["lepidodendron_sparse", "walchia_sparse", "psaronius", "psaronius_grove", "medullosa_patch", "fallen_log", "tree_fern_thicket", "large_fern_patch", "clubmoss_patch", "fern_patch", "horsetail_patch", "exuvia_patch"], .85, .8,
+      polvo={"type": "minecraft:spore_blossom_air"}, bichos=[("meganeura", 12, 1, 3), ("stenodictya", 12, 1, 3)], agua_grandes=[("orthacanthus", 4, 1, 1)], vida=.32, manantiales=1)
 bioma("burnt_upland", "b8b49c", "d2bf98", "5c6244", "a39a55", [("desmatodon", 10, 2, 4), ("ophiacodon", 5, 1, 1), ("limnoscelis", 5, 1, 1), ("ianthasaurus", 9, 1, 3), ("ianthodon", 6, 1, 2), ("petrolacosaurus", 10, 1, 3), ("megarachne", 6, 1, 2), ("arthropleura", 4, 1, 1)],
       ["dead_lepidodendron", "charred_tree", "walchia_sparse", "cordaites", "psaronius_grove", "medullosa_patch", "fallen_log", "large_fern_patch", "fern_patch", "dry_fern_patch", "exuvia_patch"], 1.0, .3, "lagoon_rare",
       polvo={"type": "minecraft:ash"}, bichos=[("meganeura", 8, 1, 2), ("stenodictya", 10, 1, 3)], vida=.28)
@@ -1916,7 +1931,7 @@ bioma("kawas_sea", "8ac6ea", "cfe2e4", "3f8c94", "8a9c5a", [TORTUGA_DE_AGUA], ["
 EN |= {"block.finalera.araucaria_log": "Araucaria Log", "block.finalera.araucaria_planks": "Araucaria Planks",
        "block.finalera.araucaria_leaves": "Araucaria Leaves", "block.finalera.cycad": "Cycad", "block.finalera.horsetail": "Horsetail",
        "block.finalera.rift": "Rift", "biome.finalera.araucaria_forest": "Flooded Forest", "biome.finalera.red_plain": "Red Plain",
-       "biome.finalera.crinoid_sea": "Sea of Lilies", "biome.finalera.coal_lagoon": "Black Lagoon", "biome.finalera.burnt_upland": "Dead Forest", "biome.finalera.ash_valley": "Ash Valley", "biome.finalera.gypsum_flats": "Gypsum Flats", "biome.finalera.polar_forest": "Polar Forest", "biome.finalera.fern_savanna": "Fern Savanna", "biome.finalera.primeval_sea": "Primeval Sea", "biome.finalera.coal_swamp": "Coal Swamp", "biome.finalera.kokorkom": "Kokorkom Desert", "biome.finalera.kawas_coast": "Kawas Coast", "biome.finalera.kawas_forest": "Kawas Forest", "biome.finalera.ancient_sea": "Ancient Sea",
+       "biome.finalera.calamites_marsh": "Flooded Reedbed", "biome.finalera.last_refuge": "Last Refuge", "biome.finalera.crinoid_sea": "Sea of Lilies", "biome.finalera.coal_lagoon": "Black Lagoon", "biome.finalera.burnt_upland": "Dead Forest", "biome.finalera.ash_valley": "Ash Valley", "biome.finalera.gypsum_flats": "Gypsum Flats", "biome.finalera.polar_forest": "Polar Forest", "biome.finalera.fern_savanna": "Fern Savanna", "biome.finalera.primeval_sea": "Primeval Sea", "biome.finalera.coal_swamp": "Coal Swamp", "biome.finalera.kokorkom": "Kokorkom Desert", "biome.finalera.kawas_coast": "Kawas Coast", "biome.finalera.kawas_forest": "Kawas Forest", "biome.finalera.ancient_sea": "Ancient Sea",
        "biome.finalera.kawas_sea": "Kawas Sea",
        "bone.finalera.skull": "skull", "bone.finalera.spine": "spine", "bone.finalera.ribs": "ribs", "bone.finalera.leg": "leg", "bone.finalera.tail": "tail",
        "message.finalera.skeleton_missing": "Still missing: %s. Use those bones on the skeleton to complete it",
@@ -1925,7 +1940,7 @@ EN |= {"block.finalera.araucaria_log": "Araucaria Log", "block.finalera.araucari
 ES |= {"block.finalera.araucaria_log": "Tronco de araucaria", "block.finalera.araucaria_planks": "Tablas de araucaria",
        "block.finalera.araucaria_leaves": "Hojas de araucaria", "block.finalera.cycad": "Cícada", "block.finalera.horsetail": "Cola de caballo",
        "block.finalera.rift": "Grieta", "biome.finalera.araucaria_forest": "Bosque inundable", "biome.finalera.red_plain": "Llanura roja",
-       "biome.finalera.crinoid_sea": "Mar de lirios", "biome.finalera.coal_lagoon": "Laguna negra", "biome.finalera.burnt_upland": "Bosque muerto", "biome.finalera.ash_valley": "Valle de ceniza", "biome.finalera.gypsum_flats": "Salina roja", "biome.finalera.polar_forest": "Bosque polar", "biome.finalera.fern_savanna": "Sabana de helechos", "biome.finalera.primeval_sea": "Mar primitivo", "biome.finalera.coal_swamp": "Pantano de carbón", "biome.finalera.kokorkom": "Desierto de Kokorkom", "biome.finalera.kawas_coast": "Costa de Kawas", "biome.finalera.kawas_forest": "Bosque de Kawas", "biome.finalera.ancient_sea": "Mar antiguo",
+       "biome.finalera.calamites_marsh": "Cañaveral inundado", "biome.finalera.last_refuge": "Último refugio", "biome.finalera.crinoid_sea": "Mar de lirios", "biome.finalera.coal_lagoon": "Laguna negra", "biome.finalera.burnt_upland": "Bosque muerto", "biome.finalera.ash_valley": "Valle de ceniza", "biome.finalera.gypsum_flats": "Salina roja", "biome.finalera.polar_forest": "Bosque polar", "biome.finalera.fern_savanna": "Sabana de helechos", "biome.finalera.primeval_sea": "Mar primitivo", "biome.finalera.coal_swamp": "Pantano de carbón", "biome.finalera.kokorkom": "Desierto de Kokorkom", "biome.finalera.kawas_coast": "Costa de Kawas", "biome.finalera.kawas_forest": "Bosque de Kawas", "biome.finalera.ancient_sea": "Mar antiguo",
        "biome.finalera.kawas_sea": "Mar de Kawas",
        "bone.finalera.skull": "cráneo", "bone.finalera.spine": "columna", "bone.finalera.ribs": "costillas", "bone.finalera.leg": "pata", "bone.finalera.tail": "cola",
        "message.finalera.skeleton_missing": "Falta: %s. Usá esos huesos sobre el esqueleto para completarlo",

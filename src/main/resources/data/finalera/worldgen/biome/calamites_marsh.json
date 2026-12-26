@@ -1,0 +1,172 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.95,
+  "downfall": 1.0,
+  "effects": {
+    "sky_color": 9677720,
+    "fog_color": 10728596,
+    "water_color": 5923384,
+    "water_fog_color": 1522228,
+    "grass_color": 7311164,
+    "foliage_color": 7311164,
+    "particle": {
+      "options": {
+        "type": "minecraft:spore_blossom_air"
+      },
+      "probability": 0.004
+    },
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "misc": [],
+    "ambient": [
+      {
+        "type": "finalera:mazothairos",
+        "weight": 12,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "finalera:arthrolycosa",
+        "weight": 7,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "water_creature": [
+      {
+        "type": "finalera:pholiderpeton",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "finalera:orthacanthus",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "water_ambient": [
+      {
+        "type": "finalera:tullimonstrum",
+        "weight": 10,
+        "minCount": 2,
+        "maxCount": 5
+      },
+      {
+        "type": "finalera:bandringa",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "finalera:amphicentrum",
+        "weight": 9,
+        "minCount": 3,
+        "maxCount": 6
+      }
+    ],
+    "creature": [
+      {
+        "type": "finalera:amphibamus",
+        "weight": 14,
+        "minCount": 3,
+        "maxCount": 5
+      },
+      {
+        "type": "finalera:phlegethontia",
+        "weight": 12,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "finalera:hibbertopterus",
+        "weight": 9,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "finalera:anthracodromeus",
+        "weight": 7,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "finalera:arthropleura",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "finalera:melanedaphodon",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "creature_spawn_probability": 0.32,
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "features": [
+    [
+      "finalera:past_surface"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper",
+      "finalera:coal_seam"
+    ],
+    [],
+    [],
+    [
+      "finalera:calamites_thicket",
+      "finalera:psaronius",
+      "finalera:medullosa_patch",
+      "finalera:clubmoss_patch",
+      "finalera:horsetail_patch",
+      "finalera:exuvia_patch"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ]
+}

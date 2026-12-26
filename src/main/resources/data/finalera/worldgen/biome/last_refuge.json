@@ -1,0 +1,160 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.85,
+  "downfall": 0.8,
+  "effects": {
+    "sky_color": 11125428,
+    "fog_color": 12372646,
+    "water_color": 4880988,
+    "water_fog_color": 1522228,
+    "grass_color": 6265408,
+    "foliage_color": 6265408,
+    "particle": {
+      "options": {
+        "type": "minecraft:spore_blossom_air"
+      },
+      "probability": 0.004
+    },
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "misc": [],
+    "ambient": [
+      {
+        "type": "finalera:meganeura",
+        "weight": 12,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "finalera:stenodictya",
+        "weight": 12,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ],
+    "water_creature": [
+      {
+        "type": "finalera:orthacanthus",
+        "weight": 4,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "water_ambient": [],
+    "creature": [
+      {
+        "type": "finalera:desmatodon",
+        "weight": 9,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "finalera:petrolacosaurus",
+        "weight": 12,
+        "minCount": 2,
+        "maxCount": 3
+      },
+      {
+        "type": "finalera:ianthasaurus",
+        "weight": 9,
+        "minCount": 1,
+        "maxCount": 3
+      },
+      {
+        "type": "finalera:ianthodon",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "finalera:megarachne",
+        "weight": 10,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "finalera:arthropleura",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "finalera:ophiacodon",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "creature_spawn_probability": 0.32,
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground",
+      "minecraft:canyon"
+    ]
+  },
+  "features": [
+    [
+      "finalera:past_surface"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper"
+    ],
+    [],
+    [
+      "minecraft:spring_water"
+    ],
+    [
+      "finalera:lepidodendron_sparse",
+      "finalera:psaronius",
+      "finalera:walchia_sparse",
+      "finalera:psaronius_grove",
+      "finalera:fallen_log",
+      "finalera:tree_fern_thicket",
+      "finalera:medullosa_patch",
+      "finalera:large_fern_patch",
+      "finalera:clubmoss_patch",
+      "finalera:fern_patch",
+      "finalera:horsetail_patch",
+      "finalera:exuvia_patch"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ]
+}

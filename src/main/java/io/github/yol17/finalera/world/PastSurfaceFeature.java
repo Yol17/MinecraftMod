@@ -50,6 +50,9 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                     desert(level, pos, dune, noise, random);
                     continue;
                 }
+                if (biome.is(ModBiomes.CALAMITES_MARSH) && marsh(level, pos)) {
+                    continue;
+                }
                 if ((biome.is(ModBiomes.WET_FOREST) || biome.is(ModBiomes.COAL_SWAMP) || biome.is(ModBiomes.KAWAS_COAST)) && flood(level, pos, biome.is(ModBiomes.KAWAS_COAST), biome.is(ModBiomes.COAL_SWAMP))) {
                     continue;
                 }
@@ -62,7 +65,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                 if (floor <= 62 + random.nextInt(2) && shore < 0.45 && isSoil(level.getBlockState(pos))) {
                     // Barro solo en contacto con el agua; el resto es arena o tierra, con el borde mezclado.
                     // En el bosque inundable no hay arena: la orilla es de barro y musgo.
-                    boolean swamp = biome.is(ModBiomes.WET_FOREST) || biome.is(ModBiomes.COAL_SWAMP);
+                    boolean swamp = biome.is(ModBiomes.WET_FOREST) || biome.is(ModBiomes.COAL_SWAMP) || biome.is(ModBiomes.CALAMITES_MARSH) || biome.is(ModBiomes.LAST_REFUGE);
                     level.setBlock(pos, (shore > 0.05 ? floor <= 62 ? Blocks.MUD : Blocks.COARSE_DIRT : !swamp ? Blocks.SAND : floor <= 62 ? Blocks.MUD : Blocks.MOSS_BLOCK)
                             .defaultBlockState(), 2);
                     if (shore <= 0.05 && !swamp) {
@@ -131,6 +134,35 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         dropPlants(level, base.above(dune));
+    }
+
+    /** El cañaveral: agua hasta la rodilla, islotes de barro y canales más hondos por donde se puede ir en bote. */
+    private static boolean marsh(WorldGenLevel level, BlockPos ground) {
+        int water = level.getSeaLevel() - 1;
+        int above = ground.getY() - water;
+        if (above < 1 || above > 4 || !isSoil(level.getBlockState(ground))) {
+            return false;
+        }
+        BlockState cover = level.getBlockState(ground.above());
+        if (!cover.isAir() && !(cover.getBlock() instanceof BushBlock)) {
+            return false;
+        }
+        int x = ground.getX();
+        int z = ground.getZ();
+        double channel = Math.abs(Dunes.noise(x / 38.0 + 40.0, z / 38.0));
+        boolean islet = channel > 0.16 && Dunes.noise(x / 9.0 + 900.0, z / 9.0) + Dunes.noise(x / 4.0, z / 4.0 + 900.0) * 0.3 > 0.42;
+        int bed = islet ? water + 1 : water - (channel < 0.07 ? 3 : channel < 0.11 ? 2 : 1);
+        BlockPos base = ground.immutable();
+        for (int y = ground.getY() + 1; y > bed; y--) {
+            level.setBlock(base.atY(y), (y > water ? Blocks.AIR : Blocks.WATER).defaultBlockState(), 2);
+        }
+        BlockState soil = islet && Dunes.noise(x / 5.0, z / 5.0) > 0.0 ? Blocks.MOSS_BLOCK.defaultBlockState() : Blocks.MUD.defaultBlockState();
+        level.setBlock(base.atY(bed), soil, 2);
+        // Una cueva justo abajo vaciaría el agua.
+        if (!level.getBlockState(base.atY(bed - 1)).isSolid()) {
+            level.setBlock(base.atY(bed - 1), Blocks.MUD.defaultBlockState(), 2);
+        }
+        return true;
     }
 
     /** En las zonas bajas el agua queda a ras del suelo, en charcos de un bloque. */
@@ -270,7 +302,10 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
         if (biome.is(ModBiomes.FERN_SAVANNA)) {
             return (patch < -0.6 ? Blocks.COARSE_DIRT : patch > 0.62 ? Blocks.PODZOL : Blocks.GRASS_BLOCK).defaultBlockState();
         }
-        if (biome.is(ModBiomes.COAL_SWAMP)) {
+        if (biome.is(ModBiomes.LAST_REFUGE)) {
+            return (patch > 0.3 ? Blocks.MOSS_BLOCK : patch > -0.05 ? Blocks.PODZOL : patch > -0.5 ? Blocks.GRASS_BLOCK : Blocks.MUD).defaultBlockState();
+        }
+        if (biome.is(ModBiomes.COAL_SWAMP) || biome.is(ModBiomes.CALAMITES_MARSH)) {
             return patch < -0.38 ? ModBlocks.PEAT.get().defaultBlockState()
                     : (patch > 0.28 ? Blocks.MOSS_BLOCK : patch > 0.0 ? Blocks.MUD : patch > -0.2 ? Blocks.PODZOL : Blocks.MOSS_BLOCK).defaultBlockState();
         }

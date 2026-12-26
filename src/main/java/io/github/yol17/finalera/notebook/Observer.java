@@ -38,6 +38,11 @@ public final class Observer {
         Era here = Era.of(player.level().dimension());
         if (here != null) {
             discover(player, Page.of(here).getFirst());
+            for (Page place : Page.of(here)) {
+                if (place.biome() != null && player.level().getBiome(player.blockPosition()).is(place.biome())) {
+                    discover(player, place);
+                }
+            }
         }
         Page page = target(player, here);
         if (page == null || FieldNotes.of(player).has(page)) {

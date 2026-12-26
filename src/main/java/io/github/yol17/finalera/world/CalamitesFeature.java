@@ -24,11 +24,13 @@ public class CalamitesFeature extends Feature<NoneFeatureConfiguration> {
         if (!nearWater(level, context.origin())) {
             return false;
         }
-        int stems = 3 + random.nextInt(4);
+        // En el cañaveral son mucho más altas y crecen apretadas.
+        boolean marsh = level.getBiome(context.origin()).is(ModBiomes.CALAMITES_MARSH);
+        int stems = marsh ? 6 + random.nextInt(6) : 3 + random.nextInt(4);
         boolean placed = false;
         for (int i = 0; i < stems; i++) {
             BlockPos spot = context.origin().offset(random.nextInt(7) - 3, 0, random.nextInt(7) - 3);
-            placed |= grow(level, spot.atY(level.getHeight(Heightmap.Types.OCEAN_FLOOR, spot.getX(), spot.getZ())), 4 + random.nextInt(7));
+            placed |= grow(level, spot.atY(level.getHeight(Heightmap.Types.OCEAN_FLOOR, spot.getX(), spot.getZ())), marsh ? 9 + random.nextInt(12) : 4 + random.nextInt(7));
         }
         return placed;
     }

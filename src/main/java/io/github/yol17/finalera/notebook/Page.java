@@ -1,5 +1,8 @@
 package io.github.yol17.finalera.notebook;
 
+import io.github.yol17.finalera.world.ModBiomes;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.resources.ResourceKey;
 import io.github.yol17.finalera.block.FossilBlock;
 import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.fossil.FossilBone;
@@ -23,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Las páginas que se descubren. Cada una pertenece a un episodio, que es una parada de la línea de tiempo. */
 public enum Page {
     PLACE_310(Era.PANTANO, () -> Blocks.MUD),
+    REEDBED(Era.PANTANO, ModBiomes.CALAMITES_MARSH, () -> ModBlocks.CALAMITES.get()),
     LEPIDODENDRON(Era.PANTANO, ModBlocks.LEPIDODENDRON_LOG, ModBlocks.LEPIDODENDRON_LEAVES, ModBlocks.LEPIDODENDRON_WOOD),
     CALAMITES(Era.PANTANO, ModBlocks.CALAMITES),
     SIGILLARIA(Era.PANTANO, ModBlocks.SIGILLARIA_LOG, ModBlocks.SIGILLARIA_LEAVES, ModBlocks.SIGILLARIA_WOOD),
@@ -49,6 +53,7 @@ public enum Page {
     BANDRINGA(Era.PANTANO, ModEntities.BANDRINGA::get, () -> ModItems.BANDRINGA_SPAWN_EGG.toStack()),
 
     PLACE_305(Era.QUEMADO, () -> Blocks.COARSE_DIRT),
+    REFUGE(Era.QUEMADO, ModBiomes.LAST_REFUGE, () -> Blocks.MOSS_BLOCK),
     DEAD_FOREST(Era.QUEMADO, ModBlocks.LEPIDODENDRON_LOG, ModBlocks.LEPIDODENDRON_WOOD),
     WALCHIA(Era.QUEMADO, ModBlocks.WALCHIA_LEAVES, ModBlocks.WALCHIA_LOG, ModBlocks.WALCHIA_WOOD),
     CHARRED_LOG(Era.QUEMADO, ModBlocks.CHARRED_LOG),
@@ -141,6 +146,8 @@ public enum Page {
     private final Supplier<ItemStack> icon;
     private final Supplier<? extends EntityType<?>> animal;
     private final Species fossil;
+    /** Solo en las páginas de un bioma. */
+    private ResourceKey<Biome> biome;
     private final List<Supplier<? extends Block>> blocks;
 
     Page(Era era, Kind kind, Supplier<ItemStack> icon, Supplier<? extends EntityType<?>> animal, Species fossil, List<Supplier<? extends Block>> blocks) {
@@ -153,6 +160,12 @@ public enum Page {
     }
 
     /** El lugar: se escribe sola al llegar. */
+    /** Un lugar dentro de la época: se anota al pisarlo. */
+    Page(Era era, ResourceKey<Biome> biome, Supplier<ItemLike> icon) {
+        this(era, Kind.PLACE, () -> new ItemStack(icon.get()), null, null, List.of());
+        this.biome = biome;
+    }
+
     Page(Era era, Supplier<ItemLike> icon) {
         this(era, Kind.PLACE, () -> icon.get() == Blocks.WATER ? new ItemStack(Items.WATER_BUCKET) : new ItemStack(icon.get()), null, null, List.of());
     }
@@ -163,6 +176,10 @@ public enum Page {
 
     Page(Era era, Species fossil) {
         this(era, Kind.FOSSIL, () -> ModItems.bone(fossil, FossilBone.SKULL, BoneCondition.INTACT), null, fossil, List.of());
+    }
+
+    public ResourceKey<Biome> biome() {
+        return biome;
     }
 
     @SafeVarargs

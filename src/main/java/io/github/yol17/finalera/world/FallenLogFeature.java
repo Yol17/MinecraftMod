@@ -22,7 +22,7 @@ public class FallenLogFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
         Direction side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-        net.minecraft.world.level.block.Block log = level.getBiome(context.origin()).is(ModBiomes.COAL_SWAMP) ? ModBlocks.LEPIDODENDRON_LOG.get()
+        net.minecraft.world.level.block.Block log = level.getBiome(context.origin()).is(ModBiomes.COAL_SWAMP) || level.getBiome(context.origin()).is(ModBiomes.LAST_REFUGE) ? ModBlocks.LEPIDODENDRON_LOG.get()
                 : level.getBiome(context.origin()).is(ModBiomes.BURNT_UPLAND) ? ModBlocks.CHARRED_LOG.get()
                 : level.getBiome(context.origin()).is(ModBiomes.POLAR_FOREST) ? ModBlocks.PODOCARP_LOG.get()
                 : level.getBiome(context.origin()).is(ModBiomes.FERN_SAVANNA) ? ModBlocks.SEQUOIA_LOG.get() : ModBlocks.ARAUCARIA_LOG.get();

@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.client;
 
+import io.github.yol17.finalera.world.ModBiomes;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import io.github.yol17.finalera.client.screen.DoorScreen;
 import io.github.yol17.finalera.ship.Interior;
@@ -25,6 +26,9 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 public final class TravelEffects {
     /** De 0 a 1: cuánto se descontrola todo. */
     private static float power;
+    /** Cuánto se nota la bruma propia de cada bioma, de 0 a 1. */
+    private static float marsh;
+    private static float refuge;
     private static float oldPower;
     private static float flash;
     private static float oldFlash;
@@ -151,6 +155,13 @@ public final class TravelEffects {
     private static void tick(ClientTickEvent.Post event) {
         time++;
         EndingScene.tick();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.level != null) {
+            // De a poco, para que al cruzar de un bioma al otro no salte.
+            net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome = mc.level.getBiome(mc.player.blockPosition());
+            marsh = Mth.approach(marsh, biome.is(ModBiomes.CALAMITES_MARSH) ? 1.0F : 0.0F, 0.012F);
+            refuge = Mth.approach(refuge, biome.is(ModBiomes.LAST_REFUGE) ? 1.0F : 0.0F, 0.012F);
+        }
         oldPower = power;
         oldFlash = flash;
         power = wanted > power ? power + (wanted - power) * 0.25F : Math.max(wanted, power * 0.93F - 0.002F);
@@ -187,7 +198,15 @@ public final class TravelEffects {
     private static EraWeather.Climate climate(Minecraft mc) {
         Era era = era(mc);
         EraWeather.Climate climate = era == null ? null : EraWeather.of(era);
-        return climate == null || climate.sight() == 0.0F ? null : climate;
+        if (climate == null || climate.sight() == 0.0F) {
+            return null;
+        }
+        if (marsh <= 0.0F && refuge <= 0.0F) {
+            return climate;
+        }
+        // En el cañaveral no se ve a tres pasos; en el refugio la bruma es verde.
+        return new EraWeather.Climate(climate.rain(), climate.storm(), Mth.lerp(marsh, climate.sight(), 58.0F), Mth.lerp(marsh, climate.rainSight(), 40.0F),
+                net.minecraft.util.FastColor.ARGB32.lerp(refuge * 0.8F, climate.mist() | 0xFF000000, 0xFFA6BC98) & 0xFFFFFF);
     }
 
     private static void tint(ViewportEvent.ComputeFogColor event) {

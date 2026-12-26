@@ -37,7 +37,7 @@ public class Ianthodon extends WildAnimal {
         goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 6.0F));
         goalSelector.addGoal(10, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Petrolacosaurus.class, 500, true));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Petrolacosaurus.class, 500, true, false, prey -> true));
     }
 
     @Override

@@ -236,7 +236,8 @@ public class CarboniferoTests {
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(helper.getTick() > 200, "Todavía quieto");
-            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "No lo encontró al moverse; objetivo " + giant.getTarget() + ", a " + giant.distanceTo(player));
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "No lo encontró al moverse; a " + giant.distanceTo(player) + ", en " + giant.position().subtract(player.position()) + ", velocidad " + giant.getDeltaMovement()
+                    + ", camino " + giant.getNavigation().getPath() + ", mojado " + giant.isInWater() + ", metas " + giant.goalSelector.getAvailableGoals().stream().filter(g -> g.isRunning()).map(g -> g.getGoal().getClass().getSimpleName()).toList() + ", objetivo " + giant.getTarget());
             leave(helper, player);
             helper.assertTrue(calm[0], "Lo encontró aunque estaba quieto");
         });

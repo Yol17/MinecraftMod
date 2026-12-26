@@ -38,6 +38,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                         + Biome.BIOME_INFO_NOISE.getValue(x / 7.0 + 300.0, z / 7.0, false) * 0.3;
                 pos.set(x, floor, z);
                 Holder<Biome> biome = level.getBiome(pos.atY(Math.max(top, 63)));
+                ledges(level, pos.immutable(), biome, noise, random);
                 if (floor < top) {
                     if (isSoil(level.getBlockState(pos))) {
                         level.setBlock(pos, bed(noise), 2);
@@ -113,6 +114,17 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         return true;
+    }
+
+    /** Debajo de los aleros el juego deja pasto común: también ahí va el suelo de la época. */
+    private static void ledges(WorldGenLevel level, BlockPos surface, Holder<Biome> biome, double noise, RandomSource random) {
+        for (int depth = 2; depth < 32; depth++) {
+            BlockPos below = surface.below(depth);
+            if (level.getBlockState(below).is(Blocks.GRASS_BLOCK)) {
+                level.setBlock(below, biome.is(ModBiomes.KOKORKOM) ? Blocks.SANDSTONE.defaultBlockState() : ground(biome, noise, random), 2);
+                dropPlants(level, below);
+            }
+        }
     }
 
     /** Arena sobre arenisca. Entre duna y duna asoman la roca y las piedritas que el viento no se lleva. */

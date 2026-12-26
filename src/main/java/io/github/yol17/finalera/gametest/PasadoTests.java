@@ -266,7 +266,7 @@ public class PasadoTests {
                 helper.assertTrue(sum(count, ModBlocks.LEPIDODENDRON_LOG.get()) > 300 && sum(count, ModBlocks.CALAMITES.get()) > 10
                         && sum(count, ModBlocks.SIGILLARIA_LOG.get(), ModBlocks.CORDAITES_LOG.get()) > 60 && sum(count, ModBlocks.PSARONIUS_TRUNK.get()) > 10
                         && sum(count, ModBlocks.PEAT.get()) > 60 && sum(count, Blocks.WATER) > 200, "Pantano pobre: " + report);
-                helper.assertTrue(sum(count, ModBlocks.ARAUCARIA_LOG.get(), ModBlocks.GUNNERA.get(), Blocks.GRASS_BLOCK) < 120, "Plantas de otra época: " + report);
+                helper.assertTrue(sum(count, ModBlocks.ARAUCARIA_LOG.get(), ModBlocks.GUNNERA.get(), Blocks.GRASS_BLOCK) < 40, "Plantas de otra época: pasto " + sum(count, Blocks.GRASS_BLOCK) + ", " + report);
             } else if (key == ModBiomes.WET_FOREST) {
                 helper.assertTrue(sum(count, ModBlocks.ARAUCARIA_LOG.get()) > 300 && sum(count, ModBlocks.NOTHOFAGUS_LOG.get()) == 0
                         && sum(count, ModBlocks.TREE_FERN.get(), ModBlocks.CLUBMOSS.get()) > 20, "Bosque pobre: " + report);

@@ -305,13 +305,19 @@ public class ViajeTests {
             BlockPos shift = center.offset(Interior.FRONT + 1 - 5, 0, 0).subtract(core);
             helper.assertTrue(inside.getBlockState(core.offset(12, 0, 0).offset(shift)).is(Blocks.GOLD_BLOCK), "No se ve el bloque de oro");
             int same = 0;
+            int inView = 0;
             for (int x = 10; x < 60; x += 3) {
                 for (int z = -50; z <= 50; z += 5) {
                     BlockPos ground = Landing.ground(past, core.getX() + x, core.getZ() + z);
+                    // La vista copia de 16 bloques abajo a 40 arriba de la máquina.
+                    if (ground.getY() <= core.getY() - 16 || ground.getY() >= core.getY() + 40) {
+                        continue;
+                    }
+                    inView++;
                     same += inside.getBlockState(ground.offset(shift)) == past.getBlockState(ground) ? 1 : 0;
                 }
             }
-            helper.assertTrue(same > 330, "La vista no se parece al terreno: " + same + " de 357");
+            helper.assertTrue(inView > 200 && same > inView * 0.92, "La vista no se parece al terreno: " + same + " de " + inView);
             machine.lookout().tick(inside, center, past, core);
             List<Dinosaur> mirrors = inside.getEntitiesOfClass(Dinosaur.class, new AABB(core.offset(15, 1, 0).offset(shift)).inflate(4.0));
             helper.assertTrue(mirrors.size() == 1 && mirrors.getFirst().isNoAi(), "No se ve al Carnotaurus: " + mirrors);

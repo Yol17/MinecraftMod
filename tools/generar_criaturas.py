@@ -10,6 +10,11 @@ sys.path.insert(0, str(Path(__file__).parent))
 from animaciones import ANIMACIONES, comprobar, exportar
 import carbonifero
 import bosque_muerto  # suma los suyos a los de carbonifero
+import anatomia
+import ofiacodonte
+# Los que ya tienen versión detallada reemplazan a los de antes.
+carbonifero.FORMAS |= {"Ophiacodon": ofiacodonte.FORMA}
+carbonifero.ANIMACIONES |= {"Ophiacodon": ofiacodonte.animar}
 ANIMACIONES |= carbonifero.ANIMACIONES
 
 # parte: (padre, pivote, rotación en x, [cajas (x, y, z, ancho, alto, largo)], zona)
@@ -186,6 +191,10 @@ CRIATURAS = {
 CRIATURAS |= carbonifero.FORMAS
 
 
+def textura(c, uv):
+    return anatomia.pintar(c, uv, caras) if "piel" in c else carbonifero.pintar(c, uv, caras) if "zonas" in c else pintar(c, uv)
+
+
 def empaquetar(c):
     """Ubica cada caja en la textura, por filas."""
     W, H = c["tam"]; uv = {}; x = y = alto = 0
@@ -311,7 +320,7 @@ def dibujar(esc, c, uv, img, pos=(0, 0, 0), escala=1.0, giros=None, pose=None):
 if __name__ == "__main__":
     hechas = {}
     for nombre, c in CRIATURAS.items():
-        uv = empaquetar(c); img = carbonifero.pintar(c, uv, caras) if "zonas" in c else pintar(c, uv); hechas[nombre] = (c, uv, img)
+        uv = empaquetar(c); img = textura(c, uv); hechas[nombre] = (c, uv, img)
         p = RAIZ / f"src/main/resources/assets/finalera/textures/entity/{nombre.lower()}.png"
         p.parent.mkdir(parents=True, exist_ok=True); img.save(p)
         if nombre in ANIMACIONES:

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "crown=true": {
+      "model": "finalera:block/crinoid"
+    },
+    "crown=false": {
+      "model": "finalera:block/crinoid_stem"
+    }
+  }
+}

@@ -9,6 +9,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).parent))
 from animaciones import ANIMACIONES, comprobar, exportar
 import carbonifero
+import bosque_muerto  # suma los suyos a los de carbonifero
 ANIMACIONES |= carbonifero.ANIMACIONES
 
 # parte: (padre, pivote, rotación en x, [cajas (x, y, z, ancho, alto, largo)], zona)

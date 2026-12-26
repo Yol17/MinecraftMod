@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.world.SeaGardenFeature;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.world.AraucariaFeature;
 import io.github.yol17.finalera.world.CarcassFeature;
@@ -34,6 +35,7 @@ public final class ModFeatures {
     static {
         FEATURES.register("past_surface", PastSurfaceFeature::new);
         FEATURES.register("lagoon", LagoonFeature::new);
+        FEATURES.register("sea_garden", SeaGardenFeature::new);
         FEATURES.register("araucaria", AraucariaFeature::new);
         FEATURES.register("fallen_log", FallenLogFeature::new);
         FEATURES.register("giant_araucaria", GiantAraucariaFeature::new);

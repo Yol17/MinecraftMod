@@ -346,9 +346,7 @@ public final class Fotografo {
 
     /** Los animales del pantano, posando de a tres; los de agua, en una pecera. */
     private static void fauna(Minecraft mc) throws Exception {
-        List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = List.of(ModEntities.HIBBERTOPTERUS.get(), ModEntities.MELANEDAPHODON.get(), ModEntities.PHOLIDERPETON.get(),
-                ModEntities.ANTHRACODROMEUS.get(), ModEntities.AMPHIBAMUS.get(), ModEntities.PHLEGETHONTIA.get(), ModEntities.ARTHROLYCOSA.get(), ModEntities.EOPHRYNUS.get(), ModEntities.MAZOTHAIROS.get(),
-                ModEntities.STREPSODUS.get(), ModEntities.ORTHACANTHUS.get(), ModEntities.PHOLIDERPETON.get());
+        List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = List.of(ModEntities.OPHIACODON.get(), ModEntities.DESMATODON.get(), ModEntities.LIMNOSCELIS.get(), ModEntities.IANTHASAURUS.get(), ModEntities.IANTHODON.get(), ModEntities.PETROLACOSAURUS.get(), ModEntities.MEGARACHNE.get(), ModEntities.STENODICTYA.get(), ModEntities.MEGANEURA.get(), ModEntities.EDESTUS.get(), ModEntities.DRACOPRISTIS.get(), ModEntities.LISTRACANTHUS.get());
         int turn = (ticks - 40) / 60;
         int step = (ticks - 40) % 60;
         if (ticks < 40) {
@@ -439,8 +437,7 @@ public final class Fotografo {
                 level.setBlockAndUpdate(pos, (trunk ? ModBlocks.LEPIDODENDRON_LOG.get() : wall && pos.getY() < -58 ? net.minecraft.world.level.block.Blocks.GLASS
                         : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState());
             }
-            List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> cast = List.of(ModEntities.MAZOTHAIROS.get(), ModEntities.MAZOTHAIROS.get(), ModEntities.EOPHRYNUS.get(),
-                    ModEntities.EOPHRYNUS.get(), ModEntities.ARTHROPLEURA.get(), ModEntities.ARTHROPLEURA.get(), ModEntities.CARBONODRACO.get(), ModEntities.MELANEDAPHODON.get(), ModEntities.AMPHIBAMUS.get());
+            List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> cast = List.of(ModEntities.MEGANEURA.get(), ModEntities.STENODICTYA.get(), ModEntities.OPHIACODON.get(), ModEntities.DESMATODON.get(), ModEntities.DESMATODON.get(), ModEntities.LIMNOSCELIS.get(), ModEntities.IANTHASAURUS.get(), ModEntities.IANTHODON.get(), ModEntities.PETROLACOSAURUS.get());
             for (int i = 0; i < cast.size(); i++) {
                 net.minecraft.world.entity.Mob one = cast.get(i).create(level);
                 one.moveTo(i % 5 * 2 - 4, i < 2 ? -57.0 : -60.0, -3.5 - i / 5 * 3, i * 70.0F, 0.0F);
@@ -535,7 +532,14 @@ public final class Fotografo {
         }
         if (ticks == WAIT) {
             shoot(mc, SCENE + "_a");
-            mc.getSingleplayerServer().execute(() -> look(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst(), 135.0F));
+            mc.getSingleplayerServer().execute(() -> {
+                ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+                if (SCENE.equals("crinoid_sea")) {
+                    dive(player);
+                } else {
+                    look(player, 135.0F);
+                }
+            });
         }
         if (ticks == WAIT + 300) {
             shoot(mc, SCENE + "_b");
@@ -569,6 +573,36 @@ public final class Fotografo {
         if (step == 78) {
             shoot(mc, "final_" + shot.era.millions + "_" + Math.round(shot.moment * 100.0F));
         }
+    }
+
+    /** Bajo el agua, frente a los lirios y con el Edestus de fondo. */
+    private static void dive(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        BlockPos best = null;
+        int most = 0;
+        for (int i = 0; i < 400; i++) {
+            int x = player.getBlockX() + level.random.nextInt(121) - 60;
+            int z = player.getBlockZ() + level.random.nextInt(121) - 60;
+            BlockPos floor = new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x, z), z);
+            int count = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(floor.offset(-5, -4, -5), floor.offset(5, 6, 5))) {
+                count += level.getBlockState(pos).is(ModBlocks.CRINOID.get()) ? 1 : 0;
+            }
+            if (count > most) {
+                most = count;
+                best = floor;
+            }
+        }
+        System.out.println("FOTO lirios " + most + " en " + best);
+        if (best == null) {
+            return;
+        }
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 9999));
+        player.teleportTo(level, best.getX() + 0.5, best.getY() + 5.0, best.getZ() - 8.5, 0.0F, 22.0F);
+        net.minecraft.world.entity.Mob giant = ModEntities.EDESTUS.get().create(level);
+        giant.moveTo(best.getX() + 1.0, best.getY() + 7.0, best.getZ() + 5.0, 70.0F, 0.0F);
+        giant.setNoAi(true);
+        level.addFreshEntity(giant);
     }
 
     /** Vuela al bioma pedido, un poco adentro del borde. */

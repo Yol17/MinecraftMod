@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.block.CrinoidBlock;
 import io.github.yol17.finalera.ship.Room;
 import io.github.yol17.finalera.block.DecorBlock;
 import io.github.yol17.finalera.block.StationBlock;
@@ -100,6 +101,9 @@ public final class ModBlocks {
     public static final DeferredBlock<LeavesBlock> GINKGO_LEAVES = BLOCKS.registerBlock("ginkgo_leaves", LeavesBlock::new, leaves());
     public static final DeferredBlock<PrehistoricPlantBlock> GUNNERA = BLOCKS.registerBlock("gunnera", PrehistoricPlantBlock::new, plant());
     public static final DeferredBlock<PrehistoricPlantBlock> BENNETTITE = BLOCKS.registerBlock("bennettite", PrehistoricPlantBlock::new, plant());
+    /** Lirio de mar. */
+    public static final DeferredBlock<CrinoidBlock> CRINOID = BLOCKS.registerBlock("crinoid", CrinoidBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).noCollission().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<PrehistoricPlantBlock> CLUBMOSS = BLOCKS.registerBlock("clubmoss", PrehistoricPlantBlock::new, plant());
     public static final DeferredBlock<FloatingPlantBlock> LOTUS = BLOCKS.registerBlock("lotus", FloatingPlantBlock::new, fixedPlant());
     public static final DeferredBlock<FloatingPlantBlock> AZOLLA = BLOCKS.registerBlock("azolla", FloatingPlantBlock::new, fixedPlant());

@@ -16,6 +16,8 @@ public final class ModBiomes {
     public static final ResourceKey<Biome> COAL_LAGOON = key("coal_lagoon");
     /** Hace unos 305 millones de años: el clima se seca y el bosque se prende fuego. */
     public static final ResourceKey<Biome> BURNT_UPLAND = key("burnt_upland");
+    /** El mar del bosque muerto, con praderas de lirios de mar. */
+    public static final ResourceKey<Biome> CRINOID_SEA = key("crinoid_sea");
     /** Hace unos 230 millones de años. */
     public static final ResourceKey<Biome> ASH_VALLEY = key("ash_valley");
     /** Hace unos 205 millones de años. */

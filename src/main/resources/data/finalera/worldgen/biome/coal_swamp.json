@@ -73,6 +73,12 @@
         "weight": 8,
         "minCount": 1,
         "maxCount": 3
+      },
+      {
+        "type": "finalera:amphicentrum",
+        "weight": 9,
+        "minCount": 3,
+        "maxCount": 6
       }
     ],
     "creature": [

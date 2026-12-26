@@ -46,10 +46,10 @@ public class CarboniferoTests {
         return List.of(ModEntities.MELANEDAPHODON.get(), ModEntities.CARBONODRACO.get(), ModEntities.ANTHRACODROMEUS.get(), ModEntities.AMPHIBAMUS.get(),
                 ModEntities.PHLEGETHONTIA.get(), ModEntities.ARTHROPLEURA.get(), ModEntities.MAZOTHAIROS.get(), ModEntities.ARTHROLYCOSA.get(),
                 ModEntities.EOPHRYNUS.get(), ModEntities.ORTHACANTHUS.get(), ModEntities.TULLIMONSTRUM.get(), ModEntities.BANDRINGA.get(),
-                ModEntities.PHOLIDERPETON.get(), ModEntities.HIBBERTOPTERUS.get(), ModEntities.STREPSODUS.get());
+                ModEntities.AMPHICENTRUM.get(), ModEntities.PHOLIDERPETON.get(), ModEntities.HIBBERTOPTERUS.get(), ModEntities.STREPSODUS.get());
     }
 
-    private static void floor(GameTestHelper helper) {
+    static void floor(GameTestHelper helper) {
         for (int x = 0; x < 17; x++) {
             for (int z = 0; z < 25; z++) {
                 helper.setBlock(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK);
@@ -58,7 +58,7 @@ public class CarboniferoTests {
     }
 
     /** Un jugador de verdad en el mundo, porque los animales no ven a los simulados. */
-    private static ServerPlayer visitor(GameTestHelper helper, double x, double y, double z) {
+    static ServerPlayer visitor(GameTestHelper helper, double x, double y, double z) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         BlockPos origin = helper.absolutePos(BlockPos.ZERO);
@@ -66,7 +66,7 @@ public class CarboniferoTests {
         return player;
     }
 
-    private static void leave(GameTestHelper helper, ServerPlayer player) {
+    static void leave(GameTestHelper helper, ServerPlayer player) {
         player.discard();
         helper.getLevel().getServer().getPlayerList().remove(player);
     }

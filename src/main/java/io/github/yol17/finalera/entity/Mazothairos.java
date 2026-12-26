@@ -22,7 +22,11 @@ import software.bernie.geckolib.animation.AnimatableManager;
 /** Insecto volador de seis alas: chupa la savia de los troncos y se va si alguien se acerca. */
 public class Mazothairos extends WildAnimal {
     public Mazothairos(EntityType<? extends Mazothairos> type, Level level) {
-        super(type, level, 0.2, "eat");
+        this(type, level, "eat");
+    }
+
+    protected Mazothairos(EntityType<? extends Mazothairos> type, Level level, String... actions) {
+        super(type, level, 0.2, actions);
         moveControl = new FlyingMoveControl(this, 20, true);
     }
 
@@ -75,7 +79,7 @@ public class Mazothairos extends WildAnimal {
     public void aiStep() {
         super.aiStep();
         if (!level().isClientSide && !isClinging() && tickCount % 24 == getId() % 24) {
-            playSound(SoundEvents.BEE_LOOP, 0.25F, 0.7F);
+            playSound(SoundEvents.BEE_LOOP, 0.25F, getVoicePitch() * 0.5F);
         }
     }
 

@@ -151,7 +151,7 @@ public class TrunkGoal extends Goal {
             trunk = null;
             return;
         }
-        if (resting % 90 == 60 && flies) {
+        if (resting % 90 == 60 && flies && !(animal instanceof Meganeura)) {
             animal.triggerAnim("action", "eat");
         }
         animal.setDeltaMovement(x * 0.3, y, z * 0.3);

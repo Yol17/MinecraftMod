@@ -1169,6 +1169,30 @@ for x, alto in ((1, 5), (3, 8), (5, 6), (7, 10), (9, 7), (11, 9), (13, 5), (15, 
             if 0 <= x + d < 16 and (d == 0 or y % 2 == 0): lico.putpixel((x + d, 15 - y), rs.choice([(96, 138, 58), (114, 156, 68), (82, 122, 50)]) + (255,))
     if alto > 7: lico.putpixel((x, 15 - alto), (206, 190, 110, 255))
 save(lico, "block/clubmoss")
+# Lirio de mar: tallo de anillos y corona de brazos con plumitas.
+tallo = Image.new("RGBA", (16, 16)); rs = random.Random(305)
+for y in range(16):
+    for x in (7, 8): tallo.putpixel((x, y), ((214, 186, 150) if y % 3 else (150, 116, 90)) + (255,))
+    if y % 3 == 0: tallo.putpixel((6, y), (176, 140, 108, 255)); tallo.putpixel((9, y), (176, 140, 108, 255))
+save(tallo, "block/crinoid_stem")
+lirio = Image.new("RGBA", (16, 16))
+for y in range(11, 16):
+    for x in (7, 8): lirio.putpixel((x, y), ((214, 186, 150) if y % 3 else (150, 116, 90)) + (255,))
+for x in range(5, 11):
+    for y in range(9, 12):
+        if abs(x - 7.5) < 3.4 - (y - 9): lirio.putpixel((x, y), rs.choice([(196, 92, 96), (178, 76, 84)]) + (255,))
+for abre in (-7, -4.5, -1.6, 1.6, 4.5, 7):
+    for q in range(18):
+        k = q / 17; X, Y = 7.5 + abre * (k ** .75), 9 - 9 * k * (1.15 - .28 * abs(abre) / 7 * k)
+        for d in (-1, 0, 1):
+            px, py = int(round(X + d)), int(round(Y + abs(d)))
+            if 0 <= px < 16 and 0 <= py < 16 and (d == 0 or q % 2): lirio.putpixel((px, py), rs.choice([(226, 118, 112), (238, 146, 130), (206, 98, 104)] if d == 0 else [(244, 186, 160), (236, 164, 146)]) + (255,))
+save(lirio, "block/crinoid")
+for n in ("crinoid", "crinoid_stem"): js(ASSETS / f"models/block/{n}.json", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": f"{MOD}:block/{n}"}})
+js(ASSETS / "blockstates/crinoid.json", {"variants": {f"crown={str(c).lower()}": {"model": f"{MOD}:block/crinoid{'' if c else '_stem'}"} for c in (True, False)}})
+js(ASSETS / "models/item/crinoid.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:block/crinoid"}})
+js(DATA / "loot_table/blocks/crinoid.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:crinoid", sobrevive)]})
+js(DATA / "recipe/crinoid_dye.json", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": f"{MOD}:crinoid"}], "result": {"id": "minecraft:pink_dye", "count": 1}})
 # ---------- variantes: cada planta tiene varios dibujos, y el juego elige según el lugar ----------
 VARIANTES = {}
 def lienzo(): return Image.new("RGBA", (32, 32))
@@ -1631,7 +1655,7 @@ for tipo in ("block", "item"):
 js(RES / "data/minecraft/tags/block/mineable/axe.json",
    {"values": [f"{MOD}:preparation_table", f"{MOD}:resin_log", f"{MOD}:palm_trunk", f"{MOD}:psaronius_trunk", f"{MOD}:charred_log", f"{MOD}:calamites"] + [f"{MOD}:{n}_{q}" for n in MADERAS for q in ("log", "planks")] + [f"{MOD}:{n}_wood" for n in CORTEZAS]})
 js(RES / "data/minecraft/tags/block/mineable/hoe.json", {"values": [f"{MOD}:{n}_leaves" for n in MADERAS]})
-js(RES / "data/minecraft/tags/entity_type/can_breathe_under_water.json", {"values": [f"{MOD}:{b}" for b in ("yaminuechelys", "strepsodus", "pholiderpeton", "hibbertopterus", "amphibamus", "phlegethontia", "orthacanthus", "tullimonstrum", "bandringa")]})
+js(RES / "data/minecraft/tags/entity_type/can_breathe_under_water.json", {"values": [f"{MOD}:{b}" for b in ("yaminuechelys", "megarachne", "dracopristis", "listracanthus", "edestus", "iniopteryx", "amphicentrum", "strepsodus", "pholiderpeton", "hibbertopterus", "amphibamus", "phlegethontia", "orthacanthus", "tullimonstrum", "bandringa")]})
 js(DATA / "tags/block/past_ground.json", {"values": ["#minecraft:dirt", "#minecraft:sand", "#minecraft:terracotta", "minecraft:gravel",
                                                       "minecraft:clay", "minecraft:stone", "minecraft:andesite", "minecraft:tuff", "minecraft:sandstone", f"{MOD}:coquina"]})
 for e in ("gasparinisaura", "amargasaurus", "patagotitan", "patagopelta"):
@@ -1653,7 +1677,7 @@ def clima(cont=TODO, ero=TODO, hum=TODO):
 # para que se puedan ir abriendo de a una sin que se llegue caminando a la siguiente.
 MAR = [-2.0, -0.19]; ORILLA = [-0.19, .05]; ADENTRO = [.05, 2.0]; TIERRA = [-0.19, 2.0]
 EPOCAS = {"carboniferous_310": {"coal_lagoon": MAR, "coal_swamp": TIERRA},
-          "carboniferous_305": {"primeval_sea": MAR, "burnt_upland": TIERRA},
+          "carboniferous_305": {"crinoid_sea": MAR, "burnt_upland": TIERRA},
           "triassic_230": {"primeval_sea": MAR, "ash_valley": TIERRA},
           "triassic_205": {"primeval_sea": MAR, "gypsum_flats": TIERRA},
           "jurassic_190": {"primeval_sea": MAR, "polar_forest": TIERRA},
@@ -1752,6 +1776,7 @@ poner("medullosa_patch", esparcir(2), mata(f"{MOD}:medullosa", 10))
 poner("gunnera_patch", esparcir(uno_cada=2), mata(f"{MOD}:gunnera", 12))
 poner("bennettite_patch", esparcir(uno_cada=3), mata(f"{MOD}:bennettite", 7))
 poner("large_fern_patch", esparcir(2), mata("minecraft:large_fern", 24, {"half": "lower"}))
+poner("sea_garden", esparcir(2, mapa="OCEAN_FLOOR"))
 poner("clubmoss_patch", esparcir(2), mata(f"{MOD}:clubmoss", 36))
 poner("fern_patch", esparcir(5), mata("minecraft:fern", 40))
 poner("fern_sparse", esparcir(uno_cada=2), base="fern_patch")
@@ -1802,10 +1827,11 @@ def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7,
                      [f"minecraft:{v}" for v in mar] + [f"{MOD}:{v}" for v in ORDEN if v in vegetacion], ["minecraft:freeze_top_layer"]]})
 
 
+import bosque_muerto
 from carbonifero import FORMAS as CARBONIFERO
 PANTANO = [("melanedaphodon", 10, 2, 4), ("anthracodromeus", 9, 1, 2), ("carbonodraco", 6, 1, 2), ("amphibamus", 14, 2, 4), ("phlegethontia", 9, 1, 1), ("arthropleura", 7, 1, 1), ("hibbertopterus", 7, 1, 1)]
 BICHOS = [("mazothairos", 10, 1, 3), ("arthrolycosa", 9, 1, 2), ("eophrynus", 7, 1, 2)]
-AGUA_CHICOS, AGUA_GRANDES = [("tullimonstrum", 10, 2, 5), ("bandringa", 8, 1, 3)], [("orthacanthus", 10, 1, 1), ("pholiderpeton", 6, 1, 1), ("strepsodus", 5, 1, 1)]
+AGUA_CHICOS, AGUA_GRANDES = [("tullimonstrum", 10, 2, 5), ("bandringa", 8, 1, 3), ("amphicentrum", 9, 3, 6)], [("orthacanthus", 10, 1, 1), ("pholiderpeton", 6, 1, 1), ("strepsodus", 5, 1, 1)]
 
 
 def botin(bicho, *cosas):
@@ -1821,12 +1847,17 @@ CARNE = f"{MOD}:raw_meat"
 botin("melanedaphodon", (CARNE, 2, 3, 1)); botin("carbonodraco", (CARNE, 1, 1, .6)); botin("anthracodromeus", (CARNE, 1, 1, .4)); botin("amphibamus", (CARNE, 1, 1, .5))
 botin("phlegethontia", (CARNE, 1, 1, .7)); botin("arthropleura", (f"{MOD}:chitin", 3, 6, 1)); botin("mazothairos", (f"{MOD}:chitin", 1, 1, .5)); botin("eophrynus", (f"{MOD}:chitin", 1, 1, .7))
 botin("pholiderpeton", (CARNE, 3, 5, 1), ("minecraft:bone", 1, 2, 1)); botin("strepsodus", (CARNE, 3, 6, 1), ("minecraft:bone", 1, 2, 1)); botin("hibbertopterus", (f"{MOD}:chitin", 3, 5, 1))
+HUESO = "minecraft:bone"
+botin("ophiacodon", (CARNE, 3, 5, 1), (HUESO, 1, 2, 1)); botin("limnoscelis", (CARNE, 3, 5, 1), (HUESO, 1, 2, 1)); botin("desmatodon", (CARNE, 3, 6, 1), ("minecraft:leather", 1, 2, 1))
+botin("ianthasaurus", (CARNE, 1, 1, 1)); botin("ianthodon", (CARNE, 1, 1, 1)); botin("petrolacosaurus", (CARNE, 1, 1, .5)); botin("meganeura", (f"{MOD}:chitin", 1, 2, 1)); botin("stenodictya", (f"{MOD}:chitin", 1, 1, .5))
+botin("megarachne", (f"{MOD}:chitin", 1, 2, 1)); botin("dracopristis", (CARNE, 2, 4, 1), (HUESO, 2, 2, 1)); botin("listracanthus", (CARNE, 1, 3, 1), (HUESO, 1, 3, 1))
+botin("edestus", (CARNE, 6, 10, 1), (HUESO, 3, 6, 1)); botin("iniopteryx", (CARNE, 1, 1, .7)); botin("amphicentrum", (CARNE, 1, 1, .7))
 botin("arthrolycosa", ("minecraft:string", 1, 2, .8), (f"{MOD}:chitin", 1, 1, .15)); botin("orthacanthus", (CARNE, 2, 4, 1), ("minecraft:bone", 0, 1, 1)); botin("tullimonstrum", (CARNE, 1, 1, .5)); botin("bandringa", (CARNE, 1, 1, 1))
 for tipo, ticks in (("smelting", 200), ("smoking", 100), ("campfire_cooking", 600)):
     js(DATA / f"recipe/cooked_meat_{tipo}.json", {"type": f"minecraft:{tipo}", "category": "food", "cookingtime": ticks, "experience": .35, "ingredient": {"item": CARNE}, "result": {"id": f"{MOD}:cooked_meat"}})
 js(RES / "data/minecraft/tags/item/meat.json", {"values": [CARNE, f"{MOD}:cooked_meat"]})
-js(RES / "data/minecraft/tags/entity_type/arthropod.json", {"values": [f"{MOD}:{b}" for b in ("arthropleura", "mazothairos", "arthrolycosa", "eophrynus", "hibbertopterus")]})
-js(RES / "data/minecraft/tags/entity_type/aquatic.json", {"values": [f"{MOD}:{b}" for b in ("orthacanthus", "tullimonstrum", "bandringa", "strepsodus", "pholiderpeton")]})
+js(RES / "data/minecraft/tags/entity_type/arthropod.json", {"values": [f"{MOD}:{b}" for b in ("arthropleura", "mazothairos", "arthrolycosa", "eophrynus", "hibbertopterus", "meganeura", "stenodictya", "megarachne")]})
+js(RES / "data/minecraft/tags/entity_type/aquatic.json", {"values": [f"{MOD}:{b}" for b in ("orthacanthus", "tullimonstrum", "bandringa", "strepsodus", "pholiderpeton", "dracopristis", "listracanthus", "edestus", "iniopteryx", "amphicentrum")]})
 for e in ("carnotaurus", "buitreraptor"):
     p = DATA / f"tags/item/{e}_food.json"; t = json.loads(p.read_text())
     t["values"] += [i for i in (CARNE, f"{MOD}:cooked_meat") if i not in t["values"]]; js(p, t)
@@ -1847,9 +1878,11 @@ MAMIFERO, TORTUGA, TORTUGA_DE_AGUA = ("vincelestes", 7, 1, 3), ("patagoniaemys",
 bioma("coal_swamp", "9db8a4", "a9b894", "4c5a34", "5f7f3a", PANTANO,
       ["lepidodendron", "sigillaria", "cordaites", "calamites", "psaronius", "medullosa_patch", "fallen_log", "tree_fern_thicket", "large_fern_patch", "clubmoss_patch", "fern_patch", "horsetail_patch", "exuvia_patch"], .9, .95,
       "lagoon_common", polvo={"type": "minecraft:spore_blossom_air"}, bichos=BICHOS, agua_chicos=AGUA_CHICOS, agua_grandes=[("orthacanthus", 4, 1, 1), ("pholiderpeton", 3, 1, 1)], vida=.3)
-bioma("burnt_upland", "b8b49c", "d2bf98", "5c6244", "a39a55", [("arthropleura", 4, 1, 1)],
+bioma("burnt_upland", "b8b49c", "d2bf98", "5c6244", "a39a55", [("desmatodon", 10, 2, 4), ("ophiacodon", 5, 1, 1), ("limnoscelis", 5, 1, 1), ("ianthasaurus", 9, 1, 3), ("ianthodon", 6, 1, 2), ("petrolacosaurus", 10, 1, 3), ("megarachne", 6, 1, 2), ("arthropleura", 4, 1, 1)],
       ["dead_lepidodendron", "charred_tree", "walchia_sparse", "cordaites", "psaronius_grove", "medullosa_patch", "fallen_log", "large_fern_patch", "fern_patch", "dry_fern_patch", "exuvia_patch"], 1.0, .3, "lagoon_rare",
-      polvo={"type": "minecraft:ash"})
+      polvo={"type": "minecraft:ash"}, bichos=[("meganeura", 8, 1, 2), ("stenodictya", 10, 1, 3)], vida=.28)
+bioma("crinoid_sea", "b8b49c", "d2c8a8", "3a8c8c", "a39a55", [], ["sea_garden", "fern_sparse"], .9, .4, bichos=[("meganeura", 4, 1, 1)],
+      agua_chicos=[("iniopteryx", 10, 3, 6)], agua_grandes=[("dracopristis", 10, 1, 1), ("listracanthus", 6, 1, 1), ("edestus", 3, 1, 1)])
 bioma("ash_valley", "c0d0d8", "d8d6cc", "6a8c8a", "8f9a5c", [],
       ["hoodoo", "spheres", "dicroidium", "horsetail_patch", "large_fern_patch", "fern_patch", "cycad_sparse", "dry_fern_sparse"], 1.1, .5, "lagoon")
 bioma("gypsum_flats", "a6cfe8", "f0dccb", "7fb0a8", "a09a58", [],
@@ -1883,7 +1916,7 @@ bioma("kawas_sea", "8ac6ea", "cfe2e4", "3f8c94", "8a9c5a", [TORTUGA_DE_AGUA], ["
 EN |= {"block.finalera.araucaria_log": "Araucaria Log", "block.finalera.araucaria_planks": "Araucaria Planks",
        "block.finalera.araucaria_leaves": "Araucaria Leaves", "block.finalera.cycad": "Cycad", "block.finalera.horsetail": "Horsetail",
        "block.finalera.rift": "Rift", "biome.finalera.araucaria_forest": "Flooded Forest", "biome.finalera.red_plain": "Red Plain",
-       "biome.finalera.coal_lagoon": "Black Lagoon", "biome.finalera.burnt_upland": "Dead Forest", "biome.finalera.ash_valley": "Ash Valley", "biome.finalera.gypsum_flats": "Gypsum Flats", "biome.finalera.polar_forest": "Polar Forest", "biome.finalera.fern_savanna": "Fern Savanna", "biome.finalera.primeval_sea": "Primeval Sea", "biome.finalera.coal_swamp": "Coal Swamp", "biome.finalera.kokorkom": "Kokorkom Desert", "biome.finalera.kawas_coast": "Kawas Coast", "biome.finalera.kawas_forest": "Kawas Forest", "biome.finalera.ancient_sea": "Ancient Sea",
+       "biome.finalera.crinoid_sea": "Sea of Lilies", "biome.finalera.coal_lagoon": "Black Lagoon", "biome.finalera.burnt_upland": "Dead Forest", "biome.finalera.ash_valley": "Ash Valley", "biome.finalera.gypsum_flats": "Gypsum Flats", "biome.finalera.polar_forest": "Polar Forest", "biome.finalera.fern_savanna": "Fern Savanna", "biome.finalera.primeval_sea": "Primeval Sea", "biome.finalera.coal_swamp": "Coal Swamp", "biome.finalera.kokorkom": "Kokorkom Desert", "biome.finalera.kawas_coast": "Kawas Coast", "biome.finalera.kawas_forest": "Kawas Forest", "biome.finalera.ancient_sea": "Ancient Sea",
        "biome.finalera.kawas_sea": "Kawas Sea",
        "bone.finalera.skull": "skull", "bone.finalera.spine": "spine", "bone.finalera.ribs": "ribs", "bone.finalera.leg": "leg", "bone.finalera.tail": "tail",
        "message.finalera.skeleton_missing": "Still missing: %s. Use those bones on the skeleton to complete it",
@@ -1892,7 +1925,7 @@ EN |= {"block.finalera.araucaria_log": "Araucaria Log", "block.finalera.araucari
 ES |= {"block.finalera.araucaria_log": "Tronco de araucaria", "block.finalera.araucaria_planks": "Tablas de araucaria",
        "block.finalera.araucaria_leaves": "Hojas de araucaria", "block.finalera.cycad": "Cícada", "block.finalera.horsetail": "Cola de caballo",
        "block.finalera.rift": "Grieta", "biome.finalera.araucaria_forest": "Bosque inundable", "biome.finalera.red_plain": "Llanura roja",
-       "biome.finalera.coal_lagoon": "Laguna negra", "biome.finalera.burnt_upland": "Bosque muerto", "biome.finalera.ash_valley": "Valle de ceniza", "biome.finalera.gypsum_flats": "Salina roja", "biome.finalera.polar_forest": "Bosque polar", "biome.finalera.fern_savanna": "Sabana de helechos", "biome.finalera.primeval_sea": "Mar primitivo", "biome.finalera.coal_swamp": "Pantano de carbón", "biome.finalera.kokorkom": "Desierto de Kokorkom", "biome.finalera.kawas_coast": "Costa de Kawas", "biome.finalera.kawas_forest": "Bosque de Kawas", "biome.finalera.ancient_sea": "Mar antiguo",
+       "biome.finalera.crinoid_sea": "Mar de lirios", "biome.finalera.coal_lagoon": "Laguna negra", "biome.finalera.burnt_upland": "Bosque muerto", "biome.finalera.ash_valley": "Valle de ceniza", "biome.finalera.gypsum_flats": "Salina roja", "biome.finalera.polar_forest": "Bosque polar", "biome.finalera.fern_savanna": "Sabana de helechos", "biome.finalera.primeval_sea": "Mar primitivo", "biome.finalera.coal_swamp": "Pantano de carbón", "biome.finalera.kokorkom": "Desierto de Kokorkom", "biome.finalera.kawas_coast": "Costa de Kawas", "biome.finalera.kawas_forest": "Bosque de Kawas", "biome.finalera.ancient_sea": "Mar antiguo",
        "biome.finalera.kawas_sea": "Mar de Kawas",
        "bone.finalera.skull": "cráneo", "bone.finalera.spine": "columna", "bone.finalera.ribs": "costillas", "bone.finalera.leg": "pata", "bone.finalera.tail": "cola",
        "message.finalera.skeleton_missing": "Falta: %s. Usá esos huesos sobre el esqueleto para completarlo",
@@ -1911,7 +1944,7 @@ TEXTOS = {
 **{f"item.{e}_spawn_egg": (f"{e.capitalize()} Spawn Egg", f"Generar {e.capitalize()}") for e in FAUNA},
 **{f"block.{n}_wood": (f"{n.capitalize()} Wood", f"Corteza de {'haya austral' if n == 'nothofagus' else {'lepidodendron': 'lepidodendro', 'sigillaria': 'sigilaria', 'podocarp': 'podocarpo', 'sequoia': 'secuoya'}.get(n, n)}") for n in CORTEZAS},
 "block.palm_trunk": ("Palm Trunk", "Tronco de palmera viva"), "block.palm_crown": ("Palm Crown", "Copa de palmera"), "block.tar": ("Tar", "Brea"),
-"block.gunnera": ("Gunnera", "Nalca"), "block.bennettite": ("Bennettite", "Bennettital"), "block.clubmoss": ("Clubmoss", "Licopodio"),
+"block.gunnera": ("Gunnera", "Nalca"), "block.bennettite": ("Bennettite", "Bennettital"), "block.clubmoss": ("Clubmoss", "Licopodio"), "block.crinoid": ("Sea Lily", "Lirio de mar"),
 "block.petrified_log": ("Petrified Log", "Tronco petrificado"), "block.coquina": ("Coquina", "Coquina"),
 "message.welcome.310": ("Coal Swamp · about 310 million years ago", "Pantano de carbón · hace unos 310 millones de años"),
 "message.welcome.305": ("Dead Forest · about 305 million years ago", "Bosque muerto · hace unos 305 millones de años"),

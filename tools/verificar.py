@@ -102,7 +102,7 @@ for f in (A / "animations/entity").glob("*.animation.json"):
     huesos = {b["name"] for b in json.loads((A / f"geo/entity/{n}.geo.json").read_text())["minecraft:geometry"][0]["bones"]}
     java = (J / f"entity/{n.capitalize()}.java").read_text()
     if "then" not in java:  # fauna que usa Motion.java: marcha fija más las acciones que nombra
-        pide = {"idle", *(("fly",) if n == "mazothairos" else ("swim", "run") if re.search("extends Water", java) else ("walk", "run")), *re.findall(r'"(attack|warn|eat|hide|curl|lurk|grab|walk)"', java)}
+        pide = {"idle", *(("fly",) if "fly" in anims else ("swim", "run") if re.search("extends Water", java) else ("walk", "run")), *re.findall(r'"(attack|warn|eat|hide|curl|lurk|grab|walk)"', java)}
         if "motion().register(this, controllers, true" in java: pide.add("swim")
         mal += [f"{n}: falta la animación {a}" for a in pide if a not in anims]
     mal += [f"{n}: falta la animación {a}" for a in re.findall(r'\.then\w+\("(\w+)"\)', java) if a not in anims]

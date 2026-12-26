@@ -7,7 +7,7 @@
       "type": "minecraft:multi_noise",
       "biomes": [
         {
-          "biome": "finalera:primeval_sea",
+          "biome": "finalera:crinoid_sea",
           "parameters": {
             "temperature": [
               -2.0,

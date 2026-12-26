@@ -10,6 +10,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
@@ -81,6 +82,11 @@ public abstract class WaterFauna extends WaterAnimal implements Wildlife {
         setOnGround(false);
         hasImpulse = true;
         playSound(SoundEvents.COD_FLOP, getSoundVolume(), getVoicePitch());
+    }
+
+    /** Si ese animal está metido en el agua. */
+    protected static boolean wet(LivingEntity entity) {
+        return entity.isInWater() || entity.level().getFluidState(entity.blockPosition()).is(FluidTags.WATER);
     }
 
     /** Si en seco queda de costado, como un pez. */

@@ -78,15 +78,15 @@ public class Pholiderpeton extends WaterFauna {
         goalSelector.addGoal(4, new LurkGoal());
         goalSelector.addGoal(6, new RandomSwimmingGoal(this, 1.0, 40));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 5, true, false, this::reachable));
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 500, true, false,
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 5, false, false, this::reachable));
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 500, false, false,
                 prey -> (prey instanceof Orthacanthus || prey instanceof Amphibamus || prey instanceof Melanedaphodon) && reachable(prey)));
     }
 
     /** Lo que está en el agua, o en la orilla a tiro de un salto. */
     private boolean reachable(LivingEntity prey) {
         double distance = distanceToSqr(prey);
-        return rest <= 0 && (prey.isInWater() ? distance < 100.0 : distance < 36.0 && WildAnimal.water(level(), prey.blockPosition(), 2) != null);
+        return rest <= 0 && (wet(prey) ? distance < 100.0 : distance < 36.0 && WildAnimal.water(level(), prey.blockPosition(), 2) != null);
     }
 
     @Override
@@ -94,7 +94,7 @@ public class Pholiderpeton extends WaterFauna {
         super.customServerAiStep();
         rest--;
         LivingEntity target = getTarget();
-        if (target != null && held == null && !target.isInWater() && distanceToSqr(target) > 64.0) {
+        if (target != null && held == null && !wet(target) && distanceToSqr(target) > 64.0) {
             setTarget(null);
         }
     }
@@ -263,6 +263,7 @@ public class Pholiderpeton extends WaterFauna {
     private class LungeGoal extends Goal {
         private int ticks;
         private int again;
+        private Vec3 course = Vec3.ZERO;
 
         LungeGoal() {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
@@ -271,12 +272,12 @@ public class Pholiderpeton extends WaterFauna {
         @Override
         public boolean canUse() {
             LivingEntity target = getTarget();
-            return tickCount > again && held == null && target != null && isInWater() && distanceToSqr(target) < 36.0 && hasLineOfSight(target);
+            return tickCount > again && held == null && target != null && isInWater() && distanceToSqr(target) < 36.0 && (!wet(target) || hasLineOfSight(target));
         }
 
         @Override
         public boolean canContinueToUse() {
-            return ticks < 16 && held == null && getTarget() != null;
+            return ticks < 22 && held == null && getTarget() != null;
         }
 
         @Override
@@ -290,6 +291,7 @@ public class Pholiderpeton extends WaterFauna {
             navigation.stop();
             Vec3 way = getTarget().position().subtract(position());
             Vec3 flat = way.multiply(1.0, 0.0, 1.0).normalize();
+            course = flat;
             setYRot((float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90.0F);
             yBodyRot = getYRot();
             setDeltaMovement(flat.x * 0.65, Mth.clamp(0.24 + way.y * 0.16, -0.2, 0.7), flat.z * 0.65);
@@ -301,6 +303,10 @@ public class Pholiderpeton extends WaterFauna {
         @Override
         public void tick() {
             ticks++;
+            // El envión sigue mientras sube: así pasa por encima del borde de la orilla en vez de chocar contra él.
+            if (ticks < 14) {
+                setDeltaMovement(course.x * 0.5, getDeltaMovement().y, course.z * 0.5);
+            }
             LivingEntity target = getTarget();
             if (target != null && getBoundingBox().inflate(0.8, 0.5, 0.8).intersects(target.getBoundingBox())) {
                 doHurtTarget(target);

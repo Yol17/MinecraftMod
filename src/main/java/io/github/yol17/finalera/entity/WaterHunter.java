@@ -40,7 +40,7 @@ public abstract class WaterHunter extends WaterFauna {
         goalSelector.addGoal(5, new RandomSwimmingGoal(this, 1.0, 10));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 20, true, false, player -> rest <= 0 && player.isInWater() && notices(player)));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 20, true, false, player -> rest <= 0 && wet(player) && notices(player)));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, WaterFauna.class, 600, true, false, prey -> rest <= 0 && prey instanceof WaterFauna fauna && eats(fauna)));
     }
 
@@ -51,7 +51,7 @@ public abstract class WaterHunter extends WaterFauna {
             navigation.moveTo(retreat.x, retreat.y, retreat.z, 1.2);
         }
         LivingEntity target = getTarget();
-        if (target != null && !target.isInWater() && level().getFluidState(target.blockPosition()).isEmpty()) {
+        if (target != null && !wet(target)) {
             setTarget(null);
         }
     }

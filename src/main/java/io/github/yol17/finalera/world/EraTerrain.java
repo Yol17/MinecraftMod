@@ -1,0 +1,71 @@
+package io.github.yol17.finalera.world;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.stream.Stream;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ChunkMap;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.RandomSupport;
+import net.minecraft.world.level.storage.LevelResource;
+import net.neoforged.neoforge.event.level.LevelEvent;
+
+/** El relieve propio de cada época: los continentes se movieron, así que ni las costas ni los ríos ni las cuevas coinciden con los de hoy. */
+public final class EraTerrain {
+    /** Marca, en la carpeta de la dimensión, que nació con relieve propio. */
+    private static final String MARK = "finalera_relieve.txt";
+
+    /** Sale de la semilla del mundo, para que dos mundos con la misma semilla sigan siendo iguales. */
+    public static long seed(long world, Era era) {
+        return RandomSupport.mixStafford13(world + era.millions * RandomSupport.GOLDEN_RATIO_64);
+    }
+
+    /** Después de crear la dimensión y antes de que genere nada. */
+    public static void onLoad(LevelEvent.Load event) {
+        if (event.getLevel() instanceof ServerLevel level && Era.of(level.dimension()) != null) {
+            Path folder = DimensionType.getStorageFolder(level.dimension(), level.getServer().getWorldPath(LevelResource.ROOT));
+            if (isFresh(folder)) {
+                apply(level, Era.of(level.dimension()));
+            }
+        }
+    }
+
+    /** Una época que ya se exploró con el relieve viejo lo conserva, para que no queden cortes entre lo hecho y lo nuevo. */
+    public static boolean isFresh(Path folder) {
+        try {
+            if (Files.exists(folder.resolve(MARK))) {
+                return true;
+            }
+            Path region = folder.resolve("region");
+            if (Files.isDirectory(region)) {
+                try (Stream<Path> files = Files.list(region)) {
+                    if (files.findAny().isPresent()) {
+                        return false;
+                    }
+                }
+            }
+            Files.createDirectories(folder);
+            Files.writeString(folder.resolve(MARK), "Final Era: esta epoca tiene su propio relieve. No borrar.\n");
+            return true;
+        } catch (IOException e) {
+            throw new UncheckedIOException("No se pudo leer " + folder, e);
+        }
+    }
+
+    public static void apply(ServerLevel level, Era era) {
+        if (level.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator generator) {
+            ChunkMap chunks = level.getChunkSource().chunkMap;
+            long seed = seed(level.getSeed(), era);
+            chunks.randomState = RandomState.create(generator.generatorSettings().value(), level.registryAccess().lookupOrThrow(Registries.NOISE), seed);
+            chunks.chunkGeneratorState = generator.createState(level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET), chunks.randomState, seed);
+        }
+    }
+
+    private EraTerrain() {
+    }
+}

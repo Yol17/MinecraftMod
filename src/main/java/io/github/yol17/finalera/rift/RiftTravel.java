@@ -63,6 +63,11 @@ public final class RiftTravel {
         return rift;
     }
 
+    /** Como el relieve no coincide con el del presente, donde había tierra puede haber mar. */
+    private static BlockPos ashore(ServerLevel past, BlockPos pos, Era era) {
+        return baseHeight(past, pos) < past.getSeaLevel() - 1 ? home(past, pos, era) : pos;
+    }
+
     /** Fuera del agua. Al pantano, además, se cae en la parte baja, que es la inundada. */
     private static boolean fits(Era era, int height) {
         return height > 1 && (era != Era.PANTANO || height < 6);
@@ -218,7 +223,7 @@ public final class RiftTravel {
             player.getPersistentData().putLong(ENTRY, player.blockPosition().asLong());
         }
         player.stopRiding();
-        player.changeDimension(arrive(past, landing(past, player.blockPosition()), player));
+        player.changeDimension(arrive(past, landing(past, ashore(past, player.blockPosition(), era)), player));
         return 1;
     }
 

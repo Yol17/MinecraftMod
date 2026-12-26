@@ -1672,8 +1672,8 @@ js(DATA / "dimension_type/past.json", {
 TODO = [-2.0, 2.0]
 def clima(cont=TODO, ero=TODO, hum=TODO, rara=TODO):
     return {"temperature": TODO, "humidity": hum, "continentalness": cont, "erosion": ero, "weirdness": rara, "depth": TODO, "offset": 0.0}
-# Mismos ajustes de ruido que el mundo normal: con la misma semilla, el relieve coincide.
-# Las paradas que ya existen, de la más antigua a la más nueva. Cada una es un mundo aparte con el mismo relieve,
+# Mismos ajustes de ruido que el mundo normal. La semilla la cambia EraTerrain, para que cada época tenga su relieve.
+# Las paradas que ya existen, de la más antigua a la más nueva. Cada una es un mundo aparte,
 # para que se puedan ir abriendo de a una sin que se llegue caminando a la siguiente.
 MAR = [-2.0, -0.19]; ORILLA = [-0.19, .05]; ADENTRO = [.05, 2.0]; TIERRA = [-0.19, 2.0]
 # Cañaveral: los bajos planos y húmedos cerca del agua. Refugio: las dos orillas de los ríos, donde todavía hay humedad.

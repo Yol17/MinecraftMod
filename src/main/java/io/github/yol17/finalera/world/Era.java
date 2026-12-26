@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 
-/** Las paradas que ya se pueden visitar, de la más antigua a la más nueva; el plan entero está en {@link Period}. Cada una es su propia dimensión, sobre el mismo relieve. */
+/** Las paradas que ya se pueden visitar, de la más antigua a la más nueva; el plan entero está en {@link Period}. Cada una es su propia dimensión, con su propio relieve: {@link EraTerrain}. */
 public enum Era {
     PANTANO(310, "carboniferous_310", List.of(ModBiomes.COAL_SWAMP, ModBiomes.CALAMITES_MARSH, ModBiomes.COAL_LAGOON)),
     QUEMADO(305, "carboniferous_305", List.of(ModBiomes.BURNT_UPLAND, ModBiomes.LAST_REFUGE, ModBiomes.CRINOID_SEA)),

@@ -1,5 +1,6 @@
 package io.github.yol17.finalera;
 
+import io.github.yol17.finalera.world.EraTerrain;
 import io.github.yol17.finalera.item.SetArmorItem;
 import io.github.yol17.finalera.network.CraftPayload;
 import io.github.yol17.finalera.registry.ModArmor;
@@ -65,6 +66,7 @@ public class FinalEra {
         NeoForge.EVENT_BUS.addListener(Interior::onSpawns);
         NeoForge.EVENT_BUS.addListener(Interior::onJoin);
         NeoForge.EVENT_BUS.addListener(EraWeather::onLoad);
+        NeoForge.EVENT_BUS.addListener(EraTerrain::onLoad);
         NeoForge.EVENT_BUS.addListener(EraWeather::onWake);
         NeoForge.EVENT_BUS.addListener(EraWeather::onJoin);
         LOGGER.info("Final Era cargado");

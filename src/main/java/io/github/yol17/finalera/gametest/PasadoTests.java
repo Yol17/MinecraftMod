@@ -103,6 +103,9 @@ public class PasadoTests {
                     (LevelStorageSource.LevelStorageAccess) field("storageSource").get(server),
                     new DerivedLevelData(server.getWorldData(), server.getWorldData().overworldData()), dimension, stem, quiet, false,
                     BiomeManager.obfuscateSeed(server.overworld().getSeed()), List.of(), false, null);
+            if (Era.of(dimension) != null) {
+                io.github.yol17.finalera.world.EraTerrain.apply(past, Era.of(dimension));
+            }
             server.forgeGetWorldMap().put(dimension, past);
             server.markWorldsDirty();
             return past;

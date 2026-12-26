@@ -536,6 +536,8 @@ public final class Fotografo {
                 ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
                 if (SCENE.equals("crinoid_sea")) {
                     dive(player);
+                } else if (SCENE.equals("calamites_marsh") || SCENE.equals("last_refuge")) {
+                    wade(player);
                 } else {
                     look(player, 135.0F);
                 }
@@ -603,6 +605,22 @@ public final class Fotografo {
         giant.moveTo(best.getX() + 1.0, best.getY() + 7.0, best.getZ() + 5.0, 70.0F, 0.0F);
         giant.setNoAi(true);
         level.addFreshEntity(giant);
+    }
+
+    /** A la altura de los ojos, parado en el agua del bioma. */
+    private static void wade(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, SCENE));
+        for (int i = 0; i < 3000; i++) {
+            int x = player.getBlockX() + level.random.nextInt(81) - 40;
+            int z = player.getBlockZ() + level.random.nextInt(81) - 40;
+            BlockPos water = new BlockPos(x, level.getSeaLevel() - 1, z);
+            if (level.getBiome(water).is(key) && !level.getFluidState(water).isEmpty() && level.isEmptyBlock(water.above()) && level.isEmptyBlock(water.above(2))
+                    && level.isEmptyBlock(water.offset(0, 2, 3)) && level.isEmptyBlock(water.offset(0, 2, 5))) {
+                player.teleportTo(level, x + 0.5, water.getY() + 0.6, z + 0.5, 0.0F, -6.0F);
+                return;
+            }
+        }
     }
 
     /** Vuela al bioma pedido, un poco adentro del borde. */

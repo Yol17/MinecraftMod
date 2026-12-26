@@ -99,7 +99,7 @@ public class Limnoscelis extends WildAnimal {
         @Override
         public void tick() {
             lookControl.setLookAt(meal);
-            if (distanceToSqr(meal) > 3.2) {
+            if (distanceToSqr(meal) > 6.5) {
                 if (tickCount % 10 == 0) {
                     navigation.moveTo(meal, 1.4);
                 }

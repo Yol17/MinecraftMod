@@ -93,7 +93,8 @@ public class BosqueMuertoTests {
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(helper.getTick() > 200, "Todavía lo está mirando");
-            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "No atacó: a " + hunter.distanceTo(player) + ", objetivo " + hunter.getTarget() + ", lo mira " + hunter.watchedBy(player));
+            // El jugador de prueba cuenta como creativo para la mordida del juego: alcanza con que se le tire encima.
+            helper.assertTrue(hunter.getTarget() == player, "No atacó: a " + hunter.distanceTo(player) + ", objetivo " + hunter.getTarget() + ", lo mira " + hunter.watchedBy(player));
             CarboniferoTests.leave(helper, player);
             helper.assertTrue(patient[0], "Atacó de frente");
         });

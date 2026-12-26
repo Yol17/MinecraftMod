@@ -30,6 +30,7 @@ public class BiomasTests {
         helper.assertTrue(found != null, "No aparece " + key.location());
         BlockPos center = found.getFirst();
         Map<Block, Integer> count = new HashMap<>();
+        Map<Integer, Integer> heights = new java.util.TreeMap<>();
         for (int x = center.getX() - 64; x < center.getX() + 64; x += 2) {
             for (int z = center.getZ() - 64; z < center.getZ() + 64; z += 2) {
                 past.getChunk(x >> 4, z >> 4);
@@ -38,6 +39,7 @@ public class BiomasTests {
                     continue;
                 }
                 count.merge(Blocks.AIR, 1, Integer::sum);
+                heights.merge(floor - 63, 1, Integer::sum);
                 int top = past.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
                 for (int y = top; y >= Math.max(56, top - 40); y--) {
                     Block block = past.getBlockState(new BlockPos(x, y, z)).getBlock();
@@ -48,7 +50,7 @@ public class BiomasTests {
             }
         }
         System.out.println("BIOMA a " + key.location().getPath() + " en " + center.toShortString() + ": columnas " + count.get(Blocks.AIR) + ", agua " + count.get(Blocks.WATER)
-                + ", calamites " + count.get(ModBlocks.CALAMITES.get()) + ", helechos arbóreos " + count.get(ModBlocks.PSARONIUS_TRUNK.get()) + ", musgo " + count.get(Blocks.MOSS_BLOCK) + ", barro " + count.get(Blocks.MUD));
+                + ", calamites " + count.get(ModBlocks.CALAMITES.get()) + ", helechos arbóreos " + count.get(ModBlocks.PSARONIUS_TRUNK.get()) + ", musgo " + count.get(Blocks.MOSS_BLOCK) + ", barro " + count.get(Blocks.MUD) + ", alturas " + heights);
         return count;
     }
 

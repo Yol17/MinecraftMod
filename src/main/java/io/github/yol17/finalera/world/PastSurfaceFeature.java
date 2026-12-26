@@ -140,7 +140,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
     private static boolean marsh(WorldGenLevel level, BlockPos ground) {
         int water = level.getSeaLevel() - 1;
         int above = ground.getY() - water;
-        if (above < 0 || above > 6 || !isSoil(level.getBlockState(ground))) {
+        if (above < 0 || above > 9 || !isSoil(level.getBlockState(ground))) {
             return false;
         }
         BlockState cover = level.getBlockState(ground.above());
@@ -150,7 +150,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
         int x = ground.getX();
         int z = ground.getZ();
         double channel = Math.abs(Dunes.noise(x / 38.0 + 40.0, z / 38.0));
-        boolean islet = channel > 0.16 && Dunes.noise(x / 9.0 + 900.0, z / 9.0) + Dunes.noise(x / 4.0, z / 4.0 + 900.0) * 0.3 > 0.42;
+        boolean islet = channel > 0.16 && Dunes.noise(x / 9.0 + 900.0, z / 9.0) + Dunes.noise(x / 4.0, z / 4.0 + 900.0) * 0.3 > 0.5;
         int bed = islet ? water + 1 : water - (channel < 0.07 ? 3 : channel < 0.11 ? 2 : 1);
         BlockPos base = ground.immutable();
         for (int y = ground.getY() + 1; y > bed; y--) {

@@ -54,11 +54,6 @@ public class Hibbertopterus extends WildAnimal {
     }
 
     @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
-
-    @Override
     public boolean isPushedByFluid() {
         return false;
     }

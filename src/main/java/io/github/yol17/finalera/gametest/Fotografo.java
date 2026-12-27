@@ -1165,6 +1165,10 @@ public final class Fotografo {
             View view = best.get(block);
             System.out.println("FOTO " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath() + ": " + view);
             if (view != null) {
+                if (VIEWS.isEmpty()) {
+                    // La primera se repite: la luz de los faroles tarda en llegar recién cargado el lugar.
+                    VIEWS.add(view);
+                }
                 VIEWS.add(view);
             }
         }

@@ -198,8 +198,13 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
     /** Un charco de un bloque de hondo, cerrado por los cuatro costados, con perlas en el fondo. */
     private static void pool(WorldGenLevel level, RandomSource random, BlockPos floor) {
         boolean pearls = false;
-        for (int i = 0; i < 9; i++) {
-            BlockPos cell = i == 0 ? floor.below() : floor.offset(random.nextInt(5) - 2, -1, random.nextInt(5) - 2);
+        java.util.List<BlockPos> wet = new java.util.ArrayList<>();
+        for (int i = 0; i < 16 && wet.size() < 8; i++) {
+            // Crece de un bloque a otro pegado, para que sea un solo charco.
+            BlockPos cell = wet.isEmpty() ? floor.offset(random.nextInt(3) - 1, -1, random.nextInt(3) - 1) : wet.get(random.nextInt(wet.size())).relative(Direction.Plane.HORIZONTAL.getRandomDirection(random));
+            if (wet.contains(cell) || cell.distManhattan(floor) > 5) {
+                continue;
+            }
             if (!level.isEmptyBlock(cell.above()) || !level.getBlockState(cell).isSolid() || !level.getBlockState(cell.below()).isFaceSturdy(level, cell.below(), Direction.UP)) {
                 continue;
             }
@@ -213,6 +218,7 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
                 boolean here = !pearls || random.nextInt(3) == 0;
                 level.setBlock(cell, here ? ModBlocks.CAVE_PEARLS.get().defaultBlockState().setValue(FormationBlock.WATERLOGGED, true) : Blocks.WATER.defaultBlockState(), 2);
                 pearls = true;
+                wet.add(cell);
             }
         }
     }

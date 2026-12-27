@@ -346,7 +346,7 @@ public final class Fotografo {
 
     /** Los animales del pantano, posando de a tres; los de agua, en una pecera. */
     private static void fauna(Minecraft mc) throws Exception {
-        List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = List.of(ModEntities.OPHIACODON.get(), ModEntities.DESMATODON.get(), ModEntities.LIMNOSCELIS.get(), ModEntities.IANTHASAURUS.get(), ModEntities.IANTHODON.get(), ModEntities.PETROLACOSAURUS.get(), ModEntities.MEGARACHNE.get(), ModEntities.STENODICTYA.get(), ModEntities.MEGANEURA.get(), ModEntities.EDESTUS.get(), ModEntities.DRACOPRISTIS.get(), ModEntities.LISTRACANTHUS.get());
+        List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = List.of(ModEntities.OPHIACODON.get(), ModEntities.DESMATODON.get(), ModEntities.LIMNOSCELIS.get(), ModEntities.IANTHASAURUS.get(), ModEntities.IANTHODON.get(), ModEntities.PETROLACOSAURUS.get(), ModEntities.CARBONODRACO.get(), ModEntities.AMPHIBAMUS.get(), ModEntities.ANTHRACODROMEUS.get(), ModEntities.EDESTUS.get(), ModEntities.DRACOPRISTIS.get(), ModEntities.LISTRACANTHUS.get());
         int turn = (ticks - 40) / 60;
         int step = (ticks - 40) % 60;
         if (ticks < 40) {
@@ -393,7 +393,7 @@ public final class Fotografo {
                     net.minecraft.world.entity.Mob one = cast.get(i).create(level);
                     boolean trunk = turn == 4;
                     double x = trunk ? 0.5 + (i == 0 ? 0.0 : 0.85) : turn == 5 ? i * 3.2 - 1.2 : wet ? i * 2.6 - 3.0 : (i - 1) * gap;
-                    one.moveTo(x, trunk ? -58.5 : wet ? (i == 1 ? -59.6 : -58.4) : turn == 2 && i == 2 ? -59.2 : -60.0, trunk ? (i == 0 ? 1.2 : 0.5) : 0.0, trunk ? (i == 0 ? 180.0F : 90.0F) : turn == 5 ? 20.0F : 55.0F, 0.0F);
+                    one.moveTo(x, trunk ? -58.5 : wet ? (i == 1 ? -59.6 : -58.4) : -60.0, trunk ? (i == 0 ? 1.2 : 0.5) : 0.0, trunk ? (i == 0 ? 180.0F : 90.0F) : turn == 5 ? 20.0F : 55.0F, 0.0F);
                     one.yBodyRot = one.getYRot();
                     // La cabeza de costado: si algo se acumula cuadro a cuadro, se nota.
                     one.yHeadRot = one.getYRot() + (turn < 3 ? -35.0F : 0.0F);
@@ -437,7 +437,7 @@ public final class Fotografo {
                 level.setBlockAndUpdate(pos, (trunk ? ModBlocks.LEPIDODENDRON_LOG.get() : wall && pos.getY() < -58 ? net.minecraft.world.level.block.Blocks.GLASS
                         : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState());
             }
-            List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> cast = List.of(ModEntities.MEGANEURA.get(), ModEntities.STENODICTYA.get(), ModEntities.OPHIACODON.get(), ModEntities.DESMATODON.get(), ModEntities.DESMATODON.get(), ModEntities.LIMNOSCELIS.get(), ModEntities.IANTHASAURUS.get(), ModEntities.IANTHODON.get(), ModEntities.PETROLACOSAURUS.get());
+            List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> cast = List.of(ModEntities.MEGANEURA.get(), ModEntities.STENODICTYA.get(), ModEntities.OPHIACODON.get(), ModEntities.DESMATODON.get(), ModEntities.MELANEDAPHODON.get(), ModEntities.LIMNOSCELIS.get(), ModEntities.IANTHASAURUS.get(), ModEntities.IANTHODON.get(), ModEntities.PETROLACOSAURUS.get());
             for (int i = 0; i < cast.size(); i++) {
                 net.minecraft.world.entity.Mob one = cast.get(i).create(level);
                 one.moveTo(i % 5 * 2 - 4, i < 2 ? -57.0 : -60.0, -3.5 - i / 5 * 3, i * 70.0F, 0.0F);

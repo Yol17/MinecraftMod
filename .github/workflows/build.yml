@@ -65,7 +65,7 @@ jobs:
       matrix:
         # También sirven: cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
         include:
-          - {n: 1, escena: calamites_marsh}
+          - {n: 1, escena: fauna}
           - {n: 2, escena: last_refuge}
           - {n: 3, escena: coal_swamp}
     steps:

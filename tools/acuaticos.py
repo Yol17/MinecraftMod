@@ -183,7 +183,8 @@ def nadar(p, N, extra=None):
     A["idle"] = ciclo(p, D, 64, idle)
     q, abre, tira = N.get("mordida", (.5, .8, 2)); H = {"head.r": [(0, m0), (.1, (-.28, 0, 0), SALE), (.2, (.12, 0, 0), ENTRA), (.3, (.06, .24, .12)), (.4, (.03, -.2, -.1)), (q, m0)], "head.p": [(0, m0), (.1, (0, 0, .5)), (.2, (0, 0, -tira), SALE), (q, m0)],
         "jaw.r": [(0, m0), (.1, (abre, 0, 0), SALE), (.2, (0, 0, 0), ENTRA), (q, m0)]}
-    A["attack"] = golpe(q, H); return A
+    # Los tiempos de arriba son para medio segundo: se estiran o encogen a lo que dura la mordida.
+    A["attack"] = golpe(q, {h: [(round(k[0] * q / .5, 4) if i < len(v) - 1 else q, *k[1:]) for i, k in enumerate(v)] for h, v in H.items()}); return A
 
 
 def respirar(cuello, lev=.45, dur=1.7):
@@ -403,7 +404,15 @@ PATAS = {"arm": (-12, -30, .45, (-.75, -.1, .8)), "leg": (-11.5, 5.5, .55, (-.7,
 def anim_pholi(p):
     N = dict(dur=1.7, a0=.08, a1=.55, exp=1.4, vueltas=1.0, remo=0, vaiven=1.2, mordida=(.55, .85, 2.5)); g = {"r": 1, "l": -1}
     recoge = lambda f, q, x, z, gi: (x * .72, z + 7.5, gi, 1.2, 5.5 + .5 * s(TAU * f), .5)
-    def con_patas(cuadro, dur, n=24, loop=True, pies=recoge): return mover(p, PATAS, dur, loop, cuadro, pies, n)
+    def con_patas(cuadro, dur, n=24, loop=True, pies=recoge, rema=.1):
+        if pies is None: return mover(p, PATAS, dur, loop, cuadro, None, n)
+        # En el agua las patas van plegadas contra el tronco y lo acompañan; se calculan una sola vez.
+        base = {h: v["r"][0][1] for h, v in mover(p, PATAS, 1, True, lambda f: {}, pies, 1)["huesos"].items()}
+        def todo(f):
+            q = {f"{h}.r": v for h, v in base.items()}
+            for j, h in enumerate(("r_arm", "l_leg", "l_arm", "r_leg")): x, y, z = base[h]; q[f"{h}.r"] = (x, y, z + rema * s(TAU * f - 1.5 * j)); x, y, z = base[h + "2"]; q[f"{h}2.r"] = (x + rema * s(TAU * f - 1.5 * j - .8), y, z)
+            return {**q, **cuadro(f)}
+        return ciclo(p, dur, n, todo)
     def nada(amp):
         def f_(f):
             o = onda(p, f, N["a0"] * amp, N["a1"] * amp, 1.4, 1.0); return {**{f"{h}.r": (0, v, 0) for h, v in o.items()}, "body.r": (0, o["body"], .03 * s(TAU * f)), "body.p": (1.2 * amp * s(TAU * f + 1.2), 0, 0), "jaw.r": (.02, 0, 0)}
@@ -431,7 +440,7 @@ def anim_pholi(p):
     A["lurk"] = con_patas(acecha, 6.0, 48, pies=lambda f, q, x, z, gi: (x * .95, z + 2, gi, .5, 3.5 + .5 * s(TAU * f), .2))
     def agarra(f):       # el giro de la muerte, a medias: sacude y rueda
         o = onda(p, f, .25, .5, .8, .8); return {**{f"{h}.r": (0, v, 0) for h, v in o.items()}, "body.r": (0, .15 * s(TAU * f), .55 * s(TAU * f)), "head.r": (0, -.42 * s(TAU * f + .4), .2 * s(TAU * f)), "jaw.r": (.28, 0, 0)}
-    A["grab"] = con_patas(agarra, .7)
+    A["grab"] = con_patas(agarra, .7, rema=.25)
     A["attack"] = golpe(.55, {"f1.r": [(0, m0), (.1, (-.25, 0, 0)), (.2, (.12, 0, 0), ENTRA), (.32, (.08, .2, 0)), (.44, (.05, -.18, 0)), (.55, m0)], "f1.p": [(0, m0), (.1, (0, 0, 1.5)), (.2, (0, 0, -3), SALE), (.55, m0)], "head.r": [(0, m0), (.1, (-.3, 0, 0)), (.2, (-.05, 0, 0)), (.32, (0, .22, .2)), (.44, (0, -.2, -.2)), (.55, m0)], "jaw.r": [(0, m0), (.12, (.9, 0, 0), SALE), (.2, (.08, 0, 0), ENTRA), (.55, m0)]})
     return A | {"breathe": respirar("f1", .4, 1.8)}
 aleta_c = {**{f"fu{i}": (lambda u, v, i=i: v <= (min(1, .25 + u) if i == 0 else 1) * (.9 + .1 * s(u * 8 + i))) for i in range(5)}, **{f"fd{i}": (lambda u, v, i=i: v <= (min(1, .3 + u) if i == 0 else 1)) for i in range(4)}, "caudal": lambda u, v: abs(v) <= math.sqrt(max(0, 1 - u ** 2)) * .95}

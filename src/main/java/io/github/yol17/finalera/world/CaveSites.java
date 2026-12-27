@@ -174,6 +174,7 @@ public final class CaveSites {
             site.add(x - Math.cos(way) * 1.5, ground + 1.5, z - Math.sin(way) * 1.5, fx, 39.5, fz, 2.3, 1.0);
             // Arriba, un hundimiento: el suelo se vino abajo y se ve de lejos.
             site.add(x, ground + 1.0, z, x, ground + 1.0, z, 5.0, 0.8);
+            site.add(x, ground, z, x + Math.cos(way) * 9.0, ground - 9.0, z + Math.sin(way) * 9.0, 3.4, 1.0);
             site.add(fx, 39, fz, hx, 39, hz, 2.5, 0.8);
             double lastX = 0.0;
             double lastZ = 0.0;

@@ -151,8 +151,9 @@ public class TresCuevasTests {
             least(helper, site, count, 8, ModBlocks.NACRE_BED.get(), ModBlocks.SIDERITE_NODULE.get());
             least(helper, site, count, 4, ModBlocks.CAVE_PEARLS.get());
             least(helper, site, count, 20, ModBlocks.STALACTITE.get());
-            BlockPos hall = site.heart.offset(0, 2, 2);
-            helper.assertTrue(isFree(past.getBlockState(hall)) && past.getFluidState(hall).isEmpty(), "La segunda sala no tiene aire: " + site);
+            // Puede haber justo una columna: vale cualquier lugar con aire en el medio de la sala.
+            BlockPos hall = BlockPos.betweenClosedStream(site.heart.offset(-3, 2, 0), site.heart.offset(3, 3, 5)).filter(past::isEmptyBlock).map(BlockPos::immutable).findFirst().orElse(null);
+            helper.assertTrue(hall != null, "La segunda sala no tiene aire: " + site);
             helper.assertTrue(reaches(past, site, site.mouth, hall, TresCuevasTests::isFree), "No se llega nadando: " + site);
             helper.assertFalse(reaches(past, site, site.mouth.above(), hall, state -> isFree(state) && state.getFluidState().isEmpty()), "Se llega sin mojarse: " + site);
             helper.assertTrue(past.getBlockState(site.mouth.north(2)).is(Blocks.WATER) && past.getBlockState(site.mouth.north(2).above(2)).isAir(), "La boca no queda medio tapada: " + site);

@@ -18,6 +18,7 @@ import artropodos
 import acuaticos
 import cretacico
 import mar_vivos  # reemplaza a los de mar.py
+import titanes
 # Los que ya tienen versión detallada reemplazan a los de antes.
 carbonifero.FORMAS |= {"Ophiacodon": ofiacodonte.FORMA} | tetrapodos.FORMAS | artropodos.FORMAS | acuaticos.FORMAS
 carbonifero.ANIMACIONES |= {"Ophiacodon": ofiacodonte.animar} | tetrapodos.ANIMACIONES | artropodos.ANIMACIONES | acuaticos.ANIMACIONES
@@ -55,6 +56,8 @@ CRIATURAS = {}
 CRIATURAS |= carbonifero.FORMAS
 CRIATURAS |= cretacico.FORMAS
 ANIMACIONES |= cretacico.ANIMACIONES
+CRIATURAS |= titanes.FORMAS
+ANIMACIONES |= titanes.ANIMACIONES
 
 
 def textura(c, uv):
@@ -185,6 +188,7 @@ def dibujar(esc, c, uv, img, pos=(0, 0, 0), escala=1.0, giros=None, pose=None):
 
 def concuerda(nombre, c, anims):
     """La marcha solo no patina si el tamaño y la velocidad del juego son los que se usaron acá."""
+    if nombre in titanes.FORMAS: return      # la velocidad la define la pelea: la animación se acelera sola
     import re
     J = RAIZ / "src/main/java/io/github/yol17/finalera"
     if nombre == "Carnotaurus":
@@ -209,7 +213,11 @@ if __name__ == "__main__":
     for nombre, c in CRIATURAS.items():
         uv = empaquetar(c); img = textura(c, uv); hechas[nombre] = (c, uv, img)
         p = RAIZ / f"src/main/resources/assets/finalera/textures/entity/{nombre.lower()}.png"
-        p.parent.mkdir(parents=True, exist_ok=True); img.save(p)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        if nombre in titanes.FORMAS:      # alfa 254: lo que brilla va también a la textura encendida
+            a = np.array(img); luz = a.copy(); luz[a[..., 3] != 254] = 0; luz[luz[..., 3] == 254, 3] = 255; a[a[..., 3] == 254, 3] = 255
+            img = Image.fromarray(a); Image.fromarray(luz).save(p.with_name(p.stem + "_glowmask.png"))
+        img.save(p)
         if nombre in ANIMACIONES:
             anims = ANIMACIONES[nombre](c["partes"]); carpeta = RAIZ / "src/main/resources/assets/finalera"
             exportar(nombre.lower(), c, uv, anims, carpeta)

@@ -100,6 +100,12 @@ for f in (A / "animations/entity").glob("*.animation.json"):
     n = f.name.split(".")[0]
     anims = json.loads(f.read_text())["animations"]
     huesos = {b["name"] for b in json.loads((A / f"geo/entity/{n}.geo.json").read_text())["minecraft:geometry"][0]["bones"]}
+    if n.startswith("titan_"):      # la clase la escribe quien programa la pelea; acá se cuida que lo dibujado esté entero
+        mal += [f"{n}: falta la animación {a}" for a in ("idle", "roar", "death") if a not in anims] + [f"{n}: {a} mueve un hueso que no existe: {h}" for a, x in anims.items() for h in x["bones"] if h not in huesos]
+        mal += [f"{n}: falta {x}.png" for x in (n, n + "_glowmask") if not (A / f"textures/entity/{x}.png").exists()]
+        clase = J / f"entity/{''.join(q.capitalize() for q in n.split('_'))}.java"
+        if clase.exists(): mal += [f"{n}: falta la animación {a}" for a in re.findall(r'\.then\w+\("(\w+)"\)', clase.read_text()) if a not in anims]
+        continue
     chico = n in ("vincelestes", "patagoniaemys", "yaminuechelys")      # comparten la clase
     java = (J / f"entity/{'AncientAnimal' if chico else n.capitalize()}.java").read_text()
     if "then" not in java:  # fauna que usa Motion.java: marcha fija más las acciones que nombra

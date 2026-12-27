@@ -64,7 +64,7 @@ public class PaisajeTests {
             StringBuilder report = new StringBuilder();
             where.forEach((name, sum) -> report.append(name).append(": ").append((int) sum[0]).append(" lugares, z ").append((int) (sum[1] / sum[0])).append(", alto ").append((int) (sum[2] / sum[0])).append("; "));
             System.out.println("BIOMA corte " + era.millions + " " + report + "lo más alto " + highest);
-            double range = place(where, ModBiomes.PANGEA_RANGE);
+            double range = place(where, era == Era.PANTANO ? ModBiomes.PANGEA_RANGE : ModBiomes.PANGEA_RANGE_305);
             double land = place(where, era.biomes.getFirst());
             double shallow = place(where, ModBiomes.CRINOID_SEA);
             helper.assertTrue(range > land && land > shallow && shallow > place(where, ModBiomes.PANTHALASSA), "El mapa está desordenado: " + report);

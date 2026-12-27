@@ -76,7 +76,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                     continue;
                 }
                 // Más arriba de los bosques queda la roca pelada, con tierra solo en los huecos.
-                if (biome.is(ModBiomes.PANGEA_RANGE) && (floor > 128 + noise * 16.0 + random.nextInt(4) || isSteep(level, x, floor, z))) {
+                if (ModBiomes.isRange(biome) && (floor > 128 + noise * 16.0 + random.nextInt(4) || isSteep(level, x, floor, z))) {
                     if (floor < 168 + noise * 10.0 && random.nextInt(9) == 0 && isSoil(level.getBlockState(pos))) {
                         level.setBlock(pos, Blocks.COARSE_DIRT.defaultBlockState(), 2);
                         BasinRocks.fold(level, pos.below().immutable(), 11);
@@ -90,7 +90,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                 if (floor <= 62 + random.nextInt(2) && shore < 0.45 && isSoil(level.getBlockState(pos))) {
                     // Barro solo en contacto con el agua; el resto es arena o tierra, con el borde mezclado.
                     // En el bosque inundable no hay arena: la orilla es de barro y musgo.
-                    boolean swamp = biome.is(ModBiomes.WET_FOREST) || biome.is(ModBiomes.COAL_SWAMP) || biome.is(ModBiomes.CALAMITES_MARSH) || biome.is(ModBiomes.LAST_REFUGE) || biome.is(ModBiomes.PANGEA_RANGE);
+                    boolean swamp = biome.is(ModBiomes.WET_FOREST) || biome.is(ModBiomes.COAL_SWAMP) || biome.is(ModBiomes.CALAMITES_MARSH) || biome.is(ModBiomes.LAST_REFUGE) || ModBiomes.isRange(biome);
                     level.setBlock(pos, (shore > 0.05 ? floor <= 62 ? Blocks.MUD : Blocks.COARSE_DIRT : !swamp ? Blocks.SAND : floor <= 62 ? Blocks.MUD : Blocks.MOSS_BLOCK)
                             .defaultBlockState(), 2);
                     if (shore <= 0.05 && !swamp) {
@@ -159,7 +159,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
     /** Debajo de los aleros el juego deja pasto común: también ahí va el suelo de la época. */
     private static void ledges(WorldGenLevel level, BlockPos surface, Holder<Biome> biome, double noise, RandomSource random) {
         // En la cordillera hay aleros mucho más altos.
-        int reach = biome.is(ModBiomes.PANGEA_RANGE) ? Math.max(32, surface.getY() - 58) : 32;
+        int reach = ModBiomes.isRange(biome) ? Math.max(32, surface.getY() - 58) : 32;
         for (int depth = 2; depth < reach; depth++) {
             BlockPos below = surface.below(depth);
             if (level.getBlockState(below).is(Blocks.GRASS_BLOCK)) {
@@ -356,7 +356,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
         if (biome.is(ModBiomes.FERN_SAVANNA)) {
             return (patch < -0.6 ? Blocks.COARSE_DIRT : patch > 0.62 ? Blocks.PODZOL : Blocks.GRASS_BLOCK).defaultBlockState();
         }
-        if (biome.is(ModBiomes.PANGEA_RANGE)) {
+        if (ModBiomes.isRange(biome)) {
             return (patch > 0.45 ? Blocks.MOSS_BLOCK : patch > -0.1 ? Blocks.PODZOL : patch > -0.45 ? Blocks.ROOTED_DIRT : Blocks.COARSE_DIRT).defaultBlockState();
         }
         if (biome.is(ModBiomes.LAST_REFUGE)) {

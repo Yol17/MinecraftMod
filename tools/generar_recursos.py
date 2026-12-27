@@ -1,6 +1,6 @@
 """Genera texturas, modelos, botines y plantillas de los yacimientos.
 Uso, desde la raíz del repo: python3 tools/generar_recursos.py  (necesita Pillow)"""
-import gzip, json, math, random, struct
+import gzip, json, math, random, re, struct
 from pathlib import Path
 from PIL import Image
 
@@ -1688,7 +1688,7 @@ RESTO_310 = [dict(cont=CUENCA, ero=[-2.0, .55]), dict(cont=[-.19, -.16], ero=PLA
 REFUGIO = [dict(cont=[0.0, ALTO], rara=CERCA, hum=[-.1, 2.0])]
 RESTO_305 = [dict(cont=CUENCA, rara=[-2.0, -.14]), dict(cont=CUENCA, rara=[.14, 2.0]), dict(cont=[-.19, 0.0], rara=CERCA), dict(cont=[0.0, ALTO], rara=CERCA, hum=[-2.0, -.1])]
 EPOCAS = {"carboniferous_310": {"panthalassa": ABISMO, "crinoid_sea": PLAYO, "coal_lagoon": LAGUNA, "coal_swamp": RESTO_310, "calamites_marsh": CANAVERAL, "pangea_range": CORDILLERA},
-          "carboniferous_305": {"panthalassa": ABISMO, "crinoid_sea": SOMERO, "burnt_upland": RESTO_305, "last_refuge": REFUGIO, "pangea_range": CORDILLERA},
+          "carboniferous_305": {"panthalassa": ABISMO, "crinoid_sea": SOMERO, "burnt_upland": RESTO_305, "last_refuge": REFUGIO, "pangea_range_305": CORDILLERA},
           "triassic_230": {"primeval_sea": MAR, "ash_valley": TIERRA},
           "triassic_205": {"primeval_sea": MAR, "gypsum_flats": TIERRA},
           "jurassic_190": {"primeval_sea": MAR, "polar_forest": TIERRA},
@@ -1818,10 +1818,40 @@ VETAS = [f"minecraft:ore_{v}" for v in ("granite_lower", "diorite_lower", "andes
     "gold_lower", "redstone", "redstone_lower", "diamond", "diamond_medium", "diamond_large", "diamond_buried", "lapis", "lapis_buried", "copper")]
 
 
+# ---------- quién vive en cada bioma del Carbonífero ----------
+# Cada bioma tiene su grupo dueño, para que por los animales se sepa dónde está uno. Especie, frecuencia, mínimo y máximo juntos.
+# La frecuencia compite solo entre los del mismo tipo (de tierra, voladores y bichos, peces grandes, peces chicos): el tipo sale de ModEntities.java.
+# RepartoTests.java tiene la misma tabla: si cambia una, cambia la otra. El mar de lirios y Panthalassa van aparte, más abajo.
+REPARTO = {
+    # 310 millones de años
+    "coal_swamp": [("melanedaphodon", 10, 2, 4), ("anthracodromeus", 9, 1, 2), ("arthropleura", 8, 1, 1), ("amphibamus", 4, 1, 2), ("mazothairos", 10, 1, 3), ("eophrynus", 9, 1, 2),
+                   ("tullimonstrum", 4, 1, 3), ("amphicentrum", 4, 2, 4)],
+    "calamites_marsh": [("amphibamus", 14, 3, 5), ("phlegethontia", 12, 1, 2), ("hibbertopterus", 10, 1, 2), ("pholiderpeton", 10, 1, 1), ("mazothairos", 6, 1, 2),
+                        ("amphicentrum", 5, 2, 4), ("tullimonstrum", 4, 1, 3)],
+    "coal_lagoon": [("orthacanthus", 10, 1, 1), ("strepsodus", 8, 1, 1), ("tullimonstrum", 10, 2, 5), ("amphicentrum", 9, 3, 6), ("bandringa", 8, 1, 3)],
+    "pangea_range": [("carbonodraco", 10, 1, 2), ("arthrolycosa", 10, 1, 2)],
+    # 305 millones de años
+    "burnt_upland": [("ianthasaurus", 10, 1, 3), ("ianthodon", 8, 1, 2), ("desmatodon", 8, 2, 3), ("ophiacodon", 4, 1, 1), ("meganeura", 8, 1, 2), ("stenodictya", 4, 1, 2)],
+    "last_refuge": [("petrolacosaurus", 12, 2, 3), ("megarachne", 10, 1, 2), ("limnoscelis", 7, 1, 1), ("arthropleura", 7, 1, 1), ("ophiacodon", 4, 1, 1), ("stenodictya", 14, 1, 3),
+                    ("diplocaulus", 10, 1, 2)],
+    # La misma cordillera, cinco millones de años después: es otro bioma solo para poder llevar otros animales.
+    "pangea_range_305": [("desmatodon", 8, 1, 2), ("petrolacosaurus", 8, 1, 2)]}
+# Los que hace otro chat y todavía no están: entran solos al volver a correr este archivo, cuando existan en ModEntities.java.
+EN_CAMINO = {"diplocaulus"}
+TIPOS = dict(re.findall(r'wild\("(\w+)",.*?MobCategory\.(\w+)', (RES.parent / "java/io/github/yol17/finalera/registry/ModEntities.java").read_text(encoding="utf8")))
+for b, grupo in REPARTO.items():
+    faltan = {e for e, *_ in grupo} - set(TIPOS)
+    assert faltan <= EN_CAMINO, f"{b}: no existe {faltan}"
+    REPARTO[b] = [x for x in grupo if x[0] in TIPOS]
+
+
 def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7, lluvia=.6, lagunas=None, mar=(), peces=0, polvo=None, bichos=(), agua_chicos=(), agua_grandes=(), vida=.07, manantiales=0, hondo="173a34"):
     hexa = lambda h: int(h, 16)
     assert set(vegetacion) <= set(ORDEN), set(vegetacion) - set(ORDEN)
     lista = lambda grupo: [{"type": f"{MOD}:{e}", "weight": p, "minCount": a, "maxCount": b} for e, p, a, b in grupo]
+    if nombre in REPARTO:
+        assert not (fauna or bichos or agua_chicos or agua_grandes), f"{nombre}: sus animales van en REPARTO"
+        fauna, bichos, agua_chicos, agua_grandes = ([x for x in REPARTO[nombre] if TIPOS[x[0]] == t] for t in ("CREATURE", "AMBIENT", "WATER_AMBIENT", "WATER_CREATURE"))
     cria = lista(fauna)
     pez = [{"type": "minecraft:cod", "weight": 10, "minCount": 3, "maxCount": 6}] if peces else []
     js(DATA / f"worldgen/biome/{nombre}.json", {
@@ -1841,9 +1871,6 @@ def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7,
 
 import bosque_muerto, mar
 from carbonifero import FORMAS as CARBONIFERO
-PANTANO = [("melanedaphodon", 10, 2, 4), ("anthracodromeus", 9, 1, 2), ("carbonodraco", 6, 1, 2), ("amphibamus", 14, 2, 4), ("phlegethontia", 9, 1, 1), ("arthropleura", 7, 1, 1), ("hibbertopterus", 7, 1, 1)]
-BICHOS = [("mazothairos", 10, 1, 3), ("arthrolycosa", 9, 1, 2), ("eophrynus", 7, 1, 2)]
-AGUA_CHICOS, AGUA_GRANDES = [("tullimonstrum", 10, 2, 5), ("bandringa", 8, 1, 3), ("amphicentrum", 9, 3, 6)], [("orthacanthus", 10, 1, 1), ("pholiderpeton", 6, 1, 1), ("strepsodus", 5, 1, 1)]
 
 
 def botin(bicho, *cosas):
@@ -1887,22 +1914,23 @@ for nombre, tono, grasa, tostado in (("raw_meat", (176, 62, 58), (232, 190, 172)
     save(im, f"item/{nombre}"); js(ASSETS / f"models/item/{nombre}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/{nombre}"}})
 MAMIFERO, TORTUGA, TORTUGA_DE_AGUA = ("vincelestes", 7, 1, 3), ("patagoniaemys", 5, 1, 2), ("yaminuechelys", 7, 1, 3)
 # Cada bioma lleva las plantas de su momento: las que tienen flor (haya austral, palmera, nalca, loto) recién están en la última época.
-bioma("coal_swamp", "9db8a4", "a9b894", "4c5a34", "5f7f3a", PANTANO,
+bioma("coal_swamp", "9db8a4", "a9b894", "4c5a34", "5f7f3a", [],
       ["hollow_stump", "lepidodendron", "sigillaria", "cordaites", "calamites", "psaronius", "medullosa_patch", "sphenophyllum_patch", "fallen_log", "tree_fern_thicket", "large_fern_patch", "clubmoss_patch", "fern_patch", "horsetail_patch", "exuvia_patch"], .9, .95,
-      "lagoon_common", polvo={"type": "minecraft:spore_blossom_air"}, bichos=BICHOS, agua_chicos=AGUA_CHICOS, agua_grandes=[("orthacanthus", 4, 1, 1), ("pholiderpeton", 3, 1, 1)], vida=.3)
-bioma("calamites_marsh", "93ab98", "a3b494", "5a6238", "6f8f3c", [("amphibamus", 14, 3, 5), ("phlegethontia", 12, 1, 2), ("hibbertopterus", 9, 1, 2), ("anthracodromeus", 7, 1, 2), ("arthropleura", 5, 1, 1), ("melanedaphodon", 5, 1, 3)],
+      "lagoon_common", polvo={"type": "minecraft:spore_blossom_air"}, vida=.3)
+bioma("calamites_marsh", "93ab98", "a3b494", "5a6238", "6f8f3c", [],
       ["calamites_thicket", "psaronius", "medullosa_patch", "horsetail_patch", "clubmoss_patch", "exuvia_patch"], .95, 1.0,
-      polvo={"type": "minecraft:spore_blossom_air"}, bichos=[("mazothairos", 12, 1, 3), ("arthrolycosa", 7, 1, 2)], agua_chicos=AGUA_CHICOS, agua_grandes=[("pholiderpeton", 8, 1, 1), ("orthacanthus", 4, 1, 1)], vida=.32)
-# Ladera de Cordaites y de las primeras coníferas; arriba, roca plegada. Los rastros de Arthropleura aparecen también lejos del pantano.
-bioma("pangea_range", "a4bcc4", "b9c4bc", "3f6a66", "6d8a48", [("melanedaphodon", 10, 1, 3), ("carbonodraco", 8, 1, 2), ("anthracodromeus", 6, 1, 2), ("arthropleura", 6, 1, 1)],
-      ["boulder", "cordaites_forest", "walchia", "medullosa_patch", "fallen_log", "large_fern_patch", "clubmoss_patch", "fern_sparse", "dry_fern_sparse", "exuvia_patch"], .75, .6,
-      bichos=[("arthrolycosa", 9, 1, 2), ("eophrynus", 7, 1, 2)], vida=.25, manantiales=1)
-bioma("last_refuge", "a9c2b4", "bccaa6", "4a7a5c", "5f9a40", [("desmatodon", 9, 2, 4), ("petrolacosaurus", 12, 2, 3), ("ianthasaurus", 9, 1, 3), ("ianthodon", 5, 1, 2), ("megarachne", 10, 1, 2), ("arthropleura", 8, 1, 1), ("ophiacodon", 3, 1, 1)],
+      polvo={"type": "minecraft:spore_blossom_air"}, vida=.32)
+# Ladera de Cordaites y de las primeras coníferas; arriba, roca plegada. Es la misma en las dos paradas del Carbonífero; solo cambian los animales.
+for cordillera in ("pangea_range", "pangea_range_305"):
+    bioma(cordillera, "a4bcc4", "b9c4bc", "3f6a66", "6d8a48", [],
+          ["boulder", "cordaites_forest", "walchia", "medullosa_patch", "fallen_log", "large_fern_patch", "clubmoss_patch", "fern_sparse", "dry_fern_sparse", "exuvia_patch"], .75, .6,
+          vida=.25, manantiales=1)
+bioma("last_refuge", "a9c2b4", "bccaa6", "4a7a5c", "5f9a40", [],
       ["lepidodendron_sparse", "walchia_sparse", "psaronius", "psaronius_grove", "medullosa_patch", "sphenophyllum_patch", "fallen_log", "tree_fern_thicket", "large_fern_patch", "clubmoss_patch", "fern_patch", "horsetail_patch", "exuvia_patch"], .85, .8,
-      polvo={"type": "minecraft:spore_blossom_air"}, bichos=[("stenodictya", 16, 1, 3)], agua_grandes=[("orthacanthus", 4, 1, 1)], vida=.32, manantiales=1)
-bioma("burnt_upland", "b8b49c", "d2bf98", "5c6244", "a39a55", [("desmatodon", 10, 2, 4), ("ophiacodon", 5, 1, 1), ("limnoscelis", 5, 1, 1), ("ianthasaurus", 9, 1, 3), ("ianthodon", 6, 1, 2), ("petrolacosaurus", 10, 1, 3), ("megarachne", 6, 1, 2), ("arthropleura", 4, 1, 1)],
+      polvo={"type": "minecraft:spore_blossom_air"}, vida=.32, manantiales=1)
+bioma("burnt_upland", "b8b49c", "d2bf98", "5c6244", "a39a55", [],
       ["dead_lepidodendron", "charred_tree", "walchia_sparse", "cordaites", "psaronius_grove", "medullosa_patch", "fallen_log", "large_fern_patch", "fern_patch", "dry_fern_patch", "exuvia_patch"], 1.0, .3, "lagoon_rare",
-      polvo={"type": "minecraft:ash"}, bichos=[("meganeura", 8, 1, 2), ("stenodictya", 10, 1, 3)], vida=.28)
+      polvo={"type": "minecraft:ash"}, vida=.28)
 bioma("crinoid_sea", "b8b49c", "d2c8a8", "3a8c8c", "a39a55", [], ["sea_garden", "fern_sparse"], .9, .4,
       agua_chicos=[("iniopteryx", 10, 3, 6), ("goniatite", 10, 3, 6), ("trilobite", 14, 2, 5)], agua_grandes=[("dracopristis", 10, 1, 1), ("listracanthus", 6, 1, 1), ("edestus", 3, 1, 1), ("orthocone", 9, 1, 2)], hondo="2a6a64")
 # Mar adentro, lejos de los continentes: agua oscura y honda, cardúmenes de goniatites y los que los comen.
@@ -1919,7 +1947,7 @@ bioma("fern_savanna", "86c4ec", "dfe4cc", "4f8f8a", "a4a650", [],
       ["sequoia", "araucaria_grove", "ginkgo", "ginkgo_sparse", "fallen_log", "gastrolith_patch", "tree_fern_patch", "bennettite_patch", "large_fern_patch", "fern_patch", "dry_fern_patch",
        "cycad_sparse", "horsetail_patch"], 1.0, .4, "lagoon")
 bioma("primeval_sea", "92c8e2", "d8e4dc", "3c8a86", "8a9c5a", [], ["fern_sparse"], .8, .5, peces=1)
-bioma("coal_lagoon", "9db8a4", "a9b894", "46553a", "5f7f3a", [], ["fern_sparse"], .9, .95, bichos=BICHOS[:1], agua_chicos=AGUA_CHICOS, agua_grandes=AGUA_GRANDES)
+bioma("coal_lagoon", "9db8a4", "a9b894", "46553a", "5f7f3a", [], ["fern_sparse"], .9, .95)
 bioma("red_plain", "9ecbe0", "f0d4ac", "6a8c70", "b8a452", [MAMIFERO],
       ["boulder", "araucaria_grove", "cheirolepis", "ginkgo", "ginkgo_sparse", "carcass", "tar_pit", "nest_colony", "bennettite_patch", "dry_fern_patch",
        "cycad_sparse", "herd_plain"], 1.2, .2, "lagoon_rare")

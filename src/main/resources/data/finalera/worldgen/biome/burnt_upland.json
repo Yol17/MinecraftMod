@@ -36,58 +36,34 @@
       },
       {
         "type": "finalera:stenodictya",
-        "weight": 10,
+        "weight": 4,
         "minCount": 1,
-        "maxCount": 3
+        "maxCount": 2
       }
     ],
     "water_creature": [],
     "water_ambient": [],
     "creature": [
       {
-        "type": "finalera:desmatodon",
-        "weight": 10,
-        "minCount": 2,
-        "maxCount": 4
-      },
-      {
-        "type": "finalera:ophiacodon",
-        "weight": 5,
-        "minCount": 1,
-        "maxCount": 1
-      },
-      {
-        "type": "finalera:limnoscelis",
-        "weight": 5,
-        "minCount": 1,
-        "maxCount": 1
-      },
-      {
         "type": "finalera:ianthasaurus",
-        "weight": 9,
+        "weight": 10,
         "minCount": 1,
         "maxCount": 3
       },
       {
         "type": "finalera:ianthodon",
-        "weight": 6,
+        "weight": 8,
         "minCount": 1,
         "maxCount": 2
       },
       {
-        "type": "finalera:petrolacosaurus",
-        "weight": 10,
-        "minCount": 1,
+        "type": "finalera:desmatodon",
+        "weight": 8,
+        "minCount": 2,
         "maxCount": 3
       },
       {
-        "type": "finalera:megarachne",
-        "weight": 6,
-        "minCount": 1,
-        "maxCount": 2
-      },
-      {
-        "type": "finalera:arthropleura",
+        "type": "finalera:ophiacodon",
         "weight": 4,
         "minCount": 1,
         "maxCount": 1

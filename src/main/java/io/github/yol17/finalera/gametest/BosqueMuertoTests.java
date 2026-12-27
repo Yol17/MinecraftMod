@@ -151,7 +151,7 @@ public class BosqueMuertoTests {
         ServerLevel past = PasadoTests.past(helper, Era.QUEMADO);
         Map<String, Integer> fits = new TreeMap<>();
         int lilies = 0;
-        for (ResourceKey<Biome> key : List.of(ModBiomes.BURNT_UPLAND, ModBiomes.CRINOID_SEA)) {
+        for (ResourceKey<Biome> key : List.of(ModBiomes.BURNT_UPLAND, ModBiomes.LAST_REFUGE, ModBiomes.CRINOID_SEA)) {
             MobSpawnSettings spawns = past.registryAccess().registryOrThrow(Registries.BIOME).getOrThrow(key).getMobSettings();
             BlockPos center = PasadoTests.find(helper, past, key);
             var random = past.getRandom();
@@ -180,7 +180,7 @@ public class BosqueMuertoTests {
         System.out.println("BIOMA a lugares para la fauna de 305: " + fits + "; lirios " + lilies);
         helper.assertTrue(lilies > 100, "Mar pelado: " + lilies);
         for (EntityType<? extends Mob> type : all()) {
-            // Ese es del pantano.
+            // Ese es de la parada anterior.
             if (type != ModEntities.AMPHICENTRUM.get()) {
                 helper.assertTrue(fits.getOrDefault(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath(), 0) > 0, "No tiene dónde aparecer: " + type + " " + fits);
             }

@@ -35,50 +35,25 @@
         "maxCount": 3
       },
       {
-        "type": "finalera:arthrolycosa",
+        "type": "finalera:eophrynus",
         "weight": 9,
         "minCount": 1,
         "maxCount": 2
-      },
-      {
-        "type": "finalera:eophrynus",
-        "weight": 7,
-        "minCount": 1,
-        "maxCount": 2
       }
     ],
-    "water_creature": [
-      {
-        "type": "finalera:orthacanthus",
-        "weight": 4,
-        "minCount": 1,
-        "maxCount": 1
-      },
-      {
-        "type": "finalera:pholiderpeton",
-        "weight": 3,
-        "minCount": 1,
-        "maxCount": 1
-      }
-    ],
+    "water_creature": [],
     "water_ambient": [
       {
         "type": "finalera:tullimonstrum",
-        "weight": 10,
-        "minCount": 2,
-        "maxCount": 5
-      },
-      {
-        "type": "finalera:bandringa",
-        "weight": 8,
+        "weight": 4,
         "minCount": 1,
         "maxCount": 3
       },
       {
         "type": "finalera:amphicentrum",
-        "weight": 9,
-        "minCount": 3,
-        "maxCount": 6
+        "weight": 4,
+        "minCount": 2,
+        "maxCount": 4
       }
     ],
     "creature": [
@@ -95,34 +70,16 @@
         "maxCount": 2
       },
       {
-        "type": "finalera:carbonodraco",
-        "weight": 6,
+        "type": "finalera:arthropleura",
+        "weight": 8,
         "minCount": 1,
-        "maxCount": 2
+        "maxCount": 1
       },
       {
         "type": "finalera:amphibamus",
-        "weight": 14,
-        "minCount": 2,
-        "maxCount": 4
-      },
-      {
-        "type": "finalera:phlegethontia",
-        "weight": 9,
+        "weight": 4,
         "minCount": 1,
-        "maxCount": 1
-      },
-      {
-        "type": "finalera:arthropleura",
-        "weight": 7,
-        "minCount": 1,
-        "maxCount": 1
-      },
-      {
-        "type": "finalera:hibbertopterus",
-        "weight": 7,
-        "minCount": 1,
-        "maxCount": 1
+        "maxCount": 2
       }
     ]
   },

@@ -701,7 +701,7 @@ public final class Fotografo {
         if (key == io.github.yol17.finalera.world.ModBiomes.PANTHALASSA || key == io.github.yol17.finalera.world.ModBiomes.CRINOID_SEA) {
             return true;
         }
-        return past.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, past, past.getChunkSource().randomState()) > (key == io.github.yol17.finalera.world.ModBiomes.PANGEA_RANGE ? 150 : 63);
+        return past.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, past, past.getChunkSource().randomState()) > (key == io.github.yol17.finalera.world.ModBiomes.PANGEA_RANGE || key == io.github.yol17.finalera.world.ModBiomes.PANGEA_RANGE_305 ? 150 : 63);
     }
 
     /** Se para arriba de lo más alto que haya cerca, para que no tape nada. */

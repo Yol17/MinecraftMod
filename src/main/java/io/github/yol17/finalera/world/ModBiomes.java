@@ -3,6 +3,7 @@ package io.github.yol17.finalera.world;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Species;
 import java.util.List;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -16,6 +17,8 @@ public final class ModBiomes {
     public static final ResourceKey<Biome> CALAMITES_MARSH = key("calamites_marsh");
     /** La cordillera que levantó el choque de Gondwana con Euramérica. Está en las dos paradas del Carbonífero. */
     public static final ResourceKey<Biome> PANGEA_RANGE = key("pangea_range");
+    /** La misma cordillera en la parada de 305: igual en todo, salvo en los animales. Para preguntar por el lugar, {@link #isRange}. */
+    public static final ResourceKey<Biome> PANGEA_RANGE_305 = key("pangea_range_305");
     /** Las lagunas y el mar de esa época, igual de oscuros que el pantano. */
     public static final ResourceKey<Biome> COAL_LAGOON = key("coal_lagoon");
     /** Hace unos 305 millones de años: el clima se seca y el bosque se prende fuego. */
@@ -50,7 +53,7 @@ public final class ModBiomes {
     public static final ResourceKey<Biome> ANCIENT_SEA = key("ancient_sea");
 
     /** Los de tierra firme. */
-    public static final List<ResourceKey<Biome>> LAND = List.of(COAL_SWAMP, CALAMITES_MARSH, PANGEA_RANGE, BURNT_UPLAND, LAST_REFUGE, ASH_VALLEY, GYPSUM_FLATS, POLAR_FOREST, FERN_SAVANNA, RED_PLAIN, WET_FOREST, KOKORKOM, KAWAS_COAST, KAWAS_FOREST);
+    public static final List<ResourceKey<Biome>> LAND = List.of(COAL_SWAMP, CALAMITES_MARSH, PANGEA_RANGE, PANGEA_RANGE_305, BURNT_UPLAND, LAST_REFUGE, ASH_VALLEY, GYPSUM_FLATS, POLAR_FOREST, FERN_SAVANNA, RED_PLAIN, WET_FOREST, KOKORKOM, KAWAS_COAST, KAWAS_FOREST);
 
     /** Dónde vive cada especie: ahí deja la grieta de su esqueleto. */
     public static ResourceKey<Biome> home(Species species) {
@@ -60,6 +63,11 @@ public final class ModBiomes {
             case BUITRERAPTOR -> KOKORKOM;
             case CARNOTAURUS, PATAGOPELTA -> KAWAS_COAST;
         };
+    }
+
+    /** Si es la cordillera de Pangea, en cualquiera de las dos paradas. */
+    public static boolean isRange(Holder<Biome> biome) {
+        return biome.is(PANGEA_RANGE) || biome.is(PANGEA_RANGE_305);
     }
 
     private static ResourceKey<Biome> key(String path) {

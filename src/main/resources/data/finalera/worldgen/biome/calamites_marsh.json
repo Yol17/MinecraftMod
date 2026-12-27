@@ -30,13 +30,7 @@
     "ambient": [
       {
         "type": "finalera:mazothairos",
-        "weight": 12,
-        "minCount": 1,
-        "maxCount": 3
-      },
-      {
-        "type": "finalera:arthrolycosa",
-        "weight": 7,
+        "weight": 6,
         "minCount": 1,
         "maxCount": 2
       }
@@ -44,35 +38,23 @@
     "water_creature": [
       {
         "type": "finalera:pholiderpeton",
-        "weight": 8,
-        "minCount": 1,
-        "maxCount": 1
-      },
-      {
-        "type": "finalera:orthacanthus",
-        "weight": 4,
+        "weight": 10,
         "minCount": 1,
         "maxCount": 1
       }
     ],
     "water_ambient": [
       {
-        "type": "finalera:tullimonstrum",
-        "weight": 10,
+        "type": "finalera:amphicentrum",
+        "weight": 5,
         "minCount": 2,
-        "maxCount": 5
+        "maxCount": 4
       },
       {
-        "type": "finalera:bandringa",
-        "weight": 8,
+        "type": "finalera:tullimonstrum",
+        "weight": 4,
         "minCount": 1,
         "maxCount": 3
-      },
-      {
-        "type": "finalera:amphicentrum",
-        "weight": 9,
-        "minCount": 3,
-        "maxCount": 6
       }
     ],
     "creature": [
@@ -90,27 +72,9 @@
       },
       {
         "type": "finalera:hibbertopterus",
-        "weight": 9,
+        "weight": 10,
         "minCount": 1,
         "maxCount": 2
-      },
-      {
-        "type": "finalera:anthracodromeus",
-        "weight": 7,
-        "minCount": 1,
-        "maxCount": 2
-      },
-      {
-        "type": "finalera:arthropleura",
-        "weight": 5,
-        "minCount": 1,
-        "maxCount": 1
-      },
-      {
-        "type": "finalera:melanedaphodon",
-        "weight": 5,
-        "minCount": 1,
-        "maxCount": 3
       }
     ]
   },

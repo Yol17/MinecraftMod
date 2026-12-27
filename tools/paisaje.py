@@ -8,7 +8,7 @@ TAU = 2 * math.pi
 TEXTOS = {
 "block.sphenophyllum": ("Sphenophyllum", "Sphenophyllum"), "block.mariopteris": ("Mariopteris", "Mariopteris"), "block.syringopora": ("Organ Pipe Coral", "Coral de tubos"),
 "block.glass_sponge": ("Glass Sponge", "Esponja de vidrio"), "block.black_shale": ("Black Shale", "Lutita negra"),
-"biome.pangea_range": ("Pangean Range", "Cordillera de Pangea"),
+"biome.pangea_range": ("Pangean Range", "Cordillera de Pangea"), "biome.pangea_range_305": ("Pangean Range", "Cordillera de Pangea"),
 "notebook.range": ("Pangean Range", "Cordillera de Pangea"),
 "notebook.range.text": ("Two continents crashed and folded the rock. Its remains are the Appalachians and old hills of Europe. The dry slopes had Cordaites and the first conifers.",
     "Chocaron dos continentes y la roca se plegó. Lo que queda son los Apalaches y sierras viejas de Europa. En las laderas secas había Cordaites y las primeras coníferas."),

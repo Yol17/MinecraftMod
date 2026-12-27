@@ -217,7 +217,7 @@
           }
         },
         {
-          "biome": "finalera:pangea_range",
+          "biome": "finalera:pangea_range_305",
           "parameters": {
             "temperature": [
               -2.0,

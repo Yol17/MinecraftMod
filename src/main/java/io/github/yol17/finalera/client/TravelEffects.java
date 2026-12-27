@@ -162,7 +162,7 @@ public final class TravelEffects {
             // De a poco, para que al cruzar de un bioma al otro no salte.
             net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome = mc.level.getBiome(mc.player.blockPosition());
             marsh = Mth.approach(marsh, biome.is(ModBiomes.CALAMITES_MARSH) ? 1.0F : 0.0F, 0.012F);
-            open = Mth.approach(open, biome.is(ModBiomes.PANGEA_RANGE) ? 1.0F : biome.is(ModBiomes.PANTHALASSA) || biome.is(ModBiomes.CRINOID_SEA) ? 0.6F : 0.0F, 0.008F);
+            open = Mth.approach(open, ModBiomes.isRange(biome) ? 1.0F : biome.is(ModBiomes.PANTHALASSA) || biome.is(ModBiomes.CRINOID_SEA) ? 0.6F : 0.0F, 0.008F);
             refuge = Mth.approach(refuge, biome.is(ModBiomes.LAST_REFUGE) ? 1.0F : 0.0F, 0.012F);
         }
         oldPower = power;

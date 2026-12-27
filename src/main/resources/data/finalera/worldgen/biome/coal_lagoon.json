@@ -21,14 +21,7 @@
     "axolotls": [],
     "underground_water_creature": [],
     "misc": [],
-    "ambient": [
-      {
-        "type": "finalera:mazothairos",
-        "weight": 10,
-        "minCount": 1,
-        "maxCount": 3
-      }
-    ],
+    "ambient": [],
     "water_creature": [
       {
         "type": "finalera:orthacanthus",
@@ -37,14 +30,8 @@
         "maxCount": 1
       },
       {
-        "type": "finalera:pholiderpeton",
-        "weight": 6,
-        "minCount": 1,
-        "maxCount": 1
-      },
-      {
         "type": "finalera:strepsodus",
-        "weight": 5,
+        "weight": 8,
         "minCount": 1,
         "maxCount": 1
       }
@@ -57,16 +44,16 @@
         "maxCount": 5
       },
       {
-        "type": "finalera:bandringa",
-        "weight": 8,
-        "minCount": 1,
-        "maxCount": 3
-      },
-      {
         "type": "finalera:amphicentrum",
         "weight": 9,
         "minCount": 3,
         "maxCount": 6
+      },
+      {
+        "type": "finalera:bandringa",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 3
       }
     ],
     "creature": []

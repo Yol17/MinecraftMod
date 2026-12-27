@@ -24,13 +24,7 @@
     "ambient": [
       {
         "type": "finalera:arthrolycosa",
-        "weight": 9,
-        "minCount": 1,
-        "maxCount": 2
-      },
-      {
-        "type": "finalera:eophrynus",
-        "weight": 7,
+        "weight": 10,
         "minCount": 1,
         "maxCount": 2
       }
@@ -39,28 +33,10 @@
     "water_ambient": [],
     "creature": [
       {
-        "type": "finalera:melanedaphodon",
+        "type": "finalera:carbonodraco",
         "weight": 10,
         "minCount": 1,
-        "maxCount": 3
-      },
-      {
-        "type": "finalera:carbonodraco",
-        "weight": 8,
-        "minCount": 1,
         "maxCount": 2
-      },
-      {
-        "type": "finalera:anthracodromeus",
-        "weight": 6,
-        "minCount": 1,
-        "maxCount": 2
-      },
-      {
-        "type": "finalera:arthropleura",
-        "weight": 6,
-        "minCount": 1,
-        "maxCount": 1
       }
     ]
   },

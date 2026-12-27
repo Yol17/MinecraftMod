@@ -375,6 +375,9 @@ public class CarboniferoTests {
                 helper.assertTrue(data.type.getCategory() == category, data.type + " está anotado como " + category);
             }
         }
+        // Los que viven acá; los demás biomas se miran en RepartoTests.
+        List<EntityType<? extends Mob>> locals = all().stream().filter(type -> swamp.getMobs(type.getCategory()).unwrap().stream().anyMatch(data -> data.type == type)).toList();
+        helper.assertTrue(locals.size() == 8, "En el pantano viven " + locals);
         BlockPos center = PasadoTests.find(helper, past, ModBiomes.COAL_SWAMP);
         Map<String, Integer> fits = new TreeMap<>();
         Map<String, Integer> tries = new TreeMap<>();
@@ -388,7 +391,7 @@ public class CarboniferoTests {
             BlockPos under = ground.below();
             boolean wet = past.getFluidState(under).is(net.minecraft.tags.FluidTags.WATER);
             ponds += wet ? 1 : 0;
-            for (EntityType<? extends Mob> type : all()) {
+            for (EntityType<? extends Mob> type : locals) {
                 boolean swims = type.getCategory() == MobCategory.WATER_CREATURE || type.getCategory() == MobCategory.WATER_AMBIENT;
                 if (swims != wet) {
                     continue;
@@ -402,11 +405,7 @@ public class CarboniferoTests {
             }
         }
         System.out.println("BIOMA a lugares para la fauna del pantano: " + fits + " de " + tries + "; con agua " + ponds);
-        for (EntityType<? extends Mob> type : all()) {
-            // Ese vive en la laguna honda, y se mira aparte.
-            if (type == ModEntities.STREPSODUS.get()) {
-                continue;
-            }
+        for (EntityType<? extends Mob> type : locals) {
             helper.assertTrue(fits.getOrDefault(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath(), 0) > 0, "No tiene dónde aparecer: " + type + " " + fits + " de " + tries);
         }
         helper.succeed();

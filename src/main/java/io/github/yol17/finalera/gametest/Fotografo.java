@@ -411,8 +411,8 @@ public final class Fotografo {
                 player.getAbilities().flying = true;
                 player.onUpdateAbilities();
                 // Cada grupo a su distancia: el Patagotitan mide 24 metros.
-                double[] eye = turn == 0 ? new double[] {0.0, -60.5, 2.8, 14.0} : turn == 1 ? new double[] {0.0, -60.0, 3.0, 24.0}
-                        : turn == 2 ? new double[] {-1.0, -59.5, 9.0, 4.0} : turn == 3 ? new double[] {-3.0, -57.0, 21.0, 0.0} : new double[] {2.0, -59.6, 3.6, 18.0};
+                double[] eye = turn == 0 ? new double[] {-0.3, -60.9, 1.9, 18.0} : turn == 1 ? new double[] {0.0, -60.6, 3.0, 24.0}
+                        : turn == 2 ? new double[] {-1.0, -60.0, 6.6, 3.0} : turn == 3 ? new double[] {-2.0, -58.0, 14.0, -4.0} : new double[] {2.0, -59.6, 3.6, 18.0};
                 player.connection.teleport(eye[0], eye[1], eye[2], turn >= 4 ? 150.0F : 180.0F, (float) eye[3]);
             });
         }

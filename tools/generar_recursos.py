@@ -1675,7 +1675,7 @@ def clima(cont=TODO, ero=TODO, hum=TODO, rara=TODO):
 # Mismos ajustes de ruido que el mundo normal. La semilla la cambia EraTerrain, para que cada época tenga su relieve.
 # Las paradas que ya existen, de la más antigua a la más nueva. Cada una es un mundo aparte,
 # para que se puedan ir abriendo de a una sin que se llegue caminando a la siguiente.
-ABISMO, SOMERO = [-2.0, -.455], [-.455, -.19]; MAR = [-2.0, -0.19]; ORILLA = [-0.19, .05]; ADENTRO = [.05, 2.0]; TIERRA = [-0.19, 2.0]
+ABISMO, SOMERO = [-2.0, -.52], [-.52, -.19]; MAR = [-2.0, -0.19]; ORILLA = [-0.19, .05]; ADENTRO = [.05, 2.0]; TIERRA = [-0.19, 2.0]
 # Cañaveral: los bajos planos y húmedos cerca del agua. Refugio: las dos orillas de los ríos, donde todavía hay humedad.
 # El bioma que los rodea va en pedazos, para que no se pisen.
 BAJO, PLANO, CERCA = [-.16, .25], [.55, 2.0], [-.14, .14]
@@ -1786,7 +1786,7 @@ poner("gunnera_patch", esparcir(uno_cada=2), mata(f"{MOD}:gunnera", 12))
 poner("bennettite_patch", esparcir(uno_cada=3), mata(f"{MOD}:bennettite", 7))
 poner("large_fern_patch", esparcir(2), mata("minecraft:large_fern", 24, {"half": "lower"}))
 poner("sea_garden", esparcir(3, mapa="OCEAN_FLOOR"))
-variante("sea_garden_deep", "sea_garden", esparcir(1, mapa="OCEAN_FLOOR")); ORDEN.append("sea_garden_deep")
+variante("sea_garden_deep", "sea_garden", esparcir(uno_cada=2, mapa="OCEAN_FLOOR")); ORDEN.append("sea_garden_deep")
 poner("clubmoss_patch", esparcir(2), mata(f"{MOD}:clubmoss", 36))
 poner("fern_patch", esparcir(5), mata("minecraft:fern", 40))
 poner("fern_sparse", esparcir(uno_cada=2), base="fern_patch")

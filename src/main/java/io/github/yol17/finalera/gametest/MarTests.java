@@ -159,7 +159,7 @@ public class MarTests {
                         helper.assertTrue(blocks.getOrDefault(name, 0) > 10, "Falta " + name + " en el mar playo: " + blocks);
                     }
                 } else {
-                    helper.assertTrue(deep / columns > 24, "El océano quedó playo: " + deep / columns);
+                    helper.assertTrue(deep / columns > 20, "El océano quedó playo: " + deep / columns);
                 }
             }
         }

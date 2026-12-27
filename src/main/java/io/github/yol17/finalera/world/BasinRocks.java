@@ -51,21 +51,16 @@ public final class BasinRocks {
     }
 
     /**
-     * Lutita, con bochas de siderita. Una de cada once casillas de 4x4 tiene una; se calcula con una cuenta fija y no al azar,
-     * para que las que tocan dos columnas salgan enteras.
+     * Lutita, con bochas de siderita sueltas. Se juntan en manchones, porque crecían donde el barro tenía más hierro, pero cada una
+     * cae donde quiere: sin filas ni dibujos.
      */
     public static BlockState shale(long seed, int x, int y, int z) {
-        long cell = net.minecraft.util.Mth.getSeed(x >> 2, y + 8 >> 4, z >> 2) ^ seed;
-        cell = (cell ^ cell >>> 29) * 0x9E3779B97F4A7C15L;
-        cell ^= cell >>> 32;
-        if (Math.floorMod(cell, 11) == 0) {
-            double dx = (x & 3) - 1.0 - (cell >> 8 & 1);
-            double dz = (z & 3) - 1.0 - (cell >> 9 & 1);
-            if (dx * dx + dz * dz <= ((cell >> 10 & 3) == 0 ? 2.0 : (cell >> 10 & 3) == 1 ? 0.5 : 1.0)) {
-                return ModBlocks.SIDERITE_NODULE.get().defaultBlockState();
-            }
-        }
-        return ModBlocks.BLACK_SHALE.get().defaultBlockState();
+        long roll = net.minecraft.util.Mth.getSeed(x, y, z) ^ seed;
+        roll = (roll ^ roll >>> 29) * 0x9E3779B97F4A7C15L;
+        roll = (roll ^ roll >>> 31) * 0xBF58476D1CE4E5B9L;
+        double rich = Dunes.noise(x / 11.0 + y * 0.35 + 2300.0, z / 11.0 - y * 0.2);
+        double chance = rich > 0.3 ? 0.10 : 0.004;
+        return ((roll >>> 11) * 0x1.0p-53 < chance ? ModBlocks.SIDERITE_NODULE : ModBlocks.BLACK_SHALE).get().defaultBlockState();
     }
 
     /** Las mismas vetas de la cuenca, dobladas y apretadas hasta volverse antracita. Siguen el pliegue de la roca. */

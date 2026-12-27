@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.yol17.finalera.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "LiquidBlockRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

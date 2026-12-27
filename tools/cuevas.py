@@ -67,17 +67,26 @@ def generar(prestado):
         if 0 <= x < 16 and 0 <= y < 16: img.putpixel((x, y), color(c, k * r.uniform(1 - ruido, 1 + ruido), a))
 
     # ---------------- Minerales en la roca
-    # Siderita: una bocha con capas, partida al medio como las que se abren en Mazon Creek.
-    im = bloque("black_shale")
-    for y in range(16):
-        for x in range(16):
-            d = math.hypot((x - 7.6) / 6.6, (y - 7.8) / 5.7)
-            if d < 1:
-                capa = (150, 98, 58) if d > .78 else (176, 124, 78) if d > .56 else (134, 90, 58) if d > .46 else (188, 146, 100)
-                pon(im, x, y, capa, 1.16 - .34 * (x + y) / 30 - (.22 if d > .9 else 0))
-            elif d < 1.16: pon(im, x, y, (24, 24, 28))
-    for x, y in ((5, 6), (6, 7), (7, 7), (8, 8), (9, 8), (10, 9), (7, 9), (6, 10)): pon(im, x, y, (96, 62, 42))
-    save(im, "block/siderite_nodule")
+    # Siderita: bochas irregulares medio hundidas en la lutita. Cada cara lleva una o dos, de distinto tamaño, y sobresalen de verdad.
+    BOCHAS = []
+    for n in range(6):
+        q = random.Random(7100 + n); im = bloque("black_shale")
+        grandes = [(q.uniform(6, 10), q.uniform(6, 10), q.uniform(4.2, 5.6))] if n % 3 != 1 else [(q.uniform(4, 6), q.uniform(5, 11), q.uniform(2.6, 3.4)), (q.uniform(10.5, 12), q.uniform(4, 11), q.uniform(1.6, 2.6))]
+        if n == 5: grandes = [(q.uniform(4, 11), q.uniform(5, 11), 2.3)]
+        nivel = [[0] * 16 for _ in range(16)]
+        for cx, cy, tam in grandes:
+            fase, chato, giro = [q.uniform(0, 6.28) for _ in range(3)], q.uniform(.66, .86), q.uniform(-.5, .5)
+            for y in range(16):
+                for x in range(16):
+                    dx, dy = x + .5 - cx, y + .5 - cy; u, v = dx * math.cos(giro) + dy * math.sin(giro), (dy * math.cos(giro) - dx * math.sin(giro)) / chato
+                    an = math.atan2(v, u); d = math.hypot(u, v) / (tam * (1 + .15 * math.sin(an * 2 + fase[0]) + .10 * math.sin(an * 3 + fase[1]) + .06 * math.sin(an * 5 + fase[2])))
+                    if d < 1:
+                        nivel[y][x] = 3 if d < .42 else 2 if d < .76 else 1
+                        c = q.choice([(108, 84, 68), (98, 76, 62), (118, 92, 72), (90, 70, 58)])
+                        if math.sin(x * 1.1 + y * .7 + fase[0]) > .82: c = (142, 100, 66)      # manchas de óxido
+                        pon(im, x, y, c, (1.2 - .30 * d - .22 * (dx + dy) / tam) * (.72 if d > .88 else 1), ruido=.05)
+                    elif d < 1.22 and nivel[y][x] == 0: pon(im, x, y, (20, 20, 24), 1 if d < 1.12 else 1.25)
+        BOCHAS.append(nivel); save(im, f"block/siderite_nodule_{n}")
     # Pirita: cubos con tres caras y las estrías finas de verdad, en carbón.
     im = lienzo()
     for y in range(16):
@@ -106,7 +115,14 @@ def generar(prestado):
     def tornasol(x, y, i, d):
         q = (d * .85 + i * 1.7) % len(ARCO); a, b = ARCO[int(q)], ARCO[(int(q) + 1) % len(ARCO)]; k = q % 1
         return tuple(a[j] * (1 - k) + b[j] * k for j in range(3))
-    save(antracita(lambda x, y, i, d: tuple(v * .78 for v in tornasol(x, y, i, d))), "block/iridescent_anthracite")
+    # Casi negra: el color es una película finísima, que apenas asoma en el borde de cada concha.
+    def pelicula(x, y, i, d):
+        # El tono corre en diagonal de una concha a otra, y se nota solo en manchas.
+        q_ = (x + y + 2 * math.sin(y * math.pi / 8)) / 16 * len(ARCO) % len(ARCO); a_, b_ = ARCO[int(q_)], ARCO[(int(q_) + 1) % len(ARCO)]
+        c = tuple(a_[j] * (1 - q_ % 1) + b_[j] * (q_ % 1) for j in range(3)); base = (42, 45, 54)
+        k = .05 + .30 * max(0, math.sin((x - y) * math.pi / 8 + 1) * math.sin((x + 2 * y) * math.pi / 8))
+        return tuple(base[j] * (1 - k) + c[j] * k for j in range(3))
+    save(antracita(pelicula), "block/iridescent_anthracite")
     # Roca cocida: ladrillo natural, con láminas, grietas y burbujas.
     im = lienzo()
     for y in range(16):
@@ -137,37 +153,8 @@ def generar(prestado):
             d = math.hypot((x - 7.5) / 7.6, (y - 7.5) / 7.2) + .16 * math.sin(x * 1.7 + y) + .1 * math.sin(y * 2.3)
             if d < .96: pon(im, x, y, r.choice([(236, 212, 62), (246, 228, 96), (220, 188, 44), (250, 238, 140)]), .8 if d > .82 else 1)
     save(im, "block/sulfur_crust")
-    # Agujas y cristales: cada uno es una línea con lado de luz y lado de sombra.
-    def aguja(img, x0, y0, an, largo, ancho, c, punta=None, a=255):
-        for q in range(int(largo * 2)):
-            t = q / 2; w = ancho * (1 if t < largo - ancho * 1.4 else max(.0, (largo - t) / (ancho * 1.4)))
-            for s in range(-3, 4):
-                if abs(s) <= w / 2 + .01:
-                    k = 1.2 if s < 0 else .78 if s > 0 else 1.0
-                    pon(img, x0 + math.sin(an) * t + math.cos(an) * s, y0 - math.cos(an) * t + math.sin(an) * s, punta if punta and t > largo - 2 else c, k, a, .02)
-    im = lienzo()
-    for i in range(15): aguja(im, 7.5 + r.uniform(-3, 3), 15, r.uniform(-.95, .95), r.uniform(5, 10), 1, (232, 230, 220), (250, 246, 212))
-    for x in range(3, 13): pon(im, x, 15, (214, 204, 168))
-    save(im, "block/sal_ammoniac")
-    im = lienzo()
-    for x, an, l, w in ((4, -.5, 8, 2), (12, .55, 8, 2), (6, -.2, 12, 3), (10, .22, 11, 3), (8, .02, 14, 3)): aguja(im, x, 15, an, l, w, (206, 214, 222), (244, 248, 252))
-    save(im, "block/vein_quartz")
-    # Flor de yeso: pétalos que se enrulan hacia afuera.
-    im = lienzo()
-    for giro, l in ((-.10, 17), (.10, 17), (-.19, 15), (.19, 15), (-.31, 12), (.31, 12)):
-        x, y, a = 7.5, 15.0, .25 * (1 if giro > 0 else -1)
-        for q in range(l):
-            k = 1.04 - .02 * abs(q - l * .5) - (.12 if giro > 0 else 0)
-            pon(im, x, y, (250, 246, 238), k, ruido=.01); pon(im, x + (1 if giro > 0 else -1), y, (206, 196, 182), k, ruido=.01)
-            x += math.sin(a) * .95; y -= math.cos(a) * .95; a += giro * (.55 + q * .09)
-    save(im, "block/gypsum_flower")
     # Vivianita: láminas en abanico. Cuatro tonos, del transparente al azul de tinta.
     TONOS = [((206, 232, 222), 92), ((120, 196, 190), 160), ((52, 128, 172), 220), ((34, 62, 140), 255)]
-    for n, (c, a) in enumerate(TONOS):
-        im = lienzo()
-        for x, an, l, w in ((5, -.85, 8, 2), (11, .85, 8, 2), (6, -.42, 10, 3), (10, .45, 10, 3), (8, 0, 12, 3), (3, -.3, 5, 1), (13, .3, 5, 1)):
-            aguja(im, x, 15, an, l, w, c, tuple(min(255, v * 1.35 + 14) for v in c), a)
-        save(im, f"block/vivianite_{n}")
     # Caliza de goteo: crema, con vetas verticales más oscuras y un brillo de mojado.
     im = lienzo()
     for x in range(16):
@@ -175,16 +162,16 @@ def generar(prestado):
         for y in range(16): pon(im, x, y, b, 1 + .07 * math.sin(y * .8 + x) - (.13 if (y + x * 5) % 13 == 0 else 0), ruido=.02)
     for x, y in ((3, 2), (3, 3), (9, 6), (9, 7), (13, 11), (6, 12)): pon(im, x, y, (246, 238, 220), ruido=0)
     save(im, "block/flowstone")
-    # Cortina: franjas como panceta, que por eso se llama así. La de abajo, desflecada.
+    # Cortina: crema, con bandas muy suaves que siguen el borde. La de abajo termina en ondas.
     def cortina(desfleca):
         im = lienzo()
         for x in range(16):
-            fin = 10 + 3 * math.sin(x * .9) + 1.6 * math.sin(x * 2.1) if desfleca else 16
+            onda = 1.3 * math.sin(x * math.pi / 8 + .6) + .6 * math.sin(x * math.pi / 4)
             for y in range(16):
-                if y > fin: continue
-                f = (y + 1.4 * math.sin(x * math.pi / 8)) % 8
-                c = (166, 92, 58) if f < 1.4 else (206, 158, 112) if f < 2.6 else (230, 212, 180) if f < 5.4 else (216, 190, 150)
-                pon(im, x, y, c, .93 + .1 * math.sin(x * math.pi / 4), ruido=.02)
+                if desfleca and y > 12.4 + 1.5 * onda: continue
+                b = sum(f * math.exp(-(((y + onda - at + 8) % 16 - 8) / an) ** 2) for at, an, f in ((3, 1.5, .55), (9.5, 1.0, .35), (13, 1.8, .45)))
+                c = tuple(p * (1 - b * .42) + s * b * .42 for p, s in zip((228, 212, 184), (176, 122, 84)))
+                pon(im, x, y, c, 1 + .045 * math.sin(x * math.pi / 4 + 1), ruido=.012)
         return im
     save(cortina(False), "block/stone_curtain"); save(cortina(True), "block/stone_curtain_hem")
     im = lienzo()
@@ -204,10 +191,89 @@ def generar(prestado):
     modelo("pyrite_sun", {"t": m("block/pyrite_sun")}, [e for h in (.6, 1.1, 1.6) for e in disco(h)], ambientocclusion=False); caras("pyrite_sun", ["pyrite_sun"])
     grumo = lambda x, z, w, h: cubo_([x, 0, z], [x + w, h, z + w], menos=("down",))
     modelo("sulfur_crust", {"t": m("block/sulfur_crust")}, disco(.6) + disco(1.0) + [grumo(3, 4, 4, 2.4), grumo(8, 6, 5, 3), grumo(6, 10, 3, 2)]); caras("sulfur_crust", ["sulfur_crust"])
-    for n in ("sal_ammoniac", "vein_quartz", "gypsum_flower"):
-        js(ASSETS / f"models/block/{n}.json", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": m(f"block/{n}")}}); caras(n, [n])
-    for i in range(4): js(ASSETS / f"models/block/vivianite_{i}.json", {"parent": "minecraft:block/cross", "render_type": "minecraft:translucent", "textures": {"cross": m(f"block/vivianite_{i}")}})
-    js(ASSETS / "blockstates/vivianite.json", {"variants": {f"facing={f},tone={i}": {"model": m(f"block/vivianite_{i}"), **q} for f, q in GIROS.items() for i in range(4)}})
+    # Cristales con volumen, en racimo. Cada textura de caras tiene cuatro columnas: clara, media, oscura y punta.
+    def caras_de(n, tonos, a=255, vetas=0):
+        im = lienzo()
+        for y in range(16):
+            for x in range(16):
+                c, k = tonos[min(3, x // 4)], (1.10 - .018 * y) * (1 - vetas * (x % 2))
+                pon(im, x, y, c, k * (1.12 if x % 4 == 0 and x < 12 else 1), a, .02)
+        save(im, f"block/{n}")
+    CLARO = lambda c: [tuple(min(255, v * k + s) for v in c) for k, s in ((1.12, 10), (1.0, 0), (.78, 0), (1.18, 22))]
+    caras_de("vein_quartz_faces", CLARO((182, 190, 202))); caras_de("gypsum_faces", CLARO((216, 207, 192)), vetas=.10); caras_de("sal_ammoniac_faces", CLARO((208, 202, 176)))
+    for i, (c, a) in enumerate(TONOS): caras_de(f"vivianite_faces_{i}", CLARO(c), a)
+    f2 = lambda v: round(v, 2)
+    def caja(x, y, z, w, h, d, giro=None, tapa=False):
+        """Una caja parada en (x, y, z), centrada. giro: eje y ángulo, alrededor de donde nace el cristal."""
+        uv = lambda k, an: [k * 4, 0, f2(k * 4 + min(4, an)), f2(min(16, h))]
+        e = {"from": [f2(x - w / 2), f2(y), f2(z - d / 2)], "to": [f2(x + w / 2), f2(y + h), f2(z + d / 2)],
+             "faces": {"north": {"texture": "#t", "uv": uv(1, w)}, "south": {"texture": "#t", "uv": uv(1, w)}, "east": {"texture": "#t", "uv": uv(0, d)}, "west": {"texture": "#t", "uv": uv(2, d)},
+                       "up": {"texture": "#t", "uv": [12, 0, f2(12 + min(4, w)), f2(min(4, d))]}}}
+        if giro: e["rotation"] = {"origin": [f2(v) for v in giro[2]], "axis": giro[0], "angle": giro[1]}
+        return e
+    def cristal(x, z, w, h, d, inclina=None, hexagonal=False):
+        """Prisma con punta de tres escalones. Nace un poco adentro de la roca, para que inclinado no quede en el aire."""
+        g_ = (*inclina, (x, .5, z)) if inclina else None; r_ = []
+        for a, b, y0, alto in ((1, 1, -.6, h * .74), (.68, .72, h * .74 - .6, h * .14), (.34, .42, h * .88 - .6, h * .12)):
+            if hexagonal: r_ += [caja(x, y0, z, w * a, alto, d * b * .56, g_), caja(x, y0, z, w * a * .6, alto + .02, d * b, g_)]
+            else: r_.append(caja(x, y0, z, w * a, alto, d * b, g_))
+        return r_
+    LADOS = (("z", -1), ("x", 1), ("z", 1), ("x", -1))     # hacia el este, el sur, el oeste y el norte
+    PASO = ((1, 0), (0, 1), (-1, 0), (0, -1))
+    def racimo(q, tipo):
+        r_ = []
+        if tipo == "vein_quartz":
+            r_ += cristal(8 + q.uniform(-.6, .6), 8 + q.uniform(-.6, .6), 3.6, q.uniform(11, 13.5), 3.6, None, True)
+            for i in range(4):
+                (ex, s), (px, pz) = LADOS[i], PASO[i]; w = q.uniform(2.1, 3.0)
+                r_ += cristal(8 + px * 2.4 + pz * q.uniform(-1.5, 1.5), 8 + pz * 2.4 + px * q.uniform(-1.5, 1.5), w, q.uniform(6, 9.5), w, (ex, 22.5 * s), True)
+            for i in q.sample(range(4), 3):
+                (ex, s), (px, pz) = LADOS[i], PASO[i]
+                r_ += cristal(8 + px * 3.8 + pz * q.uniform(-3, 3), 8 + pz * 3.8 + px * q.uniform(-3, 3), 1.6, q.uniform(3.5, 5.5), 1.6, (ex, 45 * s), True)
+        elif tipo == "vivianite":      # láminas chatas que se abren en abanico
+            r_ += cristal(8, 8, 3.2, q.uniform(9.5, 11), 1.3) + cristal(8.8, 7.0, 1.3, q.uniform(7, 9), 3.0)
+            for i in range(4):
+                (ex, s), (px, pz) = LADOS[i], PASO[i]
+                for an, l in ((22.5, q.uniform(7.5, 9.5)), (45, q.uniform(5, 7.5))):
+                    lado = q.uniform(-2.2, 2.2); w, d = (1.1, q.uniform(2.2, 3.2)) if px else (q.uniform(2.2, 3.2), 1.1)
+                    r_ += cristal(8 + px * 1.4 + pz * lado, 8 + pz * 1.4 + px * lado, w, l, d, (ex, an * s))
+        elif tipo == "sal_ammoniac":   # agujas finas con ramitas, como plumas
+            for i in range(15):
+                (ex, s), (px, pz) = LADOS[i % 4], PASO[i % 4]; an = (0, 22.5, 45)[i % 3]; x, z = 8 + px * q.uniform(.3, 3) + pz * q.uniform(-3.4, 3.4), 8 + pz * q.uniform(.3, 3) + px * q.uniform(-3.4, 3.4)
+                h = q.uniform(5, 9.5) * (1 if an < 40 else .75); giro = (ex, an * s, (x, .5, z)) if an else None
+                r_.append(caja(x, -.5, z, .7, h, .7, giro))
+                for k in (.42, .66): r_.append(caja(x, h * k, z, *((2.0, .55, .5) if i % 2 else (.5, .55, 2.0)), giro))
+            r_ += [caja(8 + q.uniform(-2.5, 2.5), -.1, 8 + q.uniform(-2.5, 2.5), q.uniform(2.5, 5), q.uniform(.4, 1), q.uniform(2.5, 5)) for _ in range(5)]
+        else:                          # yeso: cintas que nacen juntas y se enrulan hacia afuera
+            for alto, ancho_, dx, dz in ((4.5, 2.2, 0, 0), (3.2, 1.8, 1.6, 1.4), (3.6, 1.8, -1.5, 1.5), (2.8, 1.6, 1.3, -1.6), (3.0, 1.6, -1.6, -1.2)):
+                r_.append(caja(8 + dx, -.4, 8 + dz, ancho_, alto + q.uniform(-.5, 1), .9, ("y", q.choice((45, -45, 22.5, -22.5)), (8 + dx, 0, 8 + dz))))
+            for i in range(14):
+                (ex, s), (px, pz) = LADOS[i % 4], PASO[i % 4]; lado = (-2.9, 0, 2.8, 1.2)[i // 4] + q.uniform(-.6, .6); ancho = q.uniform(1.3, 2.0); corto = i >= 4 and q.random() < .75
+                x, y, z = 8 + px * .7 + pz * lado, -.4, 8 + pz * .7 + px * lado
+                for a, l in zip((0, 22.5, 45, 67.5, 90, 112.5, 135) if not corto else (22.5, 45, 67.5, 112.5), (q.uniform(1, 3.4), 2.0, 1.9, 1.6, 1.4, 1.2, 1.0) if not corto else (1.8, 1.7, 1.5, 1.2)):
+                    sa, ca = math.sin(math.radians(a)), math.cos(math.radians(a)); l_ = l + .35
+                    if a <= 45: e = caja(x, y, z, *((.7, l_, ancho) if px else (ancho, l_, .7)), (ex, a * s, (x, y, z)) if a else None)
+                    else:       # acostada: la caja nace horizontal y se inclina lo que falta
+                        cx, cz = x + px * l_ / 2, z + pz * l_ / 2
+                        e = caja(cx, y - .35, cz, *((l_, .7, ancho) if px else (ancho, .7, l_)), (ex, (a - 90) * s, (x, y, z)) if a != 90 else None)
+                    e["faces"]["down"] = {"texture": "#t", "uv": [8, 0, 11, 2]}; r_.append(e)
+                    x, y, z = x + px * sa * l, y + ca * l, z + pz * sa * l; ancho *= .93
+        return r_
+    MUESTRA = {"gui": {"rotation": [24, 35, 0], "translation": [0, 1.5, 0], "scale": [.95] * 3}, "ground": {"translation": [0, 3, 0], "scale": [.5] * 3}, "fixed": {"rotation": [-90, 0, 0], "translation": [0, 0, -6], "scale": [.9] * 3},
+               "thirdperson_righthand": {"translation": [0, 2.5, 0], "scale": [.45] * 3}, "firstperson_righthand": {"rotation": [0, 30, 0], "translation": [0, 3, 0], "scale": [.6] * 3}}
+    def en_racimo(n, textura, tipo, extra="", capa="cutout"):
+        lista = []
+        for i in range(3):
+            nombre = f"{n}_{i}" if not extra else f"{n}_{extra[-1]}_{i}"; lista.append(nombre)
+            modelo(nombre, {"t": m(f"block/{textura}")}, racimo(random.Random(f"{tipo}{i}"), tipo), capa, ambientocclusion=False, display=MUESTRA)
+        # En el piso y en el techo además gira, así no se repite.
+        return {f"facing={f}{extra}": [{"model": m(f"block/{x}"), **q, **({"y": y} if y else {})} for x in lista for y in ((0, 90, 180, 270) if f in ("up", "down") else (0,))] for f, q in GIROS.items()}
+    for n, textura in (("sal_ammoniac", "sal_ammoniac_faces"), ("vein_quartz", "vein_quartz_faces"), ("gypsum_flower", "gypsum_faces")):
+        js(ASSETS / f"blockstates/{n}.json", {"variants": en_racimo(n, textura, n)})
+        js(ASSETS / f"models/item/{n}.json", {"parent": m(f"block/{n}_0")})
+    # Los dos primeros tonos dejan pasar la luz.
+    js(ASSETS / "blockstates/vivianite.json", {"variants": {k: v for i in range(4) for k, v in en_racimo("vivianite", f"vivianite_faces_{i}", "vivianite", f",tone={i}", "translucent" if i < 3 else "cutout").items()}})
+    js(ASSETS / "models/item/vivianite.json", {"parent": m("block/vivianite_1_0")})
     # Perlas: bolitas sueltas de distinto tamaño. Tres repartos.
     for i in range(3):
         q = random.Random(f"perla{i}"); puestas = []
@@ -227,19 +293,41 @@ def generar(prestado):
     modelo("cave_column_end", {"t": m("block/flowstone")}, [cubo_([2, 13, 2], [14, 16, 14]), cubo_([3, 10, 3], [13, 13, 13])], "solid")
     js(ASSETS / "blockstates/cave_column.json", {"multipart": [{"apply": {"model": m("block/cave_column")}}, {"when": {"up": "true"}, "apply": {"model": m("block/cave_column_end")}},
                                                              {"when": {"down": "true"}, "apply": {"model": m("block/cave_column_end"), "x": 180}}]})
-    # La cortina ondula: cuatro paños corridos un poco cada uno.
+    # Una lámina de un píxel que ondula: ocho paños sobre una onda que empalma con el bloque de al lado.
     for n in ("stone_curtain", "stone_curtain_hem"):
-        paños = [{"from": [i * 4, 0, 7 + d], "to": [i * 4 + 4, 16, 9 + d], "faces": {"north": {"texture": "#t", "uv": [12 - i * 4, 0, 16 - i * 4, 16]}, "south": {"texture": "#t", "uv": [i * 4, 0, i * 4 + 4, 16]},
-                  "east": {"texture": "#t", "uv": [i * 4 + 2, 0, i * 4 + 4, 16]}, "west": {"texture": "#t", "uv": [i * 4, 0, i * 4 + 2, 16]}, "up": {"texture": "#t", "uv": [i * 4, 0, i * 4 + 4, 2]}}} for i, d in enumerate((0, 1, 0, -1))]
-        modelo(n, {"t": m(f"block/{n}")}, paños)
+        paños = []
+        for i in range(8):
+            d = 1.7 * math.sin((i + .5) * math.pi / 4); a, u = round(7.4 + d, 2), i * 2
+            paños.append({"from": [u, 0, a], "to": [u + 2, 16, round(a + 1.25, 2)], "faces": {"north": {"texture": "#t", "uv": [u + 2, 0, u, 16]}, "south": {"texture": "#t", "uv": [u, 0, u + 2, 16]},
+                "east": {"texture": "#t", "uv": [u + 1, 0, u + 2, 16]}, "west": {"texture": "#t", "uv": [u, 0, u + 1, 16]}, "up": {"texture": "#t", "uv": [u, 0, u + 2, 1]}}})
+        modelo(n, {"t": m(f"block/{n}")}, paños, ambientocclusion=False)
     js(ASSETS / "blockstates/stone_curtain.json", {"variants": {f"axis={e},bottom={b}": {"model": m("block/stone_curtain" + ("_hem" if b == "true" else "")), **({"y": 90} if e == "z" else {})} for e in "xz" for b in ("true", "false")}})
     MACIZOS = ("siderite_nodule", "pyrite_ore", "anthracite_ore", "iridescent_anthracite", "clinker")
-    for n in MACIZOS:
+    for n in MACIZOS[1:]:
         js(ASSETS / f"models/block/{n}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": m(f"block/{n}")}}); js(ASSETS / f"blockstates/{n}.json", {"variants": {"": {"model": m(f"block/{n}")}}})
         js(ASSETS / f"models/item/{n}.json", {"parent": m(f"block/{n}")})
+    def relieve(nivel, cara):
+        """Los escalones de la bocha, en franjas de dos filas: sobresalen de la cara con el mismo dibujo."""
+        r_ = []
+        for alto in (1, 2, 3):
+            for y in range(0, 16, 2):
+                xs = [x for x in range(16) if nivel[y][x] >= alto and nivel[y + 1][x] >= alto] or []
+                if len(xs) < 2: continue
+                a, b, h = min(xs), max(xs) + 1, (.5, 1.1, 1.6)[alto - 1]; y0, y1 = 14 - y, 16 - y
+                caja_ = {"north": ([16 - b, y0, -h], [16 - a, y1, 0]), "south": ([a, y0, 16], [b, y1, 16 + h]), "west": ([-h, y0, a], [0, y1, b]), "east": ([16, y0, 16 - b], [16 + h, y1, 16 - a]),
+                         "up": ([a, 16, y], [b, 16 + h, y + 2]), "down": ([a, -h, 14 - y], [b, 0, 16 - y])}[cara]
+                contra = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}[cara]
+                frente = [a, y, b, y + 2]
+                r_.append({"from": caja_[0], "to": caja_[1], "faces": {f: {"texture": f"#{cara}", "uv": frente if f == cara else [a, y, a + 1, y + 1], "cullface": cara} for f in GIROS if f != contra}})
+        return r_
+    for i in range(4):
+        reparto = [(i + k * (1 + i % 2)) % 6 for k in range(6)]; orden = ("north", "east", "south", "west", "up", "down")
+        js(ASSETS / f"models/block/siderite_nodule_{i}.json", {"parent": "minecraft:block/block", "textures": {**{c: m(f"block/siderite_nodule_{reparto[k]}") for k, c in enumerate(orden)}, "particle": m("block/siderite_nodule_0")},
+            "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": {c: {"texture": f"#{c}", "cullface": c} for c in orden}}] + [e for k, c in enumerate(orden) for e in relieve(BOCHAS[reparto[k]], c)]})
+    js(ASSETS / "blockstates/siderite_nodule.json", {"variants": {"": [{"model": m(f"block/siderite_nodule_{i}"), **({"y": y} if y else {})} for i in range(4) for y in (0, 90, 180, 270)]}})
+    js(ASSETS / "models/item/siderite_nodule.json", {"parent": m("block/siderite_nodule_0")})
     plano = lambda n, t: js(ASSETS / f"models/item/{n}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": m(t)}})
-    for n in ("pyrite_sun", "sulfur_crust", "sal_ammoniac", "vein_quartz", "gypsum_flower", "stone_curtain"): plano(n, f"block/{n}")
-    plano("vivianite", "block/vivianite_1")
+    for n in ("pyrite_sun", "sulfur_crust", "stone_curtain"): plano(n, f"block/{n}")
 
     # ---------------- Objetos
     def piedra(tonos, forma, brillo):

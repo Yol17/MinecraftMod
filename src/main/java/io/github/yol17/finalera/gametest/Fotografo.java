@@ -1094,9 +1094,13 @@ public final class Fotografo {
                     past.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
                 }
                 // La pared del fondo: lutita con siderita tal como sale en el mundo, y antracita con la tornasolada.
-                for (int x = 0; x < 9; x++) {
-                    for (int y = 0; y < 6; y++) {
-                        past.setBlock(home.offset(x, y, -1), io.github.yol17.finalera.world.BasinRocks.shale(past.getSeed(), home.getX() + x, home.getY() + y, home.getZ() - 1), 2);
+                // Se copia un pedazo de veta que tenga unas cuantas.
+                for (int shift = 0, found = 0; shift < 4000 && found < 6; shift += 9) {
+                    found = 0;
+                    for (int i = 0; i < 54; i++) {
+                        var rock = io.github.yol17.finalera.world.BasinRocks.shale(past.getSeed(), home.getX() + i % 9 + shift, home.getY() + i / 9, home.getZ() - 1);
+                        found += rock.is(ModBlocks.SIDERITE_NODULE.get()) ? 1 : 0;
+                        past.setBlock(home.offset(i % 9, i / 9, -1), rock, 2);
                     }
                 }
                 for (int x = 10; x < 17; x++) {

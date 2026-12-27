@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "finalera:block/vein_quartz"
-  }
+  "parent": "finalera:block/vein_quartz_0"
 }

@@ -182,12 +182,15 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
 
     private static void curtain(WorldGenLevel level, RandomSource random, BlockPos roof, int room) {
         Direction way = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-        for (int i = 2 + random.nextInt(4); i > 0; i--) {
+        int width = 3 + random.nextInt(4);
+        int most = Math.max(1, Math.min(4, room - 2));
+        for (int i = 1; i <= width; i++) {
             BlockPos start = roof.relative(way, i);
             if (!level.getBlockState(start.above()).isFaceSturdy(level, start.above(), Direction.DOWN)) {
                 continue;
             }
-            int long_ = 1 + random.nextInt(Math.max(1, Math.min(3, room - 2)));
+            // Más larga en el medio, y se va acortando hacia las puntas.
+            int long_ = 1 + (int) Math.round((most - 1) * Math.sin(Math.PI * i / (width + 1.0)));
             for (int y = 0; y < long_ && level.isEmptyBlock(start.below(y)); y++) {
                 boolean last = y == long_ - 1 || !level.isEmptyBlock(start.below(y + 1));
                 level.setBlock(start.below(y), ModBlocks.STONE_CURTAIN.get().defaultBlockState().setValue(CurtainBlock.AXIS, way.getAxis()).setValue(CurtainBlock.HEM, last), 2);
@@ -214,7 +217,7 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
                 closed &= wall.isFaceSturdy(level, cell.relative(side), side.getOpposite()) || wall.is(ModBlocks.CAVE_PEARLS.get()) || wall.is(Blocks.WATER) && wall.getFluidState().isSource();
             }
             if (closed) {
-                level.setBlock(cell.below(), Blocks.CALCITE.defaultBlockState(), 2);
+                level.setBlock(cell.below(), Blocks.DRIPSTONE_BLOCK.defaultBlockState(), 2);
                 boolean here = !pearls || random.nextInt(3) == 0;
                 level.setBlock(cell, here ? ModBlocks.CAVE_PEARLS.get().defaultBlockState().setValue(FormationBlock.WATERLOGGED, true) : Blocks.WATER.defaultBlockState(), 2);
                 pearls = true;

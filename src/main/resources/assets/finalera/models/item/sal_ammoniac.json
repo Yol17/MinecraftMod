@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "finalera:block/sal_ammoniac"
-  }
+  "parent": "finalera:block/sal_ammoniac_0"
 }

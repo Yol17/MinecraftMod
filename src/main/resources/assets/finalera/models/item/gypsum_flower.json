@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "finalera:block/gypsum_flower"
-  }
+  "parent": "finalera:block/gypsum_flower_0"
 }

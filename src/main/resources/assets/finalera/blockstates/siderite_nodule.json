@@ -1,7 +1,66 @@
 {
   "variants": {
-    "": {
-      "model": "finalera:block/siderite_nodule"
-    }
+    "": [
+      {
+        "model": "finalera:block/siderite_nodule_0"
+      },
+      {
+        "model": "finalera:block/siderite_nodule_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/siderite_nodule_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/siderite_nodule_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/siderite_nodule_1"
+      },
+      {
+        "model": "finalera:block/siderite_nodule_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/siderite_nodule_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/siderite_nodule_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/siderite_nodule_2"
+      },
+      {
+        "model": "finalera:block/siderite_nodule_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/siderite_nodule_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/siderite_nodule_2",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/siderite_nodule_3"
+      },
+      {
+        "model": "finalera:block/siderite_nodule_3",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/siderite_nodule_3",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/siderite_nodule_3",
+        "y": 270
+      }
+    ]
   }
 }

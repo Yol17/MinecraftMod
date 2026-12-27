@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "finalera:block/vivianite_1"
-  }
+  "parent": "finalera:block/vivianite_1_0"
 }

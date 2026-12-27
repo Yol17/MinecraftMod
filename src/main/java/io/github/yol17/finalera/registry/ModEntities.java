@@ -1,5 +1,9 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.entity.Stethacanthus;
+import io.github.yol17.finalera.entity.Orthocone;
+import io.github.yol17.finalera.entity.Trilobite;
+import io.github.yol17.finalera.entity.Goniatite;
 import io.github.yol17.finalera.entity.Amphicentrum;
 import io.github.yol17.finalera.entity.Listracanthus;
 import io.github.yol17.finalera.entity.Edestus;
@@ -124,6 +128,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Orthacanthus>> ORTHACANTHUS = wild("orthacanthus", Orthacanthus::new, MobCategory.WATER_CREATURE, 0.9F, 0.6F, 0.33F);
     public static final DeferredHolder<EntityType<?>, EntityType<Tullimonstrum>> TULLIMONSTRUM = wild("tullimonstrum", Tullimonstrum::new, MobCategory.WATER_AMBIENT, 0.35F, 0.27F, 0.15F);
     public static final DeferredHolder<EntityType<?>, EntityType<Bandringa>> BANDRINGA = wild("bandringa", Bandringa::new, MobCategory.WATER_AMBIENT, 0.4F, 0.27F, 0.15F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Goniatite>> GONIATITE = wild("goniatite", Goniatite::new, MobCategory.WATER_AMBIENT, 0.5F, 0.5F, 0.25F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Trilobite>> TRILOBITE = wild("trilobite", Trilobite::new, MobCategory.WATER_AMBIENT, 0.45F, 0.25F, 0.15F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Orthocone>> ORTHOCONE = wild("orthocone", Orthocone::new, MobCategory.WATER_CREATURE, 0.9F, 0.6F, 0.3F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Stethacanthus>> STETHACANTHUS = wild("stethacanthus", Stethacanthus::new, MobCategory.WATER_CREATURE, 1.2F, 0.8F, 0.45F);
 
     private static <T extends net.minecraft.world.entity.Entity> DeferredHolder<EntityType<?>, EntityType<T>> wild(String name, EntityType.EntityFactory<T> factory, MobCategory category, float width, float height, float eye) {
         return ENTITIES.register(name, () -> EntityType.Builder.of(factory, category).sized(width, height).eyeHeight(eye).clientTrackingRange(8).build(FinalEra.MOD_ID + ":" + name));
@@ -164,6 +172,10 @@ public final class ModEntities {
         event.put(INIOPTERYX.get(), Iniopteryx.createAttributes().build());
         event.put(EDESTUS.get(), Edestus.createAttributes().build());
         event.put(LISTRACANTHUS.get(), Listracanthus.createAttributes().build());
+        event.put(GONIATITE.get(), Goniatite.createAttributes().build());
+        event.put(TRILOBITE.get(), Trilobite.createAttributes().build());
+        event.put(ORTHOCONE.get(), Orthocone.createAttributes().build());
+        event.put(STETHACANTHUS.get(), Stethacanthus.createAttributes().build());
         event.put(AMPHICENTRUM.get(), Amphicentrum.createAttributes().build());
         event.put(ORTHACANTHUS.get(), Orthacanthus.createAttributes().build());
         event.put(TULLIMONSTRUM.get(), Tullimonstrum.createAttributes().build());
@@ -236,6 +248,14 @@ public final class ModEntities {
         event.register(EDESTUS.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Edestus::canSpawnOffshore, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(LISTRACANTHUS.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WaterFauna::canSpawnDeep, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(GONIATITE.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WaterFauna::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(TRILOBITE.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Trilobite::canSpawnSinking, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ORTHOCONE.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WaterFauna::canSpawnDeep, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(STETHACANTHUS.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 WaterFauna::canSpawnDeep, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(AMPHICENTRUM.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 WaterFauna::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);

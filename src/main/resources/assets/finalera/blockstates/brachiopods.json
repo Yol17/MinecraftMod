@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/brachiopods"
+      },
+      {
+        "model": "finalera:block/brachiopods",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/brachiopods",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/brachiopods",
+        "y": 270
+      }
+    ]
+  }
+}

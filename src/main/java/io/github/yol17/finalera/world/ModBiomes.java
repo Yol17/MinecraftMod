@@ -21,6 +21,7 @@ public final class ModBiomes {
     /** Las orillas de los ríos en esa sequía: lo último que queda verde. */
     public static final ResourceKey<Biome> LAST_REFUGE = key("last_refuge");
     /** El mar del bosque muerto, con praderas de lirios de mar. */
+    public static final ResourceKey<Biome> PANTHALASSA = key("panthalassa");
     public static final ResourceKey<Biome> CRINOID_SEA = key("crinoid_sea");
     /** Hace unos 230 millones de años. */
     public static final ResourceKey<Biome> ASH_VALLEY = key("ash_valley");

@@ -1,6 +1,7 @@
 package io.github.yol17.finalera.world;
 
 import io.github.yol17.finalera.block.CrinoidBlock;
+import io.github.yol17.finalera.block.SeabedBlock;
 import io.github.yol17.finalera.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,8 +15,14 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-/** Pradera de lirios de mar; a veces sobre un montículo de caliza con esponjas, como los arrecifes de entonces. */
+/**
+ * El fondo del mar del Carbonífero. Según el lugar es un arrecife de algas y esponjas, un banco de conchas o una pradera
+ * de lirios de mar. Donde ya no llega la luz no hay algas ni arrecifes.
+ */
 public class SeaGardenFeature extends Feature<NoneFeatureConfiguration> {
+    /** Hasta qué profundidad crecen las algas. */
+    private static final int LIGHT = 26;
+
     public SeaGardenFeature() {
         super(NoneFeatureConfiguration.CODEC);
     }
@@ -25,46 +32,69 @@ public class SeaGardenFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
         BlockPos center = context.origin();
-        if (depth(level, floor(level, center.getX(), center.getZ())) < 5) {
+        BlockPos floor = floor(level, center.getX(), center.getZ());
+        if (depth(level, floor) < 5) {
             return false;
         }
-        boolean reef = random.nextInt(3) == 0;
-        int reach = 4 + random.nextInt(3);
+        boolean dark = level.getSeaLevel() - floor.getY() > LIGHT;
+        int pick = random.nextInt(10);
+        boolean reef = !dark && pick < 4;
+        boolean shells = !reef && pick < 7;
+        int reach = reef ? 5 + random.nextInt(3) : 4 + random.nextInt(3);
         if (reef) {
             mound(level, random, center, reach);
         }
         int placed = 0;
-        for (int i = 0; i < reach * 14; i++) {
+        for (int i = 0; i < reach * (reef ? 22 : dark ? 6 : 14); i++) {
             BlockPos pos = floor(level, center.getX() + random.nextInt(reach * 2 + 1) - reach, center.getZ() + random.nextInt(reach * 2 + 1) - reach);
             int room = depth(level, pos);
-            if (room < 3 || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) {
+            if (room < 2 || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) {
                 continue;
             }
-            if (reef && random.nextInt(14) == 0) {
-                level.setBlock(pos, Blocks.WET_SPONGE.defaultBlockState(), 2);
-                continue;
-            }
-            int tall = Math.min(room - 1, 1 + random.nextInt(random.nextInt(4) == 0 ? 5 : 3));
-            for (int y = 0; y < tall; y++) {
-                level.setBlock(pos.above(y), ModBlocks.CRINOID.get().defaultBlockState().setValue(CrinoidBlock.WATERLOGGED, true).setValue(CrinoidBlock.CROWN, y == tall - 1), 2);
+            Block small = reef ? onReef(random) : shells ? onShells(random) : null;
+            if (small != null) {
+                level.setBlock(pos, small.defaultBlockState().setValue(SeabedBlock.WATERLOGGED, true), 2);
+            } else {
+                int tall = Math.min(room - 1, 1 + random.nextInt(random.nextInt(4) == 0 ? 5 : 3));
+                for (int y = 0; y < tall; y++) {
+                    level.setBlock(pos.above(y), ModBlocks.CRINOID.get().defaultBlockState().setValue(CrinoidBlock.WATERLOGGED, true).setValue(CrinoidBlock.CROWN, y == tall - 1), 2);
+                }
             }
             placed++;
         }
         return placed > 0;
     }
 
+    /** Nulo quiere decir lirio. En estos arrecifes mandaban las algas: los corales eran pocos y vivían sueltos. */
+    private static Block onReef(RandomSource random) {
+        int pick = random.nextInt(20);
+        return pick < 11 ? ModBlocks.PHYLLOID_ALGAE.get() : pick < 13 ? ModBlocks.HORN_CORAL.get() : pick < 16 ? ModBlocks.BRYOZOAN.get() : pick < 17 ? ModBlocks.SEA_URCHIN.get()
+                : pick < 18 ? ModBlocks.BRACHIOPODS.get() : null;
+    }
+
+    private static Block onShells(RandomSource random) {
+        int pick = random.nextInt(20);
+        return pick < 10 ? ModBlocks.BRACHIOPODS.get() : pick < 13 ? ModBlocks.HORN_CORAL.get() : pick < 16 ? ModBlocks.SEA_URCHIN.get() : pick < 19 ? ModBlocks.BRYOZOAN.get() : null;
+    }
+
+    /** Un montículo de caliza con esponjas de piedra. Deja siempre agua arriba para nadar. */
     private static void mound(WorldGenLevel level, RandomSource random, BlockPos center, int reach) {
-        double tall = 2.0 + random.nextDouble() * 2.5;
+        double tall = 2.5 + random.nextDouble() * 4.0;
         for (int dx = -reach; dx <= reach; dx++) {
             for (int dz = -reach; dz <= reach; dz++) {
                 double far = Math.sqrt(dx * dx + dz * dz) / (reach + 0.5);
-                int rise = (int) Math.round(tall * (1.0 - far * far) + random.nextDouble() * 0.6 - 0.3);
                 BlockPos pos = floor(level, center.getX() + dx, center.getZ() + dz);
-                rise = Math.min(rise, depth(level, pos) - 4);
+                int rise = Math.min((int) Math.round(tall * (1.0 - far * far) + random.nextDouble() * 0.8 - 0.4), depth(level, pos) - 4);
                 for (int y = -1; y < rise; y++) {
-                    int pick = random.nextInt(10);
-                    BlockState stone = (pick < 5 ? Blocks.CALCITE : pick < 8 ? Blocks.DIORITE : Blocks.MOSSY_COBBLESTONE).defaultBlockState();
+                    int pick = random.nextInt(12);
+                    BlockState stone = (pick < 8 ? ModBlocks.FUSULINID_LIMESTONE.get() : pick < 11 ? ModBlocks.CHAETETID.get() : Blocks.CALCITE).defaultBlockState();
                     level.setBlock(pos.above(y), stone, Block.UPDATE_CLIENTS);
+                }
+                // Alguna esponja asoma en columna.
+                if (rise > 0 && depth(level, pos.above(rise)) > 5 && random.nextInt(16) == 0) {
+                    for (int y = 0; y < 1 + random.nextInt(2); y++) {
+                        level.setBlock(pos.above(rise + y), ModBlocks.CHAETETID.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
                 }
             }
         }
@@ -72,8 +102,8 @@ public class SeaGardenFeature extends Feature<NoneFeatureConfiguration> {
 
     private static BlockPos floor(WorldGenLevel level, int x, int z) {
         BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z), z);
-        // Los lirios ya puestos no son suelo, pero el mapa de alturas puede contarlos.
-        while (level.getBlockState(pos.below()).is(ModBlocks.CRINOID.get())) {
+        // Lo que ya está plantado no es suelo, pero el mapa de alturas puede contarlo.
+        while (level.getBlockState(pos.below()).getBlock() instanceof CrinoidBlock || level.getBlockState(pos.below()).getBlock() instanceof SeabedBlock) {
             pos = pos.below();
         }
         return pos;

@@ -251,6 +251,10 @@ public final class TravelEffects {
                 far = sight;
             }
         }
+        // La escafandra de nácar deja ver más lejos bajo el agua.
+        if (event.getType() == FogType.WATER && mc.player != null && mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(io.github.yol17.finalera.registry.ModItems.DIVER_HELMET.get())) {
+            far = Math.max(far * 1.6F, 72.0F);
+        }
         // La vista por la ventana se termina: que se pierda en la bruma y no de golpe.
         if (aboard() != null && event.getType() == FogType.NONE && event.getMode() == FogRenderer.FogMode.FOG_TERRAIN && far > 72.0F) {
             near = Math.min(near, 34.0F);

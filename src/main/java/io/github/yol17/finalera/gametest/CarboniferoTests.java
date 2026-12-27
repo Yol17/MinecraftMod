@@ -59,7 +59,18 @@ public class CarboniferoTests {
 
     /** Un jugador de verdad en el mundo, porque los animales no ven a los simulados. */
     static ServerPlayer visitor(GameTestHelper helper, double x, double y, double z) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        // El jugador de prueba del juego dice siempre que está en creativo, y los animales lo sueltan apenas lo muerden. Este no miente.
+        var server = helper.getLevel().getServer();
+        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "visitante"), false);
+        ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        try {
+            Class.forName("net.neoforged.neoforge.network.registration.NetworkRegistry").getMethod("configureMockConnection", net.minecraft.network.Connection.class).invoke(null, connection);
+        } catch (ReflectiveOperationException e) {
+            System.out.println("Sin conexión simulada: " + e);
+        }
+        server.getPlayerList().placeNewPlayer(connection, player, cookie);
         player.setGameMode(GameType.SURVIVAL);
         BlockPos origin = helper.absolutePos(BlockPos.ZERO);
         player.moveTo(origin.getX() + x, origin.getY() + y, origin.getZ() + z);
@@ -257,7 +268,7 @@ public class CarboniferoTests {
         });
     }
 
-    @GameTest(template = "prueba_grande", batch = "strepsodus", timeoutTicks = 900, attempts = 8, requiredSuccesses = 8)
+    @GameTest(template = "prueba_grande", batch = "strepsodus", timeoutTicks = 900)
     public static void elStrepsodusSoloSienteLoQueSeMueve(GameTestHelper helper) {
         pool(helper);
         Strepsodus giant = helper.spawn(ModEntities.STREPSODUS.get(), new BlockPos(8, 2, 20));

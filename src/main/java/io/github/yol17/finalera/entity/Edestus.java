@@ -34,7 +34,7 @@ public class Edestus extends WaterHunter {
 
     @Override
     protected boolean eats(WaterFauna prey) {
-        return prey instanceof Dracopristis || prey instanceof Iniopteryx;
+        return prey instanceof Dracopristis || prey instanceof Iniopteryx || prey instanceof Stethacanthus;
     }
 
     @Override

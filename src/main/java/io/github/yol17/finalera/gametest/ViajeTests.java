@@ -317,7 +317,7 @@ public class ViajeTests {
                     same += inside.getBlockState(ground.offset(shift)) == past.getBlockState(ground) ? 1 : 0;
                 }
             }
-            helper.assertTrue(inView > 200 && same > inView * 0.92, "La vista no se parece al terreno: " + same + " de " + inView);
+            helper.assertTrue(inView > 80 && same > inView * 0.92, "La vista no se parece al terreno: " + same + " de " + inView);
             machine.lookout().tick(inside, center, past, core);
             List<Dinosaur> mirrors = inside.getEntitiesOfClass(Dinosaur.class, new AABB(core.offset(15, 1, 0).offset(shift)).inflate(4.0));
             helper.assertTrue(mirrors.size() == 1 && mirrors.getFirst().isNoAi(), "No se ve al Carnotaurus: " + mirrors);

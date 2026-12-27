@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.block.SeabedBlock;
 import io.github.yol17.finalera.block.CrinoidBlock;
 import io.github.yol17.finalera.ship.Room;
 import io.github.yol17.finalera.block.DecorBlock;
@@ -104,6 +105,22 @@ public final class ModBlocks {
     /** Lirio de mar. */
     public static final DeferredBlock<CrinoidBlock> CRINOID = BLOCKS.registerBlock("crinoid", CrinoidBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PINK).noCollission().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<SeabedBlock> PHYLLOID_ALGAE = BLOCKS.registerBlock("phylloid_algae", properties -> new SeabedBlock(properties, 13, 13, false),
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<SeabedBlock> HORN_CORAL = BLOCKS.registerBlock("horn_coral", properties -> new SeabedBlock(properties, 12, 11, false),
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).noCollission().instabreak().sound(SoundType.CORAL_BLOCK).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<SeabedBlock> BRYOZOAN = BLOCKS.registerBlock("bryozoan", properties -> new SeabedBlock(properties, 13, 13, false),
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).noCollission().instabreak().sound(SoundType.CORAL_BLOCK).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<SeabedBlock> BRACHIOPODS = BLOCKS.registerBlock("brachiopods", properties -> new SeabedBlock(properties, 12, 5, false),
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).noCollission().instabreak().sound(SoundType.CORAL_BLOCK).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<SeabedBlock> SEA_URCHIN = BLOCKS.registerBlock("sea_urchin", properties -> new SeabedBlock(properties, 12, 9, true),
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PURPLE).noCollission().instabreak().sound(SoundType.CORAL_BLOCK).pushReaction(PushReaction.DESTROY));
+    /** Esponja con esqueleto de piedra, de las que levantaban arrecifes. */
+    public static final DeferredBlock<Block> CHAETETID = BLOCKS.registerSimpleBlock("chaetetid",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.2F, 4.0F).requiresCorrectToolForDrops().sound(SoundType.CORAL_BLOCK));
+    /** Caliza hecha casi toda de fusulínidos. */
+    public static final DeferredBlock<Block> FUSULINID_LIMESTONE = BLOCKS.registerSimpleBlock("fusulinid_limestone",
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(1.4F, 5.0F).requiresCorrectToolForDrops().sound(SoundType.CALCITE));
     public static final DeferredBlock<PrehistoricPlantBlock> CLUBMOSS = BLOCKS.registerBlock("clubmoss", PrehistoricPlantBlock::new, plant());
     public static final DeferredBlock<FloatingPlantBlock> LOTUS = BLOCKS.registerBlock("lotus", FloatingPlantBlock::new, fixedPlant());
     public static final DeferredBlock<FloatingPlantBlock> AZOLLA = BLOCKS.registerBlock("azolla", FloatingPlantBlock::new, fixedPlant());

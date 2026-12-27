@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.item.DiverHelmetItem;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -109,6 +110,9 @@ public final class ModItems {
     public static final DeferredItem<HookItem> HOOK = ITEMS.registerItem("hook", HookItem::new, new Item.Properties().durability(400));
     public static final DeferredItem<BolasItem> BOLAS = ITEMS.registerItem("bolas", BolasItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> CHITIN = ITEMS.registerSimpleItem("chitin");
+    public static final DeferredItem<Item> NACRE_SHELL = ITEMS.registerSimpleItem("nacre_shell");
+    public static final DeferredItem<DiverHelmetItem> DIVER_HELMET = ITEMS.registerItem("diver_helmet", properties -> new DiverHelmetItem(ModArmor.NACRE, properties),
+            new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(20)));
     public static final DeferredItem<BlockItem> DRY_FERN = ITEMS.registerSimpleBlockItem(ModBlocks.DRY_FERN);
     public static final DeferredItem<BlockItem> TREE_FERN = ITEMS.registerSimpleBlockItem(ModBlocks.TREE_FERN);
     public static final DeferredItem<BlockItem> CATTAIL = ITEMS.registerSimpleBlockItem(ModBlocks.CATTAIL);
@@ -122,6 +126,15 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> GUNNERA = ITEMS.registerSimpleBlockItem(ModBlocks.GUNNERA);
     public static final DeferredItem<BlockItem> BENNETTITE = ITEMS.registerSimpleBlockItem(ModBlocks.BENNETTITE);
     public static final DeferredItem<BlockItem> CRINOID = ITEMS.registerSimpleBlockItem(ModBlocks.CRINOID);
+    public static final DeferredItem<BlockItem> PHYLLOID_ALGAE = ITEMS.registerSimpleBlockItem(ModBlocks.PHYLLOID_ALGAE);
+    public static final DeferredItem<BlockItem> HORN_CORAL = ITEMS.registerSimpleBlockItem(ModBlocks.HORN_CORAL);
+    public static final DeferredItem<BlockItem> BRYOZOAN = ITEMS.registerSimpleBlockItem(ModBlocks.BRYOZOAN);
+    public static final DeferredItem<BlockItem> SEA_URCHIN = ITEMS.registerSimpleBlockItem(ModBlocks.SEA_URCHIN);
+    public static final DeferredItem<BlockItem> CHAETETID = ITEMS.registerSimpleBlockItem(ModBlocks.CHAETETID);
+    public static final DeferredItem<BlockItem> FUSULINID_LIMESTONE = ITEMS.registerSimpleBlockItem(ModBlocks.FUSULINID_LIMESTONE);
+    /** Se come, como cualquier marisco. */
+    public static final DeferredItem<BlockItem> BRACHIOPODS = ITEMS.registerItem("brachiopods", properties -> new BlockItem(ModBlocks.BRACHIOPODS.get(), properties),
+            new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationModifier(0.3F).build()));
     public static final DeferredItem<BlockItem> CLUBMOSS = ITEMS.registerSimpleBlockItem(ModBlocks.CLUBMOSS);
     public static final DeferredItem<BlockItem> ARAUCARIA_WOOD = ITEMS.registerSimpleBlockItem(ModBlocks.ARAUCARIA_WOOD);
     public static final DeferredItem<BlockItem> CHEIROLEPIS_WOOD = ITEMS.registerSimpleBlockItem(ModBlocks.CHEIROLEPIS_WOOD);
@@ -228,6 +241,14 @@ public final class ModItems {
             properties -> new DeferredSpawnEggItem(ModEntities.EDESTUS, 0x465668, 0xF0ECDC, properties));
     public static final DeferredItem<DeferredSpawnEggItem> LISTRACANTHUS_SPAWN_EGG = ITEMS.registerItem("listracanthus_spawn_egg",
             properties -> new DeferredSpawnEggItem(ModEntities.LISTRACANTHUS, 0x604A56, 0xE4CEA4, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> GONIATITE_SPAWN_EGG = ITEMS.registerItem("goniatite_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.GONIATITE, 0xD6B280, 0x96583A, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> TRILOBITE_SPAWN_EGG = ITEMS.registerItem("trilobite_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.TRILOBITE, 0x7E6852, 0xB0845C, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> ORTHOCONE_SPAWN_EGG = ITEMS.registerItem("orthocone_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.ORTHOCONE, 0xE2D0AC, 0x9C5C3E, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> STETHACANTHUS_SPAWN_EGG = ITEMS.registerItem("stethacanthus_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.STETHACANTHUS, 0x5C6870, 0xDECEAC, properties));
     public static final DeferredItem<DeferredSpawnEggItem> AMPHICENTRUM_SPAWN_EGG = ITEMS.registerItem("amphicentrum_spawn_egg",
             properties -> new DeferredSpawnEggItem(ModEntities.AMPHICENTRUM, 0xBAA054, 0x96603A, properties));
     public static final DeferredItem<DeferredSpawnEggItem> ORTHACANTHUS_SPAWN_EGG = ITEMS.registerItem("orthacanthus_spawn_egg",

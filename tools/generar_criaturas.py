@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from animaciones import ANIMACIONES, comprobar, exportar
 import carbonifero
 import bosque_muerto  # suma los suyos a los de carbonifero
+import mar
 import anatomia
 import ofiacodonte
 import tetrapodos

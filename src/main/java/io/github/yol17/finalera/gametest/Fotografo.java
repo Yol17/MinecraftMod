@@ -534,7 +534,7 @@ public final class Fotografo {
             shoot(mc, SCENE + "_a");
             mc.getSingleplayerServer().execute(() -> {
                 ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
-                if (SCENE.equals("crinoid_sea")) {
+                if (SCENE.equals("crinoid_sea") || SCENE.equals("panthalassa")) {
                     dive(player);
                 } else if (SCENE.equals("calamites_marsh") || SCENE.equals("last_refuge")) {
                     wade(player);
@@ -588,7 +588,7 @@ public final class Fotografo {
             BlockPos floor = new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x, z), z);
             int count = 0;
             for (BlockPos pos : BlockPos.betweenClosed(floor.offset(-5, -4, -5), floor.offset(5, 6, 5))) {
-                count += level.getBlockState(pos).is(ModBlocks.CRINOID.get()) ? 1 : 0;
+                count += level.getBlockState(pos).is(ModBlocks.CRINOID.get()) || level.getBlockState(pos).getBlock() instanceof io.github.yol17.finalera.block.SeabedBlock ? 1 : 0;
             }
             if (count > most) {
                 most = count;
@@ -601,10 +601,18 @@ public final class Fotografo {
         }
         player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 9999));
         player.teleportTo(level, best.getX() + 0.5, best.getY() + 5.0, best.getZ() - 8.5, 0.0F, 22.0F);
-        net.minecraft.world.entity.Mob giant = ModEntities.EDESTUS.get().create(level);
-        giant.moveTo(best.getX() + 1.0, best.getY() + 7.0, best.getZ() + 5.0, 70.0F, 0.0F);
-        giant.setNoAi(true);
-        level.addFreshEntity(giant);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, io.github.yol17.finalera.registry.ModItems.DIVER_HELMET.toStack());
+        record Extra(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type, double x, double y, double z, float yaw) {
+        }
+        for (Extra extra : List.of(new Extra(ModEntities.STETHACANTHUS.get(), 2.0, 5.5, 3.0, 75.0F), new Extra(ModEntities.GONIATITE.get(), -1.5, 4.2, -4.0, 100.0F),
+                new Extra(ModEntities.GONIATITE.get(), 1.0, 3.4, -3.0, 60.0F), new Extra(ModEntities.GONIATITE.get(), 0.0, 5.2, -2.0, 80.0F),
+                new Extra(ModEntities.ORTHOCONE.get(), -3.0, 3.5, 0.0, 110.0F), new Extra(ModEntities.TRILOBITE.get(), 1.0, 3.0, -4.5, 200.0F), new Extra(ModEntities.TRILOBITE.get(), -1.0, 3.0, -5.0, 150.0F))) {
+            net.minecraft.world.entity.Mob one = extra.type.create(level);
+            one.moveTo(best.getX() + extra.x, best.getY() + extra.y, best.getZ() + extra.z, extra.yaw, 0.0F);
+            one.yBodyRot = one.yHeadRot = extra.yaw;
+            one.setNoAi(one instanceof io.github.yol17.finalera.entity.WaterFauna);
+            level.addFreshEntity(one);
+        }
     }
 
     /** A la altura de los ojos, parado en el agua del bioma. */
@@ -653,6 +661,9 @@ public final class Fotografo {
             if (!past.getNoiseBiome(x + step[0] / scale >> 2, 20, z + step[1] / scale >> 2).is(key)) {
                 return false;
             }
+        }
+        if (key == io.github.yol17.finalera.world.ModBiomes.PANTHALASSA || key == io.github.yol17.finalera.world.ModBiomes.CRINOID_SEA) {
+            return true;
         }
         return past.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, past, past.getChunkSource().randomState()) > 63;
     }

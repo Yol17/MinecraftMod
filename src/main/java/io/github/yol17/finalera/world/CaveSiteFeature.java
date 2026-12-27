@@ -85,7 +85,13 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
                 }
                 boolean leaks = !old.getFluidState().isEmpty() || old.getBlock() instanceof FallingBlock;
                 if (site.kind == CaveSite.Kind.LIMESTONE) {
-                    set(level, pos, (site.roll(x, y, z, 1) < 0.035 ? ModBlocks.SIDERITE_NODULE : ModBlocks.FUSULINID_LIMESTONE).get().defaultBlockState());
+                    // Entre dos bancos de caliza queda una faja de lutita, y la siderita está solo ahí.
+                    boolean shale = Math.abs(y - 55.5 - Dunes.noise(x / 17.0 + site.shift, z / 17.0) * 1.2) < 1.6;
+                    set(level, pos, (!shale ? ModBlocks.FUSULINID_LIMESTONE : site.roll(x, y, z, 1) < 0.17 ? ModBlocks.SIDERITE_NODULE : ModBlocks.BLACK_SHALE).get().defaultBlockState());
+                } else if (site.kind == CaveSite.Kind.ROOTS && site.open(x, y + 1, z) && y < site.mouth.getY() - 8) {
+                    // El piso es turba y barro: por acá se filtra el pantano. Adentro del tocón, roca, para que no nazca nada.
+                    double wet = Dunes.noise(x / 6.0 + site.shift, z / 6.0) + site.roll(x, 0, z, 12) * 0.4;
+                    set(level, pos, (wet > 0.35 ? ModBlocks.PEAT.get() : wet > -0.25 ? Blocks.MUD : ModBlocks.BLACK_SHALE.get()).defaultBlockState());
                 } else if (leaks) {
                     set(level, pos, (y > 57 ? Blocks.MUD : ModBlocks.BLACK_SHALE.get()).defaultBlockState());
                 } else if (old.is(BlockTags.BASE_STONE_OVERWORLD) || old.is(ModBlocks.BLACK_SHALE.get()) || old.is(Blocks.COAL_ORE)) {
@@ -101,7 +107,7 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
         if (site.kind == CaveSite.Kind.ROOTS) {
             if (pos.getY() < site.mouth.getY() - 10) {
                 BlockState rock = roll < 0.012 ? ModBlocks.FOSSIL_NODULE.get().defaultBlockState() : roll < 0.035 ? ModBlocks.SIDERITE_NODULE.get().defaultBlockState()
-                        : pos.getY() <= site.heart.getY() - 3 && roll > 0.72 ? Blocks.MUD.defaultBlockState() : null;
+                        : null;
                 if (rock != null) {
                     set(level, pos, rock);
                 }
@@ -208,32 +214,37 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
         BlockState bark = ModBlocks.LEPIDODENDRON_WOOD.get().defaultBlockState();
         BlockPos base = site.mouth;
         Direction door = Direction.from2DDataValue((int) (site.roll(0, 0, 0, 5) * 4));
-        for (int dx = -5; dx <= 5; dx++) {
-            for (int dz = -5; dz <= 5; dz++) {
+        for (int dx = -7; dx <= 7; dx++) {
+            for (int dz = -7; dz <= 7; dz++) {
                 double far = Math.hypot(dx, dz) + Dunes.noise(dx / 3.0 + site.shift, dz / 3.0) * 0.3;
                 double turn = Math.atan2(dz, dx);
                 int x = base.getX() + dx;
                 int z = base.getZ() + dz;
                 boolean way = dx * door.getStepX() + dz * door.getStepZ() > 0 && Math.abs(dx * door.getStepZ() + dz * door.getStepX()) <= 1;
                 if (far < 2.3) {
-                    for (int y = base.getY() - 1; y < base.getY() + 12; y++) {
+                    for (int y = base.getY() - 1; y < base.getY() + 16; y++) {
                         place(level, new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), startX, startZ);
                     }
-                } else if (far < 3.5) {
-                    int tall = 6 + (int) Math.round(Math.sin(turn * 2.0 + site.shift) * 2.0 + site.roll(dx, 0, dz, 6) * 2.0);
-                    for (int y = -4; y < 12; y++) {
+                } else if (far < 4.3) {
+                    // Quebrado en diagonal: de un lado quedó mucho más alto.
+                    int tall = 8 + (int) Math.round(Math.sin(turn + site.shift) * 4.0 + site.roll(dx, 0, dz, 6) * 2.5);
+                    for (int y = -4; y < 16; y++) {
                         BlockPos pos = new BlockPos(x, base.getY() + y, z);
                         if (y >= 0 && y < 3 && way) {
                             place(level, pos, Blocks.AIR.defaultBlockState(), startX, startZ);
                         } else if (y < tall) {
-                            place(level, pos, bark, startX, startZ);
+                            // Está muerto hace mucho: el musgo lo fue tapando.
+                            boolean moss = y == tall - 1 || Dunes.noise(x / 2.5 + y * 0.4, z / 2.5 + site.shift) > 0.35 && far > 3.2;
+                            place(level, pos, moss ? Blocks.MOSS_BLOCK.defaultBlockState() : bark, startX, startZ);
+                        } else if (y == tall) {
+                            place(level, pos, Blocks.MOSS_CARPET.defaultBlockState(), startX, startZ);
                         } else if (level.getBlockState(pos).is(BlockTags.LEAVES)) {
                             place(level, pos, Blocks.AIR.defaultBlockState(), startX, startZ);
                         }
                     }
-                } else if (far < 5.2 && Math.cos(turn * 5.0 + site.shift) > 0.55 && !way) {
+                } else if (far < 6.6 && Math.cos(turn * 5.0 + site.shift) > 0.55 && !way) {
                     // Contrafuertes: el arranque de las raíces.
-                    for (int y = -2; y < (far < 4.3 ? 2 : 1); y++) {
+                    for (int y = -2; y < (far < 5.3 ? 2 : 1); y++) {
                         place(level, new BlockPos(x, base.getY() + y, z), bark, startX, startZ);
                     }
                 }
@@ -284,13 +295,30 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
     /** Charcos con barro que burbujea, cerca de la boca: el gas que se escapa de la veta. */
     private static void ponds(WorldGenLevel level, CaveSite site, int startX, int startZ) {
         double away = Math.atan2(site.mouth.getZ() - site.heart.getZ(), site.mouth.getX() - site.heart.getX());
-        for (int i = 0; i < 4; i++) {
-            double turn = away + (i - 1.5) * 1.0;
-            double far = 7.5 + site.roll(i, 0, 0, 8) * 5.0;
+        java.util.List<int[]> taken = new java.util.ArrayList<>();
+        int made = 0;
+        for (int i = 0; i < 24 && made < 4; i++) {
+            double turn = away + (i % 8 - 3.5) * 0.62;
+            double far = 9.5 + i / 8 * 5.0 + site.roll(i, 0, 0, 8) * 3.0;
             int cx = (int) Math.round(site.mouth.getX() + Math.cos(turn) * far);
             int cz = (int) Math.round(site.mouth.getZ() + Math.sin(turn) * far);
             int surface = level.getLevel().getChunkSource().getGenerator().getBaseHeight(cx, cz, Heightmap.Types.OCEAN_FLOOR_WG, level.getLevel(), level.getLevel().getChunkSource().randomState());
-            int water = Math.max(62, Math.min(surface - 1, site.mouth.getY()));
+            // Solo donde el suelo es parejo: en una ladera quedaría colgado. La cuenta es la misma desde cualquier chunk.
+            int uneven = 0;
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                uneven = Math.max(uneven, Math.abs(surface - level.getLevel().getChunkSource().getGenerator().getBaseHeight(cx + side.getStepX() * 3, cz + side.getStepZ() * 3, Heightmap.Types.OCEAN_FLOOR_WG,
+                        level.getLevel(), level.getLevel().getChunkSource().randomState())));
+            }
+            boolean crowded = false;
+            for (int[] other : taken) {
+                crowded |= Math.hypot(other[0] - cx, other[1] - cz) < 7.0;
+            }
+            if (uneven > (i < 16 ? 1 : 2) || crowded) {
+                continue;
+            }
+            taken.add(new int[] {cx, cz});
+            made++;
+            int water = Math.max(62, surface - 1);
             for (int x = Math.max(startX, cx - 5); x <= Math.min(startX + 15, cx + 5); x++) {
                 for (int z = Math.max(startZ, cz - 5); z <= Math.min(startZ + 15, cz + 5); z++) {
                     double from = Math.hypot(x - cx, z - cz) + Dunes.noise(x / 3.0, z / 3.0 + site.shift) * 0.5;
@@ -334,21 +362,21 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
                 double from = Math.hypot(x - site.mouth.getX() - along / 28.0, z - site.mouth.getZ() - along) + Dunes.noise(x / 9.0 + site.shift, z / 9.0) * 2.2;
                 // Del lado del mar cae a pique.
                 boolean cliff = z < site.mouth.getZ() + 4;
-                if (from > 17.0 || cliff && from > 8.5 + Dunes.noise(x / 4.0, z / 4.0) * 1.2) {
+                if (from > 17.0 || cliff && from > 9.0 + Dunes.noise(x / 5.0, z / 5.0) * 2.6) {
                     continue;
                 }
                 double slope = cliff ? 1.0 : Math.min(1.0, (17.0 - from) / 9.0);
-                int height = 62 + (int) Math.round(slope * slope * (3.0 - 2.0 * slope) * (12.0 + Dunes.noise(x / 13.0, z / 13.0 + site.shift) * 2.0) - (cliff ? Math.max(0.0, from - 4.0) * 0.9 : 0.0));
+                int height = 62 + (int) Math.round(slope * slope * (3.0 - 2.0 * slope) * (12.0 + Dunes.noise(x / 13.0, z / 13.0 + site.shift) * 2.0) - (cliff ? Math.max(0.0, from - 5.0) * 0.8 : 0.0) + Dunes.noise(x / 3.5 + site.shift, z / 3.5) * 1.4);
                 int ground = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
                 if (height <= ground && !cliff) {
                     continue;
                 }
-                BlockState cover = level.getBlockState(new BlockPos(x, ground - 1, z));
-                boolean soil = !cliff && (cover.is(BlockTags.DIRT) || cover.is(ModBlocks.PEAT.get()));
+                // Arriba junta tierra donde no es tan empinado; el resto es roca pelada.
+                boolean soil = z > site.mouth.getZ() - 1 && slope > 0.45 && Dunes.noise(x / 7.0, z / 7.0 + site.shift) > -0.25 || !cliff && slope < 0.3;
+                BlockState cover = (level.getBiome(new BlockPos(x, 64, z)).is(ModBiomes.BURNT_UPLAND) ? Blocks.COARSE_DIRT : Blocks.MOSS_BLOCK).defaultBlockState();
                 for (int y = Math.min(ground, 58); y <= height; y++) {
                     BlockPos pos = new BlockPos(x, y, z);
-                    set(level, pos, soil && y == height ? (cover.is(Blocks.MUD) || cover.is(ModBlocks.PEAT.get()) ? Blocks.MOSS_BLOCK.defaultBlockState() : cover)
-                            : ModBlocks.FUSULINID_LIMESTONE.get().defaultBlockState());
+                    set(level, pos, soil && y == height ? cover : ModBlocks.FUSULINID_LIMESTONE.get().defaultBlockState());
                 }
             }
         }
@@ -380,8 +408,6 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
         if (floor.getY() <= 62 && level.getBlockState(floor).is(Blocks.WATER)) {
             if (along > 0 && roll < 0.075) {
                 set(level, floor, ModBlocks.NACRE_BED.get().defaultBlockState().setValue(FormationBlock.WATERLOGGED, true));
-            } else if (roll > 0.955) {
-                set(level, bed, ModBlocks.SIDERITE_NODULE.get().defaultBlockState());
             }
         } else if (floor.getY() == 63 && level.isEmptyBlock(floor)) {
             // Charcos en la playa de la segunda sala: hundidos en la roca y cerrados por los cuatro lados.

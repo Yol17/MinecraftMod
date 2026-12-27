@@ -68,11 +68,12 @@ public class SwampGasBlock extends Block {
         double z = pos.getZ() + random.nextDouble();
         if (state.getValue(WARNED)) {
             // Azul, como se ponía la llama de las lámparas de los mineros.
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 6; i++) {
                 level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, pos.getX() + random.nextDouble(), pos.getY() + random.nextDouble(), pos.getZ() + random.nextDouble(), 0.0, 0.015, 0.0);
             }
-        } else if (random.nextInt(2) == 0) {
+        } else {
             level.addParticle(VEIL, x, y, z, 0.0, 0.0, 0.0);
+            level.addParticle(VEIL, z - pos.getZ() + pos.getX(), y, x - pos.getX() + pos.getZ(), 0.0, 0.0, 0.0);
         }
     }
 }

@@ -1239,8 +1239,8 @@ public final class Fotografo {
         player.teleportTo(past, site.mouth.getX() + 0.5, site.mouth.getY() + 14.0, site.mouth.getZ() + 0.5, 0.0F, 30.0F);
         switch (kind) {
             case ROOTS -> {
-                frame(past, site.mouth.above(5), 11.0, 16.0, 0, 6, "tocon");
-                FRAMES.add(new Frame(Vec3.atCenterOf(site.mouth.above(11)), Vec3.atCenterOf(site.mouth.below(12)).add(0.6, 0.0, 0.0), "bajada"));
+                frame(past, site.mouth.above(5), 9.0, 13.0, -2, 4, "tocon");
+                FRAMES.add(new Frame(Vec3.atCenterOf(site.mouth.above(16)), Vec3.atCenterOf(site.mouth.below(12)).add(0.6, 0.0, 0.0), "bajada"));
                 BlockPos foot = site.mouth.atY(site.heart.getY());
                 lanterns(past, site, site.heart, 11, 6);
                 frame(past, foot.above(2), 9.0, 18.0, -5, 0, "sala");
@@ -1249,9 +1249,8 @@ public final class Fotografo {
             }
             case GAS -> {
                 frame(past, closest(past, site.mouth, 16, ModBlocks.BUBBLING_MUD.get()).above(2), 4.0, 8.0, 1, 4, "burbujas");
-                frame(past, site.mouth.above(), 7.0, 12.0, 2, 6, "boca");
+                frame(past, site.mouth.below(), 7.0, 11.0, 4, 8, "boca");
                 lanterns(past, site, site.heart, 8, 4);
-                frame(past, site.heart, 6.0, 16.0, -1, 2, "galeria");
                 frame(past, closest(past, site.heart, 24, ModBlocks.PYRITE_SUN.get()), 3.0, 6.0, -3, 0, "sol");
                 BlockPos gas = closest(past, site.heart, 26, ModBlocks.SWAMP_GAS.get());
                 lanterns(past, site, gas.below(2), 4, 2);
@@ -1259,7 +1258,7 @@ public final class Fotografo {
                 frame(past, gas, 5.0, 9.0, -3, 0, "aviso");
             }
             case LIMESTONE -> {
-                FRAMES.add(new Frame(Vec3.atCenterOf(site.mouth.offset(5, 5, -17)), Vec3.atCenterOf(site.mouth.above(3)), "boca"));
+                FRAMES.add(new Frame(Vec3.atCenterOf(site.mouth.offset(4, 4, -20)), Vec3.atCenterOf(site.mouth.above(3)), "boca"));
                 BlockPos hall = site.mouth.offset(0, 1, 16);
                 lanterns(past, site, hall, 6, 3);
                 FRAMES.add(new Frame(Vec3.atCenterOf(site.mouth.offset(0, 2, 5)), Vec3.atCenterOf(hall.south(4)), "sala_1"));

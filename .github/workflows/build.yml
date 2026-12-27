@@ -97,7 +97,7 @@ jobs:
           import base64, glob, io
           from PIL import Image
           fotos = sorted(glob.glob("run/fotos/*.png"))
-          s = "|".join(f.split("/")[-1][:-4] + ":" + base64.b64encode((lambda b: (Image.open(f).convert("RGB").resize((720, 405)).save(b, "JPEG", quality=46), b.getvalue())[1])(io.BytesIO())).decode() for f in fotos)
+          s = "|".join(f.split("/")[-1][:-4] + ":" + base64.b64encode((lambda b: (Image.open(f).convert("RGB").resize((720, 405)).save(b, "JPEG", quality=40), b.getvalue())[1])(io.BytesIO())).decode() for f in fotos)
           open("foto.txt", "w").write("\n".join(s[i:i + 3900] for i in range(0, len(s), 3900)))
           EOF
       - name: Foto 1

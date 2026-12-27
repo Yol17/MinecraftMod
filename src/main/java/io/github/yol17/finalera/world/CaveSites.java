@@ -134,7 +134,7 @@ public final class CaveSites {
                 double sz = cz + Math.sin(turn) * 10.0;
                 site.add(sx, deep - 1.0, sz, sx, deep - 1.0, sz, 7.0 + random.nextDouble() * 2.0, 0.55);
             }
-            site.add(x, ground + 4.0, z, x, deep, z, 2.1, 1.0);
+            site.add(x, ground + 4.0, z, x, deep, z, 2.4, 1.0);
             // Hacia dónde se abren las raíces grandes, por el techo.
             for (int root = 0; root < 6; root++) {
                 double turn = root * Math.PI / 3.0 + random.nextDouble() * 0.6;
@@ -172,6 +172,8 @@ public final class CaveSites {
             double fx = x + Math.cos(way) * foot;
             double fz = z + Math.sin(way) * foot;
             site.add(x - Math.cos(way) * 1.5, ground + 1.5, z - Math.sin(way) * 1.5, fx, 39.5, fz, 2.3, 1.0);
+            // Arriba, un hundimiento: el suelo se vino abajo y se ve de lejos.
+            site.add(x, ground + 1.0, z, x, ground + 1.0, z, 5.0, 0.8);
             site.add(fx, 39, fz, hx, 39, hz, 2.5, 0.8);
             double lastX = 0.0;
             double lastZ = 0.0;
@@ -217,7 +219,9 @@ public final class CaveSites {
                 }
                 CaveSite site = new CaveSite(CaveSite.Kind.LIMESTONE, new BlockPos(x, 62, shore), new BlockPos(x + 2, 62, shore + 52), seed);
                 double bend = random.nextBoolean() ? 1.0 : -1.0;
-                site.add(x, 61.5, shore - 5, x, 61.5, shore + 7, 3.1, 1.0);
+                // La boca: un arco ancho, con la mitad de abajo tapada por el agua.
+                site.add(x, 62.2, shore - 7, x, 62.0, shore + 2, 4.6, 1.0);
+                site.add(x, 61.5, shore + 1, x, 61.5, shore + 9, 3.3, 1.0);
                 site.add(x, 60.0, shore + 15, x, 60.0, shore + 16, 9.0, 0.72);
                 // El sifón: el único paso va por abajo del agua.
                 site.add(x + bend * 3.0, 56.0, shore + 20, x + bend * 6.0, 50.5, shore + 29, 2.7, 1.0);

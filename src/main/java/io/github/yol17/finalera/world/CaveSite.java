@@ -12,11 +12,11 @@ import net.minecraft.core.Direction;
 public final class CaveSite {
     public enum Kind {
         /** Bajo los árboles gigantes. Se baja por un tocón hueco. */
-        ROOTS(150, 34),
+        ROOTS(210, 34),
         /** Galerías por la veta de carbón, bajo el pantano. Se la encuentra por las burbujas. */
-        GAS(180, 66),
+        GAS(240, 72),
         /** En la costa, detrás de una boca medio tapada por el agua. */
-        LIMESTONE(230, 78);
+        LIMESTONE(200, 78);
 
         /** Una por casilla de este lado, si el lugar da. */
         public final int cell;

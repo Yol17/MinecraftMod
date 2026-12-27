@@ -11,7 +11,7 @@ import net.minecraft.world.entity.EntityType;
 public enum Species implements StringRepresentable {
     GASPARINISAURA("gasparinisaura", 0x687A3E, 0xD6C896, 0.3F, 0.35F, 1, 20, () -> ModEntities.GASPARINISAURA.get()),
     AMARGASAURUS("amargasaurus", 0x5C7076, 0xCE6230, 0.8F, 0.15F, 2, 40, () -> ModEntities.AMARGASAURUS.get()),
-    CARNOTAURUS("carnotaurus", 0x844830, 0x522A20, 1.45F, 0.18F, 2, 40, () -> ModEntities.CARNOTAURUS.get()),
+    CARNOTAURUS("carnotaurus", 0x844830, 0x522A20, 0.8F, 0.18F, 2, 40, () -> ModEntities.CARNOTAURUS.get()),
     PATAGOTITAN("patagotitan", 0x7D7262, 0x4C5A58, 1.6F, 0.08F, 3, 60, () -> ModEntities.PATAGOTITAN.get()),
     BUITRERAPTOR("buitreraptor", 0x9A5A34, 0x2E3440, 0.27F, 0.35F, 1, 20, () -> ModEntities.BUITRERAPTOR.get()),
     PATAGOPELTA("patagopelta", 0x5E6A48, 0xC2A878, 0.42F, 0.3F, 1, 30, () -> ModEntities.PATAGOPELTA.get());

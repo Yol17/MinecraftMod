@@ -59,10 +59,10 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
     /** Cuánto se corre como mucho, en bloques, para no engancharse con un tronco. */
     private static final double MAX_DODGE = 0.95;
 
-    /** Bloques por tick que avanza un adulto con cada animación a velocidad normal. Los calcula tools/animaciones.py. */
-    public static final double WALK_PACE = 25.76 * Species.CARNOTAURUS.modelScale / 320.0;
-    public static final double RUN_PACE = 79.37 * Species.CARNOTAURUS.modelScale / 320.0;
-    public static final double CHARGE_PACE = 152.94 * Species.CARNOTAURUS.modelScale / 320.0;
+    /** Bloques por tick que avanza un adulto con cada animación a velocidad normal. Los calcula tools/cretacico.py. */
+    public static final double WALK_PACE = 46.72 * Species.CARNOTAURUS.modelScale / 320.0;
+    public static final double RUN_PACE = 143.88 * Species.CARNOTAURUS.modelScale / 320.0;
+    public static final double CHARGE_PACE = 277.24 * Species.CARNOTAURUS.modelScale / 320.0;
     /** Ticks entre que empieza a morder y que cierra la boca. */
     private static final int BITE_DELAY = 6;
     private static final int ROAR_DELAY = 9;

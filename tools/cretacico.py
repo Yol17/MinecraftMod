@@ -6,7 +6,8 @@ La anatomía sale de los fósiles; los colores no se conocen.
 """
 import math
 import numpy as np
-from animaciones import RECTO, SUAVE, SALE, ENTRA, REBOTE, TAU
+import random
+from animaciones import RECTO, SUAVE, SALE, ENTRA, REBOTE, TAU, ondas, temblor, valor
 from carbonifero import golpe
 from anatomia import armazon, ciclo_pie, resolver, rot, ruido
 from tetrapodos import curva, saltos
@@ -243,6 +244,8 @@ def bipedo(p, P, vel, corre, M):
         return f_
     fa = {"r_leg": 0, "l_leg": .5}; w, u = M["paso"], M["carrera"]
     A = {"walk": marcha(p, P, vel, *w[:3], fa, anda(*M["cuerpo"]), .8, .3, 1.3), "run": marcha(p, P, corre, *u[:3], fa, anda(*M["cuerpo2"]), .6, .3, 1.5)}
+
+    if "embiste" in M: e = M["embiste"]; A["charge"] = marcha(p, P, e["vel"], *e["paso"], fa, anda(*e["cuerpo"]), .6, .3, 1.5)
 
     d = M.get("dura", 8.0); Q = M["quieto"]; R = Q.get("rapidez", .12); mira, alza, ladea = (saltos(Q.get(k, ()), R) + [(d, 0)] for k in ("mira", "alza", "ladea"))
     peso = [(0, 0), (d * .3, 0), (d * .4, 1), (d * .7, 1), (d * .8, 0), (d, 0)]; aire = Q.get("aire", 4)
@@ -631,3 +634,83 @@ def anim_yami(p, P):
 rayas_y = lambda x, z, g, r: (176, 178, 96) if abs(math.hypot(x * 1.1, (z + 60) % 6 - 3) - 2.2) < .45 else None
 sumar("Yaminuechelys", (256, 128), .35, p, {"arm": (-10.8, -10, .5, (-.9, .5, .3), .2, 1), "leg": (-10.2, 10.5, .9, (-.9, .5, -.2), .2, 1)}, dict(base=(84, 106, 74), osc=(48, 64, 50), panza=(216, 208, 154), claro=(128, 142, 92), acento=(206, 196, 104), iris=(222, 200, 90), pies=(66, 82, 60), pico=(150, 144, 96), pico_z=-7.8, rodilla=19, nariz=((0, -.7, -8.2),), semilla=12,
     dib=lambda k, z, g, r, x: "acento" if abs(abs(x) - 1.6) < .5 and k < .5 or abs(k - .5) < .13 else "osc" if k < .35 else None, cara=lambda x, y, z, g: "acento" if abs(abs(x) - 1.8) < .45 or abs(y + .3) < .45 else "osc" if y < -1 else None, extra=caparazon(22, 26, 4, False, ((78, 92, 62), (60, 74, 52)), (38, 48, 38), .08, rayas_y)), anim_yami)
+
+
+# ---------- Carnotaurus ----------
+def posa(p, P, dur, loop, pistas, pie=None, sonidos=None):
+    """Poses por claves. "neck" se reparte en los huesos del cuello y "cola" en los de la cola: (cuánto sube, cuánto dobla). pie: pista (alto, z, talón) de la pata derecha."""
+    f, b = largos(p, "f"), largos(p, "b"); cu = lambda ks: [(k[0], k[1], k[2] if len(k) > 2 else SUAVE) for k in ks]; T = {k: cu(v) for k, v in pistas.items()}; pie = pie and cu(pie)
+    def cuerpo(x):
+        r = {}
+        for k, ks in T.items():
+            v = valor(ks, x * dur)
+            if k == "neck.r":
+                for h, q in zip(f, (.6, .4)): r[f"{h}.r"] = tuple(e * q for e in v)
+            elif k == "cola":
+                for i, h in enumerate(b): w = valor(ks, max(0, x * dur - .035 * i) if not loop else (x * dur - .07 * i) % dur); r[f"{h}.r"] = (w[0] / 4 * (1.6 if i < 2 else .7), w[1] / 4, 0)
+            else: r[k] = v
+        return r
+    pies = None if pie is None else lambda x, q, v: (lambda w: dict(alto=w[0], z=v[1] + w[1], tal=w[2]))(valor(pie, x * dur)) if q == "r_leg" else {}
+    return mover(p, P, dur, loop, cuerpo, pies, max(12, round(dur * 20)), sonidos=sonidos or {})
+
+
+def verrugas(p, hueso, n, semilla):
+    """Las escamas grandes de los costados: repartidas al azar, y no en hileras, como en las huellas de piel."""
+    r = random.Random(semilla); hechas = []; cajas = []
+    for _ in range(4000):
+        if len(hechas) >= n: break
+        i = r.randrange(0, len(p[hueso][3]), 1); x, y, z, w, h, l = p[hueso][3][i]; lado = r.choice((-1, 1)); a = r.uniform(y + .4, min(y + h * .7, 4)); q = r.uniform(z + .5, z + l - 1.6)
+        fuera_ = all(abs(a - (yy + hh / 2)) > hh / 2 or not zz <= q <= zz + ll or ww <= w for xx, yy, zz, ww, hh, ll in p[hueso][3])
+        if fuera_ and all(math.hypot(a - u, q - v) > 2.6 or lado != m for u, v, m in hechas): hechas.append((a, q, lado)); cajas.append((lado * w / 2 - .5 + lado * .1, a, q, 1, 1, 1))
+    return (hueso, m0, m0, cajas, "extra")
+
+
+p = {"body": ("root", (0, -19, 6), m0, tubo([(13, 16, 7, -1), (16, 20, 9, .6), (17, 22, 10, 1.4), (15, 20, 9, .2), (13, 18, 7, -.6)], -32), "cuerpo")}
+p |= cadena("f", "body", (0, -4, -30), [(13, 15, 11, -.5), (11, 13, 10, -.08)], True)
+p |= {"head": ("f2", (0, -.5, -9), (.56, 0, 0), [(-4.5, -6, -5, 9, 12, 7), (-4, -5.2, -10, 8, 10, 6), (-3.5, -3, -14, 7, 8, 5), (-2.5, -4.4, -14.4, 5, 7, 5), (-3, -5, -12.4, 6, 2, 8), (-1.5, -5.7, -11.6, 3, 1, 4), (-2, -5.5, -14, 4, 2, 2), (-5, -5.4, -5.4, 10, 3, 5), (-4.6, .6, -7, 9, 4, 7)], "cabeza"), **ojos(4.1, -3.6, -8, 3),
+      "jaw": ("head", (0, 4.6, 0), (.03, 0, 0), [(-3.5, 0, -13.2, 7, 2, 13), (-4, -.4, -7, 8, 3, 8), (-3, .4, -14, 6, 2, 3)], "mandibula"), "tongue": ("jaw", (0, -.4, -1), m0, [(-2, 0, -10, 4, 1, 10)], "lengua"),
+      "teeth": ("head", (0, 4.4, 0), m0, [(q * 2.9 - .5, 0, -13.4 + 1.45 * j, 1, (2, 1, 2, 2, 1, 2, 1)[j], 1) for j in range(7) for q in (-1, 1)] + [(x, 0, -14, 1, 1, 1) for x in (-1.6, -.5, .6)], "diente"),
+      "teeth2": ("jaw", m0, m0, [(q * 2.5 - .5, -1, -12.6 + 1.5 * j, 1, 1, 1) for j in range(6) for q in (-1, 1)], "diente")}
+# Conos gruesos arriba de los ojos, hacia afuera y un poco hacia arriba.
+p |= par("horn", "head", (-3.6, -4.8, -3), (0, .12, .5), [(-3.6, -2, -2, 5, 4, 4), (-5.6, -1.4, -1.4, 3, 3, 3), (-6.8, -.8, -.8, 2, 2, 2)], "extra")
+p |= cadena("b", "body", (0, -2.2, 9.6), [(13, 17, 12, -.07), (12, 15, 11, -.03), (10, 12, 11, .0), (8, 10, 11, .03), (6, 8, 11, .04), (4, 6, 10, .04), (3, 4, 10, .03), (2, 3, 9, .02)])
+# El brazo más corto de todos los cazadores grandes: el antebrazo es casi pura mano y los dedos no se movían.
+p |= par("arm", "body", (-6.4, 4, -26), (.55, 0, .16), [(-1.5, -1, -1.5, 3, 6, 3)], "pata") | par("arm2", "*arm", (0, 4.6, 0), (.35, 0, 0), [(-1, 0, -1, 2, 2, 2), (-1.4, 1.6, -.5, 1, 1, 1), (-.4, 1.8, -.7, 1, 1, 1), (.4, 1.5, -.3, 1, 1, 1)], "pie")
+p |= pata("leg", "body", (-5.6, -.6, 0), (20, 18, 13), (8, 13), (5, 7), (4, 4), 2, [(-3.4, -1, -5, 2, 3, 6), (-1, -1, -7, 2, 3, 8), (1.4, -1, -5, 2, 3, 6)], [(-3.4, 0, -6.6, 2, 2, 2), (-1, 0, -8.6, 2, 2, 2), (1.4, 0, -6.6, 2, 2, 2)])
+for j, (h, n) in enumerate((("body", 34), ("b1", 12), ("b2", 8), ("f1", 9), ("f2", 5))): p[f"bumps{j}"] = verrugas(p, h, n, 11 + j)
+def extra_carno(i, g, r):
+    if "horn" in i["hueso"]: return ((72, 60, 54) if i["caja"] else (98, 74, 60)), (.12 if i["caja"] == 2 else 0) + (-.1 if (i["y"] if i["cara"] in ("up", "down") else i["x"]) % 2 else 0)
+    return ((196, 128, 82) if g > .5 else (92, 52, 42)), .1
+def anim_carno(p, P):
+    e = .8 / 320
+    A = bipedo(p, P, .1168 / e, .3597 / e, dict(paso=(25, .6, 6), carrera=(36, .4, 9), cuerpo=(.045, .07, .02, .0, -.02, .1, 1.4, 1.2, ((0, 0, 0), m0)), cuerpo2=(.04, .07, .09, .12, -.16, .08, 4.0, 2.2, ((.3, 0, .1), m0)),
+        embiste=dict(vel=.6931 / e, paso=(44, .32, 9), cuerpo=(.03, .06, .17, .38, .12, .05, 5.0, 2.6, ((.5, 0, .15), m0))), dura=10.0, agacha=.12, cuello_baja=.5, echado=14, pies_echado=-6, brazo_echado=((.2, 0, .1), m0), costado=9, cuello_sentado=(.0, 0, .02), cola_dormida=.2, cola_echada=-.03,
+        cuello_dormido=((.66, .42, 0), (.3, .62, 0)), cabeza_dormida=(-.98, .5, .06),
+        quieto=dict(rapidez=.35, aire=3, mira=((1.4, .55), (3.6, -.5), (6.0, 0), (8.0, .3), (9.2, 0)), alza=((1.4, -.18), (3.6, .1), (6.0, 0)), ladea=((2.4, .16), (3.6, 0)), pestanea=(1.2, 4.6, 7.6, 9.0))))
+    A["idle"]["sonidos"] = {7.0: "snort"}; j = A["idle"]["huesos"]["jaw"]["r"]; A["idle"]["huesos"]["jaw"]["r"] = [(t, (x + .26 * max(0, s(math.pi * (t - 6.9) / .7)) if 6.9 < t < 7.6 else x, y, z), q) for t, (x, y, z), q in j]
+    A["sleep"]["dur"] = A["sleep"]["dur"]; A["lie"]["sonidos"] = {1.35: "thud"}; A["death"]["sonidos"] = {.68: "thud"}
+    for n in ("walk", "run", "charge"): A[n]["sonidos"] = {0.0: "step", round(A[n]["dur"] / 2, 4): "step"}
+    # Rugido: se junta hacia atrás, explota hacia adelante y barre con la cabeza.
+    A["roar"] = posa(p, P, 2.4, False, {"body.p": [(0, (0, .5, 0)), (.38, (0, 5, 4)), (.58, (0, .4, -3), SALE), (1.7, (0, 1.2, -2.4)), (2.4, (0, 4, 0))], "body.r": [(0, m0), (.38, (.1, 0, 0)), (.58, (-.14, 0, 0), REBOTE), (1.7, (-.1, 0, 0)), (2.4, (.08, 0, 0))],
+        "neck.r": [(0, m0), (.38, (-.4, 0, 0)), (.58, (.3, -.25, 0), REBOTE), (1.2, (.2, .28, 0)), (1.7, (.2, 0, 0)), (2.4, (.2, 0, 0))], "head.r": [(0, m0), (.38, (.45, 0, 0)), (.58, (-.36, -.1, 0), REBOTE)] + temblor(.6, 1.65, (-.34, 0, 0), (.025, .02, .05)) + [(1.7, (-.3, 0, 0)), (2.4, (-.1, 0, 0))],
+        "jaw.r": [(0, m0), (.38, (.05, 0, 0)), (.58, (.8, 0, 0), SALE)] + temblor(.6, 1.6, (.76, 0, 0), (.05, 0, 0)) + [(1.65, (.7, 0, 0)), (1.95, (.12, 0, 0)), (2.4, (.18, 0, 0))], "cola": [(0, m0), (.38, (-.4, 0, 0)), (.65, (.45, 0, 0), REBOTE), (1.2, (.3, .3, 0)), (2.4, (.15, 0, 0))],
+        **{f"{l}_arm.r": [(0, m0), (.38, (.3, 0, 0)), (.58, (-.6, 0, sg * .4), REBOTE), (1.7, (-.5, 0, sg * .3)), (2.4, m0)] for l, sg in LADOS}})
+    d = 2.4
+    A["threat"] = posa(p, P, d, True, {"body.p": [(0, (0, 4, 0)), (d / 2, (0, 4.8, 0)), (d, (0, 4, 0))], "body.r": [(t, (.08, y, 0)) for t, y in ((0, 0), (.6, .06), (1.8, -.06), (d, 0))], "neck.r": [(t, (.2, y, 0)) for t, y in ((0, 0), (.6, .22), (1.8, -.22), (d, 0))],
+        "head.r": [(t, (-.1, y, -y)) for t, y in ((0, 0), (.6, .12), (1.8, -.12), (d, 0))], "jaw.r": [(0, (.18, 0, 0)), (1.2, (.32, 0, 0)), (d, (.18, 0, 0))], "cola": [(d * i / 16, (.15, .5 * s(TAU * i / 16), 0)) for i in range(17)]})
+    # Antes de embestir: baja la cabeza, que es lo que más le pesa, y rasca el suelo dos veces.
+    A["windup"] = posa(p, P, .95, False, {"body.p": [(0, (0, .5, 0)), (.25, (0, 4.6, 2)), (.46, (0, 5.2, .7)), (.62, (0, 4.6, 2.4)), (.95, (0, 6, 3.6))], "body.r": [(0, m0), (.3, (.14, 0, 0)), (.95, (.2, 0, 0))], "neck.r": [(0, m0), (.3, (.5, 0, 0)), (.95, (.58, 0, 0))],
+        "head.r": [(0, m0), (.3, (.1, .14, 0)), (.6, (.1, -.14, 0)), (.95, (.14, 0, 0))], "jaw.r": [(0, m0), (.5, (.12, 0, 0)), (.95, (.2, 0, 0))], "cola": [(0, m0), (.3, (.4, .4, 0)), (.6, (.4, -.45, 0)), (.95, (.3, 0, 0))]},
+        [(0, m0), (.2, (4.5, -8, .1)), (.28, (0, -8, 0), ENTRA), (.46, (0, 7, .5), SALE), (.6, (5, -8, .2)), (.67, (0, -8, 0), ENTRA), (.84, (0, 7, .5), SALE), (.95, (1, 2, .1))], {.3: "scrape", .69: "scrape"})
+    A["stun_hit"] = posa(p, P, .55, False, {"body.p": [(0, (0, 4, -2)), (.12, (0, 8, 6), SALE), (.35, (0, 5, 3.4)), (.55, (0, 4.5, 0))], "body.r": [(0, (.2, 0, 0)), (.12, (-.18, .06, .08), SALE), (.55, (.05, 0, 0))], "neck.r": [(0, (.45, 0, 0)), (.1, (-.5, .15, .1), SALE), (.3, (.35, -.1, -.1)), (.55, (.25, 0, .2))],
+        "head.r": [(0, m0), (.1, (.6, 0, .3), SALE), (.3, (-.2, 0, -.2)), (.55, (.12, 0, .15))], "jaw.r": [(0, (.1, 0, 0)), (.1, (.7, 0, 0), SALE), (.3, (.2, 0, 0)), (.55, (.35, 0, 0))], "cola": [(0, (.2, 0, 0)), (.16, (.9, .3, 0), SALE), (.55, (-.3, 0, 0))]})
+    d = 2.2; mas = lambda base, *w: [(t, tuple(a + e for a, e in zip(base, v)), q) for t, v, q in ondas(d, *w)]
+    A["stun"] = posa(p, P, d, True, {"body.p": [(0, (0, 4.5, 0)), (.55, (0, 6.4, 0)), (1.1, (0, 4.5, 0)), (1.65, (0, 6.4, 0)), (d, (0, 4.5, 0))], "body.r": mas((.05, 0, 0), (2, .06, 1, 0), (0, .03, 2, 0)), "neck.r": mas((.25, 0, 0), (2, .2, 1, 1.57), (1, .26, 1, 0), (0, .1, 2, 0)),
+        "head.r": mas((.12, 0, 0), (2, .22, 1, .9), (0, .1, 2, .8)), "jaw.r": [(0, (.35, 0, 0)), (1.1, (.22, 0, 0)), (d, (.35, 0, 0))], "lids.p": [(0, (0, .0, 0)), (.5, (0, .0, 0)), (.7, (0, 1, 0)), (1.0, (0, 1, 0)), (1.2, m0), (d, m0)], "cola": mas((-.25, 0, 0), (1, .4, 1, 0))})
+    # Mordida: cierra a los 0,3 s y sacude. Solo cuello y cabeza, así se suma a la carrera.
+    A["bite"] = {**golpe(.7, {"f1.r": [(0, m0), (.17, (-.3, 0, 0), SALE), (.3, (.34, 0, 0), ENTRA), (.4, (.28, .1, 0)), (.5, (.24, -.1, 0)), (.7, m0)], "f2.r": [(0, m0), (.17, (-.18, 0, 0), SALE), (.3, (.2, 0, 0), ENTRA), (.4, (.16, .08, 0)), (.5, (.14, -.08, 0)), (.7, m0)], "f2.p": [(0, m0), (.17, (0, 0, 1.5)), (.3, (0, 0, -2), ENTRA), (.7, m0)],
+        "head.r": [(0, m0), (.17, (-.1, 0, 0), SALE), (.3, (-.24, 0, 0), ENTRA), (.4, (-.12, .1, .24)), (.5, (-.12, -.1, -.22)), (.7, m0)], "jaw.r": [(0, m0), (.2, (.95, 0, 0), SALE), (.3, m0, ENTRA), (.36, (.1, 0, 0)), (.7, m0)]}), "sonidos": {.29: "snap"}}
+    return A
+sumar("Carnotaurus", (512, 512), .8, p, {"leg": (-5.4, 2.6, .08, (-.08, 0, -1), .42, 2)}, dict(base=(146, 78, 52), osc=(80, 42, 36), panza=(222, 190, 144), claro=(188, 122, 80), acento=(58, 36, 36), iris=(236, 176, 48), pies=(84, 60, 48), garra=(38, 32, 30), escama=3, grano=.16, rodilla=0, rostro=(128, 66, 48), nariz=((0, -1.8, -13.2),), semilla=2, vientre=.74, extra=extra_carno,
+    dib=lambda k, z, g, r, x: "osc" if s(z * .34 + 3.2 * (g - .5)) > .3 + 1.3 * max(0, k - .2) else "acento" if k < .1 and r > .4 else None, cara=lambda x, y, z, g: "osc" if y < -3.6 or abs(z + 6.5) < 2 and y < .5 or z < -13 and abs(x) < 1.1 and y < 1.6 else "claro" if y > 2 else "acento" if g > .64 else None,
+    pata=lambda y, z, g, l: "pies" if l > 1.5 else "osc" if s(y * .4 + 3 * g) > .6 else None), anim_carno)

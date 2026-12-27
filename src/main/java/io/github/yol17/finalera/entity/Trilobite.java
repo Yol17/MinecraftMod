@@ -28,14 +28,14 @@ public class Trilobite extends WildAnimal {
     private int curled;
 
     public Trilobite(EntityType<? extends Trilobite> type, Level level) {
-        super(type, level, Motion.land(0.14));
+        super(type, level, Motion.land(0.11));
         setPathfindingMalus(PathType.WATER, 0.0F);
         setPathfindingMalus(PathType.WATER_BORDER, 0.0F);
         navigation.setCanFloat(false);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 6.0).add(Attributes.MOVEMENT_SPEED, 0.14).add(Attributes.ARMOR, 4.0)
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 6.0).add(Attributes.MOVEMENT_SPEED, 0.11).add(Attributes.ARMOR, 4.0)
                 .add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1.0);
     }
 

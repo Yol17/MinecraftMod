@@ -17,6 +17,7 @@ import tetrapodos
 import artropodos
 import acuaticos
 import cretacico
+import mar_vivos  # reemplaza a los de mar.py
 # Los que ya tienen versión detallada reemplazan a los de antes.
 carbonifero.FORMAS |= {"Ophiacodon": ofiacodonte.FORMA} | tetrapodos.FORMAS | artropodos.FORMAS | acuaticos.FORMAS
 carbonifero.ANIMACIONES |= {"Ophiacodon": ofiacodonte.animar} | tetrapodos.ANIMACIONES | artropodos.ANIMACIONES | acuaticos.ANIMACIONES
@@ -50,34 +51,7 @@ def espinas(filas):
            [(x + .25, -4, -largo + 1, .5, 4, largo) for x in (-2.5, 1.5)]
 
 
-CRIATURAS = {
-"Carnotaurus": {
-    "tam": (128, 128), "colores": {"lomo": (132, 72, 48), "raya": (82, 42, 32), "panza": (208, 176, 132),
-                                   "cuerno": (58, 48, 42), "diente": (238, 230, 206), "garra": (48, 40, 36)},
-    "ritmo": (6, 2), "ojos": ("head", 0, 3, 2, 1),
-    "partes": {
-        # La cadera lleva el torso y las patas: al moverla, todo el animal baja o se inclina.
-        "hips": ("root", (0, 0, 3), 0, [], "cuerpo"),
-        "body": ("hips", (0, -3, -1), 0, [(-6.5, -7, -13, 13, 15, 24)], "cuerpo"),
-        "neck": ("body", (0, -2, -11), -.75, [(-4, -4.5, -11, 8, 9, 13)], "cuello"),
-        "head": ("neck", (0, -.5, -10), .75, [(-4.5, -5, -7, 9, 8, 9), (-3.5, -3.5, -14, 7, 6, 8)], "cabeza"),
-        "horns": ("head", (0, -5, -4), 0, [(-6.5, -2, -1.5, 3, 3, 3), (-7.5, -4, -1, 2, 3, 2),
-                                          (3.5, -2, -1.5, 3, 3, 3), (5.5, -4, -1, 2, 3, 2)], "cuerno"),
-        "teeth": ("head", (0, 2.5, 0), 0, [(-3, 0, -13.5, 6, 1, 8)], "diente"),
-        "jaw": ("head", (0, 3, 0), .06, [(-3, 0, -12.5, 6, 2, 13)], "mandibula"),
-        "right_arm": ("body", (-6, 3, -10), .5, [(-1, 0, -1, 2, 4, 2)], "pata"),
-        "left_arm": ("body", (6, 3, -10), .5, [(-1, 0, -1, 2, 4, 2)], "pata"),
-        "tail1": ("body", (0, -2, 9.5), -.05, [(-4.5, -4.5, 0, 9, 10, 13)], "cola"),
-        "tail2": ("tail1", (0, 0, 12), .03, [(-3, -3.5, 0, 6, 7, 13)], "cola"),
-        "tail3": ("tail2", (0, 0, 12), .05, [(-2, -2, 0, 4, 4, 13)], "cola"),
-        "tail4": ("tail3", (0, 0, 12), .05, [(-1, -1, 0, 2, 2, 11)], "cola"),
-        **par({"right_thigh": ("hips", (-5.5, 0, 0), -.35, [(-3, -4, -4.5, 6, 14, 9)], "pata"),
-               "right_shin": ("right_thigh", (0, 9, -1), .75, [(-2, -1, -2, 4, 11, 4)], "pata"),
-               "right_ankle": ("right_shin", (0, 9.5, .5), -.65, [(-1.5, -1, -1.5, 3, 7, 3)], "pata"),
-               "right_foot": ("right_ankle", (0, 5.5, 0), .25, [(-2.5, 0, -6, 5, 2, 8)], "pata")})}},
-}
-
-
+CRIATURAS = {}
 CRIATURAS |= carbonifero.FORMAS
 CRIATURAS |= cretacico.FORMAS
 ANIMACIONES |= cretacico.ANIMACIONES
@@ -213,6 +187,10 @@ def concuerda(nombre, c, anims):
     """La marcha solo no patina si el tamaño y la velocidad del juego son los que se usaron acá."""
     import re
     J = RAIZ / "src/main/java/io/github/yol17/finalera"
+    if nombre == "Carnotaurus":
+        tam = float(re.search(r'"carnotaurus", \w+, \w+, ([\d.]+)F', (J / "entity/Species.java").read_text())[1]); juego = (J / "entity/Carnotaurus.java").read_text()
+        for a in ("walk", "run", "charge"): v = float(re.search(rf"{a.upper()}_PACE = ([\d.]+) \*", juego)[1]); assert tam == c["escala"] and abs(v / anims[a]["velocidad"] - 1) < .01, f"Carnotaurus: {a} va a {v} en el juego y acá a {anims[a]['velocidad']:.2f}"
+        return
     if nombre in cretacico.FORMAS:
         ancient = nombre in ("Vincelestes", "Patagoniaemys", "Yaminuechelys"); sale = lambda a: anims[a]["velocidad"] * c["escala"] / 320
         tam, a, b = map(float, re.search(rf'"{nombre.lower()}", ([\d.]+)F', (J / "client/FinalEraClient.java").read_text()).groups() + re.search(rf"{nombre.upper()}.get\(\) \? new Motion\(this, ([\d.]+), ([\d.]+)", (J / "entity/AncientAnimal.java").read_text()).groups()) if ancient else \

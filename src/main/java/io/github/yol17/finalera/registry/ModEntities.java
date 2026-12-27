@@ -69,7 +69,7 @@ public final class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<Carnotaurus>> CARNOTAURUS = ENTITIES.register("carnotaurus",
             () -> EntityType.Builder.of(Carnotaurus::new, MobCategory.CREATURE).sized(1.4F, 2.9F).eyeHeight(2.7F)
-                    .passengerAttachments(2.95F).clientTrackingRange(10).build(FinalEra.MOD_ID + ":carnotaurus"));
+                    .passengerAttachments(2.6F).clientTrackingRange(10).build(FinalEra.MOD_ID + ":carnotaurus"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<AncientAnimal>> VINCELESTES = ENTITIES.register("vincelestes",
             () -> EntityType.Builder.of(AncientAnimal::new, MobCategory.CREATURE).sized(0.35F, 0.3F).eyeHeight(0.2F)
@@ -128,7 +128,7 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Orthacanthus>> ORTHACANTHUS = wild("orthacanthus", Orthacanthus::new, MobCategory.WATER_CREATURE, 0.9F, 0.6F, 0.33F);
     public static final DeferredHolder<EntityType<?>, EntityType<Tullimonstrum>> TULLIMONSTRUM = wild("tullimonstrum", Tullimonstrum::new, MobCategory.WATER_AMBIENT, 0.35F, 0.27F, 0.15F);
     public static final DeferredHolder<EntityType<?>, EntityType<Bandringa>> BANDRINGA = wild("bandringa", Bandringa::new, MobCategory.WATER_AMBIENT, 0.4F, 0.27F, 0.15F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Goniatite>> GONIATITE = wild("goniatite", Goniatite::new, MobCategory.WATER_AMBIENT, 0.5F, 0.5F, 0.25F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Goniatite>> GONIATITE = wild("goniatite", Goniatite::new, MobCategory.WATER_AMBIENT, 0.4F, 0.4F, 0.2F);
     public static final DeferredHolder<EntityType<?>, EntityType<Trilobite>> TRILOBITE = wild("trilobite", Trilobite::new, MobCategory.WATER_AMBIENT, 0.45F, 0.25F, 0.15F);
     public static final DeferredHolder<EntityType<?>, EntityType<Orthocone>> ORTHOCONE = wild("orthocone", Orthocone::new, MobCategory.WATER_CREATURE, 0.9F, 0.6F, 0.3F);
     public static final DeferredHolder<EntityType<?>, EntityType<Stethacanthus>> STETHACANTHUS = wild("stethacanthus", Stethacanthus::new, MobCategory.WATER_CREATURE, 1.2F, 0.8F, 0.45F);

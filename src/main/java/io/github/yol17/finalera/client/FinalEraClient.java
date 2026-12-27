@@ -42,7 +42,7 @@ public class FinalEraClient {
         event.registerBlockEntityRenderer(ModBlockEntities.TIME_MACHINE.get(), context -> new TimeMachineRenderer());
         event.registerEntityRenderer(ModEntities.GASPARINISAURA.get(), context -> new GeoDinosaurRenderer<>(context, Species.GASPARINISAURA, 1.0F));
         event.registerEntityRenderer(ModEntities.AMARGASAURUS.get(), context -> new GeoDinosaurRenderer<>(context, Species.AMARGASAURUS, 1.6F));
-        event.registerEntityRenderer(ModEntities.CARNOTAURUS.get(), context -> new GeoDinosaurRenderer<>(context, Species.CARNOTAURUS, 0.9F));
+        event.registerEntityRenderer(ModEntities.CARNOTAURUS.get(), context -> new GeoDinosaurRenderer<>(context, Species.CARNOTAURUS, 1.6F));
         event.registerEntityRenderer(ModEntities.PATAGOTITAN.get(), context -> new GeoDinosaurRenderer<>(context, Species.PATAGOTITAN, 1.6F));
         event.registerEntityRenderer(ModEntities.BUITRERAPTOR.get(), context -> new GeoDinosaurRenderer<>(context, Species.BUITRERAPTOR, 0.9F));
         event.registerEntityRenderer(ModEntities.PATAGOPELTA.get(), context -> new GeoDinosaurRenderer<>(context, Species.PATAGOPELTA, 1.4F));
@@ -78,10 +78,10 @@ public class FinalEraClient {
         event.registerEntityRenderer(ModEntities.ORTHACANTHUS.get(), context -> new WildlifeRenderer<>(context, "orthacanthus", 0.5F, 0.35F, 90.0F));
         event.registerEntityRenderer(ModEntities.TULLIMONSTRUM.get(), context -> new WildlifeRenderer<>(context, "tullimonstrum", 0.2F, 0.08F, 90.0F));
         event.registerEntityRenderer(ModEntities.BANDRINGA.get(), context -> new WildlifeRenderer<>(context, "bandringa", 0.22F, 0.1F, 90.0F));
-        event.registerEntityRenderer(ModEntities.GONIATITE.get(), context -> new WildlifeRenderer<>(context, "goniatite", 0.42F, 0.2F, 90.0F));
-        event.registerEntityRenderer(ModEntities.TRILOBITE.get(), context -> new WildlifeRenderer<>(context, "trilobite", 0.5F, 0.2F, 180.0F));
-        event.registerEntityRenderer(ModEntities.ORTHOCONE.get(), context -> new WildlifeRenderer<>(context, "orthocone", 0.75F, 0.4F, 90.0F));
-        event.registerEntityRenderer(ModEntities.STETHACANTHUS.get(), context -> new WildlifeRenderer<>(context, "stethacanthus", 0.95F, 0.5F, 90.0F));
+        event.registerEntityRenderer(ModEntities.GONIATITE.get(), context -> new WildlifeRenderer<>(context, "goniatite", 0.2F, 0.18F, 90.0F));
+        event.registerEntityRenderer(ModEntities.TRILOBITE.get(), context -> new WildlifeRenderer<>(context, "trilobite", 0.2F, 0.18F, 180.0F));
+        event.registerEntityRenderer(ModEntities.ORTHOCONE.get(), context -> new WildlifeRenderer<>(context, "orthocone", 0.4F, 0.4F, 90.0F));
+        event.registerEntityRenderer(ModEntities.STETHACANTHUS.get(), context -> new WildlifeRenderer<>(context, "stethacanthus", 0.45F, 0.5F, 90.0F));
     }
 
     /** Adentro de la brea no se ve nada. */

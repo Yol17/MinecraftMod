@@ -441,6 +441,7 @@ def generar(prestado):
     sumar("data/minecraft/tags/item/enchantable/mining.json", ["chisel"])
     js(DATA / "tags/block/crumbles.json", {"values": [m(n) for n in ("black_shale", "siderite_nodule", "fossil_nodule", "pyrite_ore", "clinker", "fusulinid_limestone", "peat")]
         + ["#minecraft:base_stone_overworld", "#minecraft:coal_ores", "minecraft:sandstone", "minecraft:clay", "minecraft:mud", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:gravel"]})
+    js(DATA / "tags/block/natural_ground.json", {"values": [f"#{MOD}:crumbles", f"#{MOD}:past_ground", "#c:ores", m("anthracite_ore"), m("iridescent_anthracite"), m("smoldering_peat")]})
     sumar("data/minecraft/tags/block/climbable.json", ["stigmaria_root"]); sumar("data/minecraft/tags/block/mineable/shovel.json", ["bubbling_mud"]); sumar("data/minecraft/tags/block/mineable/axe.json", ["stigmaria_root"])
     p = RES / "data/neoforge/data_maps/item/furnace_fuels.json"; t = json.loads(p.read_text())
     t["values"][m("gas_bottle")] = {"burn_time": 800}

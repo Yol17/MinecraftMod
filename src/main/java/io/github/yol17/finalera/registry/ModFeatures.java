@@ -37,6 +37,7 @@ public final class ModFeatures {
         FEATURES.register("past_surface", PastSurfaceFeature::new);
         FEATURES.register("lagoon", LagoonFeature::new);
         FEATURES.register("cave_dressing", io.github.yol17.finalera.world.CaveDressingFeature::new);
+        FEATURES.register("buried_bones", io.github.yol17.finalera.world.BuriedBonesFeature::new);
         FEATURES.register("cave_site_dig", () -> new io.github.yol17.finalera.world.CaveSiteFeature(io.github.yol17.finalera.world.CaveSiteFeature.Pass.DIG));
         FEATURES.register("cave_site_dress", () -> new io.github.yol17.finalera.world.CaveSiteFeature(io.github.yol17.finalera.world.CaveSiteFeature.Pass.DRESS));
         FEATURES.register("cave_site_sign", () -> new io.github.yol17.finalera.world.CaveSiteFeature(io.github.yol17.finalera.world.CaveSiteFeature.Pass.SIGN));

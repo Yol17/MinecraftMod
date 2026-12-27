@@ -136,6 +136,11 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
             } else if (!open && was) {
                 BlockPos ceiling = new BlockPos(x, roof, z);
                 BlockPos floor = new BlockPos(x, y + 1, z);
+                was = false;
+                // Al pie de la entrada se ve el cielo: ahí no crece nada.
+                if (!CaveRoof.covers(level, ceiling)) {
+                    continue;
+                }
                 switch (site.kind) {
                     case ROOTS -> hang(level, site, ceiling, floor);
                     case GAS -> gallery(level, site, ceiling, floor);

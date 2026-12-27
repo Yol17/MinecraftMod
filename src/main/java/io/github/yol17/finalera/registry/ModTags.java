@@ -22,6 +22,8 @@ public final class ModTags {
     public static final TagKey<Block> FORMATIONS = TagKey.create(Registries.BLOCK, id("formations"));
     /** Roca suelta: lo que pueden romper las explosiones de gas y los derrumbes, si no lo puso un jugador. */
     public static final TagKey<Block> CRUMBLES = TagKey.create(Registries.BLOCK, id("crumbles"));
+    /** Roca y tierra del lugar: lo que hace que un hueco sea una cueva. Los troncos y las hojas no están. */
+    public static final TagKey<Block> NATURAL_GROUND = TagKey.create(Registries.BLOCK, id("natural_ground"));
     public static final TagKey<Block> GRAZEABLE = TagKey.create(Registries.BLOCK, id("grazeable"));
     /** Suelos donde aparecen y prefieren andar los dinosaurios. */
     public static final TagKey<Block> PAST_GROUND = TagKey.create(Registries.BLOCK, id("past_ground"));

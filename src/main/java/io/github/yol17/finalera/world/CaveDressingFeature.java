@@ -15,14 +15,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
  * Lo que crece en las cuevas del Carbonífero. Baja por unas cuantas columnas del chunk y, en cada cueva que atraviesa, mira qué roca
- * hay en el techo y en el piso: cada formación sale solo en la suya.
+ * hay en el techo y en el piso: cada formación sale solo en la suya. Lo que no tiene suelo natural encima no es cueva (CaveRoof).
  */
 public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
     private static final int COLUMNS = 40;
@@ -42,7 +41,7 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
         for (int i = 0; i < COLUMNS; i++) {
             int x = startX + random.nextInt(16);
             int z = startZ + random.nextInt(16);
-            int top = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 4;
+            int top = CaveRoof.ground(level, x, z) - 4;
             Holder<Biome> biome = level.getBiome(new BlockPos(x, Math.max(64, top), z));
             boolean range = ModBiomes.isRange(biome);
             if (!range && !BasinRocks.isBasin(biome)) {
@@ -110,7 +109,7 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
             // Solo en el techo: se aplastaron entre las láminas de la lutita, justo arriba del carbón.
             for (int i = random.nextInt(4); i >= 0; i--) {
                 BlockPos pos = roof.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
-                if (level.isEmptyBlock(pos) && level.getBlockState(pos.above()).is(ModBlocks.BLACK_SHALE.get())) {
+                if (level.isEmptyBlock(pos) && level.getBlockState(pos.above()).is(ModBlocks.BLACK_SHALE.get()) && CaveRoof.covers(level, pos)) {
                     stick(level, pos, ModBlocks.PYRITE_SUN.get(), Direction.DOWN);
                 }
             }
@@ -168,7 +167,7 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
     static void spike(WorldGenLevel level, BlockPos start, boolean hanging, int length) {
         Direction grow = hanging ? Direction.DOWN : Direction.UP;
         BlockPos rock = start.relative(grow.getOpposite());
-        if (!level.getBlockState(rock).isFaceSturdy(level, rock, grow)) {
+        if (!level.getBlockState(rock).isFaceSturdy(level, rock, grow) || !CaveRoof.covers(level, start)) {
             return;
         }
         int free = 0;
@@ -186,7 +185,7 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
         int most = Math.max(1, Math.min(4, room - 2));
         for (int i = 1; i <= width; i++) {
             BlockPos start = roof.relative(way, i);
-            if (!level.getBlockState(start.above()).isFaceSturdy(level, start.above(), Direction.DOWN)) {
+            if (!level.getBlockState(start.above()).isFaceSturdy(level, start.above(), Direction.DOWN) || !CaveRoof.covers(level, start)) {
                 continue;
             }
             // Más larga en el medio, y se va acortando hacia las puntas.
@@ -208,7 +207,7 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
             if (wet.contains(cell) || cell.distManhattan(floor) > 5) {
                 continue;
             }
-            if (!level.isEmptyBlock(cell.above()) || !level.getBlockState(cell).isSolid() || !level.getBlockState(cell.below()).isFaceSturdy(level, cell.below(), Direction.UP)) {
+            if (!level.isEmptyBlock(cell.above()) || !CaveRoof.covers(level, cell.above()) || !level.getBlockState(cell).isSolid() || !level.getBlockState(cell.below()).isFaceSturdy(level, cell.below(), Direction.UP)) {
                 continue;
             }
             boolean closed = true;
@@ -233,7 +232,7 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
         int laid = 0;
         for (int i = 0; i < 2 + random.nextInt(3); i++) {
             BlockPos pos = floor.relative(way, i);
-            if (!level.isEmptyBlock(pos) || !level.getBlockState(pos.below()).isSolid()) {
+            if (!level.isEmptyBlock(pos) || !level.getBlockState(pos.below()).isSolid() || !CaveRoof.covers(level, pos)) {
                 break;
             }
             level.setBlock(pos.below(), relic, 2);
@@ -251,7 +250,7 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
             Direction facing = Direction.getRandom(random);
             BlockPos behind = pos.relative(facing.getOpposite());
             BlockState support = level.getBlockState(behind);
-            if (level.isEmptyBlock(pos) && (rock == null ? support.isFaceSturdy(level, behind, facing) : support.is(rock))) {
+            if (level.isEmptyBlock(pos) && CaveRoof.covers(level, pos) && (rock == null ? support.isFaceSturdy(level, behind, facing) : support.is(rock))) {
                 stick(level, pos, block, facing);
                 count--;
             }

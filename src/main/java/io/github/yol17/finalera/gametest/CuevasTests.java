@@ -153,6 +153,57 @@ public class CuevasTests {
         helper.succeed();
     }
 
+    /** Los huesos enterrados aparecen, son raros, y su vivianita está a oscuras y transparente. */
+    @GameTest(template = "prueba_vacia", batch = "cuevas_huesos", timeoutTicks = 12000)
+    public static void losHuesosEnterradosEstanTapados(GameTestHelper helper) {
+        ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
+        BlockPos center = PasadoTests.find(helper, past, ModBiomes.COAL_SWAMP);
+        java.util.Set<BlockPos> places = new java.util.HashSet<>();
+        int crystals = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(center.getX() - 128, 58, center.getZ() - 128, center.getX() + 127, 110, center.getZ() + 127)) {
+            if (past.getBlockState(pos).is(ModBlocks.VIVIANITE.get()) && past.getBlockState(pos.below()).is(Blocks.BONE_BLOCK) && past.getBlockState(pos.above()).is(ModBlocks.PEAT.get())) {
+                helper.assertTrue(past.getBlockState(pos.above(2)).is(ModBlocks.PEAT.get()), "Tapa de un solo bloque en " + pos.toShortString());
+                helper.assertTrue(past.getBlockState(pos).getValue(VivianiteBlock.TONE) == 0, "Ya está azul en " + pos.toShortString());
+                crystals++;
+                if (places.stream().noneMatch(other -> other.closerThan(pos, 6.0))) {
+                    places.add(pos.immutable());
+                }
+            }
+        }
+        System.out.println("BIOMA huesos enterrados: " + places.size() + " lugares y " + crystals + " cristales en 256x256, por ejemplo " + places.stream().limit(3).map(BlockPos::toShortString).toList());
+        helper.assertTrue(!places.isEmpty() && places.size() <= 24, "Lugares con huesos enterrados: " + places.size());
+        helper.succeed();
+    }
+
+    @GameTest(template = "prueba_vacia", batch = "cuevas_destapar", timeoutTicks = 200, skyAccess = false)
+    public static void alDestaparlosSePonenAzules(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(-3, 1, -3), new BlockPos(7, 7, 7))) {
+            helper.setBlock(pos, ModBlocks.PEAT.get());
+        }
+        ServerLevel level = helper.getLevel();
+        BlockPos top = helper.absolutePos(new BlockPos(2, 7, 2));
+        helper.assertTrue(io.github.yol17.finalera.world.BuriedBonesFeature.bury(level, level.random, top), "No enterró nada");
+        BlockPos crystal = BlockPos.betweenClosedStream(top.offset(-3, -4, -3), top.offset(3, 0, 3)).filter(pos -> level.getBlockState(pos).is(ModBlocks.VIVIANITE.get())).map(BlockPos::immutable).findFirst().orElseThrow();
+        helper.setBlock(new BlockPos(2, 8, 2), ModBlocks.AMBER_LANTERN.get());
+        helper.runAfterDelay(40, () -> {
+            for (int i = 0; i < 4; i++) {
+                CaveLight.expose(level, crystal);
+            }
+            helper.assertTrue(level.getBlockState(crystal).getValue(VivianiteBlock.TONE) == 0, "Se puso azul tapada");
+            for (int y = crystal.getY() + 1; y <= top.getY(); y++) {
+                level.setBlockAndUpdate(crystal.atY(y), Blocks.AIR.defaultBlockState());
+            }
+            level.setBlockAndUpdate(crystal.atY(top.getY() + 1), ModBlocks.AMBER_LANTERN.get().defaultBlockState());
+        });
+        helper.runAfterDelay(80, () -> {
+            for (int i = 0; i < 4; i++) {
+                CaveLight.expose(level, crystal);
+            }
+            helper.assertTrue(level.getBlockState(crystal).getValue(VivianiteBlock.TONE) == VivianiteBlock.DEEPEST, "No se puso azul destapada");
+            helper.succeed();
+        });
+    }
+
     private static boolean drops(GameTestHelper helper, BlockState state, Item tool, Item wanted) {
         return Block.getDrops(state, helper.getLevel(), helper.absolutePos(POS), null, helper.makeMockPlayer(GameType.SURVIVAL), new ItemStack(tool)).stream().anyMatch(stack -> stack.is(wanted));
     }

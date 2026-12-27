@@ -1740,6 +1740,7 @@ def poner(nombre, *a, **k):
 
 rasgo("past_surface", [])
 rasgo("cave_dressing", [])
+rasgo("buried_bones", [{"type": "minecraft:rarity_filter", "chance": 9}])
 for paso in ("dig", "dress", "sign"): rasgo(f"cave_site_{paso}", [])
 # Los biomas que puede pisar una de las tres cuevas del Carbonífero.
 CON_CUEVAS = ("coal_swamp", "calamites_marsh", "coal_lagoon", "crinoid_sea", "burnt_upland", "last_refuge")
@@ -1868,7 +1869,7 @@ def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7,
         "spawn_costs": {}, "creature_spawn_probability": vida,
         "carvers": {"air": ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"]},
         "features": [[f"{MOD}:past_surface"] + ([f"{MOD}:cave_site_dig"] if nombre in CON_CUEVAS else []), [f"{MOD}:{lagunas}"] if lagunas else [], [], [], [], [],
-                     VETAS_CARBONIFERO if nombre in CARBONIFERO_310_305 else VETAS, ([f"{MOD}:cave_dressing"] + ([f"{MOD}:cave_site_dress"] if nombre in CON_CUEVAS else [])) if nombre in CARBONIFERO_310_305 else [], ["minecraft:spring_water"] if manantiales else [],
+                     VETAS_CARBONIFERO if nombre in CARBONIFERO_310_305 else VETAS, ([f"{MOD}:cave_dressing"] + ([f"{MOD}:cave_site_dress"] if nombre in CON_CUEVAS else []) + ([f"{MOD}:buried_bones"] if nombre == "coal_swamp" else [])) if nombre in CARBONIFERO_310_305 else [], ["minecraft:spring_water"] if manantiales else [],
                      [f"minecraft:{v}" for v in mar] + [f"{MOD}:{v}" for v in ORDEN if v in vegetacion], ([f"{MOD}:cave_site_sign"] if nombre in CON_CUEVAS else []) + ["minecraft:freeze_top_layer"]]})
 
 

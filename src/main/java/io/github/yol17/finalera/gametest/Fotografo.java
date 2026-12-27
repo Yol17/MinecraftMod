@@ -115,6 +115,10 @@ public final class Fotografo {
             closeUps(mc);
             return;
         }
+        if (SCENE.equals("hueso")) {
+            unearth(mc);
+            return;
+        }
         if (SCENE.startsWith("sitio_")) {
             sites(mc);
             return;
@@ -1120,6 +1124,67 @@ public final class Fotografo {
     }
 
     private record Frame(Vec3 eye, Vec3 target, String name) {
+    }
+
+    private static BlockPos grave;
+
+    /** Los huesos enterrados: el lugar sin tocar, recién destapado y unos segundos después. */
+    private static void unearth(Minecraft mc) throws Exception {
+        if (ticks == 40) {
+            onServer(mc, player -> {
+                ServerLevel past = player.server.getLevel(Era.PANTANO.dimension);
+                past.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
+                past.setDayTime(5000);
+                player.server.getWorldData().overworldData().setGameTime(13000L);
+                var key = io.github.yol17.finalera.world.ModBiomes.COAL_SWAMP;
+                BlockPos home = past.findClosestBiome3d(biome -> biome.is(key), new BlockPos(0, 80, 0), 6400, 64, 64).getFirst();
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+                search:
+                for (int cx = -10; cx <= 10; cx++) {
+                    for (int cz = -10; cz <= 10; cz++) {
+                        var chunk = past.getChunk((home.getX() >> 4) + cx, (home.getZ() >> 4) + cz);
+                        for (BlockPos pos : BlockPos.betweenClosed(chunk.getPos().getMinBlockX(), 58, chunk.getPos().getMinBlockZ(), chunk.getPos().getMaxBlockX(), 100, chunk.getPos().getMaxBlockZ())) {
+                            if (past.getBlockState(pos).is(ModBlocks.VIVIANITE.get()) && past.getBlockState(pos.above()).is(ModBlocks.PEAT.get())) {
+                                grave = pos.immutable();
+                                break search;
+                            }
+                        }
+                    }
+                }
+                System.out.println("FOTO huesos en " + grave);
+                // Desde arriba y de costado, lejos para que la luz no la cambie todavía.
+                player.teleportTo(past, grave.getX() + 0.5, grave.getY() + 6.0, grave.getZ() + 5.5, 180.0F, 50.0F);
+                player.setItemInHand(InteractionHand.OFF_HAND, ModItems.AMBER_LANTERN.toStack());
+            });
+        }
+        if (ticks > 60 && mc.screen != null) {
+            mc.setScreen(null);
+        }
+        if (grave == null || mc.level.dimension() != Era.PANTANO.dimension) {
+            return;
+        }
+        arrived++;
+        if (arrived == 700) {
+            shoot(mc, "hueso_1_tapado");
+            // Se cava un pozo del lado de la cámara, hasta el hueso.
+            onServer(mc, player -> {
+                for (BlockPos pos : BlockPos.betweenClosed(grave.offset(-1, 0, 0), grave.offset(1, 5, 2))) {
+                    if (!player.serverLevel().getBlockState(pos).is(ModBlocks.VIVIANITE.get())) {
+                        player.serverLevel().setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    }
+                }
+                player.connection.teleport(grave.getX() + 0.5, grave.getY() + 1.2, grave.getZ() + 2.8, 180.0F, 38.0F);
+            });
+        }
+        if (arrived == 712) {
+            shoot(mc, "hueso_2_recien_destapado");
+        }
+        if (arrived == 840) {
+            shoot(mc, "hueso_3_con_luz");
+            System.out.println("FOTO listo");
+            mc.stop();
+        }
     }
 
     private static final List<Frame> FRAMES = new java.util.concurrent.CopyOnWriteArrayList<>();

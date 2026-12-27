@@ -25,6 +25,12 @@ jobs:
       - name: Compilar
         shell: bash
         run: ./gradlew build 2>&1 | tee salida.log
+      # Antes de las pruebas: así hay jar para probar aunque alguna falle. La corrida igual queda en rojo.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: finalera
+          path: build/libs/*.jar
+          if-no-files-found: error
       - name: Probar dentro del juego
         shell: bash
         run: ./gradlew runGameTestServer 2>&1 | tee salida.log
@@ -49,11 +55,6 @@ jobs:
         shell: bash
         run: |
           m=$(grep -o 'BIOMA .*' salida.log | sort -u | cut -c7- || true); echo "::notice title=Biomas::${m//$'\n'/%0A}"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: finalera
-          path: build/libs/*.jar
-          if-no-files-found: error
 
   # Abre el juego de verdad, sin pantalla, y saca fotos. Si falla, no frena la compilación.
   foto:

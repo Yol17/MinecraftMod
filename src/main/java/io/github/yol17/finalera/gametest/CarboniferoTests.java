@@ -59,18 +59,7 @@ public class CarboniferoTests {
 
     /** Un jugador de verdad en el mundo, porque los animales no ven a los simulados. */
     static ServerPlayer visitor(GameTestHelper helper, double x, double y, double z) {
-        // El jugador de prueba del juego dice siempre que está en creativo, y los animales lo sueltan apenas lo muerden. Este no miente.
-        var server = helper.getLevel().getServer();
-        var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "visitante"), false);
-        ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
-        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
-        new io.netty.channel.embedded.EmbeddedChannel(connection);
-        try {
-            Class.forName("net.neoforged.neoforge.network.registration.NetworkRegistry").getMethod("configureMockConnection", net.minecraft.network.Connection.class).invoke(null, connection);
-        } catch (ReflectiveOperationException e) {
-            System.out.println("Sin conexión simulada: " + e);
-        }
-        server.getPlayerList().placeNewPlayer(connection, player, cookie);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         BlockPos origin = helper.absolutePos(BlockPos.ZERO);
         player.moveTo(origin.getX() + x, origin.getY() + y, origin.getZ() + z);
@@ -268,69 +257,7 @@ public class CarboniferoTests {
         });
     }
 
-    // TEMPORAL-INICIO
-    @GameTest(template = "prueba_grande", batch = "strepsodus0", timeoutTicks = 900)
-    public static void strepsodusRepetido0(GameTestHelper helper) {
-        elStrepsodusSoloSienteLoQueSeMueve(helper);
-    }
-
-    @GameTest(template = "prueba_grande", batch = "strepsodus1", timeoutTicks = 900)
-    public static void strepsodusRepetido1(GameTestHelper helper) {
-        elStrepsodusSoloSienteLoQueSeMueve(helper);
-    }
-
-    @GameTest(template = "prueba_grande", batch = "strepsodus2", timeoutTicks = 900)
-    public static void strepsodusRepetido2(GameTestHelper helper) {
-        elStrepsodusSoloSienteLoQueSeMueve(helper);
-    }
-
-    @GameTest(template = "prueba_grande", batch = "strepsodus3", timeoutTicks = 900)
-    public static void strepsodusRepetido3(GameTestHelper helper) {
-        elStrepsodusSoloSienteLoQueSeMueve(helper);
-    }
-
-    @GameTest(template = "prueba_grande", batch = "strepsodus4", timeoutTicks = 900)
-    public static void strepsodusRepetido4(GameTestHelper helper) {
-        elStrepsodusSoloSienteLoQueSeMueve(helper);
-    }
-
-    @GameTest(template = "prueba_grande", batch = "strepsodus5", timeoutTicks = 900)
-    public static void strepsodusRepetido5(GameTestHelper helper) {
-        elStrepsodusSoloSienteLoQueSeMueve(helper);
-    }
-
-    @GameTest(template = "prueba_grande", batch = "strepsodus6", timeoutTicks = 900)
-    public static void strepsodusRepetido6(GameTestHelper helper) {
-        elStrepsodusSoloSienteLoQueSeMueve(helper);
-    }
-
-    @GameTest(template = "prueba_grande", batch = "strepsodus7", timeoutTicks = 900)
-    public static void strepsodusRepetido7(GameTestHelper helper) {
-        elStrepsodusSoloSienteLoQueSeMueve(helper);
-    }
-
-    @GameTest(template = "prueba_grande", batch = "strepsodus8", timeoutTicks = 900)
-    public static void strepsodusRepetido8(GameTestHelper helper) {
-        elStrepsodusSoloSienteLoQueSeMueve(helper);
-    }
-
-    @GameTest(template = "prueba_grande", batch = "strepsodus9", timeoutTicks = 900)
-    public static void strepsodusRepetido9(GameTestHelper helper) {
-        elStrepsodusSoloSienteLoQueSeMueve(helper);
-    }
-
-    @GameTest(template = "prueba_grande", batch = "strepsodus10", timeoutTicks = 900)
-    public static void strepsodusRepetido10(GameTestHelper helper) {
-        elStrepsodusSoloSienteLoQueSeMueve(helper);
-    }
-
-    @GameTest(template = "prueba_grande", batch = "strepsodus11", timeoutTicks = 900)
-    public static void strepsodusRepetido11(GameTestHelper helper) {
-        elStrepsodusSoloSienteLoQueSeMueve(helper);
-    }
-
-    // TEMPORAL-FIN
-    @GameTest(template = "prueba_grande", batch = "strepsodus", timeoutTicks = 900)
+    @GameTest(template = "prueba_grande", batch = "strepsodus", timeoutTicks = 900, attempts = 8, requiredSuccesses = 8)
     public static void elStrepsodusSoloSienteLoQueSeMueve(GameTestHelper helper) {
         pool(helper);
         Strepsodus giant = helper.spawn(ModEntities.STREPSODUS.get(), new BlockPos(8, 2, 20));

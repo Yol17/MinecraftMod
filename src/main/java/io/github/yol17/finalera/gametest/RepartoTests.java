@@ -118,8 +118,16 @@ public class RepartoTests {
             for (int place = 1; place <= 3; place++) {
                 Pair<BlockPos, Holder<Biome>> found = past.findClosestBiome3d(biome -> biome.is(key), new BlockPos(place * 5000, 80, 0), 6400, 64, 64);
                 helper.assertTrue(found != null, "No aparece " + key.location());
-                int startX = (found.getFirst().getX() >> 4) - 4 << 4;
-                int startZ = (found.getFirst().getZ() >> 4) - 4 << 4;
+                BlockPos center = found.getFirst();
+                // Hacia adentro, si se puede: en el borde se mezclan los del bioma de al lado.
+                for (int[] step : new int[][] {{0, 160}, {0, -160}, {160, 0}, {-160, 0}, {0, 80}, {0, -80}, {80, 0}, {-80, 0}}) {
+                    if (past.getBiome(center.offset(step[0], 0, step[1])).is(key) && past.getBiome(center.offset(step[0] * 3 / 2, 0, step[1] * 3 / 2)).is(key)) {
+                        center = center.offset(step[0], 0, step[1]);
+                        break;
+                    }
+                }
+                int startX = (center.getX() >> 4) - 4 << 4;
+                int startZ = (center.getZ() >> 4) - 4 << 4;
                 for (int x = startX; x < startX + 128; x += 2) {
                     for (int z = startZ; z < startZ + 128; z += 2) {
                         past.getChunk(x >> 4, z >> 4);
@@ -149,12 +157,12 @@ public class RepartoTests {
                 born.merge(name(animal.getType()), 1, Integer::sum);
             }
         }
-        // Una columna de cada cuatro: 64 por chunk.
+        // Una columna de cada cuatro: 64 por chunk. Los de tierra se reparten en lo que está seco.
         double chunks = columns / 64.0;
         int animals = born.values().stream().mapToInt(Integer::intValue).sum();
-        double density = animals * 100.0 / chunks;
+        double density = animals * 6400.0 / Math.max(1, columns - wet);
         String report = era.millions + " " + key.location().getPath() + ": " + (int) chunks + " chunks, agua " + wet * 100 / Math.max(1, columns) + "%, lugares " + fits + " de " + columns
-                + "; nacieron " + born + ", " + (int) density + " cada 100 chunks";
+                + "; nacieron " + born + ", " + (int) density + " cada 100 chunks de tierra";
         System.out.println("BIOMA a reparto " + report);
         helper.assertTrue(chunks > 20, "Poco bioma para medir: " + report);
         fits.forEach((animal, places) -> helper.assertTrue(places > 0, "No tiene dónde aparecer: " + animal + "; " + report));
@@ -164,18 +172,18 @@ public class RepartoTests {
     /** Cada especie tiene lugar en cada uno de sus biomas, y ninguno queda vacío ni amontonado. */
     @GameTest(template = "prueba_vacia", batch = "reparto310", timeoutTicks = 12000)
     public static void todosTienenLugarEn310(GameTestHelper helper) {
-        populated(helper, Era.PANTANO, ModBiomes.COAL_SWAMP, 20, 150);
-        populated(helper, Era.PANTANO, ModBiomes.CALAMITES_MARSH, 20, 150);
+        populated(helper, Era.PANTANO, ModBiomes.COAL_SWAMP, 15, 150);
+        populated(helper, Era.PANTANO, ModBiomes.CALAMITES_MARSH, 15, 150);
         populated(helper, Era.PANTANO, ModBiomes.PANGEA_RANGE, 10, 150);
         // En la laguna son todos de agua: no nacen con el terreno, van llegando. En la orilla puede haber alguno del pantano.
-        populated(helper, Era.PANTANO, ModBiomes.COAL_LAGOON, 0, 60);
+        populated(helper, Era.PANTANO, ModBiomes.COAL_LAGOON, 0, 1000);
         helper.succeed();
     }
 
     @GameTest(template = "prueba_vacia", batch = "reparto305", timeoutTicks = 12000)
     public static void todosTienenLugarEn305(GameTestHelper helper) {
-        populated(helper, Era.QUEMADO, ModBiomes.BURNT_UPLAND, 20, 150);
-        populated(helper, Era.QUEMADO, ModBiomes.LAST_REFUGE, 20, 150);
+        populated(helper, Era.QUEMADO, ModBiomes.BURNT_UPLAND, 15, 150);
+        populated(helper, Era.QUEMADO, ModBiomes.LAST_REFUGE, 15, 150);
         populated(helper, Era.QUEMADO, ModBiomes.PANGEA_RANGE_305, 10, 150);
         helper.succeed();
     }

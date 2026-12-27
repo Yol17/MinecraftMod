@@ -115,6 +115,44 @@ public class CuevasTests {
         helper.succeed();
     }
 
+    /** Algo que sostiene una planta o la planta misma: no es techo de cueva. Va aparte de lo que usa el generador, para no repetir sus errores. */
+    private static boolean isRock(BlockState state) {
+        return state.blocksMotion() && !state.is(net.minecraft.tags.BlockTags.LOGS) && !state.is(net.minecraft.tags.BlockTags.LEAVES) && !state.is(io.github.yol17.finalera.registry.ModTags.FORMATIONS)
+                && !state.is(ModBlocks.PSARONIUS_TRUNK.get()) && !state.is(ModBlocks.PSARONIUS_CROWN.get()) && !state.is(ModBlocks.CALAMITES.get()) && !state.is(ModBlocks.TREE_FERN.get());
+    }
+
+    /** Ninguna formación a cielo abierto ni con solo un árbol encima. */
+    @GameTest(template = "prueba_vacia", batch = "cuevas_cielo", timeoutTicks = 12000)
+    public static void lasFormacionesSoloEstanBajoTierra(GameTestHelper helper) {
+        StringBuilder wrong = new StringBuilder();
+        for (ResourceKey<Biome> key : List.of(ModBiomes.COAL_SWAMP, ModBiomes.CALAMITES_MARSH, ModBiomes.PANGEA_RANGE, ModBiomes.BURNT_UPLAND, ModBiomes.LAST_REFUGE)) {
+            ServerLevel past = PasadoTests.past(helper, Era.with(key));
+            BlockPos center = PasadoTests.find(helper, past, key);
+            int reach = key == ModBiomes.COAL_SWAMP ? 104 : 48;
+            int under = 0;
+            int outside = 0;
+            for (BlockPos column : BlockPos.betweenClosed(center.getX() - reach, 0, center.getZ() - reach, center.getX() + reach - 1, 0, center.getZ() + reach - 1)) {
+                boolean roof = false;
+                for (int y = past.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, column.getX(), column.getZ()); y > 20; y--) {
+                    BlockState state = past.getBlockState(column.atY(y));
+                    roof |= isRock(state);
+                    // La tornasolada es una roca de la veta, no algo que crece en el aire.
+                    if (state.is(io.github.yol17.finalera.registry.ModTags.FORMATIONS) && !state.is(ModBlocks.IRIDESCENT_ANTHRACITE.get())) {
+                        if (roof) {
+                            under++;
+                        } else if (outside++ < 3) {
+                            wrong.append(' ').append(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath()).append(" en ").append(column.atY(y).toShortString()).append(';');
+                        }
+                    }
+                }
+            }
+            System.out.println("BIOMA cielo " + key.location().getPath() + ": bajo tierra " + under + ", afuera " + outside);
+            helper.assertTrue(under > 0, "No quedó ninguna formación en " + key.location().getPath());
+        }
+        helper.assertTrue(wrong.isEmpty(), "Formaciones de cueva afuera:" + wrong);
+        helper.succeed();
+    }
+
     private static boolean drops(GameTestHelper helper, BlockState state, Item tool, Item wanted) {
         return Block.getDrops(state, helper.getLevel(), helper.absolutePos(POS), null, helper.makeMockPlayer(GameType.SURVIVAL), new ItemStack(tool)).stream().anyMatch(stack -> stack.is(wanted));
     }

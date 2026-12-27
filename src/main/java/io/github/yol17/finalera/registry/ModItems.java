@@ -243,6 +243,8 @@ public final class ModItems {
             properties -> new DeferredSpawnEggItem(ModEntities.ARTHROPLEURA, 0x743A22, 0xCE964A, properties));
     public static final DeferredItem<DeferredSpawnEggItem> MAZOTHAIROS_SPAWN_EGG = ITEMS.registerItem("mazothairos_spawn_egg",
             properties -> new DeferredSpawnEggItem(ModEntities.MAZOTHAIROS, 0x8E5828, 0xEED8A4, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> EOSCORPIUS_SPAWN_EGG = ITEMS.registerItem("eoscorpius_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.EOSCORPIUS, 0x704224, 0xCE9448, properties));
     public static final DeferredItem<DeferredSpawnEggItem> ARTHROLYCOSA_SPAWN_EGG = ITEMS.registerItem("arthrolycosa_spawn_egg",
             properties -> new DeferredSpawnEggItem(ModEntities.ARTHROLYCOSA, 0x5C4632, 0x967650, properties));
     public static final DeferredItem<DeferredSpawnEggItem> EOPHRYNUS_SPAWN_EGG = ITEMS.registerItem("eophrynus_spawn_egg",

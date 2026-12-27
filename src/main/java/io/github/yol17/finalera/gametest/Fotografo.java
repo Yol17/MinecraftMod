@@ -362,7 +362,7 @@ public final class Fotografo {
 
     /** Los animales del pantano, posando de a tres; los de agua, en una pecera. */
     private static void fauna(Minecraft mc) throws Exception {
-        List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = List.of(ModEntities.DIPLOCAULUS.get(), ModEntities.TRILOBITE.get(), ModEntities.DIPLOCAULUS.get(), ModEntities.STETHACANTHUS.get(), ModEntities.STETHACANTHUS.get(), ModEntities.GONIATITE.get(), ModEntities.CARNOTAURUS.get(), ModEntities.ACTIOBATES.get());
+        List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = List.of(ModEntities.DIPLOCAULUS.get(), ModEntities.TRILOBITE.get(), ModEntities.DIPLOCAULUS.get(), ModEntities.STETHACANTHUS.get(), ModEntities.STETHACANTHUS.get(), ModEntities.GONIATITE.get(), ModEntities.CARNOTAURUS.get(), ModEntities.EOSCORPIUS.get());
         int turn = (ticks - 40) / 60;
         int step = (ticks - 40) % 60;
         if (ticks < 40) {
@@ -403,7 +403,7 @@ public final class Fotografo {
                     }
                 }
                 List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> cast = turn < 2 ? types.subList(turn * 3, turn * 3 + 3) : turn < 4 ? types.subList(turn + 4, turn + 5)
-                        : turn == 4 ? List.of(ModEntities.ANTHRACODROMEUS.get(), ModEntities.MEGANEURA.get()) : List.of(ModEntities.ARTHROPLEURA.get(), ModEntities.ARTHROLYCOSA.get());
+                        : turn == 4 ? List.of(ModEntities.ANTHRACODROMEUS.get(), ModEntities.MEGANEURA.get()) : List.of(ModEntities.ARTHROPLEURA.get(), ModEntities.EOSCORPIUS.get());
                 double gap = turn == 1 ? 1.7 : 1.2;
                 for (int i = 0; i < cast.size(); i++) {
                     net.minecraft.world.entity.Mob one = cast.get(i).create(level);

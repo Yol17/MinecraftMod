@@ -178,14 +178,34 @@ public class CuevasTests {
         helper.succeed();
     }
 
-    /** A oscuras sigue transparente; con un farol cerca se pone azul y ya no vuelve. */
-    @GameTest(template = "prueba_vacia", timeoutTicks = 200, skyAccess = false)
-    public static void laVivianitaSePoneAzulConLuz(GameTestHelper helper) {
+    /** Un cuarto cerrado con un cristal en el medio. */
+    private static void darkRoom(GameTestHelper helper) {
         for (BlockPos pos : BlockPos.betweenClosed(POS.offset(-2, -1, -2), POS.offset(2, 3, 2))) {
             boolean wall = Math.abs(pos.getX() - POS.getX()) == 2 || Math.abs(pos.getZ() - POS.getZ()) == 2 || pos.getY() == POS.getY() - 1 || pos.getY() == POS.getY() + 3;
             helper.setBlock(pos, wall ? Blocks.STONE : Blocks.AIR);
         }
         helper.setBlock(POS, ModBlocks.VIVIANITE.get().defaultBlockState().setValue(FormationBlock.FACING, Direction.UP));
+    }
+
+    @GameTest(template = "prueba_vacia", batch = "cuevas_mano", timeoutTicks = 200)
+    public static void elFarolEnLaManoTambienLaPoneAzul(GameTestHelper helper) {
+        darkRoom(helper);
+        BlockPos real = helper.absolutePos(POS);
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(CaveLight.at(helper.getLevel(), real) < CaveLight.ENOUGH, "El cuarto no quedó a oscuras");
+            net.minecraft.server.level.ServerPlayer player = CarboniferoTests.visitor(helper, POS.getX() + 1.5, POS.getY(), POS.getZ() + 1.5);
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(ModItems.AMBER_LANTERN.get()));
+            CaveLight.expose(helper.getLevel(), real);
+            CarboniferoTests.leave(helper, player);
+            helper.assertTrue(helper.getBlockState(POS).getValue(VivianiteBlock.TONE) > 0, "No reaccionó al farol de la mano");
+            helper.succeed();
+        });
+    }
+
+    /** A oscuras sigue transparente; con un farol cerca se pone azul y ya no vuelve. */
+    @GameTest(template = "prueba_vacia", timeoutTicks = 200, skyAccess = false)
+    public static void laVivianitaSePoneAzulConLuz(GameTestHelper helper) {
+        darkRoom(helper);
         BlockPos real = helper.absolutePos(POS);
         helper.runAfterDelay(40, () -> {
             for (int i = 0; i < 5; i++) {

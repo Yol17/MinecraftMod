@@ -55,6 +55,7 @@ public enum Page {
     PHLEGETHONTIA(Era.PANTANO, ModEntities.PHLEGETHONTIA::get, () -> ModItems.PHLEGETHONTIA_SPAWN_EGG.toStack()),
     ARTHROPLEURA(Era.PANTANO, ModEntities.ARTHROPLEURA::get, () -> ModItems.ARTHROPLEURA_SPAWN_EGG.toStack()),
     MAZOTHAIROS(Era.PANTANO, ModEntities.MAZOTHAIROS::get, () -> ModItems.MAZOTHAIROS_SPAWN_EGG.toStack()),
+    EOSCORPIUS(Era.PANTANO, ModEntities.EOSCORPIUS::get, () -> ModItems.EOSCORPIUS_SPAWN_EGG.toStack()),
     ARTHROLYCOSA(Era.PANTANO, ModEntities.ARTHROLYCOSA::get, () -> ModItems.ARTHROLYCOSA_SPAWN_EGG.toStack()),
     EOPHRYNUS(Era.PANTANO, ModEntities.EOPHRYNUS::get, () -> ModItems.EOPHRYNUS_SPAWN_EGG.toStack()),
     PHOLIDERPETON(Era.PANTANO, ModEntities.PHOLIDERPETON::get, () -> ModItems.PHOLIDERPETON_SPAWN_EGG.toStack()),

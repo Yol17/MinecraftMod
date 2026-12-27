@@ -347,7 +347,7 @@ public final class Fotografo {
 
     /** Los animales del pantano, posando de a tres; los de agua, en una pecera. */
     private static void fauna(Minecraft mc) throws Exception {
-        List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = List.of(ModEntities.GONIATITE.get(), ModEntities.TRILOBITE.get(), ModEntities.ORTHOCONE.get(), ModEntities.STETHACANTHUS.get(), ModEntities.STETHACANTHUS.get(), ModEntities.GONIATITE.get(), ModEntities.CARNOTAURUS.get(), ModEntities.PATAGOTITAN.get());
+        List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = List.of(ModEntities.PHOLIDERPETON.get(), ModEntities.ARTHROPLEURA.get(), ModEntities.MEGANEURA.get());
         int turn = (ticks - 40) / 60;
         int step = (ticks - 40) % 60;
         if (ticks < 40) {
@@ -356,11 +356,8 @@ public final class Fotografo {
         if (mc.screen != null) {
             mc.setScreen(null);
         }
-        if (turn == 6) {
-            alive(mc);
-            return;
-        }
-        if (turn > 9) {
+        
+        if (turn > 5) {
             System.out.println("FOTO listo");
             Runtime.getRuntime().halt(0);
         }
@@ -373,28 +370,27 @@ public final class Fotografo {
         if (step == 0) {
             onServer(mc, player -> {
                 ServerLevel level = player.serverLevel();
-                level.setDayTime(5000);
+                level.setDayTime(turn < 3 ? 5000 : 18000);
                 level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
                 ZOO.forEach(net.minecraft.world.entity.Entity::discard);
                 ZOO.clear();
-                boolean wet = turn < 2;
+                boolean wet = false;
                 for (BlockPos pos : BlockPos.betweenClosed(-6, -60, -4, 6, -56, 4)) {
                     boolean wall = pos.getZ() == 4 || pos.getZ() == -4 || Math.abs(pos.getX()) == 6;
                     level.setBlockAndUpdate(pos, wet ? (wall ? net.minecraft.world.level.block.Blocks.GLASS : net.minecraft.world.level.block.Blocks.WATER).defaultBlockState() : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                 }
-                if (turn >= 4) {
+                if (turn >= 40) {
                     for (int y = -60; y < -52; y++) {
                         level.setBlockAndUpdate(new BlockPos(0, y, 0), ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState());
                     }
                 }
-                List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> cast = turn < 2 ? types.subList(turn * 3, turn * 3 + 3) : turn < 4 ? types.subList(turn + 4, turn + 5)
-                        : turn == 4 ? List.of(ModEntities.ANTHRACODROMEUS.get(), ModEntities.MEGANEURA.get()) : List.of(ModEntities.ARTHROPLEURA.get(), ModEntities.ARTHROLYCOSA.get());
+                List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> cast = List.of(types.get(turn % 3));
                 double gap = turn == 1 ? 1.7 : 1.2;
                 for (int i = 0; i < cast.size(); i++) {
                     net.minecraft.world.entity.Mob one = cast.get(i).create(level);
-                    boolean trunk = turn == 4;
-                    double x = trunk ? 0.5 + (i == 0 ? 0.0 : 0.85) : turn == 5 ? i * 3.2 - 1.2 : turn == 2 || turn == 3 ? 0.0 : (i - 1) * gap;
-                    one.moveTo(x, trunk ? -58.5 : wet ? (i == 1 ? -59.6 : -58.4) : -60.0, trunk ? (i == 0 ? 1.2 : 0.5) : wet ? 1.8 : 0.0, trunk ? (i == 0 ? 180.0F : 90.0F) : turn == 5 ? 20.0F : 55.0F, 0.0F);
+                    boolean trunk = false;
+                    double x = 0.0;
+                    one.moveTo(x, trunk ? -58.5 : wet ? (i == 1 ? -59.6 : -58.4) : -60.0, trunk ? (i == 0 ? 1.2 : 0.5) : wet ? 1.8 : 0.0, trunk ? (i == 0 ? 180.0F : 90.0F) : turn < 3 ? 60.0F : 30.0F, 0.0F);
                     one.yBodyRot = one.getYRot();
                     // La cabeza de costado: si algo se acumula cuadro a cuadro, se nota.
                     one.yHeadRot = one.getYRot() + (turn == 1 ? -35.0F : 0.0F);
@@ -404,7 +400,7 @@ public final class Fotografo {
                     one.setPersistenceRequired();
                     if (one instanceof io.github.yol17.finalera.entity.WildAnimal wild) {
                         wild.setClinging(trunk);
-                        wild.setLow(turn == 5 && i == 1);
+                        wild.setLow(false);
                     }
                     level.addFreshEntity(one);
                     ZOO.add(one);
@@ -412,13 +408,9 @@ public final class Fotografo {
                 player.getAbilities().flying = true;
                 player.onUpdateAbilities();
                 // Cada grupo a su distancia: el Patagotitan mide 24 metros.
-                double[] eye = turn == 0 ? new double[] {-0.2, -60.2, 4.6, 16.0} : turn == 1 ? new double[] {0.0, -60.0, 5.0, 10.0}
-                        : turn == 2 ? new double[] {-1.0, -60.0, 6.6, 3.0} : turn == 3 ? new double[] {-2.0, -58.0, 14.0, -4.0} : new double[] {2.0, -59.6, 3.6, 18.0};
-                player.connection.teleport(eye[0], eye[1], eye[2], turn >= 4 ? 150.0F : 180.0F, (float) eye[3]);
+                double[] eye = turn < 3 ? new double[] {-1.0, -57.5, 13.0, 6.0} : new double[] {-2.0, -58.5, 14.0, 0.0};
+                player.connection.teleport(eye[0], eye[1], eye[2], 180.0F, (float) eye[3]);
             });
-        }
-        if (turn == 5 && step == 24) {
-            onServer(mc, player -> ((io.github.yol17.finalera.entity.WildAnimal) ZOO.getFirst()).triggerAnim("action", "warn"));
         }
         if (step == 42) {
             shoot(mc, "a_fauna" + turn);

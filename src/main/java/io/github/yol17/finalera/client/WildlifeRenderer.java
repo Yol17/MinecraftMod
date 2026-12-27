@@ -27,6 +27,9 @@ public class WildlifeRenderer<T extends Mob & Wildlife> extends GeoEntityRendere
         this.size = size;
         this.roll = roll;
         shadowRadius = shadow;
+        if (name.startsWith("titan_")) {
+            addRenderLayer(new software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer<>(this));
+        }
     }
 
     @Override

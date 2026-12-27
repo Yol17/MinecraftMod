@@ -1739,6 +1739,7 @@ def poner(nombre, *a, **k):
 
 
 rasgo("past_surface", [])
+rasgo("cave_dressing", [])
 rasgo("lagoon", esparcir(uno_cada=4, mapa="WORLD_SURFACE_WG"))
 variante("lagoon_common", "lagoon", esparcir(uno_cada=2, mapa="WORLD_SURFACE_WG"))
 variante("lagoon_rare", "lagoon", esparcir(uno_cada=14, mapa="WORLD_SURFACE_WG"))
@@ -1816,6 +1817,9 @@ ORDEN += ["herd_forest", "herd_plain", "herd_desert", "herd_coast", "herd_kawas_
 # Los mismos minerales que en el presente. Los mantos de carbón del Carbonífero los pone BasinRocks.java, en capas.
 VETAS = [f"minecraft:ore_{v}" for v in ("granite_lower", "diorite_lower", "andesite_lower", "tuff", "coal_upper", "coal_lower", "iron_upper", "iron_middle", "iron_small", "gold",
     "gold_lower", "redstone", "redstone_lower", "diamond", "diamond_medium", "diamond_large", "diamond_buried", "lapis", "lapis_buried", "copper")]
+# En el Carbonífero no hay diamante, y el hierro sale de la siderita. Las vetas gigantes de hierro las saca PaleoMap.java.
+CARBONIFERO_310_305 = {b for d in ("carboniferous_310", "carboniferous_305") for b in EPOCAS[d]}
+VETAS_CARBONIFERO = [v for v in VETAS if "iron" not in v and "diamond" not in v]
 
 
 # ---------- quién vive en cada bioma del Carbonífero ----------
@@ -1861,7 +1865,7 @@ def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7,
         "spawn_costs": {}, "creature_spawn_probability": vida,
         "carvers": {"air": ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"]},
         "features": [[f"{MOD}:past_surface"], [f"{MOD}:{lagunas}"] if lagunas else [], [], [], [], [],
-                     VETAS, [], ["minecraft:spring_water"] if manantiales else [],
+                     VETAS_CARBONIFERO if nombre in CARBONIFERO_310_305 else VETAS, [f"{MOD}:cave_dressing"] if nombre in CARBONIFERO_310_305 else [], ["minecraft:spring_water"] if manantiales else [],
                      [f"minecraft:{v}" for v in mar] + [f"{MOD}:{v}" for v in ORDEN if v in vegetacion], ["minecraft:freeze_top_layer"]]})
 
 
@@ -1888,11 +1892,12 @@ botin("ianthasaurus", (CARNE, 1, 1, 1)); botin("ianthodon", (CARNE, 1, 1, 1)); b
 botin("megarachne", (f"{MOD}:chitin", 1, 2, 1)); botin("dracopristis", (CARNE, 2, 4, 1), (HUESO, 2, 2, 1)); botin("listracanthus", (CARNE, 1, 3, 1), (HUESO, 1, 3, 1))
 botin("edestus", (CARNE, 6, 10, 1), (HUESO, 3, 6, 1)); botin("iniopteryx", (CARNE, 1, 1, .7)); botin("amphicentrum", (CARNE, 1, 1, .7))
 botin("diplocaulus", (CARNE, 1, 2, 1), (HUESO, 0, 1, 1)); botin("actiobates", (CARNE, 1, 1, .7))
+botin("eoscorpius", (f"{MOD}:chitin", 1, 1, .6), ("minecraft:spider_eye", 1, 1, .35))
 botin("arthrolycosa", ("minecraft:string", 1, 2, .8), (f"{MOD}:chitin", 1, 1, .15)); botin("orthacanthus", (CARNE, 2, 4, 1), ("minecraft:bone", 0, 1, 1)); botin("tullimonstrum", (CARNE, 1, 1, .5)); botin("bandringa", (CARNE, 1, 1, 1))
 for tipo, ticks in (("smelting", 200), ("smoking", 100), ("campfire_cooking", 600)):
     js(DATA / f"recipe/cooked_meat_{tipo}.json", {"type": f"minecraft:{tipo}", "category": "food", "cookingtime": ticks, "experience": .35, "ingredient": {"item": CARNE}, "result": {"id": f"{MOD}:cooked_meat"}})
 js(RES / "data/minecraft/tags/item/meat.json", {"values": [CARNE, f"{MOD}:cooked_meat"]})
-js(RES / "data/minecraft/tags/entity_type/arthropod.json", {"values": [f"{MOD}:{b}" for b in ("arthropleura", "mazothairos", "arthrolycosa", "eophrynus", "hibbertopterus", "meganeura", "stenodictya", "megarachne")]})
+js(RES / "data/minecraft/tags/entity_type/arthropod.json", {"values": [f"{MOD}:{b}" for b in ("arthropleura", "mazothairos", "arthrolycosa", "eophrynus", "hibbertopterus", "meganeura", "stenodictya", "megarachne", "eoscorpius")]})
 js(RES / "data/minecraft/tags/entity_type/aquatic.json", {"values": [f"{MOD}:{b}" for b in ("orthacanthus", "tullimonstrum", "bandringa", "strepsodus", "pholiderpeton", "dracopristis", "listracanthus", "edestus", "iniopteryx", "amphicentrum", "diplocaulus")]})
 for e in ("carnotaurus", "buitreraptor"):
     p = DATA / f"tags/item/{e}_food.json"; t = json.loads(p.read_text())
@@ -1981,7 +1986,7 @@ ES |= {"block.finalera.araucaria_log": "Tronco de araucaria", "block.finalera.ar
        "message.finalera.skeleton_missing": "Falta: %s. Usá esos huesos sobre el esqueleto para completarlo",
        "message.finalera.rift_open": "El esqueleto completo abrió una grieta. Un ámbar podría atraparla", 
        "message.finalera.not_in_past": "Ya estás en el presente"}
-FAUNA = ("vincelestes", "patagoniaemys", "yaminuechelys", *(n.lower() for n in CARBONIFERO), "diplocaulus", "actiobates")
+FAUNA = ("vincelestes", "patagoniaemys", "yaminuechelys", *(n.lower() for n in CARBONIFERO), "diplocaulus", "actiobates", "eoscorpius")
 TEXTOS = {
 "item.raw_meat": ("Raw Meat", "Carne cruda"), "item.cooked_meat": ("Cooked Meat", "Carne asada"),
 "block.resin_log": ("Araucaria Log with Resin", "Tronco de araucaria con resina"), "block.dry_fern": ("Dry Fern", "Helecho seco"),
@@ -2013,6 +2018,8 @@ import interior; interior.generar(globals())
 import salas; salas.generar(globals())
 mar.generar(globals()); TEXTOS |= mar.TEXTOS
 paisaje.generar(globals()); TEXTOS |= paisaje.TEXTOS
+import cuevas
+cuevas.generar(globals()); TEXTOS |= cuevas.TEXTOS
 from textos_cuaderno import TEXTOS as TEXTOS_CUADERNO
 TEXTOS |= TEXTOS_CUADERNO
 import luz; luz.generar(globals()); TEXTOS |= luz.TEXTOS

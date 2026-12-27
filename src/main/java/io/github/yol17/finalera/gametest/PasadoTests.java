@@ -255,7 +255,8 @@ public class PasadoTests {
             }
             System.out.println("BIOMA ab minerales en 80x80 de " + name + ": carbón " + sum(ores, Blocks.COAL_ORE, Blocks.DEEPSLATE_COAL_ORE) + ", hierro "
                     + sum(ores, Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE) + ", diamante " + sum(ores, Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE));
-            helper.assertTrue(sum(ores, Blocks.COAL_ORE) > 100 && sum(ores, Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE) > 100 && sum(ores, Blocks.DEEPSLATE_DIAMOND_ORE) > 5,
+            // En el Carbonífero el hierro sale de la siderita, y diamante no hay: lo mira CuevasTests.
+            helper.assertTrue(sum(ores, Blocks.COAL_ORE) > 100 && (key == ModBiomes.COAL_SWAMP || sum(ores, Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE) > 100 && sum(ores, Blocks.DEEPSLATE_DIAMOND_ORE) > 5),
                     "Faltan minerales en " + name + ": " + ores);
             if (key == ModBiomes.KAWAS_SEA) {
                 helper.assertTrue(sum(count, Blocks.SEAGRASS, Blocks.TALL_SEAGRASS, Blocks.KELP_PLANT) > 30, "Fondo vacío");

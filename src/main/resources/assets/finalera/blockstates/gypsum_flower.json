@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "finalera:block/gypsum_flower"
+    },
+    "facing=down": {
+      "model": "finalera:block/gypsum_flower",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "finalera:block/gypsum_flower",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "finalera:block/gypsum_flower",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "finalera:block/gypsum_flower",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "finalera:block/gypsum_flower",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

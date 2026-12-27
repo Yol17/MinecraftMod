@@ -40,7 +40,9 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                 Holder<Biome> biome = level.getBiome(pos.atY(Math.max(top, 63)));
                 ledges(level, pos.immutable(), biome, noise, random);
                 if (BasinRocks.isBasin(biome)) {
-                    BasinRocks.layers(level, x, Math.max(floor, top) - 1, z, random);
+                    BasinRocks.layers(level, biome, x, Math.max(floor, top) - 1, z, random);
+                } else if (ModBiomes.isRange(biome)) {
+                    BasinRocks.anthracite(level, x, floor - 1, z, random);
                 }
                 if (floor < top) {
                     if (biome.is(ModBiomes.PANTHALASSA) || biome.is(ModBiomes.CRINOID_SEA) || biome.is(ModBiomes.COAL_LAGOON)) {

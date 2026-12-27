@@ -38,6 +38,15 @@ public enum Page {
     SPHENOPHYLLUM(Era.PANTANO, ModBlocks.SPHENOPHYLLUM),
     MARIOPTERIS(Era.PANTANO, ModBlocks.MARIOPTERIS),
     PEAT(Era.PANTANO, ModBlocks.PEAT),
+    SIDERITE(Era.PANTANO, ModBlocks.SIDERITE_NODULE),
+    PYRITE(Era.PANTANO, ModBlocks.PYRITE_ORE),
+    PYRITE_SUN(Era.PANTANO, ModBlocks.PYRITE_SUN),
+    VIVIANITE(Era.PANTANO, ModBlocks.VIVIANITE),
+    ANTHRACITE(Era.PANTANO, ModBlocks.ANTHRACITE_ORE, ModBlocks.IRIDESCENT_ANTHRACITE),
+    VEIN_QUARTZ(Era.PANTANO, ModBlocks.VEIN_QUARTZ),
+    DRIPSTONE(Era.PANTANO, ModBlocks.STALACTITE, ModBlocks.CAVE_COLUMN, ModBlocks.STONE_CURTAIN),
+    CAVE_PEARLS(Era.PANTANO, ModBlocks.CAVE_PEARLS),
+    GYPSUM_FLOWER(Era.PANTANO, ModBlocks.GYPSUM_FLOWER),
     AMMONITE(Era.PANTANO, ModBlocks.AMMONITE_RIB, ModBlocks.AMMONITE_SHELL),
     MELANEDAPHODON(Era.PANTANO, ModEntities.MELANEDAPHODON::get, () -> ModItems.MELANEDAPHODON_SPAWN_EGG.toStack()),
     CARBONODRACO(Era.PANTANO, ModEntities.CARBONODRACO::get, () -> ModItems.CARBONODRACO_SPAWN_EGG.toStack()),
@@ -46,6 +55,7 @@ public enum Page {
     PHLEGETHONTIA(Era.PANTANO, ModEntities.PHLEGETHONTIA::get, () -> ModItems.PHLEGETHONTIA_SPAWN_EGG.toStack()),
     ARTHROPLEURA(Era.PANTANO, ModEntities.ARTHROPLEURA::get, () -> ModItems.ARTHROPLEURA_SPAWN_EGG.toStack()),
     MAZOTHAIROS(Era.PANTANO, ModEntities.MAZOTHAIROS::get, () -> ModItems.MAZOTHAIROS_SPAWN_EGG.toStack()),
+    EOSCORPIUS(Era.PANTANO, ModEntities.EOSCORPIUS::get, () -> ModItems.EOSCORPIUS_SPAWN_EGG.toStack()),
     ARTHROLYCOSA(Era.PANTANO, ModEntities.ARTHROLYCOSA::get, () -> ModItems.ARTHROLYCOSA_SPAWN_EGG.toStack()),
     EOPHRYNUS(Era.PANTANO, ModEntities.EOPHRYNUS::get, () -> ModItems.EOPHRYNUS_SPAWN_EGG.toStack()),
     PHOLIDERPETON(Era.PANTANO, ModEntities.PHOLIDERPETON::get, () -> ModItems.PHOLIDERPETON_SPAWN_EGG.toStack()),
@@ -66,6 +76,9 @@ public enum Page {
     WALCHIA(Era.QUEMADO, ModBlocks.WALCHIA_LEAVES, ModBlocks.WALCHIA_LOG, ModBlocks.WALCHIA_WOOD),
     CHARRED_LOG(Era.QUEMADO, ModBlocks.CHARRED_LOG),
     FIRE_ASH(Era.QUEMADO, ModBlocks.ASH),
+    CLINKER(Era.QUEMADO, ModBlocks.CLINKER),
+    SULFUR_CRUST(Era.QUEMADO, ModBlocks.SULFUR_CRUST),
+    SAL_AMMONIAC(Era.QUEMADO, ModBlocks.SAL_AMMONIAC),
     LAST_FERNS(Era.QUEMADO, ModBlocks.PSARONIUS_CROWN, ModBlocks.PSARONIUS_TRUNK, ModBlocks.MEDULLOSA),
     CRINOID(Era.QUEMADO, ModBlocks.CRINOID),
     OPHIACODON(Era.QUEMADO, ModEntities.OPHIACODON::get, () -> ModItems.OPHIACODON_SPAWN_EGG.toStack()),
@@ -254,6 +267,14 @@ public enum Page {
         for (Page page : values()) {
             if (page.era == here && page.blocks.stream().anyMatch(block -> state.is(block.get()))) {
                 return page;
+            }
+        }
+        // Las cuevas son las mismas en las dos paradas del Carbonífero, y sus páginas están en la primera.
+        if (here == Era.QUEMADO) {
+            for (Page page : java.util.EnumSet.range(SIDERITE, GYPSUM_FLOWER)) {
+                if (page.blocks.stream().anyMatch(block -> state.is(block.get()))) {
+                    return page;
+                }
             }
         }
         // El mar playo y la cordillera ya estaban cinco millones de años antes: lo que se ve ahí también se anota.

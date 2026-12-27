@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "finalera:block/sal_ammoniac"
+    },
+    "facing=down": {
+      "model": "finalera:block/sal_ammoniac",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "finalera:block/sal_ammoniac",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "finalera:block/sal_ammoniac",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "finalera:block/sal_ammoniac",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "finalera:block/sal_ammoniac",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

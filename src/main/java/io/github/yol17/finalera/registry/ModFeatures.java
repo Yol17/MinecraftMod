@@ -36,6 +36,7 @@ public final class ModFeatures {
     static {
         FEATURES.register("past_surface", PastSurfaceFeature::new);
         FEATURES.register("lagoon", LagoonFeature::new);
+        FEATURES.register("cave_dressing", io.github.yol17.finalera.world.CaveDressingFeature::new);
         FEATURES.register("hollow_stump", HollowStumpFeature::new);
         FEATURES.register("sea_garden", SeaGardenFeature::new);
         FEATURES.register("araucaria", AraucariaFeature::new);

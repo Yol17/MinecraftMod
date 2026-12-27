@@ -1919,7 +1919,7 @@ bioma("coal_swamp", "9db8a4", "a9b894", "4c5a34", "5f7f3a", [],
       "lagoon_common", polvo={"type": "minecraft:spore_blossom_air"}, vida=.3)
 bioma("calamites_marsh", "93ab98", "a3b494", "5a6238", "6f8f3c", [],
       ["calamites_thicket", "psaronius", "medullosa_patch", "horsetail_patch", "clubmoss_patch", "exuvia_patch"], .95, 1.0,
-      polvo={"type": "minecraft:spore_blossom_air"}, vida=.32)
+      polvo={"type": "minecraft:spore_blossom_air"}, vida=.5)  # más que en los otros: casi todo es agua, y los de tierra solo nacen en la orilla
 # Ladera de Cordaites y de las primeras coníferas; arriba, roca plegada. Es la misma en las dos paradas del Carbonífero; solo cambian los animales.
 for cordillera in ("pangea_range", "pangea_range_305"):
     bioma(cordillera, "a4bcc4", "b9c4bc", "3f6a66", "6d8a48", [],

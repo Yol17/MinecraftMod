@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
 /** Las rocas del Carbonífero: las capas repetidas de la cuenca, los pliegues de la cordillera y el fondo del mar según la hondura. */
-final class BasinRocks {
+public final class BasinRocks {
     private static final int DEEPEST = 22;
     private static final int CYCLE = 16;
 
@@ -54,7 +54,7 @@ final class BasinRocks {
      * Lutita, con bochas de siderita. Una de cada once casillas de 4x4 tiene una; se calcula con una cuenta fija y no al azar,
      * para que las que tocan dos columnas salgan enteras.
      */
-    private static BlockState shale(long seed, int x, int y, int z) {
+    public static BlockState shale(long seed, int x, int y, int z) {
         long cell = net.minecraft.util.Mth.getSeed(x >> 2, y + 8 >> 4, z >> 2) ^ seed;
         cell = (cell ^ cell >>> 29) * 0x9E3779B97F4A7C15L;
         cell ^= cell >>> 32;

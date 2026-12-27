@@ -111,6 +111,10 @@ public final class Fotografo {
             gallery(mc);
             return;
         }
+        if (SCENE.equals("retoques")) {
+            closeUps(mc);
+            return;
+        }
         if (SCENE.startsWith("cueva_")) {
             caves(mc);
             return;
@@ -1065,6 +1069,91 @@ public final class Fotografo {
             shoot(mc, "minerales_b");
             System.out.println("FOTO listo");
             mc.stop();
+        }
+    }
+
+    private static BlockPos room;
+
+    /** Un cuarto cerrado bajo el pantano, a oscuras: la única luz es el farol en la mano. Sirve para comparar un dibujo antes y después. */
+    private static void closeUps(Minecraft mc) throws Exception {
+        if (ticks == 40) {
+            onServer(mc, player -> {
+                ServerLevel past = player.server.getLevel(Era.PANTANO.dimension);
+                past.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
+                var key = io.github.yol17.finalera.world.ModBiomes.COAL_SWAMP;
+                BlockPos home = past.findClosestBiome3d(biome -> biome.is(key), new BlockPos(0, 80, 0), 6400, 64, 64).getFirst().atY(40);
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+                player.teleportTo(past, home.getX() + 8.5, home.getY() + 2.0, home.getZ() + 6.5, 180.0F, 10.0F);
+                player.setItemInHand(InteractionHand.OFF_HAND, ModItems.AMBER_LANTERN.toStack());
+                var facing = io.github.yol17.finalera.block.FormationBlock.FACING;
+                for (BlockPos pos : BlockPos.betweenClosed(home.offset(-3, -4, -3), home.offset(20, 9, 13))) {
+                    past.setBlock(pos, ModBlocks.BLACK_SHALE.get().defaultBlockState(), 2);
+                }
+                for (BlockPos pos : BlockPos.betweenClosed(home, home.offset(17, 5, 10))) {
+                    past.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                }
+                // La pared del fondo: lutita con siderita tal como sale en el mundo, y antracita con la tornasolada.
+                for (int x = 0; x < 9; x++) {
+                    for (int y = 0; y < 6; y++) {
+                        past.setBlock(home.offset(x, y, -1), io.github.yol17.finalera.world.BasinRocks.shale(past.getSeed(), home.getX() + x, home.getY() + y, home.getZ() - 1), 2);
+                    }
+                }
+                for (int x = 10; x < 17; x++) {
+                    for (int y = 0; y < 5; y++) {
+                        past.setBlock(home.offset(x, y, -1), ((x * 7 + y * 5) % 9 == 0 ? ModBlocks.IRIDESCENT_ANTHRACITE : ModBlocks.ANTHRACITE_ORE).get().defaultBlockState(), 2);
+                    }
+                }
+                List<net.minecraft.world.level.block.Block> crystals = List.of(ModBlocks.VIVIANITE.get(), ModBlocks.VEIN_QUARTZ.get(), ModBlocks.GYPSUM_FLOWER.get(), ModBlocks.SAL_AMMONIAC.get());
+                for (int i = 0; i < 8; i++) {
+                    past.setBlock(home.offset(1 + i / 2 * 2 + i % 2 * (i / 2 % 2), 0, 3 + i % 2), crystals.get(i / 2).defaultBlockState(), 2);
+                }
+                for (int i = 0; i < 4; i++) {
+                    past.setBlock(home.offset(0, 1 + i % 2, 5 + i), crystals.get(i).defaultBlockState().setValue(facing, net.minecraft.core.Direction.EAST), 2);
+                }
+                // Un charco con perlas y una cortina del techo al piso, en caliza.
+                for (BlockPos pos : BlockPos.betweenClosed(home.offset(10, -1, 1), home.offset(17, -1, 8))) {
+                    past.setBlock(pos, ModBlocks.FUSULINID_LIMESTONE.get().defaultBlockState(), 2);
+                }
+                for (int x = 11; x < 16; x++) {
+                    for (int z = 5; z < 8; z++) {
+                        past.setBlock(home.offset(x, -1, z), (x + z) % 3 == 0 ? net.minecraft.world.level.block.Blocks.WATER.defaultBlockState()
+                                : ModBlocks.CAVE_PEARLS.get().defaultBlockState().setValue(io.github.yol17.finalera.block.FormationBlock.WATERLOGGED, true), 2);
+                    }
+                }
+                for (int x = 10; x < 17; x++) {
+                    int hang = 2 + (x == 12 || x == 13 || x == 14 ? 1 : 0);
+                    for (int i = 0; i < hang; i++) {
+                        past.setBlock(home.offset(x, 5 - i, 2), ModBlocks.STONE_CURTAIN.get().defaultBlockState().setValue(io.github.yol17.finalera.block.CurtainBlock.HEM, i == hang - 1), 2);
+                    }
+                }
+                room = home;
+            });
+        }
+        if (ticks > 60 && mc.screen != null) {
+            mc.setScreen(null);
+        }
+        if (room == null || mc.level.dimension() != Era.PANTANO.dimension) {
+            return;
+        }
+        arrived++;
+        float[][] shots = {{4.5F, 0.3F, 7.4F, 180.0F, 14.0F}, {4.3F, 2.2F, 4.4F, 180.0F, 84.0F}, {4.5F, 1.0F, 4.0F, 180.0F, -6.0F}, {13.5F, 0.6F, 3.6F, 180.0F, -4.0F}, {13.5F, 1.2F, 9.2F, 180.0F, 30.0F}, {13.5F, 0.9F, 6.6F, 180.0F, -18.0F}};
+        String[] names = {"cristales", "cristales_de_arriba", "siderita", "antracita", "charco", "cortina"};
+        int shot = arrived / 120 - 2;
+        if (shot < 0) {
+            return;
+        }
+        if (shot >= shots.length) {
+            System.out.println("FOTO listo");
+            mc.stop();
+            return;
+        }
+        if (arrived % 120 == 0) {
+            float[] at = shots[shot];
+            onServer(mc, player -> player.connection.teleport(room.getX() + at[0], room.getY() + at[1], room.getZ() + at[2], at[3], at[4]));
+        }
+        if (arrived % 120 == 100) {
+            shoot(mc, "retoques_" + (char) ('a' + shot) + "_" + names[shot]);
         }
     }
 

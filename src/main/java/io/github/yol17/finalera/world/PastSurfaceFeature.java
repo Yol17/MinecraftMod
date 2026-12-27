@@ -158,7 +158,9 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
 
     /** Debajo de los aleros el juego deja pasto común: también ahí va el suelo de la época. */
     private static void ledges(WorldGenLevel level, BlockPos surface, Holder<Biome> biome, double noise, RandomSource random) {
-        for (int depth = 2; depth < 32; depth++) {
+        // En la cordillera hay aleros mucho más altos.
+        int reach = biome.is(ModBiomes.PANGEA_RANGE) ? Math.max(32, surface.getY() - 58) : 32;
+        for (int depth = 2; depth < reach; depth++) {
             BlockPos below = surface.below(depth);
             if (level.getBlockState(below).is(Blocks.GRASS_BLOCK)) {
                 level.setBlock(below, biome.is(ModBiomes.KOKORKOM) ? Blocks.SANDSTONE.defaultBlockState() : ground(biome, noise, random), 2);

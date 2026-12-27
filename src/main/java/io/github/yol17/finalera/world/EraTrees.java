@@ -22,6 +22,11 @@ public final class EraTrees {
         return Dunes.noise(x / 95.0 - 400.0, z / 95.0 + 250.0) > 0.28;
     }
 
+    /** Qué tan encharcado está ese lugar del pantano: alto en la turba, bajo en los bordes firmes de los ríos. */
+    static double mire(int x, int z) {
+        return Dunes.noise(x / 64.0 + 1300.0, z / 64.0 - 500.0) + 0.15;
+    }
+
     /** En la época del derrumbe, si esa planta de lugares húmedos puede estar ahí. */
     static boolean canLiveIn(WorldGenLevel level, BlockPos pos) {
         return !level.getBiome(pos).is(ModBiomes.BURNT_UPLAND) || island(pos.getX(), pos.getZ()) && !burnt(pos.getX(), pos.getZ());

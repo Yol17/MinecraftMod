@@ -1585,6 +1585,8 @@ for n in AZOLLAS: flotante(n)
 LOTO_FLOR = [{"from": [2, -2, 8], "to": [14, 10, 8], "rotation": g45, "shade": False, "faces": {f: {"texture": "#f", "uv": [0, 0, 16, 16]} for f in ("north", "south")}},
                    {"from": [8, -2, 2], "to": [8, 10, 14], "rotation": g45, "shade": False, "faces": {f: {"texture": "#f", "uv": [0, 0, 16, 16]} for f in ("west", "east")}}]
 flotante("lotus", LOTO_FLOR); flotante("lotus_1", LOTO_FLOR, "lotus", "lotus_bud"); flotante("lotus_2", (), "lotus")
+import paisaje
+VARIANTES["sphenophyllum"] = paisaje.dibujos(globals())
 VARIANTES |= {"azolla": AZOLLAS, "lotus": ["lotus", "lotus_1", "lotus_2"]}
 # Nido: montículo de barro y hojas, con huevos del color de cada especie.
 paja = Image.new("RGBA", (16, 16)); rs = random.Random(215)
@@ -1627,7 +1629,7 @@ for f in range(8):
             grieta.putpixel((x, y + 32 * f), col)
 save(grieta, "block/rift")
 js(ASSETS / "textures/block/rift.png.mcmeta", {"animation": {"frametime": 2, "width": 16, "height": 32}})
-PLANTAS = ("clathropteris", "medullosa", "cycad", "horsetail", "dry_fern", "tree_fern", "cattail", "gunnera", "bennettite", "clubmoss", "lotus", "azolla")
+PLANTAS = ("clathropteris", "medullosa", "sphenophyllum", "cycad", "horsetail", "dry_fern", "tree_fern", "cattail", "gunnera", "bennettite", "clubmoss", "lotus", "azolla")
 for b in [f"{n}_{q}" for n in MADERAS for q in ("planks", "leaves")] + ["rift"]:
     js(ASSETS / f"blockstates/{b}.json", {"variants": {"": {"model": f"{MOD}:block/{b}"}}})
 for b in [f"{n}_{q}" for n in MADERAS for q in ("log", "planks", "leaves")] + ["resin_log"]: js(ASSETS / f"models/item/{b}.json", {"parent": f"{MOD}:block/{b}"})
@@ -1655,7 +1657,7 @@ for tipo in ("block", "item"):
 js(RES / "data/minecraft/tags/block/mineable/axe.json",
    {"values": [f"{MOD}:preparation_table", f"{MOD}:resin_log", f"{MOD}:palm_trunk", f"{MOD}:psaronius_trunk", f"{MOD}:charred_log", f"{MOD}:calamites"] + [f"{MOD}:{n}_{q}" for n in MADERAS for q in ("log", "planks")] + [f"{MOD}:{n}_wood" for n in CORTEZAS]})
 js(RES / "data/minecraft/tags/block/mineable/hoe.json", {"values": [f"{MOD}:{n}_leaves" for n in MADERAS]})
-js(RES / "data/minecraft/tags/entity_type/can_breathe_under_water.json", {"values": [f"{MOD}:{b}" for b in ("yaminuechelys", "megarachne", "dracopristis", "listracanthus", "edestus", "iniopteryx", "amphicentrum", "strepsodus", "pholiderpeton", "hibbertopterus", "amphibamus", "phlegethontia", "orthacanthus", "tullimonstrum", "bandringa")]})
+js(RES / "data/minecraft/tags/entity_type/can_breathe_under_water.json", {"values": [f"{MOD}:{b}" for b in ("yaminuechelys", "megarachne", "dracopristis", "listracanthus", "edestus", "iniopteryx", "amphicentrum", "strepsodus", "hibbertopterus", "orthacanthus", "tullimonstrum", "bandringa")]})
 js(DATA / "tags/block/past_ground.json", {"values": ["#minecraft:dirt", "#minecraft:sand", "#minecraft:terracotta", "minecraft:gravel",
                                                       "minecraft:clay", "minecraft:stone", "minecraft:andesite", "minecraft:tuff", "minecraft:sandstone", f"{MOD}:coquina"]})
 for e in ("gasparinisaura", "amargasaurus", "patagotitan", "patagopelta"):
@@ -1680,11 +1682,13 @@ ABISMO, SOMERO = [-2.0, -.52], [-.52, -.19]; MAR = [-2.0, -0.19]; ORILLA = [-0.1
 # El bioma que los rodea va en pedazos, para que no se pisen.
 BAJO, PLANO, CERCA = [-.16, .25], [.55, 2.0], [-.14, .14]
 CANAVERAL = [dict(cont=BAJO, ero=PLANO, hum=[-.05, 2.0])]
-RESTO_310 = [dict(cont=TIERRA, ero=[-2.0, .55]), dict(cont=[-.19, -.16], ero=PLANO), dict(cont=[.25, 2.0], ero=PLANO), dict(cont=BAJO, ero=PLANO, hum=[-2.0, -.05])]
-REFUGIO = [dict(cont=[0.0, 2.0], rara=CERCA, hum=[-.1, 2.0])]
-RESTO_305 = [dict(cont=TIERRA, rara=[-2.0, -.14]), dict(cont=TIERRA, rara=[.14, 2.0]), dict(cont=[-.19, 0.0], rara=CERCA), dict(cont=[0.0, 2.0], rara=CERCA, hum=[-2.0, -.1])]
-EPOCAS = {"carboniferous_310": {"panthalassa": ABISMO, "coal_lagoon": SOMERO, "coal_swamp": RESTO_310, "calamites_marsh": CANAVERAL},
-          "carboniferous_305": {"panthalassa": ABISMO, "crinoid_sea": SOMERO, "burnt_upland": RESTO_305, "last_refuge": REFUGIO},
+# Cordillera: lo más lejos del mar. PaleoMap.java acomoda el relieve para que quede toda en una franja.
+ALTO = .30; CORDILLERA = [ALTO, 2.0]; CUENCA = [-.19, ALTO]; LAGUNA, PLAYO = [-.31, -.19], [-.52, -.31]
+RESTO_310 = [dict(cont=CUENCA, ero=[-2.0, .55]), dict(cont=[-.19, -.16], ero=PLANO), dict(cont=[.25, ALTO], ero=PLANO), dict(cont=BAJO, ero=PLANO, hum=[-2.0, -.05])]
+REFUGIO = [dict(cont=[0.0, ALTO], rara=CERCA, hum=[-.1, 2.0])]
+RESTO_305 = [dict(cont=CUENCA, rara=[-2.0, -.14]), dict(cont=CUENCA, rara=[.14, 2.0]), dict(cont=[-.19, 0.0], rara=CERCA), dict(cont=[0.0, ALTO], rara=CERCA, hum=[-2.0, -.1])]
+EPOCAS = {"carboniferous_310": {"panthalassa": ABISMO, "crinoid_sea": PLAYO, "coal_lagoon": LAGUNA, "coal_swamp": RESTO_310, "calamites_marsh": CANAVERAL, "pangea_range": CORDILLERA},
+          "carboniferous_305": {"panthalassa": ABISMO, "crinoid_sea": SOMERO, "burnt_upland": RESTO_305, "last_refuge": REFUGIO, "pangea_range": CORDILLERA},
           "triassic_230": {"primeval_sea": MAR, "ash_valley": TIERRA},
           "triassic_205": {"primeval_sea": MAR, "gypsum_flats": TIERRA},
           "jurassic_190": {"primeval_sea": MAR, "polar_forest": TIERRA},
@@ -1748,9 +1752,11 @@ poner("giant_araucaria", esparcir(uno_cada=2, mapa=SUELO))
 poner("petrified_log", esparcir(uno_cada=7, mapa=SUELO))
 poner("araucaria", esparcir(2, mapa=SUELO))
 poner("araucaria_grove", monte(16, 8), base="araucaria")
-poner("lepidodendron", esparcir(5, mapa=SUELO))
-poner("sigillaria", esparcir(2, mapa=SUELO))
+poner("hollow_stump", esparcir(uno_cada=5, mapa=SUELO))
+poner("lepidodendron", esparcir(8, mapa=SUELO))
+poner("sigillaria", esparcir(4, mapa=SUELO))
 poner("cordaites", monte(4, 6))
+poner("cordaites_forest", esparcir(6, mapa=SUELO), base="cordaites")
 poner("calamites", esparcir(2, mapa=SUELO))
 poner("calamites_thicket", esparcir(11, mapa=SUELO), base="calamites")
 poner("lepidodendron_sparse", esparcir(1, mapa=SUELO), base="lepidodendron")
@@ -1782,6 +1788,7 @@ poner("nest_colony", esparcir(uno_cada=110, mapa="WORLD_SURFACE"))
 poner("tree_fern_patch", esparcir(2), mata(f"{MOD}:tree_fern", 9))
 poner("tree_fern_thicket", esparcir(2), mata(f"{MOD}:tree_fern", 10))
 poner("medullosa_patch", esparcir(2), mata(f"{MOD}:medullosa", 10))
+poner("sphenophyllum_patch", esparcir(2), mata(f"{MOD}:sphenophyllum", 30))
 poner("gunnera_patch", esparcir(uno_cada=2), mata(f"{MOD}:gunnera", 12))
 poner("bennettite_patch", esparcir(uno_cada=3), mata(f"{MOD}:bennettite", 7))
 poner("large_fern_patch", esparcir(2), mata("minecraft:large_fern", 24, {"half": "lower"}))
@@ -1806,14 +1813,9 @@ manadas("herd_kawas_forest", "kawas_forest", [("carnotaurus", 4, 1, 1, 0, .4), (
 ORDEN += ["herd_forest", "herd_plain", "herd_desert", "herd_coast", "herd_kawas_forest"]
 
 
-# Los mismos minerales que en el presente. En el Carbonífero, además, mantos de carbón cerca de la superficie.
+# Los mismos minerales que en el presente. Los mantos de carbón del Carbonífero los pone BasinRocks.java, en capas.
 VETAS = [f"minecraft:ore_{v}" for v in ("granite_lower", "diorite_lower", "andesite_lower", "tuff", "coal_upper", "coal_lower", "iron_upper", "iron_middle", "iron_small", "gold",
     "gold_lower", "redstone", "redstone_lower", "diamond", "diamond_medium", "diamond_large", "diamond_buried", "lapis", "lapis_buried", "copper")]
-js(DATA / "worldgen/configured_feature/coal_seam.json", {"type": "minecraft:ore", "config": {"size": 26, "discard_chance_on_air_exposure": 0.0, "targets": [
-    {"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:stone_ore_replaceables"}, "state": {"Name": "minecraft:coal_ore"}},
-    {"target": {"predicate_type": "minecraft:tag_match", "tag": "minecraft:deepslate_ore_replaceables"}, "state": {"Name": "minecraft:deepslate_coal_ore"}}]}})
-js(DATA / "worldgen/placed_feature/coal_seam.json", {"feature": f"{MOD}:coal_seam", "placement": [{"type": "minecraft:count", "count": 2}, {"type": "minecraft:in_square"},
-    {"type": "minecraft:height_range", "height": {"type": "minecraft:uniform", "min_inclusive": {"absolute": 35}, "max_inclusive": {"absolute": 72}}}, {"type": "minecraft:biome"}]})
 
 
 def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7, lluvia=.6, lagunas=None, mar=(), peces=0, polvo=None, bichos=(), agua_chicos=(), agua_grandes=(), vida=.07, manantiales=0, hondo="173a34"):
@@ -1833,7 +1835,7 @@ def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7,
         "spawn_costs": {}, "creature_spawn_probability": vida,
         "carvers": {"air": ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"]},
         "features": [[f"{MOD}:past_surface"], [f"{MOD}:{lagunas}"] if lagunas else [], [], [], [], [],
-                     VETAS + ([f"{MOD}:coal_seam"] if nombre in ("coal_swamp", "coal_lagoon", "calamites_marsh") else []), [], ["minecraft:spring_water"] if manantiales else [],
+                     VETAS, [], ["minecraft:spring_water"] if manantiales else [],
                      [f"minecraft:{v}" for v in mar] + [f"{MOD}:{v}" for v in ORDEN if v in vegetacion], ["minecraft:freeze_top_layer"]]})
 
 
@@ -1886,13 +1888,17 @@ for nombre, tono, grasa, tostado in (("raw_meat", (176, 62, 58), (232, 190, 172)
 MAMIFERO, TORTUGA, TORTUGA_DE_AGUA = ("vincelestes", 7, 1, 3), ("patagoniaemys", 5, 1, 2), ("yaminuechelys", 7, 1, 3)
 # Cada bioma lleva las plantas de su momento: las que tienen flor (haya austral, palmera, nalca, loto) recién están en la última época.
 bioma("coal_swamp", "9db8a4", "a9b894", "4c5a34", "5f7f3a", PANTANO,
-      ["lepidodendron", "sigillaria", "cordaites", "calamites", "psaronius", "medullosa_patch", "fallen_log", "tree_fern_thicket", "large_fern_patch", "clubmoss_patch", "fern_patch", "horsetail_patch", "exuvia_patch"], .9, .95,
+      ["hollow_stump", "lepidodendron", "sigillaria", "cordaites", "calamites", "psaronius", "medullosa_patch", "sphenophyllum_patch", "fallen_log", "tree_fern_thicket", "large_fern_patch", "clubmoss_patch", "fern_patch", "horsetail_patch", "exuvia_patch"], .9, .95,
       "lagoon_common", polvo={"type": "minecraft:spore_blossom_air"}, bichos=BICHOS, agua_chicos=AGUA_CHICOS, agua_grandes=[("orthacanthus", 4, 1, 1), ("pholiderpeton", 3, 1, 1)], vida=.3)
 bioma("calamites_marsh", "93ab98", "a3b494", "5a6238", "6f8f3c", [("amphibamus", 14, 3, 5), ("phlegethontia", 12, 1, 2), ("hibbertopterus", 9, 1, 2), ("anthracodromeus", 7, 1, 2), ("arthropleura", 5, 1, 1), ("melanedaphodon", 5, 1, 3)],
       ["calamites_thicket", "psaronius", "medullosa_patch", "horsetail_patch", "clubmoss_patch", "exuvia_patch"], .95, 1.0,
       polvo={"type": "minecraft:spore_blossom_air"}, bichos=[("mazothairos", 12, 1, 3), ("arthrolycosa", 7, 1, 2)], agua_chicos=AGUA_CHICOS, agua_grandes=[("pholiderpeton", 8, 1, 1), ("orthacanthus", 4, 1, 1)], vida=.32)
+# Ladera de Cordaites y de las primeras coníferas; arriba, roca plegada. Los rastros de Arthropleura aparecen también lejos del pantano.
+bioma("pangea_range", "a4bcc4", "b9c4bc", "3f6a66", "6d8a48", [("melanedaphodon", 10, 1, 3), ("carbonodraco", 8, 1, 2), ("anthracodromeus", 6, 1, 2), ("arthropleura", 6, 1, 1)],
+      ["boulder", "cordaites_forest", "walchia", "medullosa_patch", "fallen_log", "large_fern_patch", "clubmoss_patch", "fern_sparse", "dry_fern_sparse", "exuvia_patch"], .75, .6,
+      bichos=[("arthrolycosa", 9, 1, 2), ("eophrynus", 7, 1, 2)], vida=.25, manantiales=1)
 bioma("last_refuge", "a9c2b4", "bccaa6", "4a7a5c", "5f9a40", [("desmatodon", 9, 2, 4), ("petrolacosaurus", 12, 2, 3), ("ianthasaurus", 9, 1, 3), ("ianthodon", 5, 1, 2), ("megarachne", 10, 1, 2), ("arthropleura", 8, 1, 1), ("ophiacodon", 3, 1, 1)],
-      ["lepidodendron_sparse", "walchia_sparse", "psaronius", "psaronius_grove", "medullosa_patch", "fallen_log", "tree_fern_thicket", "large_fern_patch", "clubmoss_patch", "fern_patch", "horsetail_patch", "exuvia_patch"], .85, .8,
+      ["lepidodendron_sparse", "walchia_sparse", "psaronius", "psaronius_grove", "medullosa_patch", "sphenophyllum_patch", "fallen_log", "tree_fern_thicket", "large_fern_patch", "clubmoss_patch", "fern_patch", "horsetail_patch", "exuvia_patch"], .85, .8,
       polvo={"type": "minecraft:spore_blossom_air"}, bichos=[("stenodictya", 16, 1, 3)], agua_grandes=[("orthacanthus", 4, 1, 1)], vida=.32, manantiales=1)
 bioma("burnt_upland", "b8b49c", "d2bf98", "5c6244", "a39a55", [("desmatodon", 10, 2, 4), ("ophiacodon", 5, 1, 1), ("limnoscelis", 5, 1, 1), ("ianthasaurus", 9, 1, 3), ("ianthodon", 6, 1, 2), ("petrolacosaurus", 10, 1, 3), ("megarachne", 6, 1, 2), ("arthropleura", 4, 1, 1)],
       ["dead_lepidodendron", "charred_tree", "walchia_sparse", "cordaites", "psaronius_grove", "medullosa_patch", "fallen_log", "large_fern_patch", "fern_patch", "dry_fern_patch", "exuvia_patch"], 1.0, .3, "lagoon_rare",
@@ -1981,6 +1987,7 @@ TEXTOS = {
 import interior; interior.generar(globals())
 import salas; salas.generar(globals())
 mar.generar(globals()); TEXTOS |= mar.TEXTOS
+paisaje.generar(globals()); TEXTOS |= paisaje.TEXTOS
 from textos_cuaderno import TEXTOS as TEXTOS_CUADERNO
 TEXTOS |= TEXTOS_CUADERNO
 for k, (en, es) in TEXTOS.items():

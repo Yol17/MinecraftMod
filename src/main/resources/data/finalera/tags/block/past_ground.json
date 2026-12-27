@@ -9,6 +9,8 @@
     "minecraft:andesite",
     "minecraft:tuff",
     "minecraft:sandstone",
-    "finalera:coquina"
+    "finalera:coquina",
+    "minecraft:granite",
+    "minecraft:calcite"
   ]
 }

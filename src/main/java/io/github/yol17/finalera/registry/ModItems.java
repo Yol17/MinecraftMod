@@ -131,6 +131,11 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> BRYOZOAN = ITEMS.registerSimpleBlockItem(ModBlocks.BRYOZOAN);
     public static final DeferredItem<BlockItem> SEA_URCHIN = ITEMS.registerSimpleBlockItem(ModBlocks.SEA_URCHIN);
     public static final DeferredItem<BlockItem> CHAETETID = ITEMS.registerSimpleBlockItem(ModBlocks.CHAETETID);
+    public static final DeferredItem<BlockItem> SYRINGOPORA = ITEMS.registerSimpleBlockItem(ModBlocks.SYRINGOPORA);
+    public static final DeferredItem<BlockItem> GLASS_SPONGE = ITEMS.registerSimpleBlockItem(ModBlocks.GLASS_SPONGE);
+    public static final DeferredItem<BlockItem> BLACK_SHALE = ITEMS.registerSimpleBlockItem(ModBlocks.BLACK_SHALE);
+    public static final DeferredItem<BlockItem> SPHENOPHYLLUM = ITEMS.registerSimpleBlockItem(ModBlocks.SPHENOPHYLLUM);
+    public static final DeferredItem<BlockItem> MARIOPTERIS = ITEMS.registerSimpleBlockItem(ModBlocks.MARIOPTERIS);
     public static final DeferredItem<BlockItem> FUSULINID_LIMESTONE = ITEMS.registerSimpleBlockItem(ModBlocks.FUSULINID_LIMESTONE);
     /** Se come, como cualquier marisco. */
     public static final DeferredItem<BlockItem> BRACHIOPODS = ITEMS.registerItem("brachiopods", properties -> new BlockItem(ModBlocks.BRACHIOPODS.get(), properties),

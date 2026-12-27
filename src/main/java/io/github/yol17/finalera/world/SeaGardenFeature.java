@@ -22,6 +22,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 public class SeaGardenFeature extends Feature<NoneFeatureConfiguration> {
     /** Hasta qué profundidad crecen las algas. */
     private static final int LIGHT = 26;
+    /** Desde acá casi no queda oxígeno: solo esponjas y algún lirio. */
+    private static final int ABYSS = 34;
 
     public SeaGardenFeature() {
         super(NoneFeatureConfiguration.CODEC);
@@ -36,22 +38,26 @@ public class SeaGardenFeature extends Feature<NoneFeatureConfiguration> {
         if (depth(level, floor) < 5) {
             return false;
         }
-        boolean dark = level.getSeaLevel() - floor.getY() > LIGHT;
-        int pick = random.nextInt(10);
-        boolean reef = !dark && pick < 4;
-        boolean shells = !reef && pick < 7;
-        int reach = reef ? 5 + random.nextInt(3) : 4 + random.nextInt(3);
+        int down = level.getSeaLevel() - floor.getY();
+        boolean dark = down > LIGHT;
+        boolean abyss = down > ABYSS;
+        // Cada fondo ocupa una zona entera, con el borde mezclado: un arrecife, una pradera de lirios o un banco de conchas.
+        double zone = Dunes.noise(center.getX() / 44.0 + 230.0, center.getZ() / 44.0) + (random.nextDouble() - 0.5) * 0.5;
+        boolean reef = !dark && zone > 0.22;
+        boolean shells = !reef && zone < -0.18;
+        int reach = reef ? 5 + random.nextInt(4) : 4 + random.nextInt(3);
         if (reef) {
             mound(level, random, center, reach);
         }
         int placed = 0;
-        for (int i = 0; i < reach * (reef ? 22 : dark ? 6 : 14); i++) {
+        for (int i = 0; i < reach * (reef ? 22 : abyss ? 3 : dark ? 7 : shells ? 13 : 19); i++) {
             BlockPos pos = floor(level, center.getX() + random.nextInt(reach * 2 + 1) - reach, center.getZ() + random.nextInt(reach * 2 + 1) - reach);
             int room = depth(level, pos);
             if (room < 2 || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) {
                 continue;
             }
-            Block small = reef ? onReef(random) : shells ? onShells(random) : null;
+            Block small = reef ? onReef(random) : abyss ? random.nextInt(4) > 0 ? ModBlocks.GLASS_SPONGE.get() : null : dark && random.nextInt(3) == 0 ? ModBlocks.GLASS_SPONGE.get()
+                    : shells ? onShells(random) : random.nextInt(9) == 0 ? ModBlocks.BRACHIOPODS.get() : null;
             if (small != null) {
                 level.setBlock(pos, small.defaultBlockState().setValue(SeabedBlock.WATERLOGGED, true), 2);
             } else {
@@ -68,13 +74,13 @@ public class SeaGardenFeature extends Feature<NoneFeatureConfiguration> {
     /** Nulo quiere decir lirio. En estos arrecifes mandaban las algas: los corales eran pocos y vivían sueltos. */
     private static Block onReef(RandomSource random) {
         int pick = random.nextInt(20);
-        return pick < 11 ? ModBlocks.PHYLLOID_ALGAE.get() : pick < 13 ? ModBlocks.HORN_CORAL.get() : pick < 16 ? ModBlocks.BRYOZOAN.get() : pick < 17 ? ModBlocks.SEA_URCHIN.get()
+        return pick < 10 ? ModBlocks.PHYLLOID_ALGAE.get() : pick < 12 ? ModBlocks.SYRINGOPORA.get() : pick < 13 ? ModBlocks.HORN_CORAL.get() : pick < 16 ? ModBlocks.BRYOZOAN.get() : pick < 17 ? ModBlocks.SEA_URCHIN.get()
                 : pick < 18 ? ModBlocks.BRACHIOPODS.get() : null;
     }
 
     private static Block onShells(RandomSource random) {
         int pick = random.nextInt(20);
-        return pick < 10 ? ModBlocks.BRACHIOPODS.get() : pick < 13 ? ModBlocks.HORN_CORAL.get() : pick < 16 ? ModBlocks.SEA_URCHIN.get() : pick < 19 ? ModBlocks.BRYOZOAN.get() : null;
+        return pick < 10 ? ModBlocks.BRACHIOPODS.get() : pick < 13 ? ModBlocks.HORN_CORAL.get() : pick < 16 ? ModBlocks.SEA_URCHIN.get() : pick < 17 ? ModBlocks.SYRINGOPORA.get() : pick < 19 ? ModBlocks.BRYOZOAN.get() : null;
     }
 
     /** Un montículo de caliza con esponjas de piedra. Deja siempre agua arriba para nadar. */

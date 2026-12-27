@@ -39,9 +39,22 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                 pos.set(x, floor, z);
                 Holder<Biome> biome = level.getBiome(pos.atY(Math.max(top, 63)));
                 ledges(level, pos.immutable(), biome, noise, random);
+                if (BasinRocks.isBasin(biome)) {
+                    BasinRocks.layers(level, x, Math.max(floor, top) - 1, z, random);
+                }
                 if (floor < top) {
-                    if (isSoil(level.getBlockState(pos))) {
-                        level.setBlock(pos, biome.is(ModBiomes.CRINOID_SEA) && noise > 0.22 ? ModBlocks.FUSULINID_LIMESTONE.get().defaultBlockState() : bed(noise), 2);
+                    if (biome.is(ModBiomes.PANTHALASSA) || biome.is(ModBiomes.CRINOID_SEA) || biome.is(ModBiomes.COAL_LAGOON)) {
+                        int deep = biome.is(ModBiomes.PANTHALASSA) ? BasinRocks.trench(level, x, floor, z) : floor;
+                        BlockState bed = BasinRocks.seabed(biome, x, z, level.getSeaLevel() - 1 - deep, noise);
+                        for (int depth = 0; depth < 3; depth++) {
+                            BlockState old = level.getBlockState(pos.set(x, deep - depth, z));
+                            if (isSoil(old) || old.is(BlockTags.BASE_STONE_OVERWORLD) || depth == 0 && old.isSolid()) {
+                                level.setBlock(pos, bed, 2);
+                            }
+                        }
+                        pos.set(x, deep, z);
+                    } else if (isSoil(level.getBlockState(pos))) {
+                        level.setBlock(pos, bed(noise), 2);
                     }
                     dropPlants(level, pos);
                     continue;
@@ -62,11 +75,22 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                     dropPlants(level, new BlockPos(x, floor, z));
                     continue;
                 }
+                // Más arriba de los bosques queda la roca pelada, con tierra solo en los huecos.
+                if (biome.is(ModBiomes.PANGEA_RANGE) && (floor > 128 + noise * 16.0 + random.nextInt(4) || isSteep(level, x, floor, z))) {
+                    if (random.nextInt(9) == 0 && isSoil(level.getBlockState(pos))) {
+                        level.setBlock(pos, Blocks.COARSE_DIRT.defaultBlockState(), 2);
+                        BasinRocks.fold(level, pos.below().immutable(), 11);
+                    } else {
+                        BasinRocks.fold(level, pos.immutable(), 12);
+                    }
+                    dropPlants(level, new BlockPos(x, floor, z));
+                    continue;
+                }
                 double shore = noise + (random.nextDouble() - 0.5) * 0.3;
                 if (floor <= 62 + random.nextInt(2) && shore < 0.45 && isSoil(level.getBlockState(pos))) {
                     // Barro solo en contacto con el agua; el resto es arena o tierra, con el borde mezclado.
                     // En el bosque inundable no hay arena: la orilla es de barro y musgo.
-                    boolean swamp = biome.is(ModBiomes.WET_FOREST) || biome.is(ModBiomes.COAL_SWAMP) || biome.is(ModBiomes.CALAMITES_MARSH) || biome.is(ModBiomes.LAST_REFUGE);
+                    boolean swamp = biome.is(ModBiomes.WET_FOREST) || biome.is(ModBiomes.COAL_SWAMP) || biome.is(ModBiomes.CALAMITES_MARSH) || biome.is(ModBiomes.LAST_REFUGE) || biome.is(ModBiomes.PANGEA_RANGE);
                     level.setBlock(pos, (shore > 0.05 ? floor <= 62 ? Blocks.MUD : Blocks.COARSE_DIRT : !swamp ? Blocks.SAND : floor <= 62 ? Blocks.MUD : Blocks.MOSS_BLOCK)
                             .defaultBlockState(), 2);
                     if (shore <= 0.05 && !swamp) {
@@ -83,7 +107,8 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                     }
                 } else if (isSoil(level.getBlockState(pos))) {
                     BlockState ground = biome.is(ModBiomes.BURNT_UPLAND) && EraTrees.burnt(x, z) ? burnt(noise, random)
-                            : biome.is(ModBiomes.BURNT_UPLAND) && EraTrees.island(x, z) ? island(noise, random) : ground(biome, noise, random);
+                            : biome.is(ModBiomes.BURNT_UPLAND) && EraTrees.island(x, z) ? island(noise, random)
+                            : biome.is(ModBiomes.COAL_SWAMP) ? swamp(x, z, noise, random) : ground(biome, noise, random);
                     level.setBlock(pos, ground, 2);
                     if (biome.is(ModBiomes.ASH_VALLEY) || biome.is(ModBiomes.FERN_SAVANNA)) {
                         // Se ve en los barrancos.
@@ -114,6 +139,21 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         return true;
+    }
+
+    /** Una ladera donde la tierra no se sostiene. */
+    private static boolean isSteep(WorldGenLevel level, int x, int floor, int z) {
+        int drop = 0;
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            drop = Math.max(drop, floor + 1 - level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x + side.getStepX() * 2, z + side.getStepZ() * 2));
+        }
+        return drop > 4;
+    }
+
+    /** Turba negra donde el agua se queda; tierra con musgo en los bordes de los ríos, que son más altos. */
+    private static BlockState swamp(int x, int z, double noise, RandomSource random) {
+        double wet = EraTrees.mire(x, z) + noise * 0.2 + (random.nextDouble() - 0.5) * 0.12;
+        return (wet > 0.42 ? ModBlocks.PEAT.get() : wet > 0.12 ? Blocks.MUD : wet > -0.12 ? Blocks.MOSS_BLOCK : wet > -0.45 ? Blocks.PODZOL : Blocks.MOSS_BLOCK).defaultBlockState();
     }
 
     /** Debajo de los aleros el juego deja pasto común: también ahí va el suelo de la época. */
@@ -229,7 +269,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    private static boolean isSoil(BlockState state) {
+    static boolean isSoil(BlockState state) {
         return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(Blocks.GRAVEL);
     }
 
@@ -313,6 +353,9 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
         }
         if (biome.is(ModBiomes.FERN_SAVANNA)) {
             return (patch < -0.6 ? Blocks.COARSE_DIRT : patch > 0.62 ? Blocks.PODZOL : Blocks.GRASS_BLOCK).defaultBlockState();
+        }
+        if (biome.is(ModBiomes.PANGEA_RANGE)) {
+            return (patch > 0.45 ? Blocks.MOSS_BLOCK : patch > -0.1 ? Blocks.PODZOL : patch > -0.45 ? Blocks.GRASS_BLOCK : Blocks.COARSE_DIRT).defaultBlockState();
         }
         if (biome.is(ModBiomes.LAST_REFUGE)) {
             return (patch > 0.3 ? Blocks.MOSS_BLOCK : patch > -0.05 ? Blocks.PODZOL : patch > -0.5 ? Blocks.GRASS_BLOCK : Blocks.MUD).defaultBlockState();

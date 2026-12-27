@@ -87,6 +87,53 @@ public abstract class TreeShape extends Feature<NoneFeatureConfiguration> {
             }
         }
 
+        /** Las cuatro raíces acostadas de los árboles de escamas: cada una se abre en dos y sigue el suelo. */
+        void stigmaria(double turn, int length) {
+            for (int i = 0; i < 4; i++) {
+                double angle = turn + i * Math.PI / 2.0;
+                BlockPos fork = crawl(base, angle, 2);
+                crawl(fork, angle - 0.55, length - 2);
+                crawl(fork, angle + 0.55, length - 2);
+            }
+        }
+
+        private BlockPos crawl(BlockPos from, double angle, int length) {
+            BlockPos last = from;
+            for (int i = 1; i <= length; i++) {
+                BlockPos step = from.offset((int) Math.round(Math.cos(angle) * i), 0, (int) Math.round(Math.sin(angle) * i)).atY(last.getY() + 1);
+                int tries = 0;
+                while (tries < 3 && replaceable(level.getBlockState(step.below())) && level.getFluidState(step.below()).isEmpty()) {
+                    step = step.below();
+                    tries++;
+                }
+                if (tries == 0 && !replaceable(level.getBlockState(step)) || !level.getBlockState(step.below()).isSolid()) {
+                    return last;
+                }
+                put(step, Math.abs(Math.cos(angle)) > Math.abs(Math.sin(angle)) ? Direction.Axis.X : Direction.Axis.Z, wood.get());
+                last = step;
+            }
+            return last;
+        }
+
+        /** Una enredadera de un costado del tronco. */
+        void vine(int from, int to, boolean wide) {
+            Direction side = wide ? random.nextBoolean() ? Direction.NORTH : Direction.WEST : Direction.Plane.HORIZONTAL.getRandomDirection(random);
+            Direction other = side.getClockWise();
+            for (int y = from + random.nextInt(3); y < to; y++) {
+                hang(base.above(y).relative(side), side.getOpposite());
+                if (!wide && y % 5 < 3) {
+                    hang(base.above(y).relative(other), other.getOpposite());
+                }
+            }
+        }
+
+        private void hang(BlockPos pos, Direction support) {
+            if (level.isEmptyBlock(pos) && level.getBlockState(pos.relative(support)).isFaceSturdy(level, pos.relative(support), support.getOpposite())) {
+                level.setBlock(pos, io.github.yol17.finalera.registry.ModBlocks.MARIOPTERIS.get().defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.VineBlock.getPropertyForFace(support), true), 2);
+            }
+        }
+
         /** Rama recta que sube al final. Devuelve la punta. */
         BlockPos branch(BlockPos from, double angle, int length, int rise) {
             BlockPos last = from;

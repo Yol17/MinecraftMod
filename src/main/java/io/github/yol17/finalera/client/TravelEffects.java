@@ -29,6 +29,8 @@ public final class TravelEffects {
     /** Cuánto se nota la bruma propia de cada bioma, de 0 a 1. */
     private static float marsh;
     private static float refuge;
+    /** En la cordillera y en el mar abierto corre viento, y la neblina no se junta. */
+    private static float open;
     private static float oldPower;
     private static float flash;
     private static float oldFlash;
@@ -160,6 +162,7 @@ public final class TravelEffects {
             // De a poco, para que al cruzar de un bioma al otro no salte.
             net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome = mc.level.getBiome(mc.player.blockPosition());
             marsh = Mth.approach(marsh, biome.is(ModBiomes.CALAMITES_MARSH) ? 1.0F : 0.0F, 0.012F);
+            open = Mth.approach(open, biome.is(ModBiomes.PANGEA_RANGE) ? 1.0F : biome.is(ModBiomes.PANTHALASSA) || biome.is(ModBiomes.CRINOID_SEA) ? 0.6F : 0.0F, 0.008F);
             refuge = Mth.approach(refuge, biome.is(ModBiomes.LAST_REFUGE) ? 1.0F : 0.0F, 0.012F);
         }
         oldPower = power;
@@ -201,11 +204,11 @@ public final class TravelEffects {
         if (climate == null || climate.sight() == 0.0F) {
             return null;
         }
-        if (marsh <= 0.0F && refuge <= 0.0F) {
+        if (marsh <= 0.0F && refuge <= 0.0F && open <= 0.0F) {
             return climate;
         }
         // En el cañaveral no se ve a tres pasos; en el refugio la bruma es verde.
-        return new EraWeather.Climate(climate.rain(), climate.storm(), Mth.lerp(marsh, climate.sight(), 58.0F), Mth.lerp(marsh, climate.rainSight(), 40.0F),
+        return new EraWeather.Climate(climate.rain(), climate.storm(), Mth.lerp(marsh, climate.sight(), 58.0F) * (1.0F + open * 1.4F), Mth.lerp(marsh, climate.rainSight(), 40.0F) * (1.0F + open * 1.4F),
                 net.minecraft.util.FastColor.ARGB32.lerp(refuge * 0.8F, climate.mist() | 0xFF000000, 0xFFA6BC98) & 0xFFFFFF);
     }
 

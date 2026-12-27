@@ -1,8 +1,19 @@
 {
   "variants": {
-    "crown=true": {
-      "model": "finalera:block/crinoid"
-    },
+    "crown=true": [
+      {
+        "model": "finalera:block/crinoid",
+        "weight": 3
+      },
+      {
+        "model": "finalera:block/crinoid_1",
+        "weight": 2
+      },
+      {
+        "model": "finalera:block/crinoid_2",
+        "weight": 2
+      }
+    ],
     "crown=false": {
       "model": "finalera:block/crinoid_stem"
     }

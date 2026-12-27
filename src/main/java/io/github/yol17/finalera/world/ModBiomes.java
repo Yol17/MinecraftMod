@@ -14,6 +14,8 @@ public final class ModBiomes {
     public static final ResourceKey<Biome> COAL_SWAMP = key("coal_swamp");
     /** Bajos anegados, tapados de calamites. */
     public static final ResourceKey<Biome> CALAMITES_MARSH = key("calamites_marsh");
+    /** La cordillera que levantó el choque de Gondwana con Euramérica. Está en las dos paradas del Carbonífero. */
+    public static final ResourceKey<Biome> PANGEA_RANGE = key("pangea_range");
     /** Las lagunas y el mar de esa época, igual de oscuros que el pantano. */
     public static final ResourceKey<Biome> COAL_LAGOON = key("coal_lagoon");
     /** Hace unos 305 millones de años: el clima se seca y el bosque se prende fuego. */
@@ -48,7 +50,7 @@ public final class ModBiomes {
     public static final ResourceKey<Biome> ANCIENT_SEA = key("ancient_sea");
 
     /** Los de tierra firme. */
-    public static final List<ResourceKey<Biome>> LAND = List.of(COAL_SWAMP, CALAMITES_MARSH, BURNT_UPLAND, LAST_REFUGE, ASH_VALLEY, GYPSUM_FLATS, POLAR_FOREST, FERN_SAVANNA, RED_PLAIN, WET_FOREST, KOKORKOM, KAWAS_COAST, KAWAS_FOREST);
+    public static final List<ResourceKey<Biome>> LAND = List.of(COAL_SWAMP, CALAMITES_MARSH, PANGEA_RANGE, BURNT_UPLAND, LAST_REFUGE, ASH_VALLEY, GYPSUM_FLATS, POLAR_FOREST, FERN_SAVANNA, RED_PLAIN, WET_FOREST, KOKORKOM, KAWAS_COAST, KAWAS_FOREST);
 
     /** Dónde vive cada especie: ahí deja la grieta de su esqueleto. */
     public static ResourceKey<Biome> home(Species species) {

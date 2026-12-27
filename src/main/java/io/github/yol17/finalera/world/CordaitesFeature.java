@@ -14,6 +14,10 @@ public class CordaitesFeature extends TreeShape {
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        BlockPos pos = context.origin();
+        if (context.level().getBiome(pos).is(ModBiomes.COAL_SWAMP) && EraTrees.mire(pos.getX(), pos.getZ()) > 0.1 && context.random().nextInt(5) > 0) {
+            return false;
+        }
         return EraTrees.canLiveIn(context.level(), context.origin()) && super.place(context);
     }
 

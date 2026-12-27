@@ -27,12 +27,16 @@ import net.minecraft.world.level.block.state.BlockState;
 public enum Page {
     PLACE_310(Era.PANTANO, () -> Blocks.MUD),
     REEDBED(Era.PANTANO, ModBiomes.CALAMITES_MARSH, () -> ModBlocks.CALAMITES.get()),
+    RANGE(Era.PANTANO, ModBiomes.PANGEA_RANGE, () -> ModBlocks.CORDAITES_LEAVES.get()),
+    CYCLOTHEM(Era.PANTANO, ModBlocks.BLACK_SHALE),
     LEPIDODENDRON(Era.PANTANO, ModBlocks.LEPIDODENDRON_LOG, ModBlocks.LEPIDODENDRON_LEAVES, ModBlocks.LEPIDODENDRON_WOOD),
     CALAMITES(Era.PANTANO, ModBlocks.CALAMITES),
     SIGILLARIA(Era.PANTANO, ModBlocks.SIGILLARIA_LOG, ModBlocks.SIGILLARIA_LEAVES, ModBlocks.SIGILLARIA_WOOD),
     CORDAITES(Era.PANTANO, ModBlocks.CORDAITES_LEAVES, ModBlocks.CORDAITES_LOG, ModBlocks.CORDAITES_WOOD),
     GIANT_FERN(Era.PANTANO, ModBlocks.PSARONIUS_CROWN, ModBlocks.PSARONIUS_TRUNK, ModBlocks.TREE_FERN),
     MEDULLOSA(Era.PANTANO, ModBlocks.MEDULLOSA),
+    SPHENOPHYLLUM(Era.PANTANO, ModBlocks.SPHENOPHYLLUM),
+    MARIOPTERIS(Era.PANTANO, ModBlocks.MARIOPTERIS),
     PEAT(Era.PANTANO, ModBlocks.PEAT),
     AMMONITE(Era.PANTANO, ModBlocks.AMMONITE_RIB, ModBlocks.AMMONITE_SHELL),
     MELANEDAPHODON(Era.PANTANO, ModEntities.MELANEDAPHODON::get, () -> ModItems.MELANEDAPHODON_SPAWN_EGG.toStack()),
@@ -51,6 +55,7 @@ public enum Page {
     TULLIMONSTRUM(Era.PANTANO, ModEntities.TULLIMONSTRUM::get, () -> ModItems.TULLIMONSTRUM_SPAWN_EGG.toStack()),
     AMPHICENTRUM(Era.PANTANO, ModEntities.AMPHICENTRUM::get, () -> ModItems.AMPHICENTRUM_SPAWN_EGG.toStack()),
     PANTHALASSA(Era.PANTANO, ModBiomes.PANTHALASSA, () -> net.minecraft.world.item.Items.PRISMARINE_CRYSTALS),
+    GLASS_SPONGE(Era.PANTANO, ModBlocks.GLASS_SPONGE),
     GONIATITE(Era.PANTANO, ModEntities.GONIATITE::get, () -> ModItems.GONIATITE_SPAWN_EGG.toStack()),
     STETHACANTHUS(Era.PANTANO, ModEntities.STETHACANTHUS::get, () -> ModItems.STETHACANTHUS_SPAWN_EGG.toStack()),
     BANDRINGA(Era.PANTANO, ModEntities.BANDRINGA::get, () -> ModItems.BANDRINGA_SPAWN_EGG.toStack()),
@@ -81,6 +86,7 @@ public enum Page {
     REEF(Era.QUEMADO, ModBlocks.PHYLLOID_ALGAE, ModBlocks.CHAETETID),
     FUSULINID(Era.QUEMADO, ModBlocks.FUSULINID_LIMESTONE),
     HORN_CORAL(Era.QUEMADO, ModBlocks.HORN_CORAL),
+    SYRINGOPORA(Era.QUEMADO, ModBlocks.SYRINGOPORA),
     BRACHIOPOD(Era.QUEMADO, ModBlocks.BRACHIOPODS, ModBlocks.BRYOZOAN),
     SEA_URCHIN(Era.QUEMADO, ModBlocks.SEA_URCHIN),
     TRILOBITE(Era.QUEMADO, ModEntities.TRILOBITE::get, () -> ModItems.TRILOBITE_SPAWN_EGG.toStack()),
@@ -248,7 +254,8 @@ public enum Page {
                 return page;
             }
         }
-        return null;
+        // El mar playo y la cordillera ya estaban cinco millones de años antes: lo que se ve ahí también se anota.
+        return here == Era.PANTANO ? seen(state, Era.QUEMADO) : null;
     }
 
     public static Page seen(Entity entity, Era here) {
@@ -257,6 +264,6 @@ public enum Page {
                 return page;
             }
         }
-        return null;
+        return here == Era.PANTANO ? seen(entity, Era.QUEMADO) : null;
     }
 }

@@ -2,6 +2,7 @@ package io.github.yol17.finalera.registry;
 
 import io.github.yol17.finalera.block.SeabedBlock;
 import io.github.yol17.finalera.block.CrinoidBlock;
+import io.github.yol17.finalera.block.LianaBlock;
 import io.github.yol17.finalera.ship.Room;
 import io.github.yol17.finalera.block.DecorBlock;
 import io.github.yol17.finalera.block.StationBlock;
@@ -115,6 +116,15 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).noCollission().instabreak().sound(SoundType.CORAL_BLOCK).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<SeabedBlock> SEA_URCHIN = BLOCKS.registerBlock("sea_urchin", properties -> new SeabedBlock(properties, 12, 9, true),
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PURPLE).noCollission().instabreak().sound(SoundType.CORAL_BLOCK).pushReaction(PushReaction.DESTROY));
+    /** Coral de tubos, como un órgano. */
+    public static final DeferredBlock<SeabedBlock> SYRINGOPORA = BLOCKS.registerBlock("syringopora", properties -> new SeabedBlock(properties, 13, 12, false),
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).noCollission().instabreak().sound(SoundType.CORAL_BLOCK).pushReaction(PushReaction.DESTROY));
+    /** De las pocas cosas que viven donde no llega la luz. */
+    public static final DeferredBlock<SeabedBlock> GLASS_SPONGE = BLOCKS.registerBlock("glass_sponge", properties -> new SeabedBlock(properties, 10, 15, false),
+            BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).noCollission().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY));
+    /** Barro del fondo sin oxígeno, hecho piedra. */
+    public static final DeferredBlock<Block> BLACK_SHALE = BLOCKS.registerSimpleBlock("black_shale",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.2F, 4.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE_TILES));
     /** Esponja con esqueleto de piedra, de las que levantaban arrecifes. */
     public static final DeferredBlock<Block> CHAETETID = BLOCKS.registerSimpleBlock("chaetetid",
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.2F, 4.0F).requiresCorrectToolForDrops().sound(SoundType.CORAL_BLOCK));
@@ -143,6 +153,11 @@ public final class ModBlocks {
     /** Helecho del alto de un árbol: el tronco es una maraña de raíces. */
     public static final DeferredBlock<PalmTrunkBlock> PSARONIUS_TRUNK = BLOCKS.registerBlock("psaronius_trunk", PalmTrunkBlock::new, wood(MapColor.COLOR_BROWN).noOcclusion());
     public static final DeferredBlock<PalmCrownBlock> PSARONIUS_CROWN = BLOCKS.registerBlock("psaronius_crown", PalmCrownBlock::new, fixedPlant());
+    /** Rastrera, con las hojas en ruedas. */
+    public static final DeferredBlock<PrehistoricPlantBlock> SPHENOPHYLLUM = BLOCKS.registerBlock("sphenophyllum", PrehistoricPlantBlock::new, plant());
+    /** Helecho con semillas que trepaba por los troncos. */
+    public static final DeferredBlock<LianaBlock> MARIOPTERIS = BLOCKS.registerBlock("mariopteris", LianaBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).replaceable().noCollission().strength(0.2F).sound(SoundType.VINE).ignitedByLava().pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<PrehistoricPlantBlock> MEDULLOSA = BLOCKS.registerBlock("medullosa", PrehistoricPlantBlock::new, plant());
     public static final DeferredBlock<RotatedPillarBlock> WALCHIA_LOG = BLOCKS.registerBlock("walchia_log", RotatedPillarBlock::new, wood(MapColor.COLOR_BROWN));
     public static final DeferredBlock<Block> WALCHIA_PLANKS = BLOCKS.registerSimpleBlock("walchia_planks", wood(MapColor.COLOR_BROWN));

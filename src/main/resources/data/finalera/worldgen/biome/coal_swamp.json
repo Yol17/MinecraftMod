@@ -166,12 +166,12 @@
       "minecraft:ore_diamond_buried",
       "minecraft:ore_lapis",
       "minecraft:ore_lapis_buried",
-      "minecraft:ore_copper",
-      "finalera:coal_seam"
+      "minecraft:ore_copper"
     ],
     [],
     [],
     [
+      "finalera:hollow_stump",
       "finalera:lepidodendron",
       "finalera:sigillaria",
       "finalera:cordaites",
@@ -180,6 +180,7 @@
       "finalera:fallen_log",
       "finalera:tree_fern_thicket",
       "finalera:medullosa_patch",
+      "finalera:sphenophyllum_patch",
       "finalera:large_fern_patch",
       "finalera:clubmoss_patch",
       "finalera:fern_patch",

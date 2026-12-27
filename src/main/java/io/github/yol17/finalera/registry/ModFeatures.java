@@ -15,6 +15,7 @@ import io.github.yol17.finalera.world.LepidodendronFeature;
 import io.github.yol17.finalera.world.SigillariaFeature;
 import io.github.yol17.finalera.world.CordaitesFeature;
 import io.github.yol17.finalera.world.HerdFeature;
+import io.github.yol17.finalera.world.HollowStumpFeature;
 import io.github.yol17.finalera.world.NestColonyFeature;
 import io.github.yol17.finalera.world.NothofagusFeature;
 import io.github.yol17.finalera.world.LagoonFeature;
@@ -35,6 +36,7 @@ public final class ModFeatures {
     static {
         FEATURES.register("past_surface", PastSurfaceFeature::new);
         FEATURES.register("lagoon", LagoonFeature::new);
+        FEATURES.register("hollow_stump", HollowStumpFeature::new);
         FEATURES.register("sea_garden", SeaGardenFeature::new);
         FEATURES.register("araucaria", AraucariaFeature::new);
         FEATURES.register("fallen_log", FallenLogFeature::new);

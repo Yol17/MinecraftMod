@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/sphenophyllum"
+      },
+      {
+        "model": "finalera:block/sphenophyllum",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/sphenophyllum",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/sphenophyllum",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/sphenophyllum_1"
+      },
+      {
+        "model": "finalera:block/sphenophyllum_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/sphenophyllum_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/sphenophyllum_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/sphenophyllum_2"
+      },
+      {
+        "model": "finalera:block/sphenophyllum_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/sphenophyllum_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/sphenophyllum_2",
+        "y": 270
+      }
+    ]
+  }
+}

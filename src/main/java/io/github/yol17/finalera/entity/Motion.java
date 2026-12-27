@@ -41,7 +41,9 @@ public final class Motion {
     public void tick(boolean climbing) {
         double moved = Math.sqrt(mob.distanceToSqr(mob.xo, mob.yo, mob.zo));
         pace += (moved - pace) * 0.3;
-        running = pace > stride * (running ? 1.5 : 1.9);
+        // En la orilla estos bichos pesados no llegan al doble del paso: se los ve correr antes.
+        boolean heavy = mob instanceof Wildlife wild && wild.walksAshore() && !mob.isInWater();
+        running = pace > stride * (heavy ? running ? 1.15 : 1.4 : running ? 1.5 : 1.9);
         climbBefore = climb;
         climb = Mth.approach(climb, climbing ? 1.0F : 0.0F, 0.15F);
         if (!started) {
@@ -83,13 +85,15 @@ public final class Motion {
             boolean moving = pace > stride * 0.12;
             if (pose == null || animal.isDeadOrDying()) {
                 boolean fish = animal instanceof WaterAnimal && !ashore(animal);
-                pose = animal.isDeadOrDying() ? "idle" : flies && !animal.onGround() ? "fly" : ashore(animal) ? moving ? "walk" : "idle"
+                pose = animal.isDeadOrDying() ? "idle" : flies && !animal.onGround() ? "fly" : ashore(animal) ? running ? "run" : moving ? "walk" : "idle"
+                        // El que corre con patas, en el agua apura el nado.
+                        : animal.walksAshore() ? moving ? "swim" : "idle"
                         // Un pez fuera del agua coletea aunque no avance.
                         : fish && !animal.isInWater() ? "run" : running ? flies ? "fly" : "run"
                         : swims && animal.isInWater() ? moving ? "swim" : "idle" : moving ? flies ? "fly" : fish ? "swim" : "walk" : "idle";
             }
             return state.setAndContinue(loop(pose));
-        }).setAnimationSpeedHandler(owner -> owner.pose() != null || flies || pace < stride * 0.12 ? 1.0 : Mth.clamp(pace / stride / (running && !ashore(owner) ? 2.0 : 1.0), 0.5, 2.2)));
+        }).setAnimationSpeedHandler(owner -> owner.pose() != null || flies || pace < stride * 0.12 ? 1.0 : Mth.clamp(pace / stride / (running && (ashore(owner) || !owner.walksAshore()) ? 2.0 : 1.0), 0.5, 2.2)));
         AnimationController<T> action = new AnimationController<>(animal, "action", 2, state -> PlayState.STOP);
         for (String name : actions) {
             action.triggerableAnim(name, RawAnimation.begin().thenPlay(name));

@@ -417,7 +417,7 @@ def anim_pholi(p):
         def f_(f):
             o = onda(p, f, N["a0"] * amp, N["a1"] * amp, 1.4, 1.0); return {**{f"{h}.r": (0, v, 0) for h, v in o.items()}, "body.r": (0, o["body"], .03 * s(TAU * f)), "body.p": (1.2 * amp * s(TAU * f + 1.2), 0, 0), "jaw.r": (.02, 0, 0)}
         return f_
-    A = {"swim": con_patas(nada(1), 1.7), "run": con_patas(nada(1.35), .8)}
+    A = {"swim": con_patas(nada(1), 1.7)}
     # En tierra: el tronco serpentea y las patas pisan en diagonal, como una salamandra enorme.
     vel = .8 * .09 * 20 * 16 / .5; dg = {"r_arm": 0, "l_leg": .08, "l_arm": .5, "r_leg": .58}
     def camina(f):
@@ -427,6 +427,15 @@ def anim_pholi(p):
     viaje = 19.0
     while True:
         try: A["walk"] = marcha(p, PATAS, vel, round(viaje / vel / .66, 3), .66, 2.6, dg, camina); break
+        except AssertionError: viaje *= .95
+    # Correr: trote apurado, con el tronco más levantado y doblándose más para alargar el paso. La cola va detrás como un látigo.
+    def corre(f):
+        w = lambda q: s(TAU * (f - q)); r = {"body.p": (0, -1.6 + .5 * c(2 * TAU * f), 0), "body.r": (-.03 + .025 * c(2 * TAU * f), -.3 * w(-.25), .05 * w(0)), "f1.r": (-.06, .19 * w(-.25), 0), "head.r": (-.05 + .04 * c(2 * TAU * f), .09 * w(-.25), 0), "jaw.r": (.14 + .04 * w(0), 0, 0), "throat.p": (0, .5 * w(0), 0)}
+        for i, h in enumerate(cadena(p)[0]): r[f"{h}.r"] = (.03 if i == 3 else 0, .19 * w(-.25) if i < 3 else -.14 * w(-.25 + .1 * i), 0)
+        return r
+    viaje = 24.0
+    while True:
+        try: A["run"] = marcha(p, PATAS, vel * 2, round(viaje / (vel * 2) / .52, 3), .52, 3.6, dg, corre); break
         except AssertionError: viaje *= .95
     D = 9.0; mira = saltos(((1.5, .3), (4, -.25), (6.5, 0)), .6) + [(D, 0)]
     def quieto_(f):      # echado en la orilla: respira con la garganta, mira y mueve la cola

@@ -39,7 +39,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 /** Saurópodo de manada: tranquilo hasta que lo molestan. Sus púas lastiman a quien lo ataca y puede cargar un cofre. */
-public class Amargasaurus extends Dinosaur {
+public class Amargasaurus extends AnimatedDinosaur {
     private static final EntityDataAccessor<Boolean> CHEST = SynchedEntityData.defineId(Amargasaurus.class, EntityDataSerializers.BOOLEAN);
     public static final float THORN_DAMAGE = 3.0F;
 
@@ -51,7 +51,7 @@ public class Amargasaurus extends Dinosaur {
     };
 
     public Amargasaurus(EntityType<? extends Amargasaurus> type, Level level) {
-        super(type, level);
+        super(type, level, 0.0713, 0.1725, "graze", "warn", "attack");
     }
 
     public static AttributeSupplier.Builder createAttributes() {

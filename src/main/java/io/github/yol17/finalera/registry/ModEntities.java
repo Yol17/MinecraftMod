@@ -60,39 +60,39 @@ public final class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, FinalEra.MOD_ID);
 
     public static final DeferredHolder<EntityType<?>, EntityType<Gasparinisaura>> GASPARINISAURA = ENTITIES.register("gasparinisaura",
-            () -> EntityType.Builder.of(Gasparinisaura::new, MobCategory.CREATURE).sized(0.55F, 0.75F).eyeHeight(0.68F)
+            () -> EntityType.Builder.of(Gasparinisaura::new, MobCategory.CREATURE).sized(0.55F, 0.85F).eyeHeight(0.78F)
                     .clientTrackingRange(10).build(FinalEra.MOD_ID + ":gasparinisaura"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Amargasaurus>> AMARGASAURUS = ENTITIES.register("amargasaurus",
-            () -> EntityType.Builder.of(Amargasaurus::new, MobCategory.CREATURE).sized(2.3F, 3.0F).eyeHeight(2.9F)
-                    .passengerAttachments(2.45F).clientTrackingRange(10).build(FinalEra.MOD_ID + ":amargasaurus"));
+            () -> EntityType.Builder.of(Amargasaurus::new, MobCategory.CREATURE).sized(2.2F, 2.6F).eyeHeight(1.9F)
+                    .passengerAttachments(2.1F).clientTrackingRange(10).build(FinalEra.MOD_ID + ":amargasaurus"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Carnotaurus>> CARNOTAURUS = ENTITIES.register("carnotaurus",
             () -> EntityType.Builder.of(Carnotaurus::new, MobCategory.CREATURE).sized(1.4F, 2.9F).eyeHeight(2.7F)
                     .passengerAttachments(2.95F).clientTrackingRange(10).build(FinalEra.MOD_ID + ":carnotaurus"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<AncientAnimal>> VINCELESTES = ENTITIES.register("vincelestes",
-            () -> EntityType.Builder.of(AncientAnimal::new, MobCategory.CREATURE).sized(0.45F, 0.4F).eyeHeight(0.3F)
+            () -> EntityType.Builder.of(AncientAnimal::new, MobCategory.CREATURE).sized(0.35F, 0.3F).eyeHeight(0.2F)
                     .clientTrackingRange(8).build(FinalEra.MOD_ID + ":vincelestes"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<AncientAnimal>> PATAGONIAEMYS = ENTITIES.register("patagoniaemys",
-            () -> EntityType.Builder.of(AncientAnimal::new, MobCategory.CREATURE).sized(1.1F, 0.75F).eyeHeight(0.5F)
+            () -> EntityType.Builder.of(AncientAnimal::new, MobCategory.CREATURE).sized(0.9F, 0.55F).eyeHeight(0.35F)
                     .clientTrackingRange(8).build(FinalEra.MOD_ID + ":patagoniaemys"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<AncientAnimal>> YAMINUECHELYS = ENTITIES.register("yaminuechelys",
-            () -> EntityType.Builder.of(AncientAnimal::new, MobCategory.CREATURE).sized(0.7F, 0.4F).eyeHeight(0.3F)
+            () -> EntityType.Builder.of(AncientAnimal::new, MobCategory.CREATURE).sized(0.75F, 0.32F).eyeHeight(0.25F)
                     .clientTrackingRange(8).build(FinalEra.MOD_ID + ":yaminuechelys"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Patagotitan>> PATAGOTITAN = ENTITIES.register("patagotitan",
-            () -> EntityType.Builder.of(Patagotitan::new, MobCategory.CREATURE).sized(4.2F, 6.0F).eyeHeight(5.6F).passengerAttachments(5.75F)
+            () -> EntityType.Builder.of(Patagotitan::new, MobCategory.CREATURE).sized(4.2F, 6.0F).eyeHeight(5.6F).passengerAttachments(5.95F)
                     .clientTrackingRange(10).build(FinalEra.MOD_ID + ":patagotitan"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Buitreraptor>> BUITRERAPTOR = ENTITIES.register("buitreraptor",
-            () -> EntityType.Builder.of(Buitreraptor::new, MobCategory.CREATURE).sized(0.4F, 0.7F).eyeHeight(0.62F)
+            () -> EntityType.Builder.of(Buitreraptor::new, MobCategory.CREATURE).sized(0.4F, 0.72F).eyeHeight(0.66F)
                     .clientTrackingRange(10).build(FinalEra.MOD_ID + ":buitreraptor"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Patagopelta>> PATAGOPELTA = ENTITIES.register("patagopelta",
-            () -> EntityType.Builder.of(Patagopelta::new, MobCategory.CREATURE).sized(0.95F, 0.85F).eyeHeight(0.55F)
+            () -> EntityType.Builder.of(Patagopelta::new, MobCategory.CREATURE).sized(0.95F, 0.75F).eyeHeight(0.45F)
                     .clientTrackingRange(10).build(FinalEra.MOD_ID + ":patagopelta"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<ThrownBolas>> BOLAS = ENTITIES.register("bolas",

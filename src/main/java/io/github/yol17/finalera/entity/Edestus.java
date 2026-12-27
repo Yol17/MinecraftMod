@@ -39,7 +39,16 @@ public class Edestus extends WaterHunter {
 
     @Override
     protected boolean notices(LivingEntity player) {
-        return distanceToSqr(player) < 324.0;
+        return distanceToSqr(player) < 324.0 && !(player.getVehicle() instanceof Boat);
+    }
+
+    /** Al que va en bote no lo persigue: primero le parte el bote. */
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (getTarget() != null && getTarget().getVehicle() instanceof Boat) {
+            setTarget(null);
+        }
     }
 
     @Override

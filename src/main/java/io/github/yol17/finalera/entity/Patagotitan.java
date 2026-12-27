@@ -29,9 +29,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Titanosaurio: enorme y tranquilo. Ignora casi todo, se abre paso entre las hojas y pisa a quien lo ataca. */
-public class Patagotitan extends Dinosaur {
+public class Patagotitan extends AnimatedDinosaur {
     public Patagotitan(EntityType<? extends Patagotitan> type, Level level) {
-        super(type, level);
+        super(type, level, 0.0456, 0.1065, "graze", "attack");
     }
 
     public static AttributeSupplier.Builder createAttributes() {

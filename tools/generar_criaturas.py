@@ -16,6 +16,7 @@ import ofiacodonte
 import tetrapodos
 import artropodos
 import acuaticos
+import cretacico
 # Los que ya tienen versión detallada reemplazan a los de antes.
 carbonifero.FORMAS |= {"Ophiacodon": ofiacodonte.FORMA} | tetrapodos.FORMAS | artropodos.FORMAS | acuaticos.FORMAS
 carbonifero.ANIMACIONES |= {"Ophiacodon": ofiacodonte.animar} | tetrapodos.ANIMACIONES | artropodos.ANIMACIONES | acuaticos.ANIMACIONES
@@ -50,41 +51,6 @@ def espinas(filas):
 
 
 CRIATURAS = {
-"Gasparinisaura": {
-    "tam": (64, 64), "colores": {"lomo": (104, 122, 62), "raya": (66, 80, 40), "panza": (214, 200, 150)},
-    "ritmo": (3, 1), "ojos": ("head", 0, 1, 1, 1),
-    "partes": {
-        "body": ("root", (0, 15, 0), 0, [(-2.5, -2.5, -5, 5, 5, 10)], "cuerpo"),
-        "neck": ("body", (0, -.5, -4), .55, [(-1.5, -5, -1.5, 3, 6, 3)], "cuello"),
-        "head": ("neck", (0, -4.5, 0), -.55, [(-2, -3, -3, 4, 4, 4), (-1.5, -1.5, -6, 3, 2, 3)], "cabeza"),
-        "tail1": ("body", (0, -1.5, 4.5), -.08, [(-1.5, -1, 0, 3, 3, 7)], "cola"),
-        "tail2": ("tail1", (0, 0, 6.5), .05, [(-1, -.75, 0, 2, 2, 7)], "cola"),
-        "tail3": ("tail2", (0, 0, 6.5), .05, [(-.5, -.5, 0, 1, 1, 6)], "cola"),
-        "right_arm": ("body", (-2.2, 1, -4), .35, [(-.5, 0, -.5, 1, 4, 1)], "pata"),
-        "left_arm": ("body", (2.2, 1, -4), .35, [(-.5, 0, -.5, 1, 4, 1)], "pata"),
-        **patas(2, 15, 24)}},
-"Amargasaurus": {
-    "tam": (256, 128), "colores": {"lomo": (92, 112, 118), "raya": (66, 84, 94), "panza": (196, 186, 156),
-                                   "espina": (206, 98, 48), "garra": (54, 50, 46)},
-    "ritmo": (9, 3), "ojos": ("head", 0, 2, 1, 1),
-    "partes": {
-        "body": ("root", (0, 4, 0), 0, [(-8, -8, -15, 16, 16, 30), (-6, -9.5, -9, 12, 2, 20)], "cuerpo"),
-        "neck1": ("body", (0, -3, -13), -.5, [(-4, -4, -11, 8, 8, 13)], "cuello"),
-        "neck2": ("neck1", (0, 0, -10), -.25, [(-3, -3, -10, 6, 6, 11)], "cuello"),
-        "neck3": ("neck2", (0, 0, -9), .2, [(-2.5, -2.5, -9, 5, 5, 10)], "cuello"),
-        "head": ("neck3", (0, 0, -8.5), .5, [(-3, -3.5, -6, 6, 6, 8), (-2.5, -.5, -11, 5, 3, 5)], "cabeza"),
-        "spines0": ("body", (0, -7.5, -6), -.3, espinas([7, 9, 11]), "espina"),
-        "spines1": ("neck1", (0, -3.5, -1), -.35, espinas([13, 14, 13]), "espina"),
-        "spines2": ("neck2", (0, -2.5, -1), -.35, espinas([12, 11, 9]), "espina"),
-        "spines3": ("neck3", (0, -2, -1), -.35, espinas([7, 5]), "espina"),
-        "tail1": ("body", (0, -2, 13.5), -.15, [(-5, -5, 0, 10, 10, 13)], "cola"),
-        "tail2": ("tail1", (0, 0, 12), -.05, [(-3.5, -3.5, 0, 7, 7, 13)], "cola"),
-        "tail3": ("tail2", (0, 0, 12), .08, [(-2, -2, 0, 4, 4, 13)], "cola"),
-        "tail4": ("tail3", (0, 0, 12), .08, [(-1, -1, 0, 2, 2, 12)], "cola"),
-        **par({"right_front_leg": ("root", (-5.8, 8, -10), 0, [(-2.5, -3, -3, 5, 10, 6)], "pata"),
-               "right_front_shin": ("right_front_leg", (0, 6.5, 0), 0, [(-2, 0, -2.5, 4, 8, 5), (-2.5, 7.5, -3.5, 5, 2, 6)], "pata"),
-               "right_hind_leg": ("root", (-5.3, 6, 9), 0, [(-3, -4, -4, 6, 13, 8)], "pata"),
-               "right_hind_shin": ("right_hind_leg", (0, 8.5, 0), 0, [(-2, 0, -2.5, 4, 8, 5), (-2.5, 7.5, -3.5, 5, 2, 6)], "pata")})}},
 "Carnotaurus": {
     "tam": (128, 128), "colores": {"lomo": (132, 72, 48), "raya": (82, 42, 32), "panza": (208, 176, 132),
                                    "cuerno": (58, 48, 42), "diente": (238, 230, 206), "garra": (48, 40, 36)},
@@ -109,90 +75,12 @@ CRIATURAS = {
                "right_shin": ("right_thigh", (0, 9, -1), .75, [(-2, -1, -2, 4, 11, 4)], "pata"),
                "right_ankle": ("right_shin", (0, 9.5, .5), -.65, [(-1.5, -1, -1.5, 3, 7, 3)], "pata"),
                "right_foot": ("right_ankle", (0, 5.5, 0), .25, [(-2.5, 0, -6, 5, 2, 8)], "pata")})}},
-"Patagotitan": {
-    "tam": (256, 256), "colores": {"lomo": (125, 114, 98), "raya": (96, 90, 82), "panza": (188, 172, 140), "garra": (62, 56, 48)},
-    "ritmo": (11, 2), "ojos": ("head", 0, 2, 1, 1),
-    "partes": {
-        "body": ("root", (0, -6, 0), 0, [(-10, -9, -18, 20, 20, 36), (-7, -11, -12, 14, 2, 24)], "cuerpo"),
-        "neck1": ("body", (0, -4, -15), -.62, [(-5.5, -5, -15, 11, 11, 18)], "cuello"),
-        "neck2": ("neck1", (0, 0, -14), -.2, [(-4.5, -4, -15, 9, 9, 16)], "cuello"),
-        "neck3": ("neck2", (0, 0, -14), .2, [(-3.5, -3, -14, 7, 7, 15)], "cuello"),
-        "head": ("neck3", (0, .5, -13), .6, [(-3.5, -4, -6, 7, 7, 8), (-3, -.5, -11, 6, 4, 6)], "cabeza"),
-        "tail1": ("body", (0, -3, 16), -.22, [(-6.5, -6, 0, 13, 13, 18)], "cola"),
-        "tail2": ("tail1", (0, 0, 17), -.04, [(-4.5, -4.5, 0, 9, 9, 18)], "cola"),
-        "tail3": ("tail2", (0, 0, 17), .1, [(-3, -3, 0, 6, 6, 18)], "cola"),
-        "tail4": ("tail3", (0, 0, 17), .1, [(-1.5, -1.5, 0, 3, 3, 18)], "cola"),
-        **par({"right_front_leg": ("root", (-7.4, 2, -12), 0, [(-3, -4, -3.5, 6, 14, 7)], "pata"),
-               "right_front_shin": ("right_front_leg", (0, 9.5, 0), 0, [(-2.5, 0, -3, 5, 11, 6), (-3, 10.5, -4, 6, 2, 7)], "pata"),
-               "right_hind_leg": ("root", (-6.8, 1, 12), 0, [(-3.5, -5, -4.5, 7, 16, 9)], "pata"),
-               "right_hind_shin": ("right_hind_leg", (0, 10.5, 0), 0, [(-2.5, 0, -3, 5, 11, 6), (-3, 10.5, -4, 6, 2, 7)], "pata")})}},
-"Buitreraptor": {
-    "tam": (64, 64), "colores": {"lomo": (154, 90, 52), "raya": (58, 48, 50), "panza": (226, 206, 172), "pluma": (58, 62, 78), "garra": (52, 44, 40)},
-    "ritmo": (4, 1), "ojos": ("head", 0, 1, 1, 1),
-    "partes": {
-        "body": ("root", (0, 15, 0), 0, [(-2, -2.5, -4, 4, 5, 8)], "cuerpo"),
-        "neck": ("body", (0, -1, -3.5), .5, [(-1, -6, -1, 2, 7, 2)], "cuello"),
-        # Hocico largo y fino, y una cresta corta de plumas.
-        "head": ("neck", (0, -5.5, 0), -.5, [(-1.5, -2.5, -2.5, 3, 3, 4), (-1, -1.5, -8, 2, 2, 6)], "cabeza"),
-        "crest": ("head", (0, -2, 0), .2, [(-.5, -1.5, 0, 1, 2, 4)], "pluma"),
-        "tail1": ("body", (0, -1.5, 3.5), -.05, [(-1, -1, 0, 2, 2, 7)], "cola"),
-        "tail2": ("tail1", (0, 0, 6.5), .03, [(-.5, -.5, 0, 1, 1, 8), (-2, 0, 2, 4, 1, 6)], "pluma"),
-        "tail3": ("tail2", (0, 0, 7.5), .03, [(-3, 0, 0, 6, 1, 7)], "pluma"),
-        "right_arm": ("body", (-2, -.5, -3), .5, [(-.5, 0, -.5, 1, 4, 1), (-1, 0, 0, 1, 5, 7)], "pluma"),
-        "left_arm": ("body", (2, -.5, -3), .5, [(-.5, 0, -.5, 1, 4, 1), (0, 0, 0, 1, 5, 7)], "pluma"),
-        **patas(1.6, 15, 24)}},
-"Patagopelta": {
-    "tam": (128, 64), "colores": {"lomo": (94, 106, 72), "raya": (70, 80, 54), "panza": (184, 168, 122),
-                                  "caparazon": (120, 104, 70), "cuerno": (206, 190, 148), "garra": (54, 46, 36)},
-    "ritmo": (50, 0), "ojos": ("head", 0, 2, 1, 1),
-    "partes": {
-        "body": ("root", (0, 16, 0), 0, [(-6, -3.5, -8, 12, 7, 16)], "cuerpo"),
-        "shield": ("body", (0, -3.5, 0), 0, [(-6.5, -1.5, -7.5, 13, 2, 15), (-4.5, -2.5, -6, 9, 1, 12)], "caparazon"),
-        # Espinas a los costados del cuello y los hombros, y dos hileras de placas en el lomo.
-        "spikes": ("body", (0, -2, 0), 0, [(s * 8 - 2 if s < 0 else 6, -1, z, 4, 2, 2) for s in (-1, 1) for z in (-7.5, -4, 1, 5)]
-                   + [(x, -5, z, 1, 2, 2) for x in (-3, 2) for z in (-5, -1, 3)], "cuerno"),
-        "head": ("body", (0, .5, -7.5), .15, [(-2.5, -2.5, -5, 5, 5, 6), (-1.5, 0, -6.5, 3, 2, 2)], "cabeza"),
-        "tail1": ("body", (0, -.5, 7.5), -.12, [(-3, -2, 0, 6, 5, 8)], "cola"),
-        "tail2": ("tail1", (0, .5, 7.5), -.05, [(-1.5, -1.5, 0, 3, 3, 9), (-3, -.5, 1, 6, 1, 2), (-2.5, -.5, 5, 5, 1, 2)], "cola"),
-        **par({"right_front_leg": ("root", (-4.3, 18.5, -5), 0, [(-1.5, 0, -1.5, 3, 5.5, 3)], "pata"),
-               "right_hind_leg": ("root", (-4.3, 18, 5), 0, [(-1.5, 0, -2, 3, 6, 4)], "pata")})}},
-# Fauna chica: comparten animaciones, así que comparten también los nombres de las partes.
-"Vincelestes": {
-    "tam": (64, 64), "colores": {"lomo": (112, 90, 66), "raya": (78, 62, 46), "panza": (206, 184, 148), "garra": (196, 140, 124)},
-    "ritmo": (50, 0), "ojos": ("head", 0, 1, 1, 1),
-    "partes": {
-        "body": ("root", (0, 19, 0), 0, [(-2.5, -2.5, -5, 5, 5, 6), (-3, -3, 0, 6, 6, 5)], "cuerpo"),
-        "head": ("body", (0, -1, -4.5), .1, [(-2, -2, -4, 4, 4, 4), (-1, 0, -6.5, 2, 2, 3)], "cabeza"),
-        "ears": ("head", (0, -2, -1), 0, [(-2.5, -1.5, 0, 2, 2, 1), (.5, -1.5, 0, 2, 2, 1)], "garra"),
-        "tail": ("body", (0, -1, 4.5), -.25, [(-1, -1, 0, 2, 2, 5), (-.5, -.5, 5, 1, 1, 5)], "cola"),
-        **par({"right_front_leg": ("root", (-2, 20.5, -3.5), 0, [(-1, 0, -1, 2, 3.5, 2)], "pata"),
-               "right_hind_leg": ("root", (-2.3, 20, 3), 0, [(-1, 0, -1.5, 2, 4, 3)], "pata")})}},
-"Patagoniaemys": {
-    "tam": (128, 64), "colores": {"lomo": (112, 98, 66), "raya": (74, 62, 42), "panza": (176, 160, 112),
-                                  "caparazon": (106, 84, 52), "garra": (52, 44, 34)},
-    "ritmo": (50, 0), "ojos": ("head", 0, 2, 2, 1),
-    "partes": {
-        "body": ("root", (0, 18, 0), 0, [(-7, -4, -8, 14, 6, 16), (-5, -7, -6, 10, 3, 12)], "caparazon"),
-        # La cabeza ancha con puntas es la marca de las tortugas con cuernos de su grupo.
-        "head": ("body", (0, 0, -7), 0, [(-2, -1.5, -3, 4, 4, 4), (-3, -3, -8, 6, 5, 6)], "cabeza"),
-        "horns": ("head", (0, -3, -3), 0, [(-4, -1, -1, 2, 2, 2), (2, -1, -1, 2, 2, 2)], "garra"),
-        "tail": ("body", (0, 0, 7.5), -.2, [(-1.5, -1, 0, 3, 3, 6)], "cola"),
-        **par({"right_front_leg": ("root", (-5.5, 18.5, -5.5), 0, [(-2, 0, -2, 4, 5.5, 4)], "pata"),
-               "right_hind_leg": ("root", (-5.5, 18.5, 5.5), 0, [(-2, 0, -2, 4, 5.5, 4)], "pata")})}},
-"Yaminuechelys": {
-    "tam": (64, 64), "colores": {"lomo": (74, 98, 70), "raya": (196, 188, 104), "panza": (198, 188, 130),
-                                 "caparazon": (58, 74, 54), "garra": (46, 50, 38)},
-    "ritmo": (3, 0), "ojos": ("head", 0, 1, 1, 1),
-    "partes": {
-        "body": ("root", (0, 21, 0), 0, [(-5, -2, -6, 10, 3, 12), (-3, -3, -4, 6, 1, 8)], "caparazon"),
-        # Cuello largo, de las que lo esconden de costado.
-        "head": ("body", (0, 0, -5.5), -.12, [(-1, -1, -6, 2, 2, 6), (-1.5, -1.5, -9, 3, 2, 4)], "cuello"),
-        "tail": ("body", (0, 0, 5.5), -.1, [(-.5, -.5, 0, 1, 1, 3)], "cola"),
-        **par({"right_front_leg": ("root", (-4.5, 21.5, -4), 0, [(-2.5, 0, -1.5, 3, 2.5, 3)], "pata"),
-               "right_hind_leg": ("root", (-4.5, 21.5, 4), 0, [(-2.5, 0, -1.5, 3, 2.5, 3)], "pata")})}}}
+}
 
 
 CRIATURAS |= carbonifero.FORMAS
+CRIATURAS |= cretacico.FORMAS
+ANIMACIONES |= cretacico.ANIMACIONES
 
 
 def textura(c, uv):
@@ -325,6 +213,11 @@ def concuerda(nombre, c, anims):
     """La marcha solo no patina si el tamaño y la velocidad del juego son los que se usaron acá."""
     import re
     J = RAIZ / "src/main/java/io/github/yol17/finalera"
+    if nombre in cretacico.FORMAS:
+        ancient = nombre in ("Vincelestes", "Patagoniaemys", "Yaminuechelys"); sale = lambda a: anims[a]["velocidad"] * c["escala"] / 320
+        tam, a, b = map(float, re.search(rf'"{nombre.lower()}", ([\d.]+)F', (J / "client/FinalEraClient.java").read_text()).groups() + re.search(rf"{nombre.upper()}.get\(\) \? new Motion\(this, ([\d.]+), ([\d.]+)", (J / "entity/AncientAnimal.java").read_text()).groups()) if ancient else \
+            map(float, re.search(rf'"{nombre.lower()}", \w+, \w+, ([\d.]+)F', (J / "entity/Species.java").read_text()).groups() + re.search(r"super\(type, level, ([\d.]+), ([\d.]+)", (J / f"entity/{nombre}.java").read_text()).groups())
+        assert tam == c["escala"] and abs(a / sale("walk") - 1) < .01 and abs(b / sale("run") - 1) < .01, f"{nombre}: en el juego va {tam}, {a}, {b} y acá {c['escala']}, {sale('walk'):.4f}, {sale('run'):.4f}"; return
     tam = float(re.search(rf'"{nombre.lower()}", ([\d.]+)F', (J / "client/FinalEraClient.java").read_text())[1])
     if "walk" not in anims: assert tam == c["escala"], f"{nombre}: tamaño distinto del que usa el juego"; return
     if "Motion.land" not in (J / f"entity/{ {'Megarachne': 'Hibbertopterus'}.get(nombre, nombre)}.java").read_text(): assert tam == c["escala"], f"{nombre}: tamaño distinto del que usa el juego"; return

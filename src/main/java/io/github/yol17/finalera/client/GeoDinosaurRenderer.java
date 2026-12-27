@@ -2,6 +2,8 @@ package io.github.yol17.finalera.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.entity.Amargasaurus;
+import io.github.yol17.finalera.entity.AnimatedDinosaur;
 import io.github.yol17.finalera.entity.Dinosaur;
 import io.github.yol17.finalera.entity.Species;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -59,7 +61,19 @@ public class GeoDinosaurRenderer<T extends Dinosaur & GeoEntity> extends GeoEnti
 
         private void look(T animatable, AnimationState<T> state) {
             GeoBone head = getAnimationProcessor().getBone("head");
-            GeoBone neck = getAnimationProcessor().getBone("neck");
+            if (animatable instanceof Amargasaurus carrier) {
+                getAnimationProcessor().getBone("chests").setHidden(!carrier.hasChest());
+            }
+            if (animatable instanceof AnimatedDinosaur dino) {
+                // La cola acompaña la curva.
+                for (int i = 1; i <= 8; i++) {
+                    GeoBone link = getAnimationProcessor().getBone("b" + i);
+                    if (link == null) {
+                        break;
+                    }
+                    link.setRotY(link.getRotY() - dino.motion().bend(i, state.getPartialTick()) * 0.6F * Mth.DEG_TO_RAD);
+                }
+            }
             float size = 1.0F + 0.35F * (1.0F - animatable.getGrowth());
             head.updateScale(size, size, size);
             EntityModelData look = state.getData(DataTickets.ENTITY_MODEL_DATA);
@@ -67,7 +81,19 @@ public class GeoDinosaurRenderer<T extends Dinosaur & GeoEntity> extends GeoEnti
                 return;
             }
             float yaw = Mth.clamp(Mth.wrapDegrees(look.netHeadYaw()), -75.0F, 75.0F) * Mth.DEG_TO_RAD;
-            neck.setRotY(neck.getRotY() + yaw * 0.4F);
+            GeoBone neck = getAnimationProcessor().getBone("neck");
+            if (neck != null) {
+                neck.setRotY(neck.getRotY() + yaw * 0.4F);
+            } else {
+                int necks = 0;
+                while (getAnimationProcessor().getBone("f" + (necks + 1)) != null) {
+                    necks++;
+                }
+                for (int i = 1; i <= necks; i++) {
+                    GeoBone link = getAnimationProcessor().getBone("f" + i);
+                    link.setRotY(link.getRotY() + yaw * 0.4F / necks);
+                }
+            }
             head.setRotY(head.getRotY() + yaw * 0.5F);
             head.setRotX(head.getRotX() + look.headPitch() * Mth.DEG_TO_RAD * 0.7F);
         }

@@ -32,14 +32,50 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 /** Fauna chica que compartía el lugar con los dinosaurios: un mamífero escurridizo y dos tortugas. */
-public class AncientAnimal extends Animal {
+public class AncientAnimal extends Animal implements Wildlife {
     private static final EntityDataAccessor<Boolean> HIDING = SynchedEntityData.defineId(AncientAnimal.class, EntityDataSerializers.BOOLEAN);
+    private final AnimatableInstanceCache animations = GeckoLibUtil.createInstanceCache(this);
+    private final Motion motion;
     private int hideTicks;
 
     public AncientAnimal(EntityType<? extends AncientAnimal> type, Level level) {
         super(type, level);
+        motion = type == ModEntities.VINCELESTES.get() ? new Motion(this, 0.0349, 0.1594)
+                : type == ModEntities.PATAGONIAEMYS.get() ? new Motion(this, 0.0266, 0.0532)
+                : type == ModEntities.YAMINUECHELYS.get() ? new Motion(this, 0.0266, 0.0532) : new Motion(this, 0.03);
+    }
+
+    @Override
+    public Motion motion() {
+        return motion;
+    }
+
+    @Override
+    public String pose() {
+        return isHiding() ? "hide" : null;
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return animations;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        motion.register(this, controllers, getType() == ModEntities.YAMINUECHELYS.get(), false);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide) {
+            motion.tick(false);
+        }
     }
 
     public static AttributeSupplier.Builder mammal() {
@@ -68,17 +104,25 @@ public class AncientAnimal extends Animal {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0));
+        // El mamífero pasea despacio y corre solo cuando se asusta.
+        for (boolean turtle : new boolean[] {true, false}) {
+            goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, turtle ? 1.0 : 0.42) {
+                @Override
+                public boolean canUse() {
+                    return isTurtle() == turtle && super.canUse();
+                }
+            });
+        }
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         // El tipo todavía no se conoce al construir, así que cada conducta se fija al usarse.
-        goalSelector.addGoal(1, new PanicGoal(this, 1.6) {
+        goalSelector.addGoal(1, new PanicGoal(this, 1.4) {
             @Override
             public boolean canUse() {
                 return !isTurtle() && super.canUse();
             }
         });
-        goalSelector.addGoal(2, new AvoidEntityGoal<>(this, LivingEntity.class, 7.0F, 1.2, 1.6,
+        goalSelector.addGoal(2, new AvoidEntityGoal<>(this, LivingEntity.class, 7.0F, 1.0, 1.4,
                 other -> !isTurtle() && (other instanceof Player player && !player.isCrouching() || other instanceof Dinosaur)));
     }
 

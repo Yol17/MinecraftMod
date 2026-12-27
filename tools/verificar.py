@@ -100,10 +100,13 @@ for f in (A / "animations/entity").glob("*.animation.json"):
     n = f.name.split(".")[0]
     anims = json.loads(f.read_text())["animations"]
     huesos = {b["name"] for b in json.loads((A / f"geo/entity/{n}.geo.json").read_text())["minecraft:geometry"][0]["bones"]}
-    java = (J / f"entity/{n.capitalize()}.java").read_text()
+    chico = n in ("vincelestes", "patagoniaemys", "yaminuechelys")      # comparten la clase
+    java = (J / f"entity/{'AncientAnimal' if chico else n.capitalize()}.java").read_text()
     if "then" not in java:  # fauna que usa Motion.java: marcha fija más las acciones que nombra
         pide = {"idle", *(("fly",) if "fly" in anims else ("swim", "run") if re.search("extends Water", java) else ("walk", "run")), *re.findall(r'"(attack|warn|eat|hide|curl|lurk|grab|walk)"', java)}
         if "motion().register(this, controllers, true" in java: pide.add("swim")
+        if n == "vincelestes": pide.discard("hide")
+        if "extends AnimatedDinosaur" in java: pide |= {"lie", "sleep", "sit", "death"}
         mal += [f"{n}: falta la animación {a}" for a in pide if a not in anims]
     mal += [f"{n}: falta la animación {a}" for a in re.findall(r'\.then\w+\("(\w+)"\)', java) if a not in anims]
     mal += [f"{n}: {a} mueve un hueso que no existe: {h}" for a, x in anims.items() for h in x["bones"] if h not in huesos]

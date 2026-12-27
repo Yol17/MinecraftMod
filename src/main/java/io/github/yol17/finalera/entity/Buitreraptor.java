@@ -34,9 +34,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /** Cazador chico con plumas. Persigue presas diminutas y, ya domesticado, le trae a su dueño lo que haya tirado cerca. */
-public class Buitreraptor extends Dinosaur {
+public class Buitreraptor extends AnimatedDinosaur {
     public Buitreraptor(EntityType<? extends Buitreraptor> type, Level level) {
-        super(type, level);
+        super(type, level, 0.0811, 0.2979, "attack");
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -73,7 +73,7 @@ public class Buitreraptor extends Dinosaur {
         goalSelector.addGoal(8, new PersonalSpaceGoal(2.0, 1.0));
         goalSelector.addGoal(8, new SleepGoal());
         goalSelector.addGoal(9, new HerdGoal(12.0));
-        goalSelector.addGoal(10, new WaterAvoidingRandomStrollGoal(this, 1.0));
+        goalSelector.addGoal(10, new WaterAvoidingRandomStrollGoal(this, 0.6));
         goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(12, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
@@ -200,6 +200,7 @@ public class Buitreraptor extends Dinosaur {
 
     @Override
     protected void playWarningSound() {
+        act("alert");
         playSound(SoundEvents.PARROT_HURT, 1.0F, 0.6F);
     }
 

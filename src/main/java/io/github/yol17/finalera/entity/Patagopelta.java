@@ -23,14 +23,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
 /** Acorazado enano: no huye ni persigue, se agacha y aguanta. Domesticado, atrae a los monstruos que van por su dueño. */
-public class Patagopelta extends Dinosaur {
+public class Patagopelta extends AnimatedDinosaur {
     public static final int BRACE_TICKS = 60;
     public static final float BRACED_DAMAGE = 0.25F;
     private static final double GUARD_RANGE = 12.0;
     private int braceTicks;
 
     public Patagopelta(EntityType<? extends Patagopelta> type, Level level) {
-        super(type, level);
+        super(type, level, 0.0407, 0.1267, "graze", "warn");
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -63,7 +63,7 @@ public class Patagopelta extends Dinosaur {
         goalSelector.addGoal(5, new SleepGoal());
         goalSelector.addGoal(6, new GrazeGoal(ModTags.GRAZEABLE));
         goalSelector.addGoal(7, new HerdGoal(14.0));
-        goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 1.0));
+        goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(10, new RandomLookAroundGoal(this));
     }
@@ -89,6 +89,8 @@ public class Patagopelta extends Dinosaur {
             setAction(Action.WARN);
             playSound(SoundEvents.ARMADILLO_ROLL, 1.0F, 0.6F);
             if (source.getDirectEntity() instanceof LivingEntity attacker && attacker != this && !source.is(DamageTypeTags.AVOIDS_GUARDIAN_THORNS)) {
+                // Le contesta con la cola.
+                act("attack");
                 attacker.hurt(damageSources().thorns(this), 2.0F);
             }
         }

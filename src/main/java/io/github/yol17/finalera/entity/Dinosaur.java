@@ -145,16 +145,6 @@ public abstract class Dinosaur extends TamableAnimal {
         }
     }
 
-    /** Memoria de la última pose dibujada. Solo la usa el cliente. */
-    public final PoseMemory poseMemory = new PoseMemory();
-
-    public static final class PoseMemory {
-        public float[] last;
-        public float[] from;
-        public int key = -1;
-        public float since;
-    }
-
     // --- clonación y vínculo ---
 
     /** Convierte a este animal en un clon con el ADN indicado (0 si solo tiene ADN de fósil). */

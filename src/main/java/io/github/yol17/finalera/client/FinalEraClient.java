@@ -5,19 +5,6 @@ import io.github.yol17.finalera.client.screen.WideChestScreen;
 import io.github.yol17.finalera.registry.ModMenus;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import io.github.yol17.finalera.FinalEra;
-import io.github.yol17.finalera.client.model.AmargasaurusMesh;
-import io.github.yol17.finalera.client.model.AmargasaurusModel;
-import io.github.yol17.finalera.client.model.AncientAnimalModel;
-import io.github.yol17.finalera.client.model.BuitreraptorMesh;
-import io.github.yol17.finalera.client.model.GasparinisauraMesh;
-import io.github.yol17.finalera.client.model.GasparinisauraModel;
-import io.github.yol17.finalera.client.model.PatagoniaemysMesh;
-import io.github.yol17.finalera.client.model.PatagopeltaMesh;
-import io.github.yol17.finalera.client.model.PatagopeltaModel;
-import io.github.yol17.finalera.client.model.PatagotitanMesh;
-import io.github.yol17.finalera.client.model.VincelestesMesh;
-import io.github.yol17.finalera.client.model.YaminuechelysMesh;
-import io.github.yol17.finalera.entity.Amargasaurus;
 import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.registry.ModBlockEntities;
 import io.github.yol17.finalera.registry.ModEntities;
@@ -40,7 +27,6 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public class FinalEraClient {
     public FinalEraClient(IEventBus modBus) {
         modBus.addListener(FinalEraClient::registerRenderers);
-        modBus.addListener(FinalEraClient::registerLayers);
         modBus.addListener(FinalEraClient::registerFluids);
         modBus.addListener(FinalEraClient::registerScreens);
         TravelEffects.register(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
@@ -54,24 +40,15 @@ public class FinalEraClient {
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.BOLAS.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.3F, false));
         event.registerBlockEntityRenderer(ModBlockEntities.TIME_MACHINE.get(), context -> new TimeMachineRenderer());
-        event.registerEntityRenderer(ModEntities.GASPARINISAURA.get(), context -> new DinosaurRenderer<>(context,
-                new GasparinisauraModel<>(context.bakeLayer(GasparinisauraModel.LAYER)), Species.GASPARINISAURA, 0.35F));
-        event.registerEntityRenderer(ModEntities.AMARGASAURUS.get(), context -> {
-            DinosaurRenderer<Amargasaurus, AmargasaurusModel<Amargasaurus>> renderer = new DinosaurRenderer<>(context,
-                    new AmargasaurusModel<>(context.bakeLayer(AmargasaurusModel.LAYER)), Species.AMARGASAURUS, 1.1F);
-            renderer.addLayer(new AmargasaurusChestLayer(renderer, context.bakeLayer(AmargasaurusChestLayer.LAYER)));
-            return renderer;
-        });
+        event.registerEntityRenderer(ModEntities.GASPARINISAURA.get(), context -> new GeoDinosaurRenderer<>(context, Species.GASPARINISAURA, 1.0F));
+        event.registerEntityRenderer(ModEntities.AMARGASAURUS.get(), context -> new GeoDinosaurRenderer<>(context, Species.AMARGASAURUS, 1.6F));
         event.registerEntityRenderer(ModEntities.CARNOTAURUS.get(), context -> new GeoDinosaurRenderer<>(context, Species.CARNOTAURUS, 0.9F));
-        event.registerEntityRenderer(ModEntities.PATAGOTITAN.get(), context -> new DinosaurRenderer<>(context,
-                new AmargasaurusModel<>(context.bakeLayer(AncientAnimalModel.layer("patagotitan")), 10.0F), Species.PATAGOTITAN, 0.9F));
-        event.registerEntityRenderer(ModEntities.BUITRERAPTOR.get(), context -> new DinosaurRenderer<>(context,
-                new GasparinisauraModel<>(context.bakeLayer(AncientAnimalModel.layer("buitreraptor"))), Species.BUITRERAPTOR, 0.35F));
-        event.registerEntityRenderer(ModEntities.PATAGOPELTA.get(), context -> new DinosaurRenderer<>(context,
-                new PatagopeltaModel(context.bakeLayer(AncientAnimalModel.layer("patagopelta"))), Species.PATAGOPELTA, 0.6F));
-        event.registerEntityRenderer(ModEntities.VINCELESTES.get(), context -> new AncientAnimalRenderer(context, "vincelestes", 0.6F));
-        event.registerEntityRenderer(ModEntities.PATAGONIAEMYS.get(), context -> new AncientAnimalRenderer(context, "patagoniaemys", 1.2F));
-        event.registerEntityRenderer(ModEntities.YAMINUECHELYS.get(), context -> new AncientAnimalRenderer(context, "yaminuechelys", 0.75F));
+        event.registerEntityRenderer(ModEntities.PATAGOTITAN.get(), context -> new GeoDinosaurRenderer<>(context, Species.PATAGOTITAN, 1.6F));
+        event.registerEntityRenderer(ModEntities.BUITRERAPTOR.get(), context -> new GeoDinosaurRenderer<>(context, Species.BUITRERAPTOR, 0.9F));
+        event.registerEntityRenderer(ModEntities.PATAGOPELTA.get(), context -> new GeoDinosaurRenderer<>(context, Species.PATAGOPELTA, 1.4F));
+        event.registerEntityRenderer(ModEntities.VINCELESTES.get(), context -> new WildlifeRenderer<>(context, "vincelestes", 0.17F, 0.12F, 90.0F));
+        event.registerEntityRenderer(ModEntities.PATAGONIAEMYS.get(), context -> new WildlifeRenderer<>(context, "patagoniaemys", 0.4F, 0.4F, 180.0F));
+        event.registerEntityRenderer(ModEntities.YAMINUECHELYS.get(), context -> new WildlifeRenderer<>(context, "yaminuechelys", 0.35F, 0.3F, 180.0F));
         event.registerEntityRenderer(ModEntities.MELANEDAPHODON.get(), context -> new WildlifeRenderer<>(context, "melanedaphodon", 0.5F, 0.45F, 90.0F));
         event.registerEntityRenderer(ModEntities.CARBONODRACO.get(), context -> new WildlifeRenderer<>(context, "carbonodraco", 0.22F, 0.12F, 90.0F));
         event.registerEntityRenderer(ModEntities.ANTHRACODROMEUS.get(), context -> new WildlifeRenderer<>(context, "anthracodromeus", 0.16F, 0.08F, 90.0F));
@@ -131,17 +108,5 @@ public class FinalEraClient {
                 RenderSystem.setShaderFogEnd(1.6F);
             }
         }, ModFluids.TAR_TYPE.get());
-    }
-
-    private static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(GasparinisauraModel.LAYER, GasparinisauraMesh::create);
-        event.registerLayerDefinition(AmargasaurusModel.LAYER, AmargasaurusMesh::create);
-        event.registerLayerDefinition(AmargasaurusChestLayer.LAYER, AmargasaurusModel::createChests);
-        event.registerLayerDefinition(AncientAnimalModel.layer("patagotitan"), PatagotitanMesh::create);
-        event.registerLayerDefinition(AncientAnimalModel.layer("buitreraptor"), BuitreraptorMesh::create);
-        event.registerLayerDefinition(AncientAnimalModel.layer("patagopelta"), PatagopeltaMesh::create);
-        event.registerLayerDefinition(AncientAnimalModel.layer("vincelestes"), VincelestesMesh::create);
-        event.registerLayerDefinition(AncientAnimalModel.layer("patagoniaemys"), PatagoniaemysMesh::create);
-        event.registerLayerDefinition(AncientAnimalModel.layer("yaminuechelys"), YaminuechelysMesh::create);
     }
 }

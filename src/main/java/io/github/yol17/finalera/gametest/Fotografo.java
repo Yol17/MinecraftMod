@@ -346,7 +346,7 @@ public final class Fotografo {
 
     /** Los animales del pantano, posando de a tres; los de agua, en una pecera. */
     private static void fauna(Minecraft mc) throws Exception {
-        List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = List.of(ModEntities.STREPSODUS.get(), ModEntities.ORTHACANTHUS.get(), ModEntities.INIOPTERYX.get(), ModEntities.TULLIMONSTRUM.get(), ModEntities.BANDRINGA.get(), ModEntities.AMPHICENTRUM.get(), ModEntities.PHLEGETHONTIA.get(), ModEntities.PHOLIDERPETON.get(), ModEntities.AMPHIBAMUS.get(), ModEntities.EDESTUS.get(), ModEntities.DRACOPRISTIS.get(), ModEntities.LISTRACANTHUS.get());
+        List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = List.of(ModEntities.GASPARINISAURA.get(), ModEntities.BUITRERAPTOR.get(), ModEntities.VINCELESTES.get(), ModEntities.PATAGOPELTA.get(), ModEntities.PATAGONIAEMYS.get(), ModEntities.YAMINUECHELYS.get(), ModEntities.AMARGASAURUS.get(), ModEntities.PATAGOTITAN.get());
         int turn = (ticks - 40) / 60;
         int step = (ticks - 40) % 60;
         if (ticks < 40) {
@@ -376,7 +376,7 @@ public final class Fotografo {
                 level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
                 ZOO.forEach(net.minecraft.world.entity.Entity::discard);
                 ZOO.clear();
-                boolean wet = turn == 0 || turn == 1 || turn == 3;
+                boolean wet = false;
                 for (BlockPos pos : BlockPos.betweenClosed(-6, -60, -4, 6, -56, 4)) {
                     boolean wall = pos.getZ() == 4 || pos.getZ() == -4 || Math.abs(pos.getX()) == 6;
                     level.setBlockAndUpdate(pos, wet ? (wall ? net.minecraft.world.level.block.Blocks.GLASS : net.minecraft.world.level.block.Blocks.WATER).defaultBlockState() : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
@@ -386,17 +386,17 @@ public final class Fotografo {
                         level.setBlockAndUpdate(new BlockPos(0, y, 0), ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState());
                     }
                 }
-                List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> cast = turn < 4 ? types.subList(turn * 3, turn * 3 + 3)
+                List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> cast = turn < 2 ? types.subList(turn * 3, turn * 3 + 3) : turn < 4 ? types.subList(turn + 4, turn + 5)
                         : turn == 4 ? List.of(ModEntities.ANTHRACODROMEUS.get(), ModEntities.MEGANEURA.get()) : List.of(ModEntities.ARTHROPLEURA.get(), ModEntities.ARTHROLYCOSA.get());
-                double gap = turn == 2 ? 1.7 : 1.0;
+                double gap = turn == 1 ? 1.5 : 1.1;
                 for (int i = 0; i < cast.size(); i++) {
                     net.minecraft.world.entity.Mob one = cast.get(i).create(level);
                     boolean trunk = turn == 4;
-                    double x = trunk ? 0.5 + (i == 0 ? 0.0 : 0.85) : turn == 5 ? i * 3.2 - 1.2 : wet && turn != 1 ? i * 2.6 - 3.0 : (i - 1) * gap;
+                    double x = trunk ? 0.5 + (i == 0 ? 0.0 : 0.85) : turn == 5 ? i * 3.2 - 1.2 : wet && turn != 1 ? i * 2.6 - 3.0 : turn == 2 || turn == 3 ? 0.0 : (i - 1) * gap;
                     one.moveTo(x, trunk ? -58.5 : turn == 1 ? -58.4 : wet ? (i == 1 ? -59.6 : -58.4) : -60.0, trunk ? (i == 0 ? 1.2 : 0.5) : 0.0, trunk ? (i == 0 ? 180.0F : 90.0F) : turn == 5 ? 20.0F : 55.0F, 0.0F);
                     one.yBodyRot = one.getYRot();
                     // La cabeza de costado: si algo se acumula cuadro a cuadro, se nota.
-                    one.yHeadRot = one.getYRot() + (turn == 2 ? -35.0F : 0.0F);
+                    one.yHeadRot = one.getYRot() + (turn == 1 ? -35.0F : 0.0F);
                     one.goalSelector.removeAllGoals(goal -> true);
                     one.targetSelector.removeAllGoals(goal -> true);
                     one.setNoGravity(true);
@@ -410,8 +410,10 @@ public final class Fotografo {
                 }
                 player.getAbilities().flying = true;
                 player.onUpdateAbilities();
-                boolean tank = turn == 0 || turn == 3;
-                player.connection.teleport(turn >= 4 ? 2.0 : tank ? 0.5 : 0.0, turn == 1 ? -59.5 : tank ? -59.2 : -59.6, turn == 1 ? 1.9 : tank ? 3.7 : turn == 2 ? 3.2 : 3.6, turn >= 4 ? 150.0F : 180.0F, turn == 1 ? 9.0F : tank ? 6.0F : turn == 2 ? 26.0F : 18.0F);
+                // Cada grupo a su distancia: el Patagotitan mide 24 metros.
+                double[] eye = turn == 0 ? new double[] {0.0, -60.5, 2.8, 14.0} : turn == 1 ? new double[] {0.0, -60.0, 3.0, 24.0}
+                        : turn == 2 ? new double[] {-1.0, -59.5, 9.0, 4.0} : turn == 3 ? new double[] {-3.0, -57.0, 21.0, 0.0} : new double[] {2.0, -59.6, 3.6, 18.0};
+                player.connection.teleport(eye[0], eye[1], eye[2], turn >= 4 ? 150.0F : 180.0F, (float) eye[3]);
             });
         }
         if (turn == 5 && step == 24) {
@@ -437,7 +439,7 @@ public final class Fotografo {
                 level.setBlockAndUpdate(pos, (trunk ? ModBlocks.LEPIDODENDRON_LOG.get() : wall && pos.getY() < -58 ? net.minecraft.world.level.block.Blocks.GLASS
                         : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState());
             }
-            List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> cast = List.of(ModEntities.MEGANEURA.get(), ModEntities.STENODICTYA.get(), ModEntities.OPHIACODON.get(), ModEntities.DESMATODON.get(), ModEntities.MELANEDAPHODON.get(), ModEntities.LIMNOSCELIS.get(), ModEntities.IANTHASAURUS.get(), ModEntities.IANTHODON.get(), ModEntities.PETROLACOSAURUS.get());
+            List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> cast = List.of(ModEntities.GASPARINISAURA.get(), ModEntities.GASPARINISAURA.get(), ModEntities.BUITRERAPTOR.get(), ModEntities.PATAGOPELTA.get(), ModEntities.VINCELESTES.get(), ModEntities.PATAGONIAEMYS.get(), ModEntities.YAMINUECHELYS.get(), ModEntities.MEGANEURA.get());
             for (int i = 0; i < cast.size(); i++) {
                 net.minecraft.world.entity.Mob one = cast.get(i).create(level);
                 one.moveTo(i % 5 * 2 - 4, i < 2 ? -57.0 : -60.0, -3.5 - i / 5 * 3, i * 70.0F, 0.0F);

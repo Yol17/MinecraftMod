@@ -29,9 +29,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 /** Herbívoro chico y nervioso: huye, avisa si hay peligro y encuentra semillas. */
-public class Gasparinisaura extends Dinosaur {
+public class Gasparinisaura extends AnimatedDinosaur {
     public Gasparinisaura(EntityType<? extends Gasparinisaura> type, Level level) {
-        super(type, level);
+        super(type, level, 0.0621, 0.2484, "graze");
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -69,7 +69,7 @@ public class Gasparinisaura extends Dinosaur {
         goalSelector.addGoal(6, new SleepGoal());
         goalSelector.addGoal(7, new GrazeGoal(ModTags.GRAZEABLE));
         goalSelector.addGoal(8, new HerdGoal(9.0));
-        goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal(this, 1.0));
+        goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal(this, 0.6));
         goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(11, new RandomLookAroundGoal(this));
     }
@@ -104,6 +104,7 @@ public class Gasparinisaura extends Dinosaur {
         List<Monster> threats = level().getEntitiesOfClass(Monster.class, getBoundingBox().inflate(14.0), Mob::isAlive);
         if (!threats.isEmpty()) {
             getLookControl().setLookAt(threats.getFirst());
+            act("alert");
             playSound(SoundEvents.PARROT_HURT, 1.4F, 0.7F);
             ((ServerLevel) level()).sendParticles(ParticleTypes.NOTE, getX(), getY() + getBbHeight() + 0.3, getZ(), 1, 0, 0, 0, 1);
         }

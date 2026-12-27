@@ -18,6 +18,7 @@ public final class Motion {
 
     private final Mob mob;
     private final double stride;
+    private final double runStride;
     private final String[] actions;
     private final float[] turns = new float[24];
     private double pace;
@@ -28,8 +29,14 @@ public final class Motion {
 
     /** stride: bloques por tick que avanza con la animación a velocidad normal. */
     public Motion(Mob mob, double stride, String... actions) {
+        this(mob, stride, stride * 2.0, actions);
+    }
+
+    /** runStride: lo mismo, pero corriendo. */
+    public Motion(Mob mob, double stride, double runStride, String... actions) {
         this.mob = mob;
         this.stride = stride;
+        this.runStride = runStride;
         this.actions = actions;
     }
 
@@ -52,6 +59,11 @@ public final class Motion {
         }
         System.arraycopy(turns, 0, turns, 1, turns.length - 1);
         turns[0] = mob.yBodyRot;
+    }
+
+    /** Bloques por tick, suavizado. */
+    public double pace() {
+        return pace;
     }
 
     public float climb(float partialTick) {
@@ -93,7 +105,7 @@ public final class Motion {
                         : swims && animal.isInWater() ? moving ? "swim" : "idle" : moving ? flies ? "fly" : fish ? "swim" : "walk" : "idle";
             }
             return state.setAndContinue(loop(pose));
-        }).setAnimationSpeedHandler(owner -> owner.pose() != null || flies || pace < stride * 0.12 ? 1.0 : Mth.clamp(pace / stride / (running && (ashore(owner) || !owner.walksAshore()) ? 2.0 : 1.0), 0.5, 2.2)));
+        }).setAnimationSpeedHandler(owner -> owner.pose() != null || flies || pace < stride * 0.12 ? 1.0 : Mth.clamp(pace / stride / (running && (ashore(owner) || !owner.walksAshore()) ? runStride / stride : 1.0), 0.5, 2.2)));
         AnimationController<T> action = new AnimationController<>(animal, "action", 2, state -> PlayState.STOP);
         for (String name : actions) {
             action.triggerableAnim(name, RawAnimation.begin().thenPlay(name));

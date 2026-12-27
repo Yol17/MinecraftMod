@@ -20,9 +20,10 @@ import cretacico
 import mar_vivos  # reemplaza a los de mar.py
 import titanes
 import anfibios
+import escorpion
 # Los que ya tienen versión detallada reemplazan a los de antes.
-carbonifero.FORMAS |= {"Ophiacodon": ofiacodonte.FORMA} | tetrapodos.FORMAS | artropodos.FORMAS | acuaticos.FORMAS | anfibios.FORMAS
-carbonifero.ANIMACIONES |= {"Ophiacodon": ofiacodonte.animar} | tetrapodos.ANIMACIONES | artropodos.ANIMACIONES | acuaticos.ANIMACIONES | anfibios.ANIMACIONES
+carbonifero.FORMAS |= {"Ophiacodon": ofiacodonte.FORMA} | tetrapodos.FORMAS | artropodos.FORMAS | acuaticos.FORMAS | anfibios.FORMAS | escorpion.FORMAS
+carbonifero.ANIMACIONES |= {"Ophiacodon": ofiacodonte.animar} | tetrapodos.ANIMACIONES | artropodos.ANIMACIONES | acuaticos.ANIMACIONES | anfibios.ANIMACIONES | escorpion.ANIMACIONES
 ANIMACIONES |= carbonifero.ANIMACIONES
 
 # parte: (padre, pivote, rotación en x, [cajas (x, y, z, ancho, alto, largo)], zona)

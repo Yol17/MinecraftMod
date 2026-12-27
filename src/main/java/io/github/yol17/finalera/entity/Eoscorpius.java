@@ -1,0 +1,404 @@
+package io.github.yol17.finalera.entity;
+
+import java.util.EnumSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.LevelAccessor;
+
+/** Escorpión de las cuevas: caza a oscuras, trepa paredes, le escapa a la luz y levanta la cola antes de picar. */
+public class Eoscorpius extends WildAnimal {
+    /** Con más luz que esta se va. */
+    private static final int BRIGHT = 9;
+    /** Con más luz que esta no sale a cazar. */
+    private static final int DIM = 7;
+
+    /** Apoyado contra una pared: sube. */
+    private boolean pushing;
+    /** Quieto en la pared, a la espera. */
+    private boolean perched;
+    private boolean eager;
+
+    public Eoscorpius(EntityType<? extends Eoscorpius> type, Level level) {
+        super(type, level, Motion.land(0.15), "attack");
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.MOVEMENT_SPEED, 0.2).add(Attributes.ATTACK_DAMAGE, 3.0)
+                .add(Attributes.ARMOR, 4.0).add(Attributes.FOLLOW_RANGE, 14.0);
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new DarknessGoal());
+        goalSelector.addGoal(2, new StingGoal());
+        goalSelector.addGoal(5, new WallGoal());
+        goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 0.75));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 20, true, false, player -> scary(player) && !lit(player, DIM) && distanceToSqr(player) < 81.0));
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, WildAnimal.class, 200, true, false,
+                prey -> (prey instanceof Eophrynus || prey instanceof Arthrolycosa || prey instanceof Amphibamus) && !lit(prey, DIM)));
+    }
+
+    private static boolean lit(Entity entity, int limit) {
+        return entity.level().getMaxLocalRawBrightness(entity.blockPosition()) > limit;
+    }
+
+    /** Las ganas de treparse, para no esperar. */
+    public void climbSoon() {
+        eager = true;
+    }
+
+    /** Con la cola levantada. */
+    public boolean isWarning() {
+        return isLow();
+    }
+
+    @Override
+    public String pose() {
+        return isLow() ? "warn" : null;
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new WallClimberNavigation(this, level);
+    }
+
+    @Override
+    public boolean onClimbable() {
+        return pushing && !perched || super.onClimbable();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide) {
+            pushing = horizontalCollision;
+            if (!perched) {
+                setClinging(pushing && !onGround() && !isInWater());
+            }
+        }
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        LivingEntity target = getTarget();
+        // A la luz no persigue, salvo que lo tenga encima.
+        if (target != null && lit(target, BRIGHT) && distanceToSqr(target) > 6.0) {
+            setTarget(null);
+        }
+    }
+
+    @Override
+    public boolean doHurtTarget(Entity target) {
+        boolean hurt = super.doHurtTarget(target);
+        if (hurt && target instanceof LivingEntity living) {
+            living.addEffect(new MobEffectInstance(MobEffects.POISON, 100), this);
+        }
+        return hurt;
+    }
+
+    @Override
+    public boolean canBeAffected(MobEffectInstance effect) {
+        return !effect.is(MobEffects.POISON) && super.canBeAffected(effect);
+    }
+
+    @Override
+    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+        return false;
+    }
+
+    /** Cuanto más oscuro, mejor. */
+    @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+        return 8.0F - level.getMaxLocalRawBrightness(pos);
+    }
+
+    /** Solo bajo techo y sin ninguna luz. El bioma o la cueva los elige quien arma el paisaje. */
+    public static boolean canSpawnInCave(EntityType<? extends Eoscorpius> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
+        return isCave(level, pos);
+    }
+
+    static boolean isCave(LevelAccessor level, BlockPos pos) {
+        return !level.canSeeSky(pos) && level.getRawBrightness(pos, 0) == 0;
+    }
+
+    /** Si hay luz fuerte busca un rincón oscuro. */
+    private class DarknessGoal extends Goal {
+        private BlockPos shade;
+
+        DarknessGoal() {
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (getTarget() != null || !lit(Eoscorpius.this, BRIGHT) || random.nextInt(reducedTickDelay(10)) != 0) {
+                return false;
+            }
+            shade = null;
+            int best = level().getMaxLocalRawBrightness(blockPosition()) - 2;
+            for (int i = 0; i < 40; i++) {
+                BlockPos pos = blockPosition().offset(random.nextInt(25) - 12, random.nextInt(7) - 3, random.nextInt(25) - 12);
+                int light = level().getMaxLocalRawBrightness(pos);
+                if (light <= best && level().isEmptyBlock(pos) && level().getBlockState(pos.below()).isFaceSturdy(level(), pos.below(), Direction.UP)) {
+                    best = light - 1;
+                    shade = pos;
+                }
+            }
+            return shade != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !navigation.isDone();
+        }
+
+        @Override
+        public void start() {
+            navigation.moveTo(shade.getX() + 0.5, shade.getY(), shade.getZ() + 0.5, 1.5);
+        }
+    }
+
+    /** Se acerca, avisa con la cola en alto y recién ahí pica. El que retrocede a tiempo se salva. */
+    private class StingGoal extends Goal {
+        private int phase;
+        private int left;
+        private int rest;
+
+        StingGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return getTarget() != null && getTarget().isAlive() && tickCount >= rest;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return getTarget() != null && getTarget().isAlive() && tickCount >= rest;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void start() {
+            phase = 0;
+            left = 0;
+        }
+
+        @Override
+        public void stop() {
+            setLow(false);
+            navigation.stop();
+        }
+
+        private void warn(int ticks) {
+            phase = 1;
+            left = ticks;
+            navigation.stop();
+            setLow(true);
+            playSound(SoundEvents.SPIDER_AMBIENT, 0.6F, 2.0F);
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity target = getTarget();
+            if (target == null) {
+                return;
+            }
+            double distance = distanceToSqr(target);
+            getLookControl().setLookAt(target, 30.0F, 30.0F);
+            left--;
+            if (phase == 0) {
+                if (left <= 0) {
+                    left = 8;
+                    navigation.moveTo(target, 1.3);
+                }
+                if (distance < 9.0 && hasLineOfSight(target)) {
+                    warn(target instanceof Player ? 32 : 14);
+                }
+            } else if (phase == 1) {
+                // Gira para no perderlo de vista.
+                float yaw = (float) Math.toDegrees(Math.atan2(target.getZ() - getZ(), target.getX() - getX())) - 90.0F;
+                setYRot(Mth.approachDegrees(getYRot(), yaw, 12.0F));
+                yBodyRot = getYRot();
+                if (distance > 25.0 && target instanceof Player) {
+                    // Entendió el aviso.
+                    rest = tickCount + 120;
+                    setTarget(null);
+                } else if (left <= 0) {
+                    phase = 2;
+                    left = 50;
+                    setLow(false);
+                }
+            } else {
+                if (left % 5 == 0) {
+                    navigation.moveTo(target, 1.7);
+                }
+                if (isWithinMeleeAttackRange(target) && hasLineOfSight(target)) {
+                    doHurtTarget(target);
+                    warn(24);
+                } else if (left <= 0) {
+                    phase = 0;
+                }
+            }
+        }
+    }
+
+    /** Sube por una pared y se queda ahí un rato, quieto, hasta que pasa algo. */
+    private class WallGoal extends Goal {
+        private BlockPos base;
+        private Direction side;
+        private double height;
+        private int ticks;
+        private int stay;
+
+        WallGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+        }
+
+        private boolean wall(BlockPos pos) {
+            return level().isEmptyBlock(pos) && level().getBlockState(pos.relative(side)).isFaceSturdy(level(), pos.relative(side), side.getOpposite());
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!onGround() || isInWater() || getTarget() != null || !eager && random.nextInt(reducedTickDelay(160)) != 0) {
+                return false;
+            }
+            for (int i = 0; i < 30; i++) {
+                BlockPos pos = blockPosition().offset(random.nextInt(13) - 6, random.nextInt(3) - 1, random.nextInt(13) - 6);
+                side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+                if (!level().getBlockState(pos.below()).isFaceSturdy(level(), pos.below(), Direction.UP) || level().getMaxLocalRawBrightness(pos) > DIM) {
+                    continue;
+                }
+                int free = 0;
+                while (free < 6 && wall(pos.above(free))) {
+                    free++;
+                }
+                if (free >= 3) {
+                    base = pos;
+                    height = pos.getY() + free - 1.6;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return ticks < stay && getTarget() == null && hurtTime == 0 && !lit(Eoscorpius.this, BRIGHT)
+                    && (perched ? wall(blockPosition()) : ticks < 300);
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        private double x() {
+            return base.getX() + 0.5 + side.getStepX() * (0.48 - getBbWidth() / 2.0);
+        }
+
+        private double z() {
+            return base.getZ() + 0.5 + side.getStepZ() * (0.48 - getBbWidth() / 2.0);
+        }
+
+        @Override
+        public void start() {
+            eager = false;
+            ticks = 0;
+            stay = 500 + random.nextInt(700);
+            navigation.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.75);
+        }
+
+        @Override
+        public void tick() {
+            ticks++;
+            double x = x() - getX();
+            double z = z() - getZ();
+            if (!perched) {
+                if (x * x + z * z < 0.8 && Math.abs(getY() - base.getY()) < 1.0) {
+                    navigation.stop();
+                    perched = true;
+                    setClinging(true);
+                } else if (navigation.isDone() && ticks % 20 == 0) {
+                    navigation.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.75);
+                }
+                return;
+            }
+            setDeltaMovement(x * 0.3, Mth.clamp(height - getY(), -0.05, 0.05), z * 0.3);
+            setYRot(side.toYRot());
+            yBodyRot = getYRot();
+            yHeadRot = getYRot();
+        }
+
+        @Override
+        public void stop() {
+            perched = false;
+            setClinging(false);
+            navigation.stop();
+        }
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.SILVERFISH_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return SoundEvents.SPIDER_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.SPIDER_DEATH;
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return 1.4F + (random.nextFloat() - 0.5F) * 0.2F;
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.35F;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 300;
+    }
+}

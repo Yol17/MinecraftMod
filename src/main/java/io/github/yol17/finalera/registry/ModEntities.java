@@ -27,6 +27,7 @@ import io.github.yol17.finalera.entity.Bandringa;
 import io.github.yol17.finalera.entity.Tullimonstrum;
 import io.github.yol17.finalera.entity.Orthacanthus;
 import io.github.yol17.finalera.entity.Eophrynus;
+import io.github.yol17.finalera.entity.Eoscorpius;
 import io.github.yol17.finalera.entity.Arthrolycosa;
 import io.github.yol17.finalera.entity.Mazothairos;
 import io.github.yol17.finalera.entity.Arthropleura;
@@ -108,6 +109,7 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Phlegethontia>> PHLEGETHONTIA = wild("phlegethontia", Phlegethontia::new, MobCategory.CREATURE, 0.5F, 0.25F, 0.12F);
     public static final DeferredHolder<EntityType<?>, EntityType<Arthropleura>> ARTHROPLEURA = wild("arthropleura", Arthropleura::new, MobCategory.CREATURE, 1.1F, 0.45F, 0.3F);
     public static final DeferredHolder<EntityType<?>, EntityType<Mazothairos>> MAZOTHAIROS = wild("mazothairos", Mazothairos::new, MobCategory.AMBIENT, 0.7F, 0.42F, 0.25F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Eoscorpius>> EOSCORPIUS = wild("eoscorpius", Eoscorpius::new, MobCategory.MONSTER, 0.55F, 0.3F, 0.2F);
     public static final DeferredHolder<EntityType<?>, EntityType<Arthrolycosa>> ARTHROLYCOSA = wild("arthrolycosa", Arthrolycosa::new, MobCategory.AMBIENT, 0.7F, 0.42F, 0.29F);
     public static final DeferredHolder<EntityType<?>, EntityType<Eophrynus>> EOPHRYNUS = wild("eophrynus", Eophrynus::new, MobCategory.AMBIENT, 0.55F, 0.33F, 0.2F);
     public static final DeferredHolder<EntityType<?>, EntityType<Pholiderpeton>> PHOLIDERPETON = wild("pholiderpeton", Pholiderpeton::new, MobCategory.WATER_CREATURE, 1.3F, 0.65F, 0.42F);
@@ -158,6 +160,7 @@ public final class ModEntities {
         event.put(PHLEGETHONTIA.get(), Phlegethontia.createAttributes().build());
         event.put(ARTHROPLEURA.get(), Arthropleura.createAttributes().build());
         event.put(MAZOTHAIROS.get(), Mazothairos.createAttributes().build());
+        event.put(EOSCORPIUS.get(), Eoscorpius.createAttributes().build());
         event.put(ARTHROLYCOSA.get(), Arthrolycosa.createAttributes().build());
         event.put(EOPHRYNUS.get(), Eophrynus.createAttributes().build());
         event.put(PHOLIDERPETON.get(), Pholiderpeton.createAttributes().build());
@@ -219,6 +222,8 @@ public final class ModEntities {
                 WildAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(MAZOTHAIROS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 WildAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(EOSCORPIUS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Eoscorpius::canSpawnInCave, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ARTHROLYCOSA.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 WildAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(EOPHRYNUS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

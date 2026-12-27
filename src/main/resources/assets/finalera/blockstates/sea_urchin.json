@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/sea_urchin"
+      },
+      {
+        "model": "finalera:block/sea_urchin",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/sea_urchin",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/sea_urchin",
+        "y": 270
+      }
+    ]
+  }
+}

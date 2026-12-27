@@ -12,6 +12,8 @@
     "finalera:gypsum",
     "finalera:sulfur",
     "finalera:dna_extractor",
-    "finalera:incubator"
+    "finalera:incubator",
+    "finalera:chaetetid",
+    "finalera:fusulinid_limestone"
   ]
 }

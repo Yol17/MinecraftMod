@@ -244,6 +244,11 @@ def pintar(c, uv, caras):
                             nervio, claro = z["ala"]; u, v = x if b[0] > -10 or b[0] >= 0 else cw - 1 - x, y
                             col = nervio if v % 3 == 0 or (u + v * 2) % 6 == 0 else claro if (u // 4 + v // 3) % 3 == 0 else z["c"]
                             if 6 <= u % 9 <= 7 and v % 5 in (1, 2): col = tuple(int(t * .8) for t in nervio)
+                        if "dibujo" in z:
+                            # Un dibujo que sigue de una caja a otra: recibe el lugar dentro del hueso.
+                            X = b[0] + (w / 2 if cara in ("east", "west") else x + .5); Y = b[1] + (y + .5 if cara not in ("up", "down") else 0 if cara == "up" else h)
+                            Z = b[2] + (y + .5 if cara in ("up", "down") else d - x - .5 if cara == "west" else x + .5 if cara == "east" else 0 if cara == "north" else d)
+                            col = z["dibujo"](cara, X, Y, Z)
                         f = 1 + (r.random() - .5) * .13
                         if "rayas" in z and (y if cara in ("up", "down") else x) % 2: f *= z["rayas"]
                         if "escamas" in z and (y + (x // 3) % 2) % 3 == 0 and k < .8: f *= z["escamas"]

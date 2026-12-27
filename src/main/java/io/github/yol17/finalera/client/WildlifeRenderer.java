@@ -69,6 +69,9 @@ public class WildlifeRenderer<T extends Mob & Wildlife> extends GeoEntityRendere
             if (look == null || animal.isDeadOrDying()) {
                 return;
             }
+            if (animal instanceof io.github.yol17.finalera.entity.Stethacanthus shark) {
+                bone("brush").setHidden(!shark.isMale());
+            }
             if (animal instanceof WaterFauna swimmer) {
                 body.setRotX(body.getRotX() + look.headPitch() * Mth.DEG_TO_RAD);
                 if (swimmer.flopsAshore() && !animal.isInWater() && animal.onGround()) {

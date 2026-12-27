@@ -7,7 +7,7 @@
       "type": "minecraft:multi_noise",
       "biomes": [
         {
-          "biome": "finalera:coal_lagoon",
+          "biome": "finalera:panthalassa",
           "parameters": {
             "temperature": [
               -2.0,
@@ -19,6 +19,36 @@
             ],
             "continentalness": [
               -2.0,
+              -0.455
+            ],
+            "erosion": [
+              -2.0,
+              2.0
+            ],
+            "weirdness": [
+              -2.0,
+              2.0
+            ],
+            "depth": [
+              -2.0,
+              2.0
+            ],
+            "offset": 0.0
+          }
+        },
+        {
+          "biome": "finalera:coal_lagoon",
+          "parameters": {
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "humidity": [
+              -2.0,
+              2.0
+            ],
+            "continentalness": [
+              -0.455,
               -0.19
             ],
             "erosion": [

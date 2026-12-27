@@ -50,6 +50,9 @@ public enum Page {
     ORTHACANTHUS(Era.PANTANO, ModEntities.ORTHACANTHUS::get, () -> ModItems.ORTHACANTHUS_SPAWN_EGG.toStack()),
     TULLIMONSTRUM(Era.PANTANO, ModEntities.TULLIMONSTRUM::get, () -> ModItems.TULLIMONSTRUM_SPAWN_EGG.toStack()),
     AMPHICENTRUM(Era.PANTANO, ModEntities.AMPHICENTRUM::get, () -> ModItems.AMPHICENTRUM_SPAWN_EGG.toStack()),
+    PANTHALASSA(Era.PANTANO, ModBiomes.PANTHALASSA, () -> net.minecraft.world.item.Items.PRISMARINE_CRYSTALS),
+    GONIATITE(Era.PANTANO, ModEntities.GONIATITE::get, () -> ModItems.GONIATITE_SPAWN_EGG.toStack()),
+    STETHACANTHUS(Era.PANTANO, ModEntities.STETHACANTHUS::get, () -> ModItems.STETHACANTHUS_SPAWN_EGG.toStack()),
     BANDRINGA(Era.PANTANO, ModEntities.BANDRINGA::get, () -> ModItems.BANDRINGA_SPAWN_EGG.toStack()),
 
     PLACE_305(Era.QUEMADO, () -> Blocks.COARSE_DIRT),
@@ -73,6 +76,15 @@ public enum Page {
     INIOPTERYX(Era.QUEMADO, ModEntities.INIOPTERYX::get, () -> ModItems.INIOPTERYX_SPAWN_EGG.toStack()),
     EDESTUS(Era.QUEMADO, ModEntities.EDESTUS::get, () -> ModItems.EDESTUS_SPAWN_EGG.toStack()),
     LISTRACANTHUS(Era.QUEMADO, ModEntities.LISTRACANTHUS::get, () -> ModItems.LISTRACANTHUS_SPAWN_EGG.toStack()),
+
+    SHALLOW_SEA(Era.QUEMADO, ModBiomes.CRINOID_SEA, () -> ModBlocks.CRINOID.get()),
+    REEF(Era.QUEMADO, ModBlocks.PHYLLOID_ALGAE, ModBlocks.CHAETETID),
+    FUSULINID(Era.QUEMADO, ModBlocks.FUSULINID_LIMESTONE),
+    HORN_CORAL(Era.QUEMADO, ModBlocks.HORN_CORAL),
+    BRACHIOPOD(Era.QUEMADO, ModBlocks.BRACHIOPODS, ModBlocks.BRYOZOAN),
+    SEA_URCHIN(Era.QUEMADO, ModBlocks.SEA_URCHIN),
+    TRILOBITE(Era.QUEMADO, ModEntities.TRILOBITE::get, () -> ModItems.TRILOBITE_SPAWN_EGG.toStack()),
+    ORTHOCONE(Era.QUEMADO, ModEntities.ORTHOCONE::get, () -> ModItems.ORTHOCONE_SPAWN_EGG.toStack()),
 
     PLACE_230(Era.CENIZA, () -> Blocks.LIGHT_GRAY_TERRACOTTA),
     DICROIDIUM(Era.CENIZA, ModBlocks.DICROIDIUM_LEAVES, ModBlocks.DICROIDIUM_LOG, ModBlocks.DICROIDIUM_WOOD),

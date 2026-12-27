@@ -41,7 +41,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                 ledges(level, pos.immutable(), biome, noise, random);
                 if (floor < top) {
                     if (isSoil(level.getBlockState(pos))) {
-                        level.setBlock(pos, bed(noise), 2);
+                        level.setBlock(pos, biome.is(ModBiomes.CRINOID_SEA) && noise > 0.22 ? ModBlocks.FUSULINID_LIMESTONE.get().defaultBlockState() : bed(noise), 2);
                     }
                     dropPlants(level, pos);
                     continue;

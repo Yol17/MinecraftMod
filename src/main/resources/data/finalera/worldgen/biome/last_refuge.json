@@ -29,14 +29,8 @@
     "misc": [],
     "ambient": [
       {
-        "type": "finalera:meganeura",
-        "weight": 12,
-        "minCount": 1,
-        "maxCount": 3
-      },
-      {
         "type": "finalera:stenodictya",
-        "weight": 12,
+        "weight": 16,
         "minCount": 1,
         "maxCount": 3
       }

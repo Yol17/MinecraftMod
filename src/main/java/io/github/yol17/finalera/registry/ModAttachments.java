@@ -2,6 +2,8 @@ package io.github.yol17.finalera.registry;
 
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.notebook.FieldNotes;
+import com.mojang.serialization.Codec;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -14,6 +16,13 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<FieldNotes>> FIELD_NOTES = TYPES.register("field_notes",
             () -> AttachmentType.builder(() -> FieldNotes.EMPTY).serialize(FieldNotes.CODEC).copyOnDeath()
                     .sync((holder, to) -> holder == to, FieldNotes.STREAM_CODEC).build());
+
+    /** Cuánto lleva ardiendo la antorcha de la mano, en ticks. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> TORCH_SPENT = TYPES.register("torch_spent",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).build());
+    /** 0 recién prendida, 1 pareja, 2 por apagarse. La ven todos, para que alumbre igual en cada pantalla. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> TORCH_PHASE = TYPES.register("torch_phase",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).sync(ByteBufCodecs.VAR_INT).build());
 
     private ModAttachments() {
     }

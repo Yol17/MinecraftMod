@@ -31,6 +31,10 @@ import io.github.yol17.finalera.block.SedimentBlock;
 import io.github.yol17.finalera.block.GastrolithBlock;
 import io.github.yol17.finalera.block.SulfurBlock;
 import io.github.yol17.finalera.block.TarBlock;
+import io.github.yol17.finalera.block.BurningTorchBlock;
+import io.github.yol17.finalera.block.BurningWallTorchBlock;
+import io.github.yol17.finalera.block.BurntTorchBlock;
+import io.github.yol17.finalera.block.BurntWallTorchBlock;
 import io.github.yol17.finalera.block.TimeMachineBlock;
 import io.github.yol17.finalera.entity.Species;
 import java.util.EnumMap;
@@ -262,6 +266,16 @@ public final class ModBlocks {
     public static final DeferredBlock<DecorBlock> AMBER_LANTERN = BLOCKS.registerBlock("amber_lantern", properties -> new DecorBlock(properties, Block.box(4, 2, 4, 12, 16, 12)), decor(SoundType.LANTERN).lightLevel(state -> 15));
     public static final DeferredBlock<DecorBlock> STRAW = BLOCKS.registerBlock("straw", properties -> new DecorBlock(properties, Block.box(0, 0, 0, 16, 1, 16)), decor(SoundType.GRASS));
     public static final DeferredBlock<DecorBlock> COPPER_PIPE = BLOCKS.registerBlock("copper_pipe", properties -> new DecorBlock(properties, Block.box(4, 0, 4, 12, 16, 12)), decor(SoundType.COPPER));
+
+    /** La antorcha común, puesta en el Carbonífero: se consume. No tiene objeto propio. */
+    public static final DeferredBlock<BurningTorchBlock> BURNING_TORCH = BLOCKS.registerBlock("burning_torch", BurningTorchBlock::new, torch().lightLevel(BurningTorchBlock::light));
+    public static final DeferredBlock<BurningWallTorchBlock> BURNING_WALL_TORCH = BLOCKS.registerBlock("burning_wall_torch", BurningWallTorchBlock::new, torch().lightLevel(BurningTorchBlock::light));
+    public static final DeferredBlock<BurntTorchBlock> BURNT_TORCH = BLOCKS.registerBlock("burnt_torch", BurntTorchBlock::new, torch());
+    public static final DeferredBlock<BurntWallTorchBlock> BURNT_WALL_TORCH = BLOCKS.registerBlock("burnt_wall_torch", BurntWallTorchBlock::new, torch());
+
+    private static BlockBehaviour.Properties torch() {
+        return BlockBehaviour.Properties.of().noCollission().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY);
+    }
 
     private static BlockBehaviour.Properties decor(SoundType sound) {
         return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.5F).sound(sound).noOcclusion();

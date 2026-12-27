@@ -19,6 +19,14 @@ public final class ModTags {
     public static final TagKey<Block> PAST_GROUND = TagKey.create(Registries.BLOCK, id("past_ground"));
     public static final TagKey<Block> INCUBATOR_HEAT = TagKey.create(Registries.BLOCK, id("incubator_heat"));
 
+    /** Lo que hace explotar el gas: ver {@link io.github.yol17.finalera.light.Flames}. */
+    public static final TagKey<Block> OPEN_FLAMES = TagKey.create(Registries.BLOCK, id("open_flames"));
+    public static final TagKey<Item> HELD_FLAMES = TagKey.create(Registries.ITEM, id("open_flames"));
+    /** Lo que puede prender una antorcha en el Carbonífero. */
+    public static final TagKey<Block> TORCH_IGNITES = TagKey.create(Registries.BLOCK, id("torch_ignites"));
+    /** Con qué se vuelve a prender un palo quemado. */
+    public static final TagKey<Item> TORCH_FUEL = TagKey.create(Registries.ITEM, id("torch_fuel"));
+
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, path);
     }

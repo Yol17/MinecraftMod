@@ -5,7 +5,9 @@ import io.github.yol17.finalera.item.SetArmorItem;
 import io.github.yol17.finalera.network.CraftPayload;
 import io.github.yol17.finalera.registry.ModArmor;
 import io.github.yol17.finalera.ship.Sources;
+import io.github.yol17.finalera.light.TorchFire;
 import io.github.yol17.finalera.registry.ModMenus;
+import io.github.yol17.finalera.registry.ModPois;
 import com.mojang.logging.LogUtils;
 import io.github.yol17.finalera.fossil.BrushHandler;
 import io.github.yol17.finalera.network.TravelPayload;
@@ -39,6 +41,7 @@ public class FinalEra {
         ModDataComponents.COMPONENTS.register(modBus);
         ModFluids.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
+        ModPois.TYPES.register(modBus);
         ModBlockEntities.TYPES.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         modBus.addListener(ModEntities::registerAttributes);
@@ -55,6 +58,8 @@ public class FinalEra {
         modBus.addListener(ModEntities::registerSpawns);
         modBus.addListener(TravelPayload::register);
         NeoForge.EVENT_BUS.addListener(Observer::onTick);
+        NeoForge.EVENT_BUS.addListener(TorchFire::onPlace);
+        NeoForge.EVENT_BUS.addListener(TorchFire::onTick);
         NeoForge.EVENT_BUS.addListener(BrushHandler::onUseTick);
         NeoForge.EVENT_BUS.addListener(RiftTravel::registerCommands);
         NeoForge.EVENT_BUS.addListener(RiftTravel::onSetSpawn);

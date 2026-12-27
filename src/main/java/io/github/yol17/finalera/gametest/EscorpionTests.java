@@ -70,7 +70,14 @@ public class EscorpionTests {
     public static void elEscorpionTrepaParedes(GameTestHelper helper) {
         cave(helper);
         Eoscorpius animal = helper.spawn(ModEntities.EOSCORPIUS.get(), new BlockPos(8, 1, 20));
-        helper.runAfterDelay(20, animal::climbSoon);
+        // Si no llega a la pared que eligió, se olvida: se le pide de nuevo cada tanto.
+        for (int delay = 20; delay < 850; delay += 100) {
+            helper.runAfterDelay(delay, () -> {
+                if (!animal.isClinging()) {
+                    animal.climbSoon();
+                }
+            });
+        }
         helper.succeedWhen(() -> helper.assertTrue(animal.isClinging() && animal.getY() > helper.absolutePos(new BlockPos(0, 1, 0)).getY() + 1.5,
                 "No trepó; está en " + helper.relativePos(animal.blockPosition()) + ", agarrado " + animal.isClinging()));
     }

@@ -118,6 +118,11 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
         nextOuting = tickCount;
     }
 
+    /** Sin ganas de salir, para probar otra cosa. */
+    public void settled() {
+        nextOuting = Integer.MAX_VALUE;
+    }
+
     /** Si está afuera descansando. */
     public boolean isAshore() {
         return hauling && !isInWater() && onGround();

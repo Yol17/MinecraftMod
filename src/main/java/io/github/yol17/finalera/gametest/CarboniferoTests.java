@@ -234,6 +234,7 @@ public class CarboniferoTests {
     public static void elPholiderpetonEsperaEnLaOrilla(GameTestHelper helper) {
         pool(helper);
         Pholiderpeton hunter = helper.spawn(ModEntities.PHOLIDERPETON.get(), new BlockPos(8, 2, 18));
+        hunter.settled();
         helper.succeedWhen(() -> helper.assertTrue(hunter.isLurking(), "Anda por " + helper.relativePos(hunter.blockPosition())));
     }
 

@@ -149,8 +149,8 @@ public class CarboniferoTests {
             }
             helper.assertTrue(player[0] != null, "Nunca se escondió");
             // Recién llegado, el jugador es inmune un momento: si la araña se fue, se le vuelve a acercar.
-            if (spider.isLow() && spider.distanceTo(player[0]) > 4.0F) {
-                player[0].moveTo(spider.getX(), spider.getY(), spider.getZ() - 2.0);
+            if (spider.isLow() && (spider.distanceTo(player[0]) > 3.0F || !spider.hasLineOfSight(player[0]))) {
+                player[0].moveTo(spider.getX(), spider.getY(), spider.getZ() + (helper.getTick() % 40 < 20 ? -2.0 : 2.0));
             }
             helper.assertTrue(player[0].getHealth() < player[0].getMaxHealth(), "No atacó: a " + spider.distanceTo(player[0]) + ", objetivo " + spider.getTarget() + ", escondida " + spider.isLow()
                     + ", inmune " + player[0].isInvulnerable() + player[0].getAbilities().invulnerable + ", lo ve " + spider.hasLineOfSight(player[0]) + ", dificultad " + helper.getLevel().getDifficulty());
@@ -268,7 +268,8 @@ public class CarboniferoTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(helper.getTick() > 200, "Todavía quieto");
             helper.assertTrue(player.getHealth() < player.getMaxHealth(), "No lo encontró al moverse; a " + giant.distanceTo(player) + ", en " + giant.position().subtract(player.position()) + ", velocidad " + giant.getDeltaMovement()
-                    + ", camino " + giant.getNavigation().getPath() + ", mojado " + giant.isInWater() + ", metas " + giant.goalSelector.getAvailableGoals().stream().filter(g -> g.isRunning()).map(g -> g.getGoal().getClass().getSimpleName()).toList() + ", objetivo " + giant.getTarget());
+                    + ", camino " + giant.getNavigation().getPath() + ", mojado " + giant.isInWater() + ", metas " + giant.goalSelector.getAvailableGoals().stream().filter(g -> g.isRunning()).map(g -> g.getGoal().getClass().getSimpleName()).toList() + ", objetivo " + giant.getTarget()
+                    + ", lo ve " + giant.hasLineOfSight(player) + ", más cerca " + helper.getLevel().getNearestPlayer(giant, 22.0) + ", " + giant.state());
             leave(helper, player);
             helper.assertTrue(calm[0], "Lo encontró aunque estaba quieto");
         });

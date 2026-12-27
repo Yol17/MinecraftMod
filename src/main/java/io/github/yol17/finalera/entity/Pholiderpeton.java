@@ -207,10 +207,11 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
     /** No coletea como un pez: vuelve al agua caminando, y si no encuentra por dónde, a los empujones. */
     @Override
     protected void stranded() {
-        if (hauling || getTarget() != null) {
+        // Con una presa en la boca no pasea: se tira al agua a los empujones.
+        if (held == null && (hauling || getTarget() != null)) {
             return;
         }
-        if (navigation == land && (!land.isDone() || tickCount % 20 == 0)) {
+        if (held == null && navigation == land && (!land.isDone() || tickCount % 20 == 0)) {
             if (land.isDone()) {
                 BlockPos near = WildAnimal.water(level(), blockPosition(), 12);
                 if (near != null) {
@@ -513,6 +514,7 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
     /** Se lleva la presa a lo hondo. */
     private class DragGoal extends Goal {
         private int ticks;
+        private BlockPos deep;
 
         DragGoal() {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
@@ -536,7 +538,7 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
         @Override
         public void start() {
             ticks = 0;
-            BlockPos deep = null;
+            deep = null;
             for (int i = 0; i < 60; i++) {
                 BlockPos pos = blockPosition().offset(random.nextInt(19) - 9, 1, random.nextInt(19) - 9);
                 for (int down = 0; down < 10 && !level().getFluidState(pos.below()).isEmpty(); down++) {
@@ -546,15 +548,16 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
                     deep = pos;
                 }
             }
-            if (deep != null) {
-                navigation.moveTo(deep.getX() + 0.5, deep.getY() + 0.5, deep.getZ() + 0.5, 1.3);
-            }
         }
 
         @Override
         public void tick() {
             if (held == null) {
                 return;
+            }
+            // Recién cuando está en el agua puede enfilar para lo hondo.
+            if (deep != null && isInWater() && ticks % 10 == 0 && navigation == water && water.isDone()) {
+                water.moveTo(deep.getX() + 0.5, deep.getY() + 0.5, deep.getZ() + 0.5, 1.3);
             }
             ticks++;
             Vec3 mouth = position().add(Vec3.directionFromRotation(0.0F, getYRot()).scale(1.2));

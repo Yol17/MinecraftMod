@@ -48,6 +48,11 @@ public class Strepsodus extends WaterHunter implements AirBreather {
         gulp = tickCount + 1800 + random.nextInt(1800);
     }
 
+    /** Para las pruebas. */
+    public String state() {
+        return "sigue a " + tracked + ", quieto " + still + ", descanso " + rest;
+    }
+
     @Override
     protected boolean eats(WaterFauna prey) {
         return prey instanceof Orthacanthus || prey instanceof Tullimonstrum || prey instanceof Bandringa;

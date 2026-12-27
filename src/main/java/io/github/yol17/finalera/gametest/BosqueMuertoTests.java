@@ -216,6 +216,10 @@ public class BosqueMuertoTests {
         System.out.println("BIOMA a lugares para la fauna de 305: " + fits + "; lirios " + lilies);
         helper.assertTrue(lilies > 100, "Mar pelado: " + lilies);
         for (EntityType<? extends Mob> type : all()) {
+            // Estos dos son del último refugio, que esta prueba no recorre.
+            if (type == ModEntities.DIPLOCAULUS.get() || type == ModEntities.ACTIOBATES.get()) {
+                continue;
+            }
             // Ese es del pantano.
             if (type != ModEntities.AMPHICENTRUM.get()) {
                 helper.assertTrue(fits.getOrDefault(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath(), 0) > 0, "No tiene dónde aparecer: " + type + " " + fits);

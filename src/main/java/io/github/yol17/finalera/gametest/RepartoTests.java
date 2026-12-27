@@ -20,7 +20,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -49,16 +48,10 @@ public class RepartoTests {
             ModBiomes.COAL_LAGOON, Set.of("orthacanthus 10 1-1", "strepsodus 8 1-1", "tullimonstrum 10 2-5", "amphicentrum 9 3-6", "bandringa 8 1-3"),
             ModBiomes.PANGEA_RANGE, Set.of("carbonodraco 10 1-2", "arthrolycosa 10 1-2"),
             ModBiomes.BURNT_UPLAND, Set.of("ianthasaurus 10 1-3", "ianthodon 8 1-2", "desmatodon 8 2-3", "ophiacodon 4 1-1", "meganeura 8 1-2", "stenodictya 4 1-2"),
-            ModBiomes.LAST_REFUGE, Set.of("petrolacosaurus 12 2-3", "megarachne 10 1-2", "limnoscelis 7 1-1", "arthropleura 7 1-1", "ophiacodon 4 1-1", "stenodictya 14 1-3", "diplocaulus 10 1-2"),
+            ModBiomes.LAST_REFUGE, Set.of("petrolacosaurus 12 2-3", "megarachne 10 1-2", "limnoscelis 7 1-1", "arthropleura 7 1-1", "ophiacodon 4 1-1", "stenodictya 14 1-3", "actiobates 8 1-2", "diplocaulus 10 1-2"),
             ModBiomes.PANGEA_RANGE_305, Set.of("desmatodon 8 1-2", "petrolacosaurus 8 1-2"),
             ModBiomes.CRINOID_SEA, Set.of("iniopteryx 10 3-6", "goniatite 10 3-6", "trilobite 14 2-5", "dracopristis 10 1-1", "listracanthus 6 1-1", "edestus 3 1-1", "orthocone 9 1-2"),
             ModBiomes.PANTHALASSA, Set.of("goniatite 14 4-8", "iniopteryx 6 2-4", "stethacanthus 10 1-2", "orthocone 6 1-2", "edestus 4 1-1", "listracanthus 3 1-1"));
-    /** Los hace otro chat: mientras no existan, no se piden. Cuando existan, hay que volver a correr el generador. */
-    private static final Set<String> COMING = Set.of("diplocaulus");
-
-    private static boolean exists(String animal) {
-        return BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, animal));
-    }
 
     private static String name(EntityType<?> type) {
         return BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
@@ -81,8 +74,7 @@ public class RepartoTests {
                 }
             }
             // En los biomas de las otras épocas no tiene que haber ninguno.
-            Set<String> wanted = HOMES.getOrDefault(entry.getKey(), Set.of()).stream()
-                    .filter(line -> !COMING.contains(line.split(" ")[0]) || exists(line.split(" ")[0])).collect(Collectors.toCollection(TreeSet::new));
+            Set<String> wanted = new TreeSet<>(HOMES.getOrDefault(entry.getKey(), Set.of()));
             helper.assertTrue(found.equals(wanted), entry.getKey().location() + " tiene " + found + " y van " + wanted);
         }
         // Y cada parada usa los biomas que le tocan: la cordillera de una no aparece en la otra.

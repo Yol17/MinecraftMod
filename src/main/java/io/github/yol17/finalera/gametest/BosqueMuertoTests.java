@@ -1,6 +1,8 @@
 package io.github.yol17.finalera.gametest;
 
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.entity.Actiobates;
+import io.github.yol17.finalera.entity.Diplocaulus;
 import io.github.yol17.finalera.entity.Dracopristis;
 import io.github.yol17.finalera.entity.Edestus;
 import io.github.yol17.finalera.entity.Limnoscelis;
@@ -41,7 +43,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class BosqueMuertoTests {
     private static List<EntityType<? extends Mob>> all() {
-        return List.of(ModEntities.OPHIACODON.get(), ModEntities.LIMNOSCELIS.get(), ModEntities.DESMATODON.get(), ModEntities.IANTHASAURUS.get(), ModEntities.IANTHODON.get(), ModEntities.PETROLACOSAURUS.get(), ModEntities.MEGANEURA.get(), ModEntities.STENODICTYA.get(), ModEntities.MEGARACHNE.get(), ModEntities.DRACOPRISTIS.get(), ModEntities.INIOPTERYX.get(), ModEntities.EDESTUS.get(), ModEntities.LISTRACANTHUS.get(), ModEntities.AMPHICENTRUM.get());
+        return List.of(ModEntities.OPHIACODON.get(), ModEntities.LIMNOSCELIS.get(), ModEntities.DESMATODON.get(), ModEntities.IANTHASAURUS.get(), ModEntities.IANTHODON.get(), ModEntities.PETROLACOSAURUS.get(), ModEntities.MEGANEURA.get(), ModEntities.STENODICTYA.get(), ModEntities.MEGARACHNE.get(), ModEntities.DRACOPRISTIS.get(), ModEntities.INIOPTERYX.get(), ModEntities.EDESTUS.get(), ModEntities.LISTRACANTHUS.get(), ModEntities.AMPHICENTRUM.get(), ModEntities.DIPLOCAULUS.get(), ModEntities.ACTIOBATES.get());
     }
 
     private static void tank(GameTestHelper helper) {
@@ -98,6 +100,40 @@ public class BosqueMuertoTests {
             CarboniferoTests.leave(helper, player);
             helper.assertTrue(patient[0], "Atacó de frente");
         });
+    }
+
+    /** Se tapa en el fondo, y cuando le falta aire sale, sube, respira y sigue vivo. */
+    @GameTest(template = "prueba_grande", batch = "enterrado", timeoutTicks = 1200)
+    public static void elDiplocaulusSeEntierraYSubeARespirar(GameTestHelper helper) {
+        tank(helper);
+        for (int x = 1; x < 16; x++) {
+            for (int z = 1; z < 24; z++) {
+                helper.setBlock(new BlockPos(x, 6, z), Blocks.AIR);
+            }
+        }
+        Diplocaulus diver = helper.spawn(ModEntities.DIPLOCAULUS.get(), new BlockPos(8, 3, 12));
+        diver.sleepy();
+        boolean[] buried = new boolean[1];
+        helper.onEachTick(() -> {
+            if (!buried[0] && diver.isBuried()) {
+                buried[0] = true;
+                diver.setAirSupply(200);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(buried[0], "No se enterró; está en " + helper.relativePos(diver.blockPosition()));
+            helper.assertTrue(diver.isAlive() && diver.getHealth() == diver.getMaxHealth(), "Se ahogó");
+            helper.assertTrue(!diver.isBuried() && diver.getAirSupply() > diver.getMaxAirSupply() / 2, "No subió a respirar; aire " + diver.getAirSupply() + ", en " + helper.relativePos(diver.blockPosition()));
+        });
+    }
+
+    @GameTest(template = "prueba_grande", batch = "orilla", timeoutTicks = 600)
+    public static void elActiobatesCazaBichos(GameTestHelper helper) {
+        CarboniferoTests.floor(helper);
+        Actiobates hunter = helper.spawn(ModEntities.ACTIOBATES.get(), new BlockPos(8, 1, 14));
+        Mob prey = helper.spawnWithNoFreeWill(ModEntities.EOPHRYNUS.get(), new BlockPos(8, 1, 10));
+        hunter.setTarget(prey);
+        helper.succeedWhen(() -> helper.assertTrue(prey.isDeadOrDying() || prey.getHealth() < prey.getMaxHealth(), "No lo mordió; está a " + hunter.distanceTo(prey)));
     }
 
     @GameTest(template = "prueba_grande", batch = "carrona", timeoutTicks = 600)

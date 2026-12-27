@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "C",
-    "A",
-    "C"
+    " C ",
+    "CAC",
+    " R "
   ],
   "key": {
     "C": {
@@ -12,7 +12,15 @@
     },
     "A": {
       "item": "finalera:amber"
-    }
+    },
+    "R": [
+      {
+        "item": "finalera:resin"
+      },
+      {
+        "item": "finalera:tar"
+      }
+    ]
   },
   "result": {
     "id": "finalera:amber_lantern",

@@ -37,6 +37,10 @@ import io.github.yol17.finalera.block.SedimentBlock;
 import io.github.yol17.finalera.block.GastrolithBlock;
 import io.github.yol17.finalera.block.SulfurBlock;
 import io.github.yol17.finalera.block.TarBlock;
+import io.github.yol17.finalera.block.BurningTorchBlock;
+import io.github.yol17.finalera.block.BurningWallTorchBlock;
+import io.github.yol17.finalera.block.BurntTorchBlock;
+import io.github.yol17.finalera.block.BurntWallTorchBlock;
 import io.github.yol17.finalera.block.TimeMachineBlock;
 import io.github.yol17.finalera.entity.Species;
 import java.util.EnumMap;
@@ -294,6 +298,16 @@ public final class ModBlocks {
 
     private static BlockBehaviour.Properties formation(MapColor color, SoundType sound) {
         return BlockBehaviour.Properties.of().mapColor(color).strength(0.4F).noOcclusion().sound(sound).pushReaction(PushReaction.DESTROY);
+    }
+
+    /** La antorcha común, puesta en el Carbonífero: se consume. No tiene objeto propio. */
+    public static final DeferredBlock<BurningTorchBlock> BURNING_TORCH = BLOCKS.registerBlock("burning_torch", BurningTorchBlock::new, torch().lightLevel(BurningTorchBlock::light));
+    public static final DeferredBlock<BurningWallTorchBlock> BURNING_WALL_TORCH = BLOCKS.registerBlock("burning_wall_torch", BurningWallTorchBlock::new, torch().lightLevel(BurningTorchBlock::light));
+    public static final DeferredBlock<BurntTorchBlock> BURNT_TORCH = BLOCKS.registerBlock("burnt_torch", BurntTorchBlock::new, torch());
+    public static final DeferredBlock<BurntWallTorchBlock> BURNT_WALL_TORCH = BLOCKS.registerBlock("burnt_wall_torch", BurntWallTorchBlock::new, torch());
+
+    private static BlockBehaviour.Properties torch() {
+        return BlockBehaviour.Properties.of().noCollission().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY);
     }
 
     private static BlockBehaviour.Properties decor(SoundType sound) {

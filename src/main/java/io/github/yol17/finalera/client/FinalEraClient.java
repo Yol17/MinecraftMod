@@ -20,16 +20,24 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 import org.joml.Vector3f;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 @Mod(value = FinalEra.MOD_ID, dist = Dist.CLIENT)
 public class FinalEraClient {
-    public FinalEraClient(IEventBus modBus) {
+    public FinalEraClient(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        NeoForge.EVENT_BUS.addListener(HandLight::onTick);
         modBus.addListener(FinalEraClient::registerRenderers);
         modBus.addListener(FinalEraClient::registerFluids);
         modBus.addListener(FinalEraClient::registerScreens);
-        TravelEffects.register(modBus, net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
+        TravelEffects.register(modBus, NeoForge.EVENT_BUS);
     }
 
     private static void registerScreens(RegisterMenuScreensEvent event) {

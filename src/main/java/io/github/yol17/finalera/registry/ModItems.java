@@ -35,6 +35,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PlaceOnWaterBlockItem;
+import net.minecraft.world.item.StandingAndWallBlockItem;
+import net.minecraft.core.Direction;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -198,6 +200,10 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> GASTROLITH = ITEMS.registerSimpleBlockItem(ModBlocks.GASTROLITH);
     public static final DeferredItem<BlockItem> CLATHROPTERIS = ITEMS.registerSimpleBlockItem(ModBlocks.CLATHROPTERIS);
     /** El bloque es líquido: esto es un pedazo, que sale de un balde. */
+    /** De los troncos de Cordaites y Walchia, los primeros árboles que la daban. */
+    public static final DeferredItem<Item> RESIN = ITEMS.registerSimpleItem("resin");
+    public static final DeferredItem<StandingAndWallBlockItem> BURNT_TORCH = ITEMS.registerItem("burnt_torch",
+            properties -> new StandingAndWallBlockItem(ModBlocks.BURNT_TORCH.get(), ModBlocks.BURNT_WALL_TORCH.get(), properties, Direction.DOWN));
     public static final DeferredItem<Item> TAR = ITEMS.registerSimpleItem("tar");
     public static final DeferredItem<BucketItem> TAR_BUCKET = ITEMS.registerItem("tar_bucket", properties -> new BucketItem(ModFluids.TAR.get(), properties),
             new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));

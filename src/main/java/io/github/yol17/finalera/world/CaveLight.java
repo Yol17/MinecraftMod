@@ -2,12 +2,10 @@ package io.github.yol17.finalera.world;
 
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.VivianiteBlock;
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
+import io.github.yol17.finalera.light.AmberGlow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -16,31 +14,17 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
- * Cuánta luz le llega a un lugar, para lo que reacciona a ella. Por ahora cuenta la luz de los bloques y la del cielo.
- * La luz en movimiento se suma con una línea: {@code CaveLight.add((level, pos) -> ...)}, de 0 a 15 y del lado del servidor.
+ * Cuánta luz le llega a un lugar, para lo que reacciona a ella: la de los bloques, la del cielo y la del farol de ámbar en la mano.
  */
 @EventBusSubscriber(modid = FinalEra.MOD_ID)
 public final class CaveLight {
-    @FunctionalInterface
-    public interface Lamp {
-        int brightness(Level level, BlockPos pos);
-    }
-
     /** Desde acá la vivianita empieza a oxidarse. */
     public static final int ENOUGH = 7;
     private static final int REACH = 8;
-    private static final List<Lamp> LAMPS = new CopyOnWriteArrayList<>();
 
-    public static void add(Lamp lamp) {
-        LAMPS.add(lamp);
-    }
-
-    public static int at(Level level, BlockPos pos) {
-        int most = level.getMaxLocalRawBrightness(pos);
-        for (Lamp lamp : LAMPS) {
-            most = Math.max(most, lamp.brightness(level, pos));
-        }
-        return most;
+    public static int at(ServerLevel level, BlockPos pos) {
+        int still = level.getMaxLocalRawBrightness(pos);
+        return still >= ENOUGH ? still : Math.max(still, AmberGlow.brightness(level, pos));
     }
 
     /** Una vez por segundo, alrededor de cada jugador. Las secciones sin vivianita se saltean sin recorrerlas. */

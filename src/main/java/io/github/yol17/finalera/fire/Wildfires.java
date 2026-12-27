@@ -83,6 +83,7 @@ public class Wildfires extends SavedData {
     /** Olvida todo lo que hubo. Lo usan las pruebas. */
     public void clear() {
         fires.clear();
+        lit = 0;
         lastNatural = Long.MIN_VALUE / 2;
         setDirty();
     }

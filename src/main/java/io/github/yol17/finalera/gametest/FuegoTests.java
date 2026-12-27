@@ -76,6 +76,7 @@ public class FuegoTests {
         CarboniferoTests.floor(helper);
         BlockPos spot = new BlockPos(8, 2, 12);
         BlockPos above = helper.absolutePos(spot.above());
+        helper.setBlock(spot.below(), Blocks.DIRT);
         for (var block : List.of(ModBlocks.LEPIDODENDRON_LOG, ModBlocks.CORDAITES_WOOD, ModBlocks.SIGILLARIA_PLANKS, ModBlocks.WALCHIA_LEAVES, ModBlocks.MEDULLOSA, ModBlocks.DRY_FERN,
                 ModBlocks.MARIOPTERIS, ModBlocks.CALAMITES, ModBlocks.PSARONIUS_TRUNK, ModBlocks.PSARONIUS_CROWN)) {
             Wildfires.get(level).clear();

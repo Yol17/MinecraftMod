@@ -75,6 +75,7 @@ public final class Fotografo {
             if (mc.getOverlay() == null && mc.screen != null) {
                 started = true;
                 mc.options.pauseOnLostFocus = false;
+                mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                 mc.options.renderDistance().set(SCENE.equals("carnotaurus") ? 6 : 10);
                 LevelSettings settings = new LevelSettings("foto", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT);
                 mc.createWorldOpenFlows().createFreshLevel("foto", settings, new WorldOptions(1L, false, false),

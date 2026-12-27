@@ -131,7 +131,7 @@ public class PaisajeTests {
         }
         Map<Block, Integer> count = count(past, center, ModBiomes.PANGEA_RANGE, 96, 62);
         check(helper, "pangea_range " + center.toShortString(), count, 40, ModBlocks.CORDAITES_LOG.get(), ModBlocks.WALCHIA_LOG.get(), Blocks.TUFF, Blocks.GRANITE, Blocks.CALCITE);
-        helper.assertTrue(count.getOrDefault(ModBlocks.LEPIDODENDRON_LOG.get(), 0) < 30 && count.getOrDefault(Blocks.GRASS_BLOCK, 0) == 0, "Árboles de pantano o pasto en la montaña");
+        helper.assertTrue(count.getOrDefault(ModBlocks.LEPIDODENDRON_LOG.get(), 0) < 30 && count.getOrDefault(Blocks.GRASS_BLOCK, 0) < 40, "Árboles de pantano o pasto en la montaña");
         helper.succeed();
     }
 

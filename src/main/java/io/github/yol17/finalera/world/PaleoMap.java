@@ -48,7 +48,7 @@ public final class PaleoMap {
 
     /** Cuántos bloques al norte de la cordillera está ese lugar, de 0 a PERIOD. La línea no es recta: ondula. */
     double north(double x, double z) {
-        double bend = Dunes.noise(x / 1500.0 + shiftX, z / 2600.0 + shiftZ) * 260.0 + Dunes.noise(x / 420.0 + shiftZ, z / 700.0 + shiftX) * 110.0;
+        double bend = Dunes.noise(x / 1500.0 + shiftX, z / 2600.0 + shiftZ) * 260.0 + Dunes.noise(x / 420.0 + shiftZ, z / 700.0 + shiftX) * 160.0;
         double along = (ORIGIN - z + bend) % PERIOD;
         return along < 0.0 ? along + PERIOD : along;
     }

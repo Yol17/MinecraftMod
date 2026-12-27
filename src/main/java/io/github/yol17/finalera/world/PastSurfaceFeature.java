@@ -77,7 +77,7 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                 }
                 // Más arriba de los bosques queda la roca pelada, con tierra solo en los huecos.
                 if (biome.is(ModBiomes.PANGEA_RANGE) && (floor > 128 + noise * 16.0 + random.nextInt(4) || isSteep(level, x, floor, z))) {
-                    if (random.nextInt(9) == 0 && isSoil(level.getBlockState(pos))) {
+                    if (floor < 168 + noise * 10.0 && random.nextInt(9) == 0 && isSoil(level.getBlockState(pos))) {
                         level.setBlock(pos, Blocks.COARSE_DIRT.defaultBlockState(), 2);
                         BasinRocks.fold(level, pos.below().immutable(), 11);
                     } else {

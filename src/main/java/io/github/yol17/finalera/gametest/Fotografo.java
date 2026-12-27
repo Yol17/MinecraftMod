@@ -393,7 +393,7 @@ public final class Fotografo {
                     net.minecraft.world.entity.Mob one = cast.get(i).create(level);
                     boolean trunk = turn == 4;
                     double x = trunk ? 0.5 + (i == 0 ? 0.0 : 0.85) : turn == 5 ? i * 3.2 - 1.2 : wet && turn != 1 ? i * 2.6 - 3.0 : turn == 2 || turn == 3 ? 0.0 : (i - 1) * gap;
-                    one.moveTo(x, trunk ? -58.5 : turn == 1 ? -58.4 : wet ? (i == 1 ? -59.6 : -58.4) : -60.0, trunk ? (i == 0 ? 1.2 : 0.5) : 0.0, trunk ? (i == 0 ? 180.0F : 90.0F) : turn == 5 ? 20.0F : 55.0F, 0.0F);
+                    one.moveTo(x, trunk ? -58.5 : wet ? (i == 1 ? -59.6 : -58.4) : -60.0, trunk ? (i == 0 ? 1.2 : 0.5) : 0.0, trunk ? (i == 0 ? 180.0F : 90.0F) : turn == 5 ? 20.0F : 55.0F, 0.0F);
                     one.yBodyRot = one.getYRot();
                     // La cabeza de costado: si algo se acumula cuadro a cuadro, se nota.
                     one.yHeadRot = one.getYRot() + (turn == 1 ? -35.0F : 0.0F);
@@ -411,7 +411,7 @@ public final class Fotografo {
                 player.getAbilities().flying = true;
                 player.onUpdateAbilities();
                 // Cada grupo a su distancia: el Patagotitan mide 24 metros.
-                double[] eye = turn == 0 ? new double[] {-0.3, -60.9, 1.9, 18.0} : turn == 1 ? new double[] {0.0, -60.6, 3.0, 24.0}
+                double[] eye = turn == 0 ? new double[] {-0.3, -60.9, 1.9, 18.0} : turn == 1 ? new double[] {0.0, -60.4, 3.0, 20.0}
                         : turn == 2 ? new double[] {-1.0, -60.0, 6.6, 3.0} : turn == 3 ? new double[] {-2.0, -58.0, 14.0, -4.0} : new double[] {2.0, -59.6, 3.6, 18.0};
                 player.connection.teleport(eye[0], eye[1], eye[2], turn >= 4 ? 150.0F : 180.0F, (float) eye[3]);
             });

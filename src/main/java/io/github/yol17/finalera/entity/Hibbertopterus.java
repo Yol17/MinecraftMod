@@ -40,7 +40,13 @@ public class Hibbertopterus extends WildAnimal {
     protected void registerGoals() {
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.4, true));
         goalSelector.addGoal(4, new RakeGoal());
-        goalSelector.addGoal(8, new RandomStrollGoal(this, 1.0, 60));
+        // Busca adónde ir casi a su misma altura: más arriba es agua y más abajo, piedra.
+        goalSelector.addGoal(8, new RandomStrollGoal(this, 1.0, 60) {
+            @Override
+            protected Vec3 getPosition() {
+                return net.minecraft.world.entity.ai.util.DefaultRandomPos.getPos(mob, 10, 2);
+            }
+        });
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
     }
 

@@ -1,7 +1,8 @@
 package io.github.yol17.finalera.light;
 
-import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.BurningTorchBlock;
+import io.github.yol17.finalera.fire.Fuel;
+import io.github.yol17.finalera.fire.Wildfires;
 import io.github.yol17.finalera.registry.ModAttachments;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModItems;
@@ -9,7 +10,6 @@ import io.github.yol17.finalera.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -19,12 +19,9 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -95,55 +92,30 @@ public final class TorchFire {
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** Prende una de las maderas o turbas pegadas a la antorcha. Devuelve si prendió algo. */
+    /** Prende algo de lo que tiene pegado, con el mismo fuego que avanza por la selva. Devuelve si prendió. */
     public static boolean spread(ServerLevel level, BlockPos torch, RandomSource random) {
-        if (!level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
+        if (!Wildfires.isAllowed(level)) {
             return false;
         }
         for (Direction side : Direction.allShuffled(random)) {
-            BlockPos fuel = torch.relative(side);
-            BlockState state = level.getBlockState(fuel);
-            if (state.is(ModTags.TORCH_IGNITES) && !state.is(ModBlocks.CHARRED_LOG.get()) && ignite(level, torch, fuel, state)) {
+            BlockPos beside = torch.relative(side);
+            Fuel fuel = Fuel.of(level, beside, side.getOpposite());
+            if (fuel == Fuel.PEAT ? Wildfires.smolder(level, beside) : fuel != null && ignite(level, torch, beside)) {
+                level.playSound(null, beside, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.6F, 1.0F);
                 return true;
             }
         }
         return false;
     }
 
-    private static boolean ignite(ServerLevel level, BlockPos torch, BlockPos fuel, BlockState state) {
-        boolean ours = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals(FinalEra.MOD_ID);
-        if (!ours && !state.isFlammable(level, fuel, Direction.UP)) {
-            return false;
-        }
-        boolean caught = false;
+    private static boolean ignite(ServerLevel level, BlockPos torch, BlockPos fuel) {
         for (Direction side : Direction.values()) {
             BlockPos beside = fuel.relative(side);
-            if (!beside.equals(torch) && level.isEmptyBlock(beside)) {
-                BlockState fire = BaseFireBlock.getState(level, beside);
-                if (fire.canSurvive(level, beside)) {
-                    level.setBlock(beside, fire, Block.UPDATE_ALL);
-                    caught = true;
-                    break;
-                }
+            if (!beside.equals(torch) && level.isEmptyBlock(beside) && Wildfires.light(level, beside)) {
+                return true;
             }
         }
-        // La madera del mod y la turba no propagan el fuego, así una tormenta no quema la selva entera: se consume solo ese bloque.
-        if (ours) {
-            if (state.hasProperty(RotatedPillarBlock.AXIS)) {
-                level.setBlock(fuel, ModBlocks.CHARRED_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, state.getValue(RotatedPillarBlock.AXIS)), Block.UPDATE_ALL);
-            } else {
-                level.removeBlock(fuel, false);
-                BlockState fire = BaseFireBlock.getState(level, fuel);
-                if (fire.canSurvive(level, fuel)) {
-                    level.setBlock(fuel, fire, Block.UPDATE_ALL);
-                }
-            }
-            caught = true;
-        }
-        if (caught) {
-            level.playSound(null, fuel, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.6F, 1.0F);
-        }
-        return caught;
+        return false;
     }
 
     // ---------- en la mano ----------

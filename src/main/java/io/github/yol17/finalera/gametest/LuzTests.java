@@ -207,15 +207,17 @@ public class LuzTests {
         }
         helper.setBlock(below, ModBlocks.PEAT.get());
         helper.assertTrue(TorchFire.spread(level, helper.absolutePos(torch), random), "La turba no prendió");
-        helper.assertBlockNotPresent(ModBlocks.PEAT.get(), below);
+        helper.assertBlockPresent(ModBlocks.SMOLDERING_PEAT.get(), below);
         helper.setBlock(below, ModBlocks.CORDAITES_LOG.get());
         helper.assertTrue(TorchFire.spread(level, helper.absolutePos(torch), random), "El tronco no prendió");
-        helper.assertBlockPresent(ModBlocks.CHARRED_LOG.get(), below);
+        helper.assertTrue(helper.getLevel().getBlockStates(new net.minecraft.world.phys.AABB(helper.absolutePos(below)).inflate(1.0)).anyMatch(state -> state.is(ModBlocks.WILDFIRE.get())),
+                "El fuego de la antorcha no es el que avanza por la selva");
         helper.setBlock(below, Blocks.OAK_PLANKS);
         helper.assertTrue(TorchFire.spread(level, helper.absolutePos(torch), random), "Las tablas no prendieron");
         for (BlockPos pos : BlockPos.betweenClosed(torch.offset(-3, -1, -3), torch.offset(3, 2, 3))) {
             helper.setBlock(pos, Blocks.AIR);
         }
+        io.github.yol17.finalera.fire.Wildfires.get(level).clear();
         rule.set(before, level.getServer());
         helper.succeed();
     }

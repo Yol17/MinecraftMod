@@ -88,4 +88,3 @@ def generar(g):
         + [f"minecraft:{n}" for n in ("torch", "wall_torch", "soul_torch", "soul_wall_torch")] + [m("burning_torch"), m("burning_wall_torch")]})
     js(g.DATA / "tags/item/open_flames.json", {"values": ["minecraft:torch", "minecraft:soul_torch"]})
     js(g.DATA / "tags/item/torch_fuel.json", {"values": ["#minecraft:coals", m("tar")]})
-    js(g.DATA / "tags/block/torch_ignites.json", {"values": [f"#minecraft:{n}" for n in ("logs_that_burn", "planks", "wooden_stairs", "wooden_slabs", "wooden_fences", "fence_gates", "wooden_doors", "wooden_trapdoors")] + [m("peat")]})

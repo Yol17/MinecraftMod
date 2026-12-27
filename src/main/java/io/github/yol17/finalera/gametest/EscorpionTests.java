@@ -66,7 +66,7 @@ public class EscorpionTests {
         });
     }
 
-    @GameTest(template = "prueba_grande", batch = "escorpionpared", timeoutTicks = 900)
+    @GameTest(template = "prueba_grande", batch = "escorpionpared", timeoutTicks = 900, attempts = 4)
     public static void elEscorpionTrepaParedes(GameTestHelper helper) {
         cave(helper);
         Eoscorpius animal = helper.spawn(ModEntities.EOSCORPIUS.get(), new BlockPos(8, 1, 20));

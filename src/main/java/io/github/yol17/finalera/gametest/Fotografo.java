@@ -796,6 +796,10 @@ public final class Fotografo {
             endings(mc);
             return;
         }
+        if (SCENE.equals("incendio") && ticks >= WAIT) {
+            blaze(mc);
+            return;
+        }
         if (ticks == WAIT) {
             shoot(mc, SCENE + "_a");
             mc.getSingleplayerServer().execute(() -> {
@@ -813,6 +817,45 @@ public final class Fotografo {
             shoot(mc, SCENE + "_b");
         }
         if (ticks == WAIT + 310) {
+            System.out.println("FOTO listo");
+            mc.stop();
+        }
+    }
+
+    /** Un incendio de verdad en el Bosque muerto: antes, avanzando y lo que deja. */
+    private static void blaze(Minecraft mc) throws Exception {
+        int step = ticks - WAIT;
+        if (step == 0) {
+            shoot(mc, "incendio_1_antes");
+            onServer(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                player.getInventory().clearContent();
+                for (int i = 0; i < 12; i++) {
+                    BlockPos ground = io.github.yol17.finalera.ship.Landing.ground(level, player.getBlockX() + i % 4 * 3 - 5, player.getBlockZ() + 9 + i / 4 * 3);
+                    for (BlockPos pos : BlockPos.betweenClosed(ground.offset(-1, -1, -1), ground.offset(1, 3, 1))) {
+                        if (level.isEmptyBlock(pos) && io.github.yol17.finalera.fire.Fuel.of(level, pos.below(), Direction.UP) != null) {
+                            level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState());
+                            break;
+                        }
+                    }
+                }
+            });
+        }
+        if (step > 0 && step % 100 == 0) {
+            onServer(mc, player -> {
+                int flames = 0;
+                for (BlockPos pos : BlockPos.betweenClosed(player.blockPosition().offset(-40, -12, -40), player.blockPosition().offset(40, 30, 40))) {
+                    flames += player.level().getBlockState(pos).is(ModBlocks.WILDFIRE.get()) ? 1 : 0;
+                }
+                String used = io.github.yol17.finalera.fire.Wildfires.get(player.serverLevel()).all().stream().map(fire -> fire.used() + "/" + fire.limit).toList().toString();
+                System.out.println("FOTO incendio a los " + step + ": " + flames + " llamas, usó " + used + ", " + player.server.getAverageTickTimeNanos() / 100000 / 10.0 + " ms por tick");
+            });
+        }
+        if (step == 200 || step == 450) {
+            shoot(mc, step == 200 ? "incendio_2_empieza" : "incendio_3_avanza");
+        }
+        if (step == 1500) {
+            shoot(mc, "incendio_4_queda");
             System.out.println("FOTO listo");
             mc.stop();
         }
@@ -899,7 +942,7 @@ public final class Fotografo {
 
     /** Vuela al bioma pedido, un poco adentro del borde. */
     private static void visit(MinecraftServer server) {
-        ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, SCENE.startsWith("final") ? "kawas_coast" : SCENE));
+        ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, SCENE.startsWith("final") ? "kawas_coast" : SCENE.equals("incendio") ? "burnt_upland" : SCENE));
         ServerLevel past = server.getLevel((SCENE.equals("capas") ? Era.QUEMADO : Era.with(key)).dimension);
         ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
         past.setDayTime(3500);
@@ -984,7 +1027,7 @@ public final class Fotografo {
         if (SCENE.equals("pangea_range")) {
             top += 22;
         }
-        boolean low = SCENE.equals("coal_swamp") || SCENE.equals("burnt_upland") || SCENE.equals("polar_forest");
+        boolean low = SCENE.equals("coal_swamp") || SCENE.equals("incendio") || SCENE.equals("burnt_upland") || SCENE.equals("polar_forest");
         double y = low ? io.github.yol17.finalera.ship.Landing.ground(player.serverLevel(), player.getBlockX(), player.getBlockZ()).getY() + 3.0 : top + 5.0;
         player.connection.teleport(player.getX(), y, player.getZ(), yaw, low ? 2.0F : SCENE.startsWith("final") ? -8.0F : 17.0F);
     }

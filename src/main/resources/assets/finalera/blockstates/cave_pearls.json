@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=up": [
+      {
+        "model": "finalera:block/cave_pearls_0"
+      },
+      {
+        "model": "finalera:block/cave_pearls_1"
+      },
+      {
+        "model": "finalera:block/cave_pearls_2"
+      }
+    ],
+    "facing=down": [
+      {
+        "model": "finalera:block/cave_pearls_0",
+        "x": 180
+      },
+      {
+        "model": "finalera:block/cave_pearls_1",
+        "x": 180
+      },
+      {
+        "model": "finalera:block/cave_pearls_2",
+        "x": 180
+      }
+    ],
+    "facing=north": [
+      {
+        "model": "finalera:block/cave_pearls_0",
+        "x": 90
+      },
+      {
+        "model": "finalera:block/cave_pearls_1",
+        "x": 90
+      },
+      {
+        "model": "finalera:block/cave_pearls_2",
+        "x": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "finalera:block/cave_pearls_0",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cave_pearls_1",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cave_pearls_2",
+        "x": 90,
+        "y": 180
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "finalera:block/cave_pearls_0",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cave_pearls_1",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cave_pearls_2",
+        "x": 90,
+        "y": 90
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "finalera:block/cave_pearls_0",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cave_pearls_1",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cave_pearls_2",
+        "x": 90,
+        "y": 270
+      }
+    ]
+  }
+}

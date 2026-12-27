@@ -15,6 +15,14 @@
     "finalera:incubator",
     "finalera:chaetetid",
     "finalera:fusulinid_limestone",
-    "finalera:black_shale"
+    "finalera:black_shale",
+    "finalera:siderite_nodule",
+    "finalera:pyrite_ore",
+    "finalera:anthracite_ore",
+    "finalera:iridescent_anthracite",
+    "finalera:clinker",
+    "finalera:cave_column",
+    "finalera:stalactite",
+    "finalera:stone_curtain"
   ]
 }

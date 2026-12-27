@@ -213,8 +213,9 @@ public class NotebookScreen extends Screen {
         // Con muchas páginas, casilleros más chicos para que entren sin pisar el índice.
         boolean many = pages.size() > 15;
         boolean crowded = pages.size() > 28;
-        int columns = crowded ? 8 : many ? 7 : 5;
-        int cell = crowded ? 17 : many ? 19 : CELL;
+        boolean packed = pages.size() > 40;
+        int columns = packed ? 9 : crowded ? 8 : many ? 7 : 5;
+        int cell = packed ? 15 : crowded ? 17 : many ? 19 : CELL;
         for (int i = 0; i < pages.size(); i++) {
             Page page = pages.get(i);
             int x = left + i % columns * cell;

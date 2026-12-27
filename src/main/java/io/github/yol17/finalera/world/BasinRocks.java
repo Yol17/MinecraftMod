@@ -27,17 +27,20 @@ final class BasinRocks {
      * Ciclotemas. Cada vuelta cuenta lo mismo: ríos (arenisca), pantano (arcilla y carbón), mar hondo sin oxígeno (lutita negra)
      * y mar claro (caliza). Pasaba cada vez que crecía y se achicaba el hielo del sur.
      */
-    static void layers(WorldGenLevel level, int x, int top, int z, RandomSource random) {
+    static void layers(WorldGenLevel level, Holder<Biome> biome, int x, int top, int z, RandomSource random) {
         int sway = (int) Math.round(Dunes.noise(x / 110.0 + 60.0, z / 110.0) * 4.0 + Dunes.noise(x / 31.0, z / 31.0 + 60.0));
         boolean seam = Dunes.noise(x / 24.0 - 800.0, z / 24.0) > -0.25;
+        // Donde la veta se prendió fuego, la roca de arriba se coció como un ladrillo.
+        boolean baked = seam && biome.is(ModBiomes.BURNT_UPLAND) && Dunes.noise(x / 46.0 + 1500.0, z / 46.0) + Dunes.noise(x / 9.0, z / 9.0 + 1500.0) * 0.2 > 0.42;
+        long seed = level.getSeed();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int y = top; y >= DEEPEST; y--) {
             int step = Math.floorMod(y + sway, CYCLE);
-            BlockState rock = switch (step) {
+            BlockState rock = baked && step > 7 && step < 13 ? ModBlocks.CLINKER.get().defaultBlockState() : switch (step) {
                 case 0, 1, 2 -> Blocks.SANDSTONE.defaultBlockState();
                 case 6 -> Blocks.CLAY.defaultBlockState();
-                case 7 -> seam && random.nextInt(5) < 2 ? Blocks.COAL_ORE.defaultBlockState() : ModBlocks.BLACK_SHALE.get().defaultBlockState();
-                case 8, 9 -> ModBlocks.BLACK_SHALE.get().defaultBlockState();
+                case 7 -> seam && random.nextInt(5) < 2 ? (random.nextInt(16) == 0 ? ModBlocks.PYRITE_ORE.get() : Blocks.COAL_ORE).defaultBlockState() : shale(seed, x, y, z);
+                case 8, 9 -> shale(seed, x, y, z);
                 case 10, 11 -> ModBlocks.FUSULINID_LIMESTONE.get().defaultBlockState();
                 default -> null;
             };
@@ -47,9 +50,45 @@ final class BasinRocks {
         }
     }
 
+    /**
+     * Lutita, con bochas de siderita. Una de cada cinco casillas de 4x4 tiene una; se calcula con una cuenta fija y no al azar,
+     * para que las que tocan dos columnas salgan enteras.
+     */
+    private static BlockState shale(long seed, int x, int y, int z) {
+        long cell = net.minecraft.util.Mth.getSeed(x >> 2, y + 8 >> 4, z >> 2) ^ seed;
+        cell = (cell ^ cell >>> 29) * 0x9E3779B97F4A7C15L;
+        cell ^= cell >>> 32;
+        if (Math.floorMod(cell, 5) == 0) {
+            double dx = (x & 3) - 1.0 - (cell >> 8 & 1);
+            double dz = (z & 3) - 1.0 - (cell >> 9 & 1);
+            if (dx * dx + dz * dz <= ((cell >> 10 & 3) == 0 ? 2.0 : (cell >> 10 & 3) == 1 ? 0.5 : 1.0)) {
+                return ModBlocks.SIDERITE_NODULE.get().defaultBlockState();
+            }
+        }
+        return ModBlocks.BLACK_SHALE.get().defaultBlockState();
+    }
+
+    /** Las mismas vetas de la cuenca, dobladas y apretadas hasta volverse antracita. Siguen el pliegue de la roca. */
+    static void anthracite(WorldGenLevel level, int x, int top, int z, RandomSource random) {
+        if (Dunes.noise(x / 21.0 + 1900.0, z / 21.0) < 0.35) {
+            return;
+        }
+        double bend = bend(x, z);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int y = Math.min(top, 170); y >= 0; y--) {
+            if (Math.floorMod((int) Math.floor(y * 0.8 + bend), 30) == 9 && random.nextInt(5) < 3 && level.getBlockState(pos.set(x, y, z)).is(Blocks.STONE)) {
+                level.setBlock(pos, (random.nextInt(18) == 0 ? ModBlocks.IRIDESCENT_ANTHRACITE : ModBlocks.ANTHRACITE_ORE).get().defaultBlockState(), 2);
+            }
+        }
+    }
+
+    private static double bend(int x, int z) {
+        return Math.sin(z / 17.0 + Dunes.noise(x / 90.0, z / 90.0 + 700.0) * 2.5) * 9.0 + Dunes.noise(x / 40.0 + 700.0, z / 40.0) * 4.0;
+    }
+
     /** En la cordillera las capas no están acostadas: el choque las dobló. */
     static BlockState folded(int x, int y, int z) {
-        double fold = y * 0.8 + Math.sin(z / 17.0 + Dunes.noise(x / 90.0, z / 90.0 + 700.0) * 2.5) * 9.0 + Dunes.noise(x / 40.0 + 700.0, z / 40.0) * 4.0;
+        double fold = y * 0.8 + bend(x, z);
         return (switch (Math.floorMod((int) Math.floor(fold), 15)) {
             case 0, 1, 2 -> Blocks.TUFF;
             case 5 -> Blocks.CALCITE;

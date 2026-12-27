@@ -1,5 +1,9 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.item.AncientDnaItem;
+import io.github.yol17.finalera.item.PerfectFossilItem;
+import net.minecraft.world.item.component.Tool;
+import net.minecraft.core.component.DataComponents;
 import io.github.yol17.finalera.item.DiverHelmetItem;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.resources.ResourceLocation;
@@ -134,6 +138,29 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SYRINGOPORA = ITEMS.registerSimpleBlockItem(ModBlocks.SYRINGOPORA);
     public static final DeferredItem<BlockItem> GLASS_SPONGE = ITEMS.registerSimpleBlockItem(ModBlocks.GLASS_SPONGE);
     public static final DeferredItem<BlockItem> BLACK_SHALE = ITEMS.registerSimpleBlockItem(ModBlocks.BLACK_SHALE);
+    public static final DeferredItem<BlockItem> SIDERITE_NODULE = ITEMS.registerSimpleBlockItem(ModBlocks.SIDERITE_NODULE);
+    public static final DeferredItem<BlockItem> PYRITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.PYRITE_ORE);
+    public static final DeferredItem<BlockItem> ANTHRACITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.ANTHRACITE_ORE);
+    public static final DeferredItem<BlockItem> IRIDESCENT_ANTHRACITE = ITEMS.registerSimpleBlockItem(ModBlocks.IRIDESCENT_ANTHRACITE);
+    public static final DeferredItem<BlockItem> CLINKER = ITEMS.registerSimpleBlockItem(ModBlocks.CLINKER);
+    public static final DeferredItem<BlockItem> VIVIANITE = ITEMS.registerSimpleBlockItem(ModBlocks.VIVIANITE);
+    public static final DeferredItem<BlockItem> PYRITE_SUN = ITEMS.registerSimpleBlockItem(ModBlocks.PYRITE_SUN);
+    public static final DeferredItem<BlockItem> CAVE_PEARLS = ITEMS.registerSimpleBlockItem(ModBlocks.CAVE_PEARLS);
+    public static final DeferredItem<BlockItem> SULFUR_CRUST = ITEMS.registerSimpleBlockItem(ModBlocks.SULFUR_CRUST);
+    public static final DeferredItem<BlockItem> SAL_AMMONIAC = ITEMS.registerSimpleBlockItem(ModBlocks.SAL_AMMONIAC);
+    public static final DeferredItem<BlockItem> VEIN_QUARTZ = ITEMS.registerSimpleBlockItem(ModBlocks.VEIN_QUARTZ);
+    public static final DeferredItem<BlockItem> GYPSUM_FLOWER = ITEMS.registerSimpleBlockItem(ModBlocks.GYPSUM_FLOWER);
+    public static final DeferredItem<BlockItem> STALACTITE = ITEMS.registerSimpleBlockItem(ModBlocks.STALACTITE);
+    public static final DeferredItem<BlockItem> CAVE_COLUMN = ITEMS.registerSimpleBlockItem(ModBlocks.CAVE_COLUMN);
+    public static final DeferredItem<BlockItem> STONE_CURTAIN = ITEMS.registerSimpleBlockItem(ModBlocks.STONE_CURTAIN);
+    public static final DeferredItem<Item> SIDERITE = ITEMS.registerSimpleItem("siderite");
+    public static final DeferredItem<Item> PYRITE = ITEMS.registerSimpleItem("pyrite");
+    public static final DeferredItem<Item> ANTHRACITE = ITEMS.registerSimpleItem("anthracite");
+    public static final DeferredItem<PerfectFossilItem> PERFECT_FOSSIL = ITEMS.registerItem("perfect_fossil", PerfectFossilItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<AncientDnaItem> ANCIENT_DNA = ITEMS.registerItem("ancient_dna", AncientDnaItem::new, new Item.Properties().stacksTo(16));
+    /** Con él las formaciones de las cuevas salen enteras. Se gasta de a un golpe. */
+    public static final DeferredItem<Item> CHISEL = ITEMS.registerSimpleItem("chisel", new Item.Properties().durability(160).component(DataComponents.TOOL,
+            new Tool(java.util.List.of(Tool.Rule.minesAndDrops(ModTags.FORMATIONS, 8.0F)), 1.0F, 1)));
     public static final DeferredItem<BlockItem> SPHENOPHYLLUM = ITEMS.registerSimpleBlockItem(ModBlocks.SPHENOPHYLLUM);
     public static final DeferredItem<BlockItem> MARIOPTERIS = ITEMS.registerSimpleBlockItem(ModBlocks.MARIOPTERIS);
     public static final DeferredItem<BlockItem> FUSULINID_LIMESTONE = ITEMS.registerSimpleBlockItem(ModBlocks.FUSULINID_LIMESTONE);

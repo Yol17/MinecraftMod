@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "hanging=true,size=0": {
+      "model": "finalera:block/stalactite_0"
+    },
+    "hanging=true,size=1": {
+      "model": "finalera:block/stalactite_1"
+    },
+    "hanging=true,size=2": {
+      "model": "finalera:block/stalactite_2"
+    },
+    "hanging=false,size=0": {
+      "model": "finalera:block/stalactite_0",
+      "x": 180
+    },
+    "hanging=false,size=1": {
+      "model": "finalera:block/stalactite_1",
+      "x": 180
+    },
+    "hanging=false,size=2": {
+      "model": "finalera:block/stalactite_2",
+      "x": 180
+    }
+  }
+}

@@ -5,6 +5,7 @@ import io.github.yol17.finalera.ship.Interior;
 import io.github.yol17.finalera.block.DnaExtractorBlock;
 import io.github.yol17.finalera.entity.Species;
 import io.github.yol17.finalera.fossil.BoneCondition;
+import io.github.yol17.finalera.item.AncientDnaItem;
 import io.github.yol17.finalera.item.FossilItem;
 import io.github.yol17.finalera.registry.ModBlockEntities;
 import io.github.yol17.finalera.registry.ModDataComponents;
@@ -35,6 +36,8 @@ public class DnaExtractorBlockEntity extends BlockEntity {
     /** La última especie procesada, que es la que muestra el panel. */
     private Species current = Species.GASPARINISAURA;
     private int pending;
+    /** Un fósil perfecto alcanza solo para una muestra entera, y recién ahí se sabe de quién era. */
+    private boolean perfect;
     private int ticksLeft;
 
     public DnaExtractorBlockEntity(BlockPos pos, BlockState state) {
@@ -43,6 +46,9 @@ public class DnaExtractorBlockEntity extends BlockEntity {
 
     /** Un esqueleto intacto alcanza para una muestra y sobra un poco. */
     private static int dnaIn(ItemStack stack) {
+        if (stack.is(ModItems.PERFECT_FOSSIL.get())) {
+            return SAMPLE;
+        }
         if (stack.is(ModItems.BONE_FRAGMENT.get())) {
             return 3;
         }
@@ -71,7 +77,10 @@ public class DnaExtractorBlockEntity extends BlockEntity {
         }
         amber--;
         pending = dnaIn(stack);
-        current = ((FossilItem) stack.getItem()).speciesOf(stack);
+        perfect = stack.is(ModItems.PERFECT_FOSSIL.get());
+        if (stack.getItem() instanceof FossilItem fossil) {
+            current = fossil.speciesOf(stack);
+        }
         ticksLeft = PROCESS_TICKS;
         setLit(true);
         return true;
@@ -82,6 +91,9 @@ public class DnaExtractorBlockEntity extends BlockEntity {
     }
 
     public Component status() {
+        if (perfect && ticksLeft > 0) {
+            return Component.translatable("message.finalera.extractor_perfect");
+        }
         return Component.translatable(ticksLeft > 0 ? "message.finalera.extractor_busy"
                 : amber == 0 ? "message.finalera.needs_amber" : "message.finalera.extractor", current.displayName(), storedDna(current), amber);
     }
@@ -94,6 +106,17 @@ public class DnaExtractorBlockEntity extends BlockEntity {
         int stage = Interior.stage(level, pos, Room.LABORATORY);
         machine.ticksLeft = Math.max(0, machine.ticksLeft - (stage > 0 ? 2 : 1));
         if (machine.ticksLeft > 0) {
+            return;
+        }
+        if (machine.perfect) {
+            machine.perfect = false;
+            machine.pending = 0;
+            machine.setLit(false);
+            level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 1.2F);
+            ItemStack found = AncientDnaItem.roll(level.random);
+            // En el laboratorio más avanzado, un fósil así rinde dos muestras.
+            found.setCount(stage >= 3 ? 2 : 1);
+            Block.popResourceFromFace(level, pos, Direction.UP, found);
             return;
         }
         int total = machine.storedDna(machine.current) + (stage >= 3 ? machine.pending * 2 : stage == 2 ? machine.pending * 3 / 2 : machine.pending);
@@ -124,6 +147,7 @@ public class DnaExtractorBlockEntity extends BlockEntity {
         dna.forEach((species, amount) -> tag.putInt("Dna_" + species.getSerializedName(), amount));
         tag.putInt("Current", current.ordinal());
         tag.putInt("Pending", pending);
+        tag.putBoolean("Perfect", perfect);
         tag.putInt("TicksLeft", ticksLeft);
     }
 
@@ -138,6 +162,7 @@ public class DnaExtractorBlockEntity extends BlockEntity {
         dna.merge(Species.GASPARINISAURA, tag.getInt("Dna"), Integer::sum);
         current = Species.values()[Math.floorMod(tag.getInt("Current"), Species.values().length)];
         pending = tag.getInt("Pending");
+        perfect = tag.getBoolean("Perfect");
         ticksLeft = tag.getInt("TicksLeft");
     }
 }

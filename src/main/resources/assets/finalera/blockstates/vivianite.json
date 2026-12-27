@@ -1,0 +1,108 @@
+{
+  "variants": {
+    "facing=up,tone=0": {
+      "model": "finalera:block/vivianite_0"
+    },
+    "facing=up,tone=1": {
+      "model": "finalera:block/vivianite_1"
+    },
+    "facing=up,tone=2": {
+      "model": "finalera:block/vivianite_2"
+    },
+    "facing=up,tone=3": {
+      "model": "finalera:block/vivianite_3"
+    },
+    "facing=down,tone=0": {
+      "model": "finalera:block/vivianite_0",
+      "x": 180
+    },
+    "facing=down,tone=1": {
+      "model": "finalera:block/vivianite_1",
+      "x": 180
+    },
+    "facing=down,tone=2": {
+      "model": "finalera:block/vivianite_2",
+      "x": 180
+    },
+    "facing=down,tone=3": {
+      "model": "finalera:block/vivianite_3",
+      "x": 180
+    },
+    "facing=north,tone=0": {
+      "model": "finalera:block/vivianite_0",
+      "x": 90
+    },
+    "facing=north,tone=1": {
+      "model": "finalera:block/vivianite_1",
+      "x": 90
+    },
+    "facing=north,tone=2": {
+      "model": "finalera:block/vivianite_2",
+      "x": 90
+    },
+    "facing=north,tone=3": {
+      "model": "finalera:block/vivianite_3",
+      "x": 90
+    },
+    "facing=south,tone=0": {
+      "model": "finalera:block/vivianite_0",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,tone=1": {
+      "model": "finalera:block/vivianite_1",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,tone=2": {
+      "model": "finalera:block/vivianite_2",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,tone=3": {
+      "model": "finalera:block/vivianite_3",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,tone=0": {
+      "model": "finalera:block/vivianite_0",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,tone=1": {
+      "model": "finalera:block/vivianite_1",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,tone=2": {
+      "model": "finalera:block/vivianite_2",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,tone=3": {
+      "model": "finalera:block/vivianite_3",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west,tone=0": {
+      "model": "finalera:block/vivianite_0",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,tone=1": {
+      "model": "finalera:block/vivianite_1",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,tone=2": {
+      "model": "finalera:block/vivianite_2",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,tone=3": {
+      "model": "finalera:block/vivianite_3",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

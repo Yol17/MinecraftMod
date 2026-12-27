@@ -63,13 +63,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # También sirven: cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
+        # También sirven: capas, coal_swamp, pangea_range, crinoid_sea, panthalassa, cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
         include:
-          - {n: 1, escena: coal_swamp}
-          - {n: 2, escena: pangea_range}
-          - {n: 3, escena: crinoid_sea}
-          - {n: 4, escena: panthalassa}
-          - {n: 5, escena: capas}
+          - {n: 1, escena: minerales}
+          - {n: 2, escena: cueva_310}
+          - {n: 3, escena: cueva_cordillera}
+          - {n: 4, escena: cueva_305}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

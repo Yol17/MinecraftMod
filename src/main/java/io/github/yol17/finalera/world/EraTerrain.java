@@ -10,6 +10,7 @@ import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.storage.LevelResource;
@@ -73,7 +74,8 @@ public final class EraTerrain {
         if (level.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator generator) {
             ChunkMap chunks = level.getChunkSource().chunkMap;
             long seed = seed(level.getSeed(), era);
-            chunks.randomState = RandomState.create(mapped ? PaleoMap.redraw(generator.generatorSettings().value(), era, seed) : generator.generatorSettings().value(), level.registryAccess().lookupOrThrow(Registries.NOISE), seed);
+            NoiseGeneratorSettings settings = mapped ? PaleoMap.redraw(generator.generatorSettings().value(), era, seed) : generator.generatorSettings().value();
+            chunks.randomState = RandomState.create(PaleoMap.covers(era) ? PaleoMap.withoutIron(settings) : settings, level.registryAccess().lookupOrThrow(Registries.NOISE), seed);
             chunks.chunkGeneratorState = generator.createState(level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET), chunks.randomState, seed);
         }
     }

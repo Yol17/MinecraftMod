@@ -14,6 +14,12 @@ public final class ModTags {
     public static final TagKey<Item> PATAGOTITAN_FOOD = TagKey.create(Registries.ITEM, id("patagotitan_food"));
     public static final TagKey<Item> BUITRERAPTOR_FOOD = TagKey.create(Registries.ITEM, id("buitreraptor_food"));
     public static final TagKey<Item> PATAGOPELTA_FOOD = TagKey.create(Registries.ITEM, id("patagopelta_food"));
+    /** Lo que saca enteras las formaciones de las cuevas. */
+    public static final TagKey<Item> CHISELS = TagKey.create(Registries.ITEM, id("chisels"));
+    /** Los picos que pueden con la antracita. */
+    public static final TagKey<Item> MINES_ANTHRACITE = TagKey.create(Registries.ITEM, id("mines_anthracite"));
+    /** Las formaciones de las cuevas: el cincel trabaja rápido con ellas. */
+    public static final TagKey<Block> FORMATIONS = TagKey.create(Registries.BLOCK, id("formations"));
     public static final TagKey<Block> GRAZEABLE = TagKey.create(Registries.BLOCK, id("grazeable"));
     /** Suelos donde aparecen y prefieren andar los dinosaurios. */
     public static final TagKey<Block> PAST_GROUND = TagKey.create(Registries.BLOCK, id("past_ground"));

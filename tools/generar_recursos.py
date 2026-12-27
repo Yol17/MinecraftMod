@@ -1739,6 +1739,7 @@ def poner(nombre, *a, **k):
 
 
 rasgo("past_surface", [])
+rasgo("cave_dressing", [])
 rasgo("lagoon", esparcir(uno_cada=4, mapa="WORLD_SURFACE_WG"))
 variante("lagoon_common", "lagoon", esparcir(uno_cada=2, mapa="WORLD_SURFACE_WG"))
 variante("lagoon_rare", "lagoon", esparcir(uno_cada=14, mapa="WORLD_SURFACE_WG"))
@@ -1816,6 +1817,9 @@ ORDEN += ["herd_forest", "herd_plain", "herd_desert", "herd_coast", "herd_kawas_
 # Los mismos minerales que en el presente. Los mantos de carbón del Carbonífero los pone BasinRocks.java, en capas.
 VETAS = [f"minecraft:ore_{v}" for v in ("granite_lower", "diorite_lower", "andesite_lower", "tuff", "coal_upper", "coal_lower", "iron_upper", "iron_middle", "iron_small", "gold",
     "gold_lower", "redstone", "redstone_lower", "diamond", "diamond_medium", "diamond_large", "diamond_buried", "lapis", "lapis_buried", "copper")]
+# En el Carbonífero no hay diamante, y el hierro sale de la siderita. Las vetas gigantes de hierro las saca PaleoMap.java.
+CARBONIFERO_310_305 = {b for d in ("carboniferous_310", "carboniferous_305") for b in EPOCAS[d]}
+VETAS_CARBONIFERO = [v for v in VETAS if "iron" not in v and "diamond" not in v]
 
 
 # ---------- quién vive en cada bioma del Carbonífero ----------
@@ -1861,7 +1865,7 @@ def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7,
         "spawn_costs": {}, "creature_spawn_probability": vida,
         "carvers": {"air": ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"]},
         "features": [[f"{MOD}:past_surface"], [f"{MOD}:{lagunas}"] if lagunas else [], [], [], [], [],
-                     VETAS, [], ["minecraft:spring_water"] if manantiales else [],
+                     VETAS_CARBONIFERO if nombre in CARBONIFERO_310_305 else VETAS, [f"{MOD}:cave_dressing"] if nombre in CARBONIFERO_310_305 else [], ["minecraft:spring_water"] if manantiales else [],
                      [f"minecraft:{v}" for v in mar] + [f"{MOD}:{v}" for v in ORDEN if v in vegetacion], ["minecraft:freeze_top_layer"]]})
 
 
@@ -2013,6 +2017,8 @@ import interior; interior.generar(globals())
 import salas; salas.generar(globals())
 mar.generar(globals()); TEXTOS |= mar.TEXTOS
 paisaje.generar(globals()); TEXTOS |= paisaje.TEXTOS
+import cuevas
+cuevas.generar(globals()); TEXTOS |= cuevas.TEXTOS
 from textos_cuaderno import TEXTOS as TEXTOS_CUADERNO
 TEXTOS |= TEXTOS_CUADERNO
 for k, (en, es) in TEXTOS.items():

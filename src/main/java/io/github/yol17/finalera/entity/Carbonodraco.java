@@ -21,11 +21,11 @@ import net.minecraft.world.level.Level;
 /** Cazador de bichos con colmillos. Se aleja de la gente, pero si le pegan muerde. */
 public class Carbonodraco extends WildAnimal {
     public Carbonodraco(EntityType<? extends Carbonodraco> type, Level level) {
-        super(type, level, Motion.land(0.22), "attack");
+        super(type, level, Motion.land(0.17), "attack");
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 8.0).add(Attributes.MOVEMENT_SPEED, 0.22).add(Attributes.ATTACK_DAMAGE, 2.0);
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 8.0).add(Attributes.MOVEMENT_SPEED, 0.17).add(Attributes.ATTACK_DAMAGE, 2.0);
     }
 
     @Override

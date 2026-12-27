@@ -19,17 +19,17 @@ import net.minecraft.world.level.Level;
 /** Chico y con vela. Se escapa del Ophiacodon apenas lo ve. */
 public class Ianthasaurus extends WildAnimal {
     public Ianthasaurus(EntityType<? extends Ianthasaurus> type, Level level) {
-        super(type, level, Motion.land(0.2), "attack");
+        super(type, level, Motion.land(0.18), "attack");
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 9.0).add(Attributes.MOVEMENT_SPEED, 0.2);
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 9.0).add(Attributes.MOVEMENT_SPEED, 0.18);
     }
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new PanicGoal(this, 1.8));
+        goalSelector.addGoal(1, new PanicGoal(this, 2.1));
         goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Ophiacodon.class, 9.0F, 1.4, 1.8));
         goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Player.class, 4.0F, 1.3, 1.7, WildAnimal::scary));
         goalSelector.addGoal(5, new CompanyGoal());

@@ -22,11 +22,11 @@ import net.minecraft.world.level.Level;
 /** Araña que caza al acecho: se aplasta contra el suelo y salta si pasa algo cerca. Agachado no te nota. */
 public class Arthrolycosa extends WildAnimal {
     public Arthrolycosa(EntityType<? extends Arthrolycosa> type, Level level) {
-        super(type, level, Motion.land(0.27), "attack");
+        super(type, level, Motion.land(0.22), "attack");
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 6.0).add(Attributes.MOVEMENT_SPEED, 0.27).add(Attributes.ATTACK_DAMAGE, 2.0);
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 6.0).add(Attributes.MOVEMENT_SPEED, 0.22).add(Attributes.ATTACK_DAMAGE, 2.0);
     }
 
     @Override

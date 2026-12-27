@@ -21,11 +21,11 @@ import net.minecraft.world.level.Level;
 /** Cazador chico y rápido, pariente lejano de los mamíferos. */
 public class Ianthodon extends WildAnimal {
     public Ianthodon(EntityType<? extends Ianthodon> type, Level level) {
-        super(type, level, Motion.land(0.22), "attack");
+        super(type, level, Motion.land(0.19), "attack");
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 11.0).add(Attributes.MOVEMENT_SPEED, 0.22).add(Attributes.ATTACK_DAMAGE, 3.0);
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 11.0).add(Attributes.MOVEMENT_SPEED, 0.19).add(Attributes.ATTACK_DAMAGE, 3.0);
     }
 
     @Override

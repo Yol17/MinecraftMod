@@ -21,20 +21,20 @@ import software.bernie.geckolib.animation.AnimatableManager;
 /** Anfibio chico de las orillas. Anda en grupos, canta y se tira al agua si alguien se acerca. */
 public class Amphibamus extends WildAnimal {
     public Amphibamus(EntityType<? extends Amphibamus> type, Level level) {
-        super(type, level, Motion.land(0.19), "attack");
+        super(type, level, Motion.land(0.15), "attack");
         setPathfindingMalus(PathType.WATER, 0.0F);
         setPathfindingMalus(PathType.WATER_BORDER, 0.0F);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 5.0).add(Attributes.MOVEMENT_SPEED, 0.19);
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 5.0).add(Attributes.MOVEMENT_SPEED, 0.15);
     }
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new DiveGoal());
-        goalSelector.addGoal(2, new PanicGoal(this, 1.7));
+        goalSelector.addGoal(2, new PanicGoal(this, 2.0));
         goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Player.class, 4.0F, 1.3, 1.7, WildAnimal::scary));
         goalSelector.addGoal(5, new CompanyGoal());
         goalSelector.addGoal(8, new RandomStrollGoal(this, 1.0));

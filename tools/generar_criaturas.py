@@ -13,9 +13,10 @@ import bosque_muerto  # suma los suyos a los de carbonifero
 import anatomia
 import ofiacodonte
 import tetrapodos
+import artropodos
 # Los que ya tienen versión detallada reemplazan a los de antes.
-carbonifero.FORMAS |= {"Ophiacodon": ofiacodonte.FORMA} | tetrapodos.FORMAS
-carbonifero.ANIMACIONES |= {"Ophiacodon": ofiacodonte.animar} | tetrapodos.ANIMACIONES
+carbonifero.FORMAS |= {"Ophiacodon": ofiacodonte.FORMA} | tetrapodos.FORMAS | artropodos.FORMAS
+carbonifero.ANIMACIONES |= {"Ophiacodon": ofiacodonte.animar} | tetrapodos.ANIMACIONES | artropodos.ANIMACIONES
 ANIMACIONES |= carbonifero.ANIMACIONES
 
 # parte: (padre, pivote, rotación en x, [cajas (x, y, z, ancho, alto, largo)], zona)
@@ -323,7 +324,9 @@ def concuerda(nombre, c, anims):
     import re
     J = RAIZ / "src/main/java/io/github/yol17/finalera"
     tam = float(re.search(rf'"{nombre.lower()}", ([\d.]+)F', (J / "client/FinalEraClient.java").read_text())[1])
-    vel = 704 * float(re.search(r"Motion\.land\(([\d.]+)\)", (J / f"entity/{nombre}.java").read_text())[1]) ** 2 / tam
+    if "walk" not in anims: assert tam == c["escala"], f"{nombre}: tamaño distinto del que usa el juego"; return
+    padre = {"Megarachne": "Hibbertopterus"}.get(nombre, nombre)
+    vel = 704 * float(re.search(r"Motion\.land\(([\d.]+)\)", (J / f"entity/{padre}.java").read_text())[1]) ** 2 / tam
     assert tam == c["escala"] and abs(vel / anims["walk"]["velocidad"] - 1) < .01, f"{nombre}: tamaño o velocidad distintos de los del juego ({tam}, {vel:.1f} px/s)"
 
 

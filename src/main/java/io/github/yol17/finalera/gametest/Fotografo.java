@@ -346,7 +346,7 @@ public final class Fotografo {
 
     /** Los animales del pantano, posando de a tres; los de agua, en una pecera. */
     private static void fauna(Minecraft mc) throws Exception {
-        List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = List.of(ModEntities.OPHIACODON.get(), ModEntities.DESMATODON.get(), ModEntities.LIMNOSCELIS.get(), ModEntities.IANTHASAURUS.get(), ModEntities.IANTHODON.get(), ModEntities.PETROLACOSAURUS.get(), ModEntities.CARBONODRACO.get(), ModEntities.AMPHIBAMUS.get(), ModEntities.ANTHRACODROMEUS.get(), ModEntities.EDESTUS.get(), ModEntities.DRACOPRISTIS.get(), ModEntities.LISTRACANTHUS.get());
+        List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> types = List.of(ModEntities.HIBBERTOPTERUS.get(), ModEntities.MEGANEURA.get(), ModEntities.MAZOTHAIROS.get(), ModEntities.IANTHASAURUS.get(), ModEntities.PETROLACOSAURUS.get(), ModEntities.CARBONODRACO.get(), ModEntities.ARTHROLYCOSA.get(), ModEntities.EOPHRYNUS.get(), ModEntities.MEGARACHNE.get(), ModEntities.EDESTUS.get(), ModEntities.DRACOPRISTIS.get(), ModEntities.LISTRACANTHUS.get());
         int turn = (ticks - 40) / 60;
         int step = (ticks - 40) % 60;
         if (ticks < 40) {
@@ -365,7 +365,7 @@ public final class Fotografo {
         }
         if (turn > 6) {
             if (step == 42) {
-                shoot(mc, "a_a_vivos" + turn);
+                shoot(mc, "z_vivos" + turn);
             }
             return;
         }
@@ -387,8 +387,8 @@ public final class Fotografo {
                     }
                 }
                 List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> cast = turn < 4 ? types.subList(turn * 3, turn * 3 + 3)
-                        : turn == 4 ? List.of(ModEntities.ANTHRACODROMEUS.get(), ModEntities.MAZOTHAIROS.get()) : List.of(ModEntities.ARTHROPLEURA.get(), ModEntities.ARTHROLYCOSA.get());
-                double gap = turn == 0 ? 2.9 : turn == 3 ? 2.0 : 1.1;
+                        : turn == 4 ? List.of(ModEntities.ANTHRACODROMEUS.get(), ModEntities.MEGANEURA.get()) : List.of(ModEntities.ARTHROPLEURA.get(), ModEntities.ARTHROLYCOSA.get());
+                double gap = turn == 0 ? 2.4 : turn == 3 ? 2.0 : 1.1;
                 for (int i = 0; i < cast.size(); i++) {
                     net.minecraft.world.entity.Mob one = cast.get(i).create(level);
                     boolean trunk = turn == 4;

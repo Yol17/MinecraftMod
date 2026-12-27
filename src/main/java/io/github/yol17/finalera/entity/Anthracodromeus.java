@@ -19,18 +19,18 @@ import net.minecraft.world.level.Level;
 /** Reptil liviano con manos enormes: apenas ve a alguien, corre a un tronco y trepa. */
 public class Anthracodromeus extends WildAnimal {
     public Anthracodromeus(EntityType<? extends Anthracodromeus> type, Level level) {
-        super(type, level, Motion.land(0.21), "attack");
+        super(type, level, Motion.land(0.15), "attack");
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 5.0).add(Attributes.MOVEMENT_SPEED, 0.21);
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 5.0).add(Attributes.MOVEMENT_SPEED, 0.15);
     }
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new TrunkGoal(this, false, 500));
-        goalSelector.addGoal(2, new PanicGoal(this, 1.7));
+        goalSelector.addGoal(2, new PanicGoal(this, 2.0));
         goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Player.class, 6.0F, 1.3, 1.7, WildAnimal::scary));
         goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 1.0));
         goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 6.0F));

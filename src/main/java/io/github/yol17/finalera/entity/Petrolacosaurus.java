@@ -19,18 +19,18 @@ import net.minecraft.world.level.Level;
 /** Reptil liviano de patas largas. Es el más rápido de la época, y si puede trepa. */
 public class Petrolacosaurus extends WildAnimal {
     public Petrolacosaurus(EntityType<? extends Petrolacosaurus> type, Level level) {
-        super(type, level, Motion.land(0.24), "attack");
+        super(type, level, Motion.land(0.19), "attack");
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 6.0).add(Attributes.MOVEMENT_SPEED, 0.24);
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 6.0).add(Attributes.MOVEMENT_SPEED, 0.19);
     }
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new TrunkGoal(this, false, 700));
-        goalSelector.addGoal(2, new PanicGoal(this, 1.9));
+        goalSelector.addGoal(2, new PanicGoal(this, 2.2));
         goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Ianthodon.class, 7.0F, 1.4, 1.8));
         goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Player.class, 6.0F, 1.3, 1.7, WildAnimal::scary));
         goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 1.0));

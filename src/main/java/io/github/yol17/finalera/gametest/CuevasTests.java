@@ -133,7 +133,7 @@ public class CuevasTests {
             int outside = 0;
             for (BlockPos column : BlockPos.betweenClosed(center.getX() - reach, 0, center.getZ() - reach, center.getX() + reach - 1, 0, center.getZ() + reach - 1)) {
                 boolean roof = false;
-                for (int y = past.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, column.getX(), column.getZ()); y > 20; y--) {
+                for (int y = past.getChunk(column).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, column.getX() & 15, column.getZ() & 15); y > 20; y--) {
                     BlockState state = past.getBlockState(column.atY(y));
                     roof |= isRock(state);
                     // La tornasolada es una roca de la veta, no algo que crece en el aire.

@@ -54,7 +54,8 @@ def resolver(partes, q, R, P, tobillo, pie, dedos, polo):
     n = np.array(polo, float); n -= n @ u * u; n /= np.linalg.norm(n)
     k = (a * a + d * d - b * b) / (2 * d); codo = S + u * k + n * math.sqrt(max(0, a * a - k * k)); fin = S + u * d
     def marco(e):
-        e = e / np.linalg.norm(e); x = np.array([1., 0, 0]) - e[0] * e; x /= np.linalg.norm(x); return np.stack([x, e, np.cross(x, e)], 1)
+        # Referencia a lo largo del animal: una pata abierta queda casi acostada hacia el costado y nunca hacia adelante.
+        e = e / np.linalg.norm(e); z = np.array([0, 0, 1.]) - e[2] * e; z /= np.linalg.norm(z); return np.stack([np.cross(e, z), e, z], 1)
     m1, m2 = marco(codo - S), marco(fin - codo)
     return [angulos(m) for m in (R[padre].T @ m1, m1.T @ m2, m2.T @ pie, pie.T @ dedos)], falta
 

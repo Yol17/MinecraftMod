@@ -12,9 +12,10 @@ import carbonifero
 import bosque_muerto  # suma los suyos a los de carbonifero
 import anatomia
 import ofiacodonte
+import tetrapodos
 # Los que ya tienen versión detallada reemplazan a los de antes.
-carbonifero.FORMAS |= {"Ophiacodon": ofiacodonte.FORMA}
-carbonifero.ANIMACIONES |= {"Ophiacodon": ofiacodonte.animar}
+carbonifero.FORMAS |= {"Ophiacodon": ofiacodonte.FORMA} | tetrapodos.FORMAS
+carbonifero.ANIMACIONES |= {"Ophiacodon": ofiacodonte.animar} | tetrapodos.ANIMACIONES
 ANIMACIONES |= carbonifero.ANIMACIONES
 
 # parte: (padre, pivote, rotación en x, [cajas (x, y, z, ancho, alto, largo)], zona)
@@ -317,6 +318,15 @@ def dibujar(esc, c, uv, img, pos=(0, 0, 0), escala=1.0, giros=None, pose=None):
                 esc.cara(P, U, V, t, (x0 * k, y0 * k2, (x0 + cw) * k, (y0 + ch) * k2), LUZ[cara])
 
 
+def concuerda(nombre, c, anims):
+    """La marcha solo no patina si el tamaño y la velocidad del juego son los que se usaron acá."""
+    import re
+    J = RAIZ / "src/main/java/io/github/yol17/finalera"
+    tam = float(re.search(rf'"{nombre.lower()}", ([\d.]+)F', (J / "client/FinalEraClient.java").read_text())[1])
+    vel = 704 * float(re.search(r"Motion\.land\(([\d.]+)\)", (J / f"entity/{nombre}.java").read_text())[1]) ** 2 / tam
+    assert tam == c["escala"] and abs(vel / anims["walk"]["velocidad"] - 1) < .01, f"{nombre}: tamaño o velocidad distintos de los del juego ({tam}, {vel:.1f} px/s)"
+
+
 if __name__ == "__main__":
     hechas = {}
     for nombre, c in CRIATURAS.items():
@@ -326,6 +336,7 @@ if __name__ == "__main__":
         if nombre in ANIMACIONES:
             anims = ANIMACIONES[nombre](c["partes"]); carpeta = RAIZ / "src/main/resources/assets/finalera"
             exportar(nombre.lower(), c, uv, anims, carpeta)
+            if "piel" in c: concuerda(nombre, c, anims)
             print(f"{nombre}: {len(anims)} animaciones, diferencia máxima con GeckoLib {comprobar(nombre.lower(), c, anims, carpeta):.3f} px")
             print("  velocidades (px/s):", {n: round(a["velocidad"], 2) for n, a in anims.items() if "velocidad" in a})
             continue

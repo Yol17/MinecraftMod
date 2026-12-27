@@ -31,6 +31,9 @@ import io.github.yol17.finalera.block.SedimentBlock;
 import io.github.yol17.finalera.block.GastrolithBlock;
 import io.github.yol17.finalera.block.SulfurBlock;
 import io.github.yol17.finalera.block.TarBlock;
+import io.github.yol17.finalera.block.AshBlock;
+import io.github.yol17.finalera.block.SmolderingPeatBlock;
+import io.github.yol17.finalera.block.WildfireBlock;
 import io.github.yol17.finalera.block.BurningTorchBlock;
 import io.github.yol17.finalera.block.BurningWallTorchBlock;
 import io.github.yol17.finalera.block.BurntTorchBlock;
@@ -183,7 +186,7 @@ public final class ModBlocks {
     public static final DeferredBlock<RotatedPillarBlock> CHARRED_LOG = BLOCKS.registerBlock("charred_log", RotatedPillarBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.2F, 2.0F).sound(SoundType.NETHER_WOOD));
     /** De un volcán o de un incendio. Las plantas crecen bien encima. */
-    public static final DeferredBlock<Block> ASH = BLOCKS.registerSimpleBlock("ash", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.4F).sound(SoundType.SAND));
+    public static final DeferredBlock<AshBlock> ASH = BLOCKS.registerBlock("ash", AshBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.4F).sound(SoundType.SAND));
     /** Lo que queda cuando se seca una laguna salada. */
     public static final DeferredBlock<Block> GYPSUM = BLOCKS.registerSimpleBlock("gypsum",
             BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.0F, 3.0F).sound(SoundType.CALCITE).requiresCorrectToolForDrops());
@@ -267,6 +270,10 @@ public final class ModBlocks {
     public static final DeferredBlock<DecorBlock> STRAW = BLOCKS.registerBlock("straw", properties -> new DecorBlock(properties, Block.box(0, 0, 0, 16, 1, 16)), decor(SoundType.GRASS));
     public static final DeferredBlock<DecorBlock> COPPER_PIPE = BLOCKS.registerBlock("copper_pipe", properties -> new DecorBlock(properties, Block.box(4, 0, 4, 12, 16, 12)), decor(SoundType.COPPER));
 
+    /** El fuego que avanza por la vegetación del mod. No tiene objeto: aparece al prender algo. */
+    public static final DeferredBlock<WildfireBlock> WILDFIRE = BLOCKS.registerBlock("wildfire", WildfireBlock::new, BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.FIRE));
+    public static final DeferredBlock<SmolderingPeatBlock> SMOLDERING_PEAT = BLOCKS.registerBlock("smoldering_peat", SmolderingPeatBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.6F).sound(SoundType.MUD).lightLevel(state -> 5));
     /** La antorcha común, puesta en el Carbonífero: se consume. No tiene objeto propio. */
     public static final DeferredBlock<BurningTorchBlock> BURNING_TORCH = BLOCKS.registerBlock("burning_torch", BurningTorchBlock::new, torch().lightLevel(BurningTorchBlock::light));
     public static final DeferredBlock<BurningWallTorchBlock> BURNING_WALL_TORCH = BLOCKS.registerBlock("burning_wall_torch", BurningWallTorchBlock::new, torch().lightLevel(BurningTorchBlock::light));

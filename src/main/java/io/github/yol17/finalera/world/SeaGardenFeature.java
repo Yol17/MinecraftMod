@@ -61,9 +61,11 @@ public class SeaGardenFeature extends Feature<NoneFeatureConfiguration> {
             if (small != null) {
                 level.setBlock(pos, small.defaultBlockState().setValue(SeabedBlock.WATERLOGGED, true), 2);
             } else {
+                double kind = Dunes.noise(pos.getX() / 21.0 + 610.0, pos.getZ() / 21.0) + (random.nextDouble() - 0.5) * 0.25;
+                int tone = kind > 0.38 ? 1 : kind < -0.42 ? 2 : 0;
                 int tall = Math.min(room - 1, 1 + random.nextInt(random.nextInt(4) == 0 ? 5 : 3));
                 for (int y = 0; y < tall; y++) {
-                    level.setBlock(pos.above(y), ModBlocks.CRINOID.get().defaultBlockState().setValue(CrinoidBlock.WATERLOGGED, true).setValue(CrinoidBlock.CROWN, y == tall - 1), 2);
+                    level.setBlock(pos.above(y), ModBlocks.CRINOID.get().defaultBlockState().setValue(CrinoidBlock.WATERLOGGED, true).setValue(CrinoidBlock.CROWN, y == tall - 1).setValue(CrinoidBlock.TONE, tone), 2);
                 }
             }
             placed++;

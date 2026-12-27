@@ -1,20 +1,21 @@
 {
   "variants": {
-    "crown=true": [
-      {
-        "model": "finalera:block/crinoid",
-        "weight": 3
-      },
-      {
-        "model": "finalera:block/crinoid_1",
-        "weight": 2
-      },
-      {
-        "model": "finalera:block/crinoid_2",
-        "weight": 2
-      }
-    ],
-    "crown=false": {
+    "crown=true,tone=0": {
+      "model": "finalera:block/crinoid"
+    },
+    "crown=true,tone=1": {
+      "model": "finalera:block/crinoid_1"
+    },
+    "crown=true,tone=2": {
+      "model": "finalera:block/crinoid_2"
+    },
+    "crown=false,tone=0": {
+      "model": "finalera:block/crinoid_stem"
+    },
+    "crown=false,tone=1": {
+      "model": "finalera:block/crinoid_stem"
+    },
+    "crown=false,tone=2": {
       "model": "finalera:block/crinoid_stem"
     }
   }

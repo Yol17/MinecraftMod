@@ -634,9 +634,17 @@ public final class Fotografo {
     /** Vuela al bioma pedido, un poco adentro del borde. */
     private static void visit(MinecraftServer server) {
         ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, SCENE.startsWith("final") ? "kawas_coast" : SCENE));
-        ServerLevel past = server.getLevel(Era.with(key).dimension);
+        ServerLevel past = server.getLevel((SCENE.equals("capas") ? Era.QUEMADO : Era.with(key)).dimension);
         ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
         past.setDayTime(3500);
+        if (!SCENE.equals("coal_swamp")) {
+            // Un rato sin lluvia, que si no tapa el paisaje.
+            server.getWorldData().overworldData().setGameTime(13000L);
+        }
+        if (SCENE.equals("capas")) {
+            cliff(server.getLevel(Era.QUEMADO.dimension), player);
+            return;
+        }
         for (int ring = 0; ring < 80; ring++) {
             for (int dx = -ring; dx <= ring; dx++) {
                 for (int dz = -ring; dz <= ring; dz++) {
@@ -654,6 +662,31 @@ public final class Fotografo {
         System.out.println("FOTO no encontró " + SCENE);
     }
 
+    /** Un barranco de la cuenca, donde se ven las capas. */
+    private static void cliff(ServerLevel past, ServerPlayer player) {
+        var generator = past.getChunkSource().getGenerator();
+        var noise = past.getChunkSource().randomState();
+        int best = 0;
+        BlockPos spot = BlockPos.ZERO;
+        for (int x = -900; x < 900; x += 20) {
+            for (int z = -700; z < 300; z += 20) {
+                if (!past.getNoiseBiome(x >> 2, 20, z >> 2).is(io.github.yol17.finalera.world.ModBiomes.BURNT_UPLAND)) {
+                    continue;
+                }
+                int up = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, past, noise);
+                int down = generator.getBaseHeight(x + 12, z, Heightmap.Types.OCEAN_FLOOR_WG, past, noise);
+                if (down > 60 && up - down > best) {
+                    best = up - down;
+                    spot = new BlockPos(x, down, z);
+                }
+            }
+        }
+        System.out.println("FOTO barranco de " + best + " en " + spot);
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        player.teleportTo(past, spot.getX() + 34.5, spot.getY() + best * 0.6 + 4.0, spot.getZ() + 0.5, 90.0F, 8.0F);
+    }
+
     private static boolean inside(ServerLevel past, ResourceKey<Biome> key, int x, int z) {
         for (int[] step : new int[][] {{0, 0}, {48, 0}, {-48, 0}, {0, 48}, {0, -48}}) {
             // El refugio es una franja angosta a lo largo del río.
@@ -665,7 +698,7 @@ public final class Fotografo {
         if (key == io.github.yol17.finalera.world.ModBiomes.PANTHALASSA || key == io.github.yol17.finalera.world.ModBiomes.CRINOID_SEA) {
             return true;
         }
-        return past.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, past, past.getChunkSource().randomState()) > 63;
+        return past.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, past, past.getChunkSource().randomState()) > (key == io.github.yol17.finalera.world.ModBiomes.PANGEA_RANGE ? 150 : 63);
     }
 
     /** Se para arriba de lo más alto que haya cerca, para que no tape nada. */
@@ -676,6 +709,10 @@ public final class Fotografo {
                 player.serverLevel().getChunk(player.blockPosition().offset(dx, 0, dz));
                 top = Math.max(top, player.serverLevel().getHeight(Heightmap.Types.WORLD_SURFACE, player.getBlockX() + dx, player.getBlockZ() + dz));
             }
+        }
+        if (SCENE.equals("capas")) {
+            player.connection.teleport(player.getX(), player.getY(), player.getZ(), yaw, 8.0F);
+            return;
         }
         // El pantano se entiende desde adentro, no desde las copas.
         if (SCENE.equals("pangea_range")) {

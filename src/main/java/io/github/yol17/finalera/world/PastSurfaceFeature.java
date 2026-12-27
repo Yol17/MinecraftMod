@@ -299,13 +299,13 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
     /** Lo último que queda del pantano. */
     private static BlockState island(double noise, RandomSource random) {
         double patch = noise + (random.nextDouble() - 0.5) * 0.4;
-        return (patch > 0.3 ? Blocks.MOSS_BLOCK : patch > 0.0 ? Blocks.PODZOL : patch > -0.35 ? Blocks.MUD : Blocks.GRASS_BLOCK).defaultBlockState();
+        return (patch > 0.3 ? Blocks.MOSS_BLOCK : patch > 0.0 ? Blocks.PODZOL : patch > -0.35 ? Blocks.MUD : Blocks.ROOTED_DIRT).defaultBlockState();
     }
 
     /** Ceniza y tierra negra, con algún brote. */
     private static BlockState burnt(double noise, RandomSource random) {
         double patch = noise + (random.nextDouble() - 0.5) * 0.5;
-        return (patch > 0.45 ? Blocks.GRASS_BLOCK : patch > -0.05 ? ModBlocks.ASH.get() : patch > -0.4 ? Blocks.COARSE_DIRT : Blocks.ROOTED_DIRT).defaultBlockState();
+        return (patch > 0.45 ? Blocks.MOSS_BLOCK : patch > -0.05 ? ModBlocks.ASH.get() : patch > -0.4 ? Blocks.COARSE_DIRT : Blocks.ROOTED_DIRT).defaultBlockState();
     }
 
     /** Grises, blancos y violetas, como en el Valle de la Luna. */
@@ -336,8 +336,8 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
                     .defaultBlockState();
         }
         if (biome.is(ModBiomes.BURNT_UPLAND)) {
-            // Barro de pantano seco, con algo de pasto quemado por el sol.
-            return (patch > 0.5 ? Blocks.GRASS_BLOCK : patch > 0.28 ? Blocks.COARSE_DIRT : patch > -0.3 ? Blocks.PACKED_MUD : patch > -0.5 ? Blocks.MUD : Blocks.COARSE_DIRT)
+            // Barro de pantano seco. Faltaban unos 240 millones de años para el pasto.
+            return (patch > 0.5 ? Blocks.PODZOL : patch > 0.28 ? Blocks.COARSE_DIRT : patch > -0.3 ? Blocks.PACKED_MUD : patch > -0.5 ? Blocks.MUD : Blocks.COARSE_DIRT)
                     .defaultBlockState();
         }
         if (biome.is(ModBiomes.ASH_VALLEY)) {
@@ -355,10 +355,10 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
             return (patch < -0.6 ? Blocks.COARSE_DIRT : patch > 0.62 ? Blocks.PODZOL : Blocks.GRASS_BLOCK).defaultBlockState();
         }
         if (biome.is(ModBiomes.PANGEA_RANGE)) {
-            return (patch > 0.45 ? Blocks.MOSS_BLOCK : patch > -0.1 ? Blocks.PODZOL : patch > -0.45 ? Blocks.GRASS_BLOCK : Blocks.COARSE_DIRT).defaultBlockState();
+            return (patch > 0.45 ? Blocks.MOSS_BLOCK : patch > -0.1 ? Blocks.PODZOL : patch > -0.45 ? Blocks.ROOTED_DIRT : Blocks.COARSE_DIRT).defaultBlockState();
         }
         if (biome.is(ModBiomes.LAST_REFUGE)) {
-            return (patch > 0.3 ? Blocks.MOSS_BLOCK : patch > -0.05 ? Blocks.PODZOL : patch > -0.5 ? Blocks.GRASS_BLOCK : Blocks.MUD).defaultBlockState();
+            return (patch > 0.3 ? Blocks.MOSS_BLOCK : patch > -0.05 ? Blocks.PODZOL : patch > -0.5 ? Blocks.ROOTED_DIRT : Blocks.MUD).defaultBlockState();
         }
         if (biome.is(ModBiomes.COAL_SWAMP) || biome.is(ModBiomes.CALAMITES_MARSH)) {
             return patch < -0.38 ? ModBlocks.PEAT.get().defaultBlockState()
@@ -370,6 +370,9 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
         if (biome.is(ModBiomes.WET_FOREST) || biome.is(ModBiomes.KAWAS_FOREST)) {
             return (patch > 0.32 ? Blocks.MOSS_BLOCK : patch > -0.05 ? Blocks.GRASS_BLOCK : patch > -0.55 ? Blocks.PODZOL : Blocks.COARSE_DIRT)
                     .defaultBlockState();
+        }
+        if (biome.is(ModBiomes.CRINOID_SEA) || biome.is(ModBiomes.PANTHALASSA) || biome.is(ModBiomes.COAL_LAGOON)) {
+            return (patch < -0.3 ? Blocks.COARSE_DIRT : patch > 0.3 ? Blocks.PODZOL : Blocks.MOSS_BLOCK).defaultBlockState();
         }
         return (patch < -0.45 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK).defaultBlockState();
     }

@@ -121,10 +121,17 @@ public class PaisajeTests {
     @GameTest(template = "prueba_vacia", batch = "paisaje2", timeoutTicks = 12000)
     public static void laCordilleraTieneBosqueYRoca(GameTestHelper helper) {
         ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
+        // Lejos del borde: en el límite se meten las copas del pantano.
         BlockPos center = PasadoTests.find(helper, past, ModBiomes.PANGEA_RANGE);
+        for (int far = 320; far > 0; far -= 64) {
+            if (past.getNoiseBiome(center.getX() >> 2, 20, center.getZ() + far + 96 >> 2).is(ModBiomes.PANGEA_RANGE) && past.getNoiseBiome(center.getX() >> 2, 20, center.getZ() + far - 160 >> 2).is(ModBiomes.PANGEA_RANGE)) {
+                center = center.south(far);
+                break;
+            }
+        }
         Map<Block, Integer> count = count(past, center, ModBiomes.PANGEA_RANGE, 96, 62);
         check(helper, "pangea_range " + center.toShortString(), count, 40, ModBlocks.CORDAITES_LOG.get(), ModBlocks.WALCHIA_LOG.get(), Blocks.TUFF, Blocks.GRANITE, Blocks.CALCITE);
-        helper.assertTrue(count.getOrDefault(ModBlocks.LEPIDODENDRON_LOG.get(), 0) < 30, "Árboles de pantano en la montaña");
+        helper.assertTrue(count.getOrDefault(ModBlocks.LEPIDODENDRON_LOG.get(), 0) < 30 && count.getOrDefault(Blocks.GRASS_BLOCK, 0) == 0, "Árboles de pantano o pasto en la montaña");
         helper.succeed();
     }
 

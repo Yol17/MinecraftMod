@@ -116,15 +116,15 @@ def generar(prestado):
     for n in ("mariopteris", "syringopora", "glass_sponge"): js(ASSETS / f"models/item/{n}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": m(f"block/{n}")}})
     for n in ("mariopteris", "syringopora", "glass_sponge", "black_shale"): js(DATA / f"loot_table/blocks/{n}.json", {"type": "minecraft:block", "pools": [g.entrega(m(n), g.sobrevive)]})
     # Lirios de mar de tres colores. El tallo es el mismo.
-    lirio = Image.open(ASSETS / "textures/block/crinoid.png").convert("RGBA"); modelos = [{"model": m("block/crinoid"), "weight": 3}]
-    for i, mezcla in enumerate((lambda a, b, c: (a * .94, b * 1.24, c * .72), lambda a, b, c: (a * .80, b * 1.06, c * 1.52)), 1):
+    lirio = Image.open(ASSETS / "textures/block/crinoid.png").convert("RGBA"); modelos = [{"model": m("block/crinoid")}]
+    for i, mezcla in enumerate((lambda a, b, c: (a * .93, b * 1.2, c * .8), lambda a, b, c: (a * .82, b * 1.02, c * 1.36)), 1):
         im = lirio.copy()
         for y in range(16):
             for x in range(16):
                 a, b, c, q = lirio.getpixel((x, y))
                 if q and not (y >= 11 and x in (7, 8)): im.putpixel((x, y), color(mezcla(a, b, c)))
         save(im, f"block/crinoid_{i}"); js(ASSETS / f"models/block/crinoid_{i}.json", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": m(f"block/crinoid_{i}")}})
-        modelos.append({"model": m(f"block/crinoid_{i}"), "weight": 2})
-    js(ASSETS / "blockstates/crinoid.json", {"variants": {"crown=true": modelos, "crown=false": {"model": m("block/crinoid_stem")}}})
+        modelos.append({"model": m(f"block/crinoid_{i}")})
+    js(ASSETS / "blockstates/crinoid.json", {"variants": {f"crown={c},tone={i}": modelos[i] if c == "true" else {"model": m("block/crinoid_stem")} for c in ("true", "false") for i in range(3)}})
     for ruta, nuevos in (("data/minecraft/tags/block/mineable/pickaxe.json", ["black_shale"]), ("data/minecraft/tags/block/climbable.json", ["mariopteris"]), ("data/finalera/tags/block/past_ground.json", ["minecraft:granite", "minecraft:calcite"])):
         p = RES / ruta; t = json.loads(p.read_text()); t["values"] += [n if ":" in n else m(n) for n in nuevos if (n if ":" in n else m(n)) not in t["values"]]; js(p, t)

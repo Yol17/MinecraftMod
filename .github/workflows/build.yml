@@ -69,6 +69,7 @@ jobs:
           - {n: 2, escena: pangea_range}
           - {n: 3, escena: crinoid_sea}
           - {n: 4, escena: panthalassa}
+          - {n: 5, escena: capas}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

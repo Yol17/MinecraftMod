@@ -22,17 +22,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class CrinoidBlock extends Block implements SimpleWaterloggedBlock {
     public static final BooleanProperty CROWN = BooleanProperty.create("crown");
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    /** El color: cada colonia es de una sola especie, así que cambia por manchas. */
+    public static final net.minecraft.world.level.block.state.properties.IntegerProperty TONE = net.minecraft.world.level.block.state.properties.IntegerProperty.create("tone", 0, 2);
     private static final VoxelShape STEM = Block.box(6, 0, 6, 10, 16, 10);
     private static final VoxelShape TOP = Block.box(3, 0, 3, 13, 15, 13);
 
     public CrinoidBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(CROWN, true).setValue(WATERLOGGED, false));
+        registerDefaultState(stateDefinition.any().setValue(CROWN, true).setValue(TONE, 0).setValue(WATERLOGGED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(CROWN, WATERLOGGED);
+        builder.add(CROWN, TONE, WATERLOGGED);
     }
 
     @Override

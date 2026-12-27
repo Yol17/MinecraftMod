@@ -29,6 +29,8 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
         // Las plantas con flor recién aparecen en la última época.
         boolean flowers = level.getBiome(context.origin()).is(ModBiomes.KAWAS_COAST) || level.getBiome(context.origin()).is(ModBiomes.KAWAS_FOREST);
         boolean oasis = level.getBiome(context.origin()).is(ModBiomes.KOKORKOM);
+        // La azolla es del Cretácico: antes no hay nada flotando.
+        boolean bare = level.getBiome(context.origin()).is(ModBiomes.COAL_SWAMP) || level.getBiome(context.origin()).is(ModBiomes.BURNT_UPLAND);
         double radiusX = oasis ? 3.5 + random.nextDouble() * 2.5 : 4.5 + random.nextDouble() * 4.5;
         double radiusZ = oasis ? 3.5 + random.nextDouble() * 2.5 : 4.5 + random.nextDouble() * 4.5;
         BlockPos center = flattest(level, context.origin(), (int) Math.ceil(Math.max(radiusX, radiusZ)));
@@ -76,7 +78,7 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
                     for (int y = floor; y > floor - 2; y--) {
                         level.setBlock(pos.set(x, y, z), (random.nextInt(3) == 0 ? Blocks.CLAY : Blocks.MUD).defaultBlockState(), 2);
                     }
-                    if (random.nextInt(distance > 0.6 ? 4 : 12) == 0) {
+                    if (!bare && random.nextInt(distance > 0.6 ? 4 : 12) == 0) {
                         level.setBlock(pos.set(x, water + 1, z), floating(flowers, random).defaultBlockState(), 2);
                     }
                 } else if (distance < 1.35) {

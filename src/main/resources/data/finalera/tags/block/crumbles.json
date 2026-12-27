@@ -1,0 +1,19 @@
+{
+  "values": [
+    "finalera:black_shale",
+    "finalera:siderite_nodule",
+    "finalera:fossil_nodule",
+    "finalera:pyrite_ore",
+    "finalera:clinker",
+    "finalera:fusulinid_limestone",
+    "finalera:peat",
+    "#minecraft:base_stone_overworld",
+    "#minecraft:coal_ores",
+    "minecraft:sandstone",
+    "minecraft:clay",
+    "minecraft:mud",
+    "minecraft:dirt",
+    "minecraft:coarse_dirt",
+    "minecraft:gravel"
+  ]
+}

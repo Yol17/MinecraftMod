@@ -6,6 +6,9 @@
     "finalera:peat": {
       "burn_time": 600
     },
+    "finalera:gas_bottle": {
+      "burn_time": 800
+    },
     "finalera:anthracite": {
       "burn_time": 6400
     }

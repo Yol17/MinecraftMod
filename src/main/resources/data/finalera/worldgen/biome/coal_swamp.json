@@ -94,7 +94,8 @@
   },
   "features": [
     [
-      "finalera:past_surface"
+      "finalera:past_surface",
+      "finalera:cave_site_dig"
     ],
     [
       "finalera:lagoon_common"
@@ -119,7 +120,8 @@
       "minecraft:ore_copper"
     ],
     [
-      "finalera:cave_dressing"
+      "finalera:cave_dressing",
+      "finalera:cave_site_dress"
     ],
     [],
     [
@@ -140,6 +142,7 @@
       "finalera:exuvia_patch"
     ],
     [
+      "finalera:cave_site_sign",
       "minecraft:freeze_top_layer"
     ]
   ]

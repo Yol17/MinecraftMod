@@ -1,0 +1,422 @@
+package io.github.yol17.finalera.world;
+
+import io.github.yol17.finalera.block.ColumnBlock;
+import io.github.yol17.finalera.block.FormationBlock;
+import io.github.yol17.finalera.block.RootBlock;
+import io.github.yol17.finalera.block.SpikeBlock;
+import io.github.yol17.finalera.registry.ModBlocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+
+/**
+ * Hace las cuevas de {@link CaveSites}, en tres pasadas: excavar (antes de los minerales), decorar (después) y repasar la entrada
+ * (al final, cuando ya crecieron los árboles). Cada chunk toca solo sus propios bloques.
+ */
+public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
+    public enum Pass { DIG, DRESS, SIGN }
+
+    private final Pass pass;
+
+    public CaveSiteFeature(Pass pass) {
+        super(NoneFeatureConfiguration.CODEC);
+        this.pass = pass;
+    }
+
+    @Override
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        WorldGenLevel level = context.level();
+        int startX = context.origin().getX() & ~15;
+        int startZ = context.origin().getZ() & ~15;
+        boolean any = false;
+        for (CaveSite site : CaveSites.touching(level.getLevel(), startX, startZ)) {
+            any = true;
+            if (pass == Pass.DIG && site.kind == CaveSite.Kind.LIMESTONE) {
+                ridge(level, site, startX, startZ);
+            }
+            if (pass == Pass.DIG && site.kind == CaveSite.Kind.GAS) {
+                ponds(level, site, startX, startZ);
+            }
+            for (int x = startX; x < startX + 16; x++) {
+                for (int z = startZ; z < startZ + 16; z++) {
+                    switch (pass) {
+                        case DIG -> dig(level, site, x, z);
+                        case DRESS -> dress(level, site, x, z);
+                        case SIGN -> clear(level, site, x, z);
+                    }
+                }
+            }
+            if (site.kind == CaveSite.Kind.ROOTS && pass != Pass.DRESS) {
+                stump(level, site, startX, startZ);
+            }
+            if (site.kind == CaveSite.Kind.ROOTS && pass == Pass.DIG) {
+                bigRoots(level, site, startX, startZ);
+            }
+        }
+        return any;
+    }
+
+    private static void set(WorldGenLevel level, BlockPos pos, BlockState state) {
+        level.setBlock(pos, state, 2);
+    }
+
+    private static void dig(WorldGenLevel level, CaveSite site, int x, int z) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int y = site.top(); y >= site.bottom() - 1; y--) {
+            pos.set(x, y, z);
+            if (site.open(x, y, z)) {
+                set(level, pos, (site.isFlooded(y) ? Blocks.WATER : Blocks.AIR).defaultBlockState());
+            } else if (site.isWall(x, y, z)) {
+                BlockState old = level.getBlockState(pos);
+                // Afuera, alrededor de la boca, no se tapa nada.
+                boolean outside = site.kind == CaveSite.Kind.LIMESTONE ? z < site.mouth.getZ() - 1 : y >= site.mouth.getY();
+                if (outside) {
+                    continue;
+                }
+                boolean leaks = !old.getFluidState().isEmpty() || old.getBlock() instanceof FallingBlock;
+                if (site.kind == CaveSite.Kind.LIMESTONE) {
+                    set(level, pos, (site.roll(x, y, z, 1) < 0.035 ? ModBlocks.SIDERITE_NODULE : ModBlocks.FUSULINID_LIMESTONE).get().defaultBlockState());
+                } else if (leaks) {
+                    set(level, pos, (y > 57 ? Blocks.MUD : ModBlocks.BLACK_SHALE.get()).defaultBlockState());
+                } else if (old.is(BlockTags.BASE_STONE_OVERWORLD) || old.is(ModBlocks.BLACK_SHALE.get()) || old.is(Blocks.COAL_ORE)) {
+                    wall(level, site, pos);
+                }
+            }
+        }
+    }
+
+    /** El premio que asoma en las paredes. */
+    private static void wall(WorldGenLevel level, CaveSite site, BlockPos pos) {
+        double roll = site.roll(pos.getX(), pos.getY(), pos.getZ(), 2);
+        if (site.kind == CaveSite.Kind.ROOTS) {
+            if (pos.getY() < site.mouth.getY() - 10) {
+                BlockState rock = roll < 0.012 ? ModBlocks.FOSSIL_NODULE.get().defaultBlockState() : roll < 0.035 ? ModBlocks.SIDERITE_NODULE.get().defaultBlockState()
+                        : pos.getY() <= site.heart.getY() - 3 && roll > 0.72 ? Blocks.MUD.defaultBlockState() : null;
+                if (rock != null) {
+                    set(level, pos, rock);
+                }
+            }
+            return;
+        }
+        int seam = CaveSite.seam(pos.getX(), pos.getZ());
+        int above = pos.getY() - seam;
+        if (above >= -1 && above <= 1 && roll < 0.62) {
+            set(level, pos, (roll < 0.11 ? ModBlocks.PYRITE_ORE.get() : Blocks.COAL_ORE).defaultBlockState());
+        } else if (above > 1 && above < 6) {
+            // Arriba del carbón siempre viene la lutita del mar que lo tapó.
+            set(level, pos, ModBlocks.BLACK_SHALE.get().defaultBlockState());
+        }
+    }
+
+    private static void dress(WorldGenLevel level, CaveSite site, int x, int z) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int most = site.kind == CaveSite.Kind.LIMESTONE ? site.top() : site.mouth.getY() - 7;
+        int roof = 0;
+        boolean was = false;
+        for (int y = most; y >= site.bottom() - 1; y--) {
+            boolean open = site.open(x, y, z);
+            if (open && !was) {
+                roof = y;
+            } else if (!open && was) {
+                BlockPos ceiling = new BlockPos(x, roof, z);
+                BlockPos floor = new BlockPos(x, y + 1, z);
+                switch (site.kind) {
+                    case ROOTS -> hang(level, site, ceiling, floor);
+                    case GAS -> gallery(level, site, ceiling, floor);
+                    case LIMESTONE -> karst(level, site, ceiling, floor);
+                }
+            }
+            was = open;
+        }
+    }
+
+    private static boolean isRock(WorldGenLevel level, BlockPos pos, Direction side) {
+        return level.getBlockState(pos).isFaceSturdy(level, pos, side);
+    }
+
+    // ---- Raíces colgantes
+
+    private static void hang(WorldGenLevel level, CaveSite site, BlockPos ceiling, BlockPos floor) {
+        int x = ceiling.getX();
+        int z = ceiling.getZ();
+        int room = ceiling.getY() - floor.getY() + 1;
+        double fromStump = Math.hypot(x - site.mouth.getX(), z - site.mouth.getZ());
+        double thick = Dunes.noise(x / 5.0 + site.shift, z / 5.0) * 0.16 + (fromStump < 9.0 ? 0.22 : 0.10);
+        if (room > 2 && level.isEmptyBlock(ceiling) && isRock(level, ceiling.above(), Direction.DOWN) && site.roll(x, 0, z, 3) < thick) {
+            int length = 1 + (int) (site.roll(x, 1, z, 3) * site.roll(x, 2, z, 3) * (room + 2));
+            for (int i = 0; i < Math.min(length, room); i++) {
+                if (!level.isEmptyBlock(ceiling.below(i))) {
+                    break;
+                }
+                boolean tip = i == Math.min(length, room) - 1 || !level.isEmptyBlock(ceiling.below(i + 1));
+                set(level, ceiling.below(i), ModBlocks.STIGMARIA_ROOT.get().defaultBlockState().setValue(RootBlock.TIP, tip));
+            }
+        }
+        if (!level.isEmptyBlock(floor) || !isRock(level, floor.below(), Direction.UP)) {
+            return;
+        }
+        BlockState below = level.getBlockState(floor.below());
+        double roll = site.roll(x, 3, z, 4);
+        boolean relic = below.is(ModBlocks.LEPIDODENDRON_WOOD.get()) || below.is(Blocks.BONE_BLOCK);
+        if (relic ? roll < 0.22 : roll < 0.004) {
+            if (!relic) {
+                set(level, floor.below(), Blocks.BONE_BLOCK.defaultBlockState());
+            }
+            set(level, floor, ModBlocks.VIVIANITE.get().defaultBlockState());
+        } else if (!relic && roll > 0.978) {
+            set(level, floor, ModBlocks.EXUVIA.get().defaultBlockState());
+        }
+    }
+
+    /** Las raíces del árbol que fue el tocón: salen del pozo, corren por el techo y bajan hasta el piso. */
+    private static void bigRoots(WorldGenLevel level, CaveSite site, int startX, int startZ) {
+        BlockState wood = ModBlocks.LEPIDODENDRON_WOOD.get().defaultBlockState();
+        double high = site.heart.getY() + 6.5;
+        for (BlockPos end : site.nodes) {
+            double dx = end.getX() - site.mouth.getX();
+            double dz = end.getZ() - site.mouth.getZ();
+            for (double t = 0.12; t <= 1.0; t += 0.02) {
+                // Primero casi horizontal, después cae.
+                double y = high - Math.pow(t, 2.2) * (high - end.getY() + 2.0);
+                double wave = Math.sin(t * 7.0 + end.getX()) * 0.8;
+                BlockPos pos = BlockPos.containing(site.mouth.getX() + 0.5 + dx * t + wave * Math.signum(dz), y, site.mouth.getZ() + 0.5 + dz * t - wave * Math.signum(dx));
+                for (int i = 0; i < (t < 0.6 ? 2 : 1); i++) {
+                    place(level, pos.above(i), wood, startX, startZ);
+                }
+            }
+        }
+    }
+
+    private static void place(WorldGenLevel level, BlockPos pos, BlockState state, int startX, int startZ) {
+        if (pos.getX() >= startX && pos.getX() < startX + 16 && pos.getZ() >= startZ && pos.getZ() < startZ + 16) {
+            set(level, pos, state);
+        }
+    }
+
+    /** El tocón: hueco, ancho, con la corteza rota arriba, una puerta y raíces para bajar trepando. */
+    private static void stump(WorldGenLevel level, CaveSite site, int startX, int startZ) {
+        BlockState bark = ModBlocks.LEPIDODENDRON_WOOD.get().defaultBlockState();
+        BlockPos base = site.mouth;
+        Direction door = Direction.from2DDataValue((int) (site.roll(0, 0, 0, 5) * 4));
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dz = -5; dz <= 5; dz++) {
+                double far = Math.hypot(dx, dz) + Dunes.noise(dx / 3.0 + site.shift, dz / 3.0) * 0.3;
+                double turn = Math.atan2(dz, dx);
+                int x = base.getX() + dx;
+                int z = base.getZ() + dz;
+                boolean way = dx * door.getStepX() + dz * door.getStepZ() > 0 && Math.abs(dx * door.getStepZ() + dz * door.getStepX()) <= 1;
+                if (far < 2.3) {
+                    for (int y = base.getY() - 1; y < base.getY() + 12; y++) {
+                        place(level, new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), startX, startZ);
+                    }
+                } else if (far < 3.5) {
+                    int tall = 6 + (int) Math.round(Math.sin(turn * 2.0 + site.shift) * 2.0 + site.roll(dx, 0, dz, 6) * 2.0);
+                    for (int y = -4; y < 12; y++) {
+                        BlockPos pos = new BlockPos(x, base.getY() + y, z);
+                        if (y >= 0 && y < 3 && way) {
+                            place(level, pos, Blocks.AIR.defaultBlockState(), startX, startZ);
+                        } else if (y < tall) {
+                            place(level, pos, bark, startX, startZ);
+                        } else if (level.getBlockState(pos).is(BlockTags.LEAVES)) {
+                            place(level, pos, Blocks.AIR.defaultBlockState(), startX, startZ);
+                        }
+                    }
+                } else if (far < 5.2 && Math.cos(turn * 5.0 + site.shift) > 0.55 && !way) {
+                    // Contrafuertes: el arranque de las raíces.
+                    for (int y = -2; y < (far < 4.3 ? 2 : 1); y++) {
+                        place(level, new BlockPos(x, base.getY() + y, z), bark, startX, startZ);
+                    }
+                }
+            }
+        }
+        // Las raíces de la pared, por donde se baja y se sube.
+        Direction back = door.getOpposite();
+        for (int side = -1; side <= 1; side++) {
+            int x = base.getX() + back.getStepX() * 2 + back.getClockWise().getStepX() * side;
+            int z = base.getZ() + back.getStepZ() * 2 + back.getClockWise().getStepZ() * side;
+            int low = site.heart.getY() - 6 + Math.abs(side) * 3;
+            for (int y = base.getY() + 1; y > low; y--) {
+                BlockPos pos = new BlockPos(x, y, z);
+                if (!site.open(x, y, z) && y < base.getY() - 1) {
+                    if (y <= site.heart.getY()) {
+                        break;
+                    }
+                }
+                place(level, pos, ModBlocks.STIGMARIA_ROOT.get().defaultBlockState().setValue(RootBlock.TIP, y == low + 1), startX, startZ);
+            }
+            place(level, new BlockPos(x, base.getY() + 2, z), bark, startX, startZ);
+        }
+    }
+
+    // ---- Veta con gas
+
+    private static void gallery(WorldGenLevel level, CaveSite site, BlockPos ceiling, BlockPos floor) {
+        int x = ceiling.getX();
+        int z = ceiling.getZ();
+        if (level.isEmptyBlock(ceiling) && level.getBlockState(ceiling.above()).is(ModBlocks.BLACK_SHALE.get()) && site.roll(x, 0, z, 7) < 0.055) {
+            set(level, ceiling, ModBlocks.PYRITE_SUN.get().defaultBlockState().setValue(FormationBlock.FACING, Direction.DOWN));
+            return;
+        }
+        for (int i = 0; i < site.nodes.size(); i++) {
+            BlockPos node = site.nodes.get(i);
+            // La bolsa: pegada al techo, solo en el fondo de cada galería.
+            if (Math.hypot(x - node.getX(), z - node.getZ()) < 3.7 && ceiling.getY() > floor.getY() + 1) {
+                for (int y = 0; y < 2; y++) {
+                    if (level.isEmptyBlock(ceiling.below(y))) {
+                        set(level, ceiling.below(y), ModBlocks.SWAMP_GAS.get().defaultBlockState());
+                    }
+                }
+                return;
+            }
+        }
+    }
+
+    /** Charcos con barro que burbujea, cerca de la boca: el gas que se escapa de la veta. */
+    private static void ponds(WorldGenLevel level, CaveSite site, int startX, int startZ) {
+        double away = Math.atan2(site.mouth.getZ() - site.heart.getZ(), site.mouth.getX() - site.heart.getX());
+        for (int i = 0; i < 4; i++) {
+            double turn = away + (i - 1.5) * 1.0;
+            double far = 7.5 + site.roll(i, 0, 0, 8) * 5.0;
+            int cx = (int) Math.round(site.mouth.getX() + Math.cos(turn) * far);
+            int cz = (int) Math.round(site.mouth.getZ() + Math.sin(turn) * far);
+            int surface = level.getLevel().getChunkSource().getGenerator().getBaseHeight(cx, cz, Heightmap.Types.OCEAN_FLOOR_WG, level.getLevel(), level.getLevel().getChunkSource().randomState());
+            int water = Math.max(62, Math.min(surface - 1, site.mouth.getY()));
+            for (int x = Math.max(startX, cx - 5); x <= Math.min(startX + 15, cx + 5); x++) {
+                for (int z = Math.max(startZ, cz - 5); z <= Math.min(startZ + 15, cz + 5); z++) {
+                    double from = Math.hypot(x - cx, z - cz) + Dunes.noise(x / 3.0, z / 3.0 + site.shift) * 0.5;
+                    if (from > 4.0) {
+                        continue;
+                    }
+                    int ground = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+                    if (from < 2.7) {
+                        for (int y = Math.max(ground, water) + 2; y > water; y--) {
+                            set(level, new BlockPos(x, y, z), Blocks.AIR.defaultBlockState());
+                        }
+                        set(level, new BlockPos(x, water, z), Blocks.WATER.defaultBlockState());
+                        boolean deep = from < 1.7;
+                        if (deep) {
+                            set(level, new BlockPos(x, water - 1, z), Blocks.WATER.defaultBlockState());
+                        }
+                        BlockPos bed = new BlockPos(x, water - (deep ? 2 : 1), z);
+                        set(level, bed, (site.roll(x, 0, z, 9) < 0.6 ? ModBlocks.BUBBLING_MUD.get() : Blocks.MUD).defaultBlockState());
+                        set(level, bed.below(), Blocks.MUD.defaultBlockState());
+                    } else {
+                        // El borde llega justo a la altura del agua.
+                        for (int y = water - 2; y <= water; y++) {
+                            BlockPos rim = new BlockPos(x, y, z);
+                            if (!level.getBlockState(rim).isSolid()) {
+                                set(level, rim, Blocks.MUD.defaultBlockState());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // ---- Cueva de caliza
+
+    /** La barranca: una loma de caliza que nace en la orilla y tapa las dos salas. */
+    private static void ridge(WorldGenLevel level, CaveSite site, int startX, int startZ) {
+        for (int x = startX; x < startX + 16; x++) {
+            for (int z = startZ; z < startZ + 16; z++) {
+                double along = Math.clamp(z - site.mouth.getZ(), 4.0, 56.0);
+                double from = Math.hypot(x - site.mouth.getX() - along / 28.0, z - site.mouth.getZ() - along) + Dunes.noise(x / 9.0 + site.shift, z / 9.0) * 2.2;
+                // Del lado del mar cae a pique.
+                boolean cliff = z < site.mouth.getZ() + 4;
+                if (from > 17.0 || cliff && from > 8.5 + Dunes.noise(x / 4.0, z / 4.0) * 1.2) {
+                    continue;
+                }
+                double slope = cliff ? 1.0 : Math.min(1.0, (17.0 - from) / 9.0);
+                int height = 62 + (int) Math.round(slope * slope * (3.0 - 2.0 * slope) * (12.0 + Dunes.noise(x / 13.0, z / 13.0 + site.shift) * 2.0) - (cliff ? Math.max(0.0, from - 4.0) * 0.9 : 0.0));
+                int ground = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+                if (height <= ground && !cliff) {
+                    continue;
+                }
+                BlockState cover = level.getBlockState(new BlockPos(x, ground - 1, z));
+                boolean soil = !cliff && (cover.is(BlockTags.DIRT) || cover.is(ModBlocks.PEAT.get()));
+                for (int y = Math.min(ground, 58); y <= height; y++) {
+                    BlockPos pos = new BlockPos(x, y, z);
+                    set(level, pos, soil && y == height ? (cover.is(Blocks.MUD) || cover.is(ModBlocks.PEAT.get()) ? Blocks.MOSS_BLOCK.defaultBlockState() : cover)
+                            : ModBlocks.FUSULINID_LIMESTONE.get().defaultBlockState());
+                }
+            }
+        }
+    }
+
+    private static void karst(WorldGenLevel level, CaveSite site, BlockPos ceiling, BlockPos floor) {
+        int x = ceiling.getX();
+        int z = ceiling.getZ();
+        int along = z - site.mouth.getZ();
+        int room = ceiling.getY() - Math.max(floor.getY(), 63) + 1;
+        if (along > 2 && ceiling.getY() > 63 && isRock(level, ceiling.above(), Direction.DOWN)) {
+            double roll = site.roll(x, 0, z, 10);
+            boolean dry = floor.getY() == 63;
+            if (dry && room > 3 && roll < 0.018) {
+                for (int y = 63; y <= ceiling.getY(); y++) {
+                    set(level, ceiling.atY(y), ModBlocks.CAVE_COLUMN.get().defaultBlockState().setValue(ColumnBlock.TOP, y == ceiling.getY()).setValue(ColumnBlock.BOTTOM, y == 63));
+                }
+                return;
+            }
+            if (roll < 0.15 + Dunes.noise(x / 6.0 + site.shift, z / 6.0) * 0.1) {
+                CaveDressingFeature.spike(level, ceiling, true, 1 + (int) (site.roll(x, 1, z, 10) * Math.max(1, Math.min(4, room - 1))));
+            }
+        }
+        BlockPos bed = floor.below();
+        if (!isRock(level, bed, Direction.UP)) {
+            return;
+        }
+        double roll = site.roll(x, 2, z, 10);
+        if (floor.getY() <= 62 && level.getBlockState(floor).is(Blocks.WATER)) {
+            if (along > 0 && roll < 0.075) {
+                set(level, floor, ModBlocks.NACRE_BED.get().defaultBlockState().setValue(FormationBlock.WATERLOGGED, true));
+            } else if (roll > 0.955) {
+                set(level, bed, ModBlocks.SIDERITE_NODULE.get().defaultBlockState());
+            }
+        } else if (floor.getY() == 63 && level.isEmptyBlock(floor)) {
+            // Charcos en la playa de la segunda sala: hundidos en la roca y cerrados por los cuatro lados.
+            if (isBasinCell(site, x, z)) {
+                boolean closed = true;
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    closed &= site.open(x + side.getStepX(), 63, z + side.getStepZ()) && !site.open(x + side.getStepX(), 62, z + side.getStepZ());
+                }
+                if (closed && !site.open(x, 61, z)) {
+                    set(level, bed.below(), Blocks.DRIPSTONE_BLOCK.defaultBlockState());
+                    set(level, bed, roll < 0.45 ? ModBlocks.CAVE_PEARLS.get().defaultBlockState().setValue(FormationBlock.WATERLOGGED, true) : Blocks.WATER.defaultBlockState());
+                }
+            } else if (roll < 0.06) {
+                CaveDressingFeature.spike(level, floor, false, 1 + (int) (roll * 40));
+            }
+        }
+    }
+
+    private static boolean isBasinCell(CaveSite site, int x, int z) {
+        return Dunes.noise(x / 4.5 + site.shift, z / 4.5 + 70.0) > 0.12;
+    }
+
+    // ---- Al final
+
+    /** Lo que haya crecido adentro de la boca, afuera. */
+    private static void clear(WorldGenLevel level, CaveSite site, int x, int z) {
+        int low = site.kind == CaveSite.Kind.LIMESTONE ? 60 : site.mouth.getY() - 14;
+        for (int y = site.top(); y >= low; y--) {
+            BlockPos pos = new BlockPos(x, y, z);
+            if (site.open(x, y, z)) {
+                BlockState state = level.getBlockState(pos);
+                if (state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)) {
+                    set(level, pos, (site.isFlooded(y) ? Blocks.WATER : Blocks.AIR).defaultBlockState());
+                }
+            }
+        }
+    }
+}

@@ -165,7 +165,7 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
         return true;
     }
 
-    private static void spike(WorldGenLevel level, BlockPos start, boolean hanging, int length) {
+    static void spike(WorldGenLevel level, BlockPos start, boolean hanging, int length) {
         Direction grow = hanging ? Direction.DOWN : Direction.UP;
         BlockPos rock = start.relative(grow.getOpposite());
         if (!level.getBlockState(rock).isFaceSturdy(level, rock, grow)) {

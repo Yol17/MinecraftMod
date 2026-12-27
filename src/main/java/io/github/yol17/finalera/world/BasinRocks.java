@@ -23,12 +23,17 @@ public final class BasinRocks {
                 || biome.is(ModBiomes.BURNT_UPLAND) || biome.is(ModBiomes.LAST_REFUGE);
     }
 
+    /** Cuánto suben o bajan las capas en ese lugar. */
+    static int sway(int x, int z) {
+        return (int) Math.round(Dunes.noise(x / 110.0 + 60.0, z / 110.0) * 4.0 + Dunes.noise(x / 31.0, z / 31.0 + 60.0));
+    }
+
     /**
      * Ciclotemas. Cada vuelta cuenta lo mismo: ríos (arenisca), pantano (arcilla y carbón), mar hondo sin oxígeno (lutita negra)
      * y mar claro (caliza). Pasaba cada vez que crecía y se achicaba el hielo del sur.
      */
     static void layers(WorldGenLevel level, Holder<Biome> biome, int x, int top, int z, RandomSource random) {
-        int sway = (int) Math.round(Dunes.noise(x / 110.0 + 60.0, z / 110.0) * 4.0 + Dunes.noise(x / 31.0, z / 31.0 + 60.0));
+        int sway = sway(x, z);
         boolean seam = Dunes.noise(x / 24.0 - 800.0, z / 24.0) > -0.25;
         // Donde la veta se prendió fuego, la roca de arriba se coció como un ladrillo.
         boolean baked = seam && biome.is(ModBiomes.BURNT_UPLAND) && Dunes.noise(x / 46.0 + 1500.0, z / 46.0) + Dunes.noise(x / 9.0, z / 9.0 + 1500.0) * 0.2 > 0.42;

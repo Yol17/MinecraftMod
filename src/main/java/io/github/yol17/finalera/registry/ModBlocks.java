@@ -296,6 +296,22 @@ public final class ModBlocks {
     public static final DeferredBlock<DecorBlock> STRAW = BLOCKS.registerBlock("straw", properties -> new DecorBlock(properties, Block.box(0, 0, 0, 16, 1, 16)), decor(SoundType.GRASS));
     public static final DeferredBlock<DecorBlock> COPPER_PIPE = BLOCKS.registerBlock("copper_pipe", properties -> new DecorBlock(properties, Block.box(4, 0, 4, 12, 16, 12)), decor(SoundType.COPPER));
 
+    // Lo propio de cada cueva.
+    /** La raíz de los árboles escama, colgando del techo. Se trepa. */
+    public static final DeferredBlock<io.github.yol17.finalera.block.RootBlock> STIGMARIA_ROOT = BLOCKS.registerBlock("stigmaria_root", io.github.yol17.finalera.block.RootBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.4F).noCollission().noOcclusion().sound(SoundType.ROOTS).ignitedByLava().pushReaction(PushReaction.DESTROY));
+    /** Una bocha partida por el agua, con el fósil a la vista. */
+    public static final DeferredBlock<Block> FOSSIL_NODULE = BLOCKS.registerSimpleBlock("fossil_nodule",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.5F, 5.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE));
+    public static final DeferredBlock<io.github.yol17.finalera.block.BubblingMudBlock> BUBBLING_MUD = BLOCKS.registerBlock("bubbling_mud", io.github.yol17.finalera.block.BubblingMudBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_CYAN).strength(0.5F).sound(SoundType.MUD));
+    public static final DeferredBlock<io.github.yol17.finalera.block.SwampGasBlock> SWAMP_GAS = BLOCKS.registerBlock("swamp_gas", io.github.yol17.finalera.block.SwampGasBlock::new,
+            BlockBehaviour.Properties.of().replaceable().noCollission().noOcclusion().noLootTable().strength(-1.0F, 0.0F).pushReaction(PushReaction.DESTROY)
+                    .isViewBlocking((state, level, pos) -> false).isSuffocating((state, level, pos) -> false));
+    /** Conchas de goniatites y nautiloideos en el fondo, con el nácar todavía. */
+    public static final DeferredBlock<FormationBlock> NACRE_BED = BLOCKS.registerBlock("nacre_bed", properties -> new FormationBlock(properties, 14, 5, true),
+            BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(0.6F).noOcclusion().sound(SoundType.CALCITE).pushReaction(PushReaction.DESTROY));
+
     private static BlockBehaviour.Properties formation(MapColor color, SoundType sound) {
         return BlockBehaviour.Properties.of().mapColor(color).strength(0.4F).noOcclusion().sound(sound).pushReaction(PushReaction.DESTROY);
     }

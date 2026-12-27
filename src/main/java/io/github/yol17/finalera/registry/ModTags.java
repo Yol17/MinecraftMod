@@ -20,6 +20,8 @@ public final class ModTags {
     public static final TagKey<Item> MINES_ANTHRACITE = TagKey.create(Registries.ITEM, id("mines_anthracite"));
     /** Las formaciones de las cuevas: el cincel trabaja rápido con ellas. */
     public static final TagKey<Block> FORMATIONS = TagKey.create(Registries.BLOCK, id("formations"));
+    /** Roca suelta: lo que pueden romper las explosiones de gas y los derrumbes, si no lo puso un jugador. */
+    public static final TagKey<Block> CRUMBLES = TagKey.create(Registries.BLOCK, id("crumbles"));
     public static final TagKey<Block> GRAZEABLE = TagKey.create(Registries.BLOCK, id("grazeable"));
     /** Suelos donde aparecen y prefieren andar los dinosaurios. */
     public static final TagKey<Block> PAST_GROUND = TagKey.create(Registries.BLOCK, id("past_ground"));

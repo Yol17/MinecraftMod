@@ -1,0 +1,286 @@
+{
+  "variants": {
+    "facing=up": [
+      {
+        "model": "finalera:block/nacre_bed_0"
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/nacre_bed_1"
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/nacre_bed_2"
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 270
+      }
+    ],
+    "facing=down": [
+      {
+        "model": "finalera:block/nacre_bed_0"
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/nacre_bed_1"
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/nacre_bed_2"
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 270
+      }
+    ],
+    "facing=north": [
+      {
+        "model": "finalera:block/nacre_bed_0"
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/nacre_bed_1"
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/nacre_bed_2"
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 270
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "finalera:block/nacre_bed_0"
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/nacre_bed_1"
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/nacre_bed_2"
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 270
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "finalera:block/nacre_bed_0"
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/nacre_bed_1"
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/nacre_bed_2"
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 270
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "finalera:block/nacre_bed_0"
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/nacre_bed_1"
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/nacre_bed_2"
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/nacre_bed_2",
+        "y": 270
+      }
+    ]
+  }
+}

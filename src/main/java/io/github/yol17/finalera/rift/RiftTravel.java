@@ -166,7 +166,26 @@ public final class RiftTravel {
         event.getDispatcher().register(Commands.literal("finalera")
                 .then(Commands.literal("maquina").executes(RiftTravel::goToShip))
                 .then(Commands.literal("volver").executes(RiftTravel::goBack))
+                .then(caveCommands())
                 .then(eraCommands()));
+    }
+
+    /** Lleva a la boca de la cueva más cercana. Para mirarlas sin salir a buscarlas. */
+    private static LiteralArgumentBuilder<CommandSourceStack> caveCommands() {
+        LiteralArgumentBuilder<CommandSourceStack> caves = Commands.literal("cueva").requires(source -> source.hasPermission(2));
+        java.util.Map.of("raices", io.github.yol17.finalera.world.CaveSite.Kind.ROOTS, "gas", io.github.yol17.finalera.world.CaveSite.Kind.GAS, "caliza", io.github.yol17.finalera.world.CaveSite.Kind.LIMESTONE)
+                .forEach((name, kind) -> caves.then(Commands.literal(name).executes(context -> {
+                    ServerPlayer player = context.getSource().getPlayerOrException();
+                    var site = io.github.yol17.finalera.world.CaveSites.nearest(player.serverLevel(), kind, player.blockPosition(), 4500);
+                    if (site == null) {
+                        context.getSource().sendFailure(Component.translatable("message.finalera.no_cave"));
+                        return 0;
+                    }
+                    boolean shore = kind == io.github.yol17.finalera.world.CaveSite.Kind.LIMESTONE;
+                    player.teleportTo(player.serverLevel(), site.mouth.getX() + 0.5, site.mouth.getY() + (shore ? 1.0 : 9.0), site.mouth.getZ() + (shore ? -14.0 : 0.5), 0.0F, shore ? 0.0F : 60.0F);
+                    return 1;
+                })));
+        return caves;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> eraCommands() {

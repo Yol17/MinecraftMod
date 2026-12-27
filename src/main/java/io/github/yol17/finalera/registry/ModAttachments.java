@@ -24,6 +24,10 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> TORCH_PHASE = TYPES.register("torch_phase",
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).sync(ByteBufCodecs.VAR_INT).build());
 
+    /** Las rocas de un chunk que puso un jugador. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<it.unimi.dsi.fastutil.longs.LongOpenHashSet>> PLAYER_BUILT = TYPES.register("player_built",
+            () -> AttachmentType.builder(() -> new it.unimi.dsi.fastutil.longs.LongOpenHashSet()).serialize(io.github.yol17.finalera.gas.PlayerBuilt.CODEC, built -> !built.isEmpty()).build());
+
     private ModAttachments() {
     }
 }

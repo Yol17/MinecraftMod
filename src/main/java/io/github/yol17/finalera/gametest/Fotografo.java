@@ -115,6 +115,10 @@ public final class Fotografo {
             closeUps(mc);
             return;
         }
+        if (SCENE.startsWith("sitio_")) {
+            sites(mc);
+            return;
+        }
         if (SCENE.startsWith("cueva_")) {
             caves(mc);
             return;
@@ -1069,6 +1073,159 @@ public final class Fotografo {
             shoot(mc, "minerales_b");
             System.out.println("FOTO listo");
             mc.stop();
+        }
+    }
+
+    private record Frame(Vec3 eye, Vec3 target, String name) {
+    }
+
+    private static final List<Frame> FRAMES = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Las tres cuevas: la señal desde afuera y lo de adentro, con el farol en la mano y algunos más puestos en las salas. */
+    private static void sites(Minecraft mc) throws Exception {
+        if (ticks == 40) {
+            onServer(mc, player -> {
+                tour(player);
+                looked = true;
+                arrived = 0;
+            });
+        }
+        if (ticks > 60 && mc.screen != null) {
+            mc.setScreen(null);
+        }
+        if (!looked || mc.level.dimension() != Era.PANTANO.dimension) {
+            return;
+        }
+        arrived++;
+        // La primera espera más: hay que cargar el lugar.
+        int shot = arrived < 700 ? 0 : 1 + (arrived - 700) / 240;
+        int since = arrived < 700 ? arrived : (arrived - 700) % 240;
+        if (shot >= FRAMES.size()) {
+            System.out.println("FOTO listo");
+            mc.stop();
+            return;
+        }
+        Frame frame = FRAMES.get(shot);
+        if (since == (shot == 0 ? 1 : 0)) {
+            onServer(mc, player -> {
+                Vec3 to = frame.target.subtract(frame.eye);
+                player.connection.teleport(frame.eye.x, frame.eye.y - player.getEyeHeight(), frame.eye.z, (float) Math.toDegrees(Math.atan2(-to.x, to.z)), (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));
+            });
+        }
+        if (frame.name.equals("aviso") && since == 190) {
+            onServer(mc, player -> io.github.yol17.finalera.gas.GasPocket.warn(player.serverLevel(), BlockPos.containing(frame.target)));
+        }
+        if (since == (shot == 0 ? 690 : 225)) {
+            shoot(mc, SCENE + "_" + (char) ('a' + shot) + "_" + frame.name);
+        }
+    }
+
+    private static boolean sees(ServerLevel level, Vec3 eye, Vec3 target) {
+        var hit = level.clip(new net.minecraft.world.level.ClipContext(eye, target, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS || hit.getLocation().distanceTo(target) < 1.8;
+    }
+
+    /** El lugar libre desde donde ese punto se ve de más lejos, entre esas distancias. */
+    private static void frame(ServerLevel past, BlockPos target, double near, double far, int low, int high, String name) {
+        Vec3 to = Vec3.atCenterOf(target);
+        Vec3 best = null;
+        double most = -1.0;
+        for (int i = 0; i < 500; i++) {
+            double turn = i * 2.39996;
+            double reach = near + (far - near) * ((i * 37 % 100) / 100.0);
+            BlockPos spot = BlockPos.containing(to.x + Math.cos(turn) * reach, target.getY() + low + i % (high - low + 1), to.z + Math.sin(turn) * reach);
+            past.getChunk(spot);
+            if (!past.isEmptyBlock(spot) || !past.isEmptyBlock(spot.below())) {
+                continue;
+            }
+            Vec3 eye = Vec3.atCenterOf(spot);
+            if (sees(past, eye, to)) {
+                // Mejor si alrededor también hay aire: no queda una pared contra la cara.
+                double room = reach;
+                for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+                    room += past.isEmptyBlock(spot.relative(side)) ? 1.5 : 0.0;
+                }
+                if (room > most) {
+                    most = room;
+                    best = eye;
+                }
+            }
+        }
+        System.out.println("FOTO " + name + ": " + target.toShortString() + " desde " + best);
+        if (best != null) {
+            FRAMES.add(new Frame(best, to, name));
+        }
+    }
+
+    private static BlockPos closest(ServerLevel past, BlockPos center, int reach, net.minecraft.world.level.block.Block block) {
+        return BlockPos.betweenClosedStream(center.offset(-reach, -12, -reach), center.offset(reach, 8, reach)).filter(pos -> past.getBlockState(pos).is(block)
+                && (past.isEmptyBlock(pos.above()) || past.isEmptyBlock(pos.north()) || past.isEmptyBlock(pos.south()) || past.isEmptyBlock(pos.east()) || past.isEmptyBlock(pos.west()) || past.getBlockState(pos.above()).is(net.minecraft.world.level.block.Blocks.WATER)))
+                .map(BlockPos::immutable).min(java.util.Comparator.comparingDouble(pos -> pos.distSqr(center))).orElse(center);
+    }
+
+    private static void lanterns(ServerLevel past, io.github.yol17.finalera.world.CaveSite site, BlockPos center, int reach, int most) {
+        int placed = 0;
+        for (int i = 0; i < 400 && placed < most; i++) {
+            BlockPos pos = center.offset((int) (Math.cos(i * 2.39996) * reach * (0.5 + i % 5 / 10.0)), 0, (int) (Math.sin(i * 2.39996) * reach * (0.5 + i % 5 / 10.0)));
+            while (site.open(pos.getX(), pos.getY() - 1, pos.getZ()) && past.isEmptyBlock(pos.below())) {
+                pos = pos.below();
+            }
+            if (past.isEmptyBlock(pos) && site.open(pos.getX(), pos.getY(), pos.getZ()) && BlockPos.betweenClosedStream(pos.offset(-4, -3, -4), pos.offset(4, 3, 4)).noneMatch(near -> past.getBlockState(near).is(ModBlocks.AMBER_LANTERN.get()))) {
+                past.setBlock(pos, ModBlocks.AMBER_LANTERN.get().defaultBlockState(), 2);
+                placed++;
+            }
+        }
+    }
+
+    private static void tour(ServerPlayer player) {
+        ServerLevel past = player.server.getLevel(Era.PANTANO.dimension);
+        past.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
+        past.setDayTime(5000);
+        player.server.getWorldData().overworldData().setGameTime(13000L);
+        var kind = SCENE.equals("sitio_raices") ? io.github.yol17.finalera.world.CaveSite.Kind.ROOTS : SCENE.equals("sitio_gas") ? io.github.yol17.finalera.world.CaveSite.Kind.GAS : io.github.yol17.finalera.world.CaveSite.Kind.LIMESTONE;
+        var site = io.github.yol17.finalera.world.CaveSites.nearest(past, kind, BlockPos.ZERO, 4500);
+        System.out.println("FOTO " + site);
+        for (int x = -80; x <= 80; x += 16) {
+            for (int z = -80; z <= 80; z += 16) {
+                past.getChunk(site.mouth.offset(x, 0, z));
+            }
+        }
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        player.setItemInHand(InteractionHand.OFF_HAND, ModItems.AMBER_LANTERN.toStack());
+        player.teleportTo(past, site.mouth.getX() + 0.5, site.mouth.getY() + 14.0, site.mouth.getZ() + 0.5, 0.0F, 30.0F);
+        switch (kind) {
+            case ROOTS -> {
+                frame(past, site.mouth.above(5), 11.0, 16.0, 0, 6, "tocon");
+                FRAMES.add(new Frame(Vec3.atCenterOf(site.mouth.above(11)), Vec3.atCenterOf(site.mouth.below(12)).add(0.6, 0.0, 0.0), "bajada"));
+                BlockPos foot = site.mouth.atY(site.heart.getY());
+                lanterns(past, site, site.heart, 11, 6);
+                frame(past, foot.above(2), 9.0, 18.0, -5, 0, "sala");
+                frame(past, closest(past, site.heart, 18, ModBlocks.VIVIANITE.get()), 3.0, 6.0, 0, 2, "vivianita");
+                frame(past, closest(past, site.heart, 18, ModBlocks.FOSSIL_NODULE.get()), 2.5, 5.0, -1, 2, "fosil");
+            }
+            case GAS -> {
+                frame(past, closest(past, site.mouth, 16, ModBlocks.BUBBLING_MUD.get()).above(2), 4.0, 8.0, 1, 4, "burbujas");
+                frame(past, site.mouth.above(), 7.0, 12.0, 2, 6, "boca");
+                lanterns(past, site, site.heart, 8, 4);
+                frame(past, site.heart, 6.0, 16.0, -1, 2, "galeria");
+                frame(past, closest(past, site.heart, 24, ModBlocks.PYRITE_SUN.get()), 3.0, 6.0, -3, 0, "sol");
+                BlockPos gas = closest(past, site.heart, 26, ModBlocks.SWAMP_GAS.get());
+                lanterns(past, site, gas.below(2), 4, 2);
+                frame(past, gas, 5.0, 9.0, -3, 0, "gas");
+                frame(past, gas, 5.0, 9.0, -3, 0, "aviso");
+            }
+            case LIMESTONE -> {
+                FRAMES.add(new Frame(Vec3.atCenterOf(site.mouth.offset(5, 5, -17)), Vec3.atCenterOf(site.mouth.above(3)), "boca"));
+                BlockPos hall = site.mouth.offset(0, 1, 16);
+                lanterns(past, site, hall, 6, 3);
+                FRAMES.add(new Frame(Vec3.atCenterOf(site.mouth.offset(0, 2, 5)), Vec3.atCenterOf(hall.south(4)), "sala_1"));
+                FRAMES.add(new Frame(Vec3.atCenterOf(site.mouth.offset(0, -3, 11)), Vec3.atCenterOf(site.mouth.offset(3, -8, 20)), "bajo_el_agua"));
+                BlockPos beach = site.heart.offset(0, 1, 3);
+                lanterns(past, site, beach, 7, 5);
+                frame(past, beach.offset(0, 1, 2), 6.0, 14.0, 0, 3, "sala_2");
+                frame(past, closest(past, beach, 12, ModBlocks.CAVE_PEARLS.get()), 3.0, 5.0, 2, 4, "perlas");
+            }
         }
     }
 

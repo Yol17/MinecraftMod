@@ -37,6 +37,9 @@ public final class ModFeatures {
         FEATURES.register("past_surface", PastSurfaceFeature::new);
         FEATURES.register("lagoon", LagoonFeature::new);
         FEATURES.register("cave_dressing", io.github.yol17.finalera.world.CaveDressingFeature::new);
+        for (var pass : io.github.yol17.finalera.world.CaveSiteFeature.Pass.values()) {
+            FEATURES.register("cave_site_" + pass.name().toLowerCase(java.util.Locale.ROOT), () -> new io.github.yol17.finalera.world.CaveSiteFeature(pass));
+        }
         FEATURES.register("hollow_stump", HollowStumpFeature::new);
         FEATURES.register("sea_garden", SeaGardenFeature::new);
         FEATURES.register("araucaria", AraucariaFeature::new);

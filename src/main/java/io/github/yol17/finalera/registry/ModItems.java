@@ -161,6 +161,12 @@ public final class ModItems {
     public static final DeferredItem<PerfectFossilItem> PERFECT_FOSSIL = ITEMS.registerItem("perfect_fossil", PerfectFossilItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<AncientDnaItem> ANCIENT_DNA = ITEMS.registerItem("ancient_dna", AncientDnaItem::new, new Item.Properties().stacksTo(16));
     /** Con él las formaciones de las cuevas salen enteras. Se gasta de a un golpe. */
+    public static final DeferredItem<BlockItem> STIGMARIA_ROOT = ITEMS.registerSimpleBlockItem(ModBlocks.STIGMARIA_ROOT);
+    public static final DeferredItem<BlockItem> FOSSIL_NODULE = ITEMS.registerSimpleBlockItem(ModBlocks.FOSSIL_NODULE);
+    public static final DeferredItem<BlockItem> BUBBLING_MUD = ITEMS.registerSimpleBlockItem(ModBlocks.BUBBLING_MUD);
+    public static final DeferredItem<BlockItem> NACRE_BED = ITEMS.registerSimpleBlockItem(ModBlocks.NACRE_BED);
+    public static final DeferredItem<io.github.yol17.finalera.item.GasBottleItem> GAS_BOTTLE = ITEMS.registerItem("gas_bottle", io.github.yol17.finalera.item.GasBottleItem::new,
+            new Item.Properties().stacksTo(16).craftRemainder(net.minecraft.world.item.Items.GLASS_BOTTLE));
     public static final DeferredItem<Item> CHISEL = ITEMS.registerSimpleItem("chisel", new Item.Properties().durability(160).component(DataComponents.TOOL,
             new Tool(java.util.List.of(Tool.Rule.minesAndDrops(ModTags.FORMATIONS, 8.0F)), 1.0F, 1)));
     public static final DeferredItem<BlockItem> SPHENOPHYLLUM = ITEMS.registerSimpleBlockItem(ModBlocks.SPHENOPHYLLUM);

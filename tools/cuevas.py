@@ -43,6 +43,20 @@ TEXTOS = {
 "notebook.gypsum_flower": ("Gypsum Flower", "Flor de yeso"),
 "notebook.gypsum_flower.text": ("It only grows in the dry parts of a cave. The gypsum comes out of the pores of the rock and curls like petals.",
     "Crece solo en las partes secas de la cueva. El yeso sale por los poros de la roca y se enrula como si fueran pétalos."),
+"block.stigmaria_root": ("Hanging Scale-tree Root", "Raíz colgante"), "block.fossil_nodule": ("Split Nodule with Fossil", "Bocha partida con fósil"),
+"block.bubbling_mud": ("Bubbling Mud", "Barro que burbujea"), "block.swamp_gas": ("Firedamp", "Gas de la veta"), "block.nacre_bed": ("Nacre Shells", "Conchas nacaradas"),
+"item.gas_bottle": ("Bottle of Firedamp", "Frasco de gas"),
+"message.gas_warning": ("The flame turned blue: gas! Put it out or run.", "La llama se puso azul: ¡hay gas! Apagala o corré."),
+"message.no_cave": ("There is no such cave nearby in this era", "No hay ninguna de esas cuevas cerca en esta época"),
+"notebook.stigmaria": ("Scale-tree Roots", "Raíces de árbol escama"),
+"notebook.stigmaria.text": ("Called Stigmaria. They forked again and again and grew thousands of rootlets, more like leaves than roots. Hanging in a cave is our invention.",
+    "Se llaman Stigmaria. Se abrían en dos una y otra vez, con miles de raicillas, más parecidas a hojas. Que cuelguen en una cueva es invento."),
+"notebook.firedamp": ("Firedamp", "Gas de la veta"),
+"notebook.firedamp.text": ("Methane from the coal. It is lighter than air and gathers at the roof. Miners' lamps burned blue near it. The real one cannot be seen.",
+    "Metano que sale del carbón. Pesa menos que el aire y se junta en el techo. Cerca de él, las lámparas ardían azul. El de verdad no se ve."),
+"notebook.nacre_bed": ("Nacre Shells", "Conchas nacaradas"),
+"notebook.nacre_bed.text": ("Shells of nautiloids and goniatites that still shine. The oldest known nacre is from this time: the Buckhorn quarry, in Oklahoma.",
+    "Conchas de nautiloideos y goniatites que todavía brillan. El nácar más viejo que se conoce es de esta época: la cantera Buckhorn, en Oklahoma."),
 "notebook.clinker": ("Baked Rock", "Roca cocida"),
 "notebook.clinker.text": ("A coal seam caught fire underground and baked the shale above it like a brick. Miners in the United States call it red dog.",
     "Una veta de carbón se prendió fuego bajo tierra y coció la lutita de arriba como un ladrillo. Los mineros de Estados Unidos la llaman «perro rojo»."),
@@ -385,6 +399,8 @@ def generar(prestado):
     js(ASSETS / "models/item/cave_column.json", {"parent": "minecraft:block/block", "textures": {"t": m("block/flowstone"), "particle": m("block/flowstone")},
         "elements": [cubo_([4, 3, 4], [12, 13, 12]), cubo_([2, 13, 2], [14, 16, 14]), cubo_([2, 0, 2], [14, 3, 14])]})
 
+    cuevas_propias(SimpleNamespace(**{**locals(), "todas": todas}))
+
     # ---------------- Botín: con cincel, entero. La vivianita se acuerda del tono que tenía.
     con = lambda etiqueta: {"condition": "minecraft:match_tool", "predicate": {"items": f"#{MOD}:{etiqueta}"}}
     seda = {"condition": "minecraft:match_tool", "predicate": {"predicates": {"minecraft:enchantments": [{"enchantments": "minecraft:silk_touch", "levels": {"min": 1}}]}}}
@@ -419,9 +435,116 @@ def generar(prestado):
     # Cuando exista el pico de quitina, se cambia acá.
     js(DATA / "tags/item/mines_anthracite.json", {"values": ["minecraft:iron_pickaxe", "minecraft:diamond_pickaxe", "minecraft:netherite_pickaxe"]})
     js(DATA / "tags/block/formations.json", {"values": [m(n) for n in FORMACIONES + ("iridescent_anthracite",)]})
-    sumar("data/minecraft/tags/block/mineable/pickaxe.json", MACIZOS + ("cave_column", "stalactite", "stone_curtain"))
-    js(RES / "data/minecraft/tags/block/needs_stone_tool.json", {"values": [m("siderite_nodule")]})
+    sumar("data/minecraft/tags/block/mineable/pickaxe.json", MACIZOS + ("cave_column", "stalactite", "stone_curtain", "fossil_nodule", "nacre_bed"))
+    js(RES / "data/minecraft/tags/block/needs_stone_tool.json", {"values": [m("siderite_nodule"), m("fossil_nodule")]})
     sumar("data/minecraft/tags/item/enchantable/durability.json", ["chisel"])
     sumar("data/minecraft/tags/item/enchantable/mining.json", ["chisel"])
+    js(DATA / "tags/block/crumbles.json", {"values": [m(n) for n in ("black_shale", "siderite_nodule", "fossil_nodule", "pyrite_ore", "clinker", "fusulinid_limestone", "peat")]
+        + ["#minecraft:base_stone_overworld", "#minecraft:coal_ores", "minecraft:sandstone", "minecraft:clay", "minecraft:mud", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:gravel"]})
+    sumar("data/minecraft/tags/block/climbable.json", ["stigmaria_root"]); sumar("data/minecraft/tags/block/mineable/shovel.json", ["bubbling_mud"]); sumar("data/minecraft/tags/block/mineable/axe.json", ["stigmaria_root"])
     p = RES / "data/neoforge/data_maps/item/furnace_fuels.json"; t = json.loads(p.read_text())
+    t["values"][m("gas_bottle")] = {"burn_time": 800}
     t["values"][m("anthracite")] = {"burn_time": 6400}; js(p, t)
+
+
+def cuevas_propias(v):
+    """Lo que es de una cueva sola: raíces colgantes, bochas partidas, barro que burbujea, gas y conchas."""
+    js, save, m, pon, lienzo, modelo, bloque = v.js, v.save, v.m, v.pon, v.lienzo, v.modelo, v.bloque; ASSETS, DATA = v.ASSETS, v.DATA
+    # Raíz: corteza con las cicatrices redondas en espiral, que es lo que distingue a Stigmaria.
+    im = lienzo()
+    for y in range(16):
+        for x in range(16):
+            pon(im, x, y, (92, 66, 44), 1.12 - .035 * abs(x - 6) + .05 * math.sin(x * 2.1), ruido=.05)
+    for y in range(0, 16, 4):
+        for x in range(0, 16, 4):
+            a, b = (x + (y // 4) * 2) % 16, y + 1; pon(im, a, b, (46, 32, 24)); pon(im, (a + 1) % 16, b, (134, 100, 68)); pon(im, a, b + 1, (128, 96, 66))
+    save(im, "block/stigmaria_root")
+    q = random.Random(912)
+    for n, tope in (("stigmaria_root", 0), ("stigmaria_root_tip", 6)):      # raicillas: hilos que salen para los costados y caen
+        im = lienzo()
+        for i in range(15 if not tope else 10):
+            y = q.randrange(0, 13) if not tope else q.randrange(0, 8); lado = 1 if i % 2 else -1; x = 7.5 + lado; largo = q.uniform(3, 6.5) * (1 if not tope else 1 - y / 14)
+            for k in range(int(largo * 2)): pon(im, x + lado * k * .5, y + (k * .5) ** 1.6 * .22, (150, 116, 78) if k % 3 else (118, 88, 58), 1.1 - k * .03, ruido=.04)
+        save(im, f"block/{n}_hairs")
+    pelos = lambda: [{"from": [0, 0, 8], "to": [16, 16, 8], "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": a}, "shade": False, "faces": {f: {"texture": "#h", "uv": [0, 0, 16, 16]} for f in ("north", "south")}} for a in (45, -45)]
+    palo = lambda a, b, y0, y1: {"from": [a, y0, a], "to": [b, y1, b], "faces": v.todas("#t")}
+    modelo("stigmaria_root", {"t": m("block/stigmaria_root"), "h": m("block/stigmaria_root_hairs")}, [palo(6.2, 9.8, 0, 16)] + pelos())
+    modelo("stigmaria_root_tip", {"t": m("block/stigmaria_root"), "h": m("block/stigmaria_root_tip_hairs")}, [palo(6.5, 9.5, 11, 16), palo(7, 9, 7, 11), palo(7.5, 8.5, 4, 7)] + pelos())
+    js(ASSETS / "blockstates/stigmaria_root.json", {"variants": {f"tip={t}": [{"model": m("block/stigmaria_root" + ("_tip" if t == "true" else "")), **({"y": y} if y else {})} for y in (0, 90, 180, 270)] for t in ("true", "false")}})
+    js(ASSETS / "models/item/stigmaria_root.json", {"parent": "minecraft:item/generated", "textures": {"layer0": m("block/stigmaria_root_hairs")}})
+    # Bocha partida: la misma siderita, abierta al medio, con un helecho (son lo más común en Mazon Creek).
+    im = bloque("black_shale")
+    for y in range(16):
+        for x in range(16):
+            an = math.atan2(y - 7.5, x - 7.5); d = math.hypot((x - 7.5) / 6.7, (y - 7.6) / 5.6) / (1 + .07 * math.sin(an * 3 + 1) + .05 * math.sin(an * 5))
+            if d < 1: pon(im, x, y, (104, 78, 60) if d > .82 else (168, 132, 98), 1.1 - .012 * (x + y), ruido=.04)
+            elif d < 1.16: pon(im, x, y, (20, 20, 24))
+    for k in range(10):
+        x, y = 3.4 + k, 10.2 - k * .52; pon(im, x, y, (52, 36, 30), ruido=.02)
+        if k % 2 == 0 and 0 < k < 9:
+            for s in (-1, 1):
+                for j in range(1, 4 if k < 6 else 3): pon(im, x + j * .35, y + s * j * .95, (66, 46, 36), ruido=.02)
+    save(im, "block/fossil_nodule")
+    js(ASSETS / "models/block/fossil_nodule.json", {"parent": "minecraft:block/cube_all", "textures": {"all": m("block/fossil_nodule")}})
+    js(ASSETS / "blockstates/fossil_nodule.json", {"variants": {"": {"model": m("block/fossil_nodule")}}}); js(ASSETS / "models/item/fossil_nodule.json", {"parent": m("block/fossil_nodule")})
+    im = lienzo()
+    for y in range(16):
+        for x in range(16): pon(im, x, y, (58, 54, 50), 1 + .10 * math.sin(x * .8 + 2 * math.sin(y * .5)), ruido=.06)
+    for a, b, t in ((3, 4, 2), (11, 3, 1.4), (8, 10, 2.4), (2, 12, 1.3), (13, 13, 1.7)):
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - a, y - b)
+                if d <= t: pon(im, x, y, (28, 26, 26))
+                elif d <= t + 1: pon(im, x, y, (92, 84, 72), 1.15 if y < b else .85)
+    save(im, "block/bubbling_mud")
+    js(ASSETS / "models/block/bubbling_mud.json", {"parent": "minecraft:block/cube_all", "textures": {"all": m("block/bubbling_mud")}})
+    js(ASSETS / "blockstates/bubbling_mud.json", {"variants": {"": {"model": m("block/bubbling_mud")}}}); js(ASSETS / "models/item/bubbling_mud.json", {"parent": m("block/bubbling_mud")})
+    # El gas no se dibuja: solo partículas.
+    js(ASSETS / "models/block/swamp_gas.json", {"textures": {"particle": m("block/bubbling_mud")}}); js(ASSETS / "blockstates/swamp_gas.json", {"variants": {"": {"model": m("block/swamp_gas")}}})
+    # Conchas: espirales de goniatites y conos rectos de nautiloideos, con reflejos rosados y verdes sobre blanco.
+    im = lienzo(); NACAR = [(236, 224, 218), (226, 206, 214), (206, 224, 216), (240, 232, 210), (212, 212, 230)]
+    for y in range(16):
+        for x in range(16): pon(im, x, y, NACAR[int((x + 1.6 * math.sin(y * .7)) / 2.2 + y * .4) % 5], .93 + .07 * math.cos(x * 1.57), ruido=.02)
+    save(im, "block/nacre_bed")
+    im = lienzo()
+    for k in range(150):
+        t = k / 150 * 4.6 * math.pi; rr = .5 + 6.3 * (t / (4.6 * math.pi)) ** 1.35; x, y = 7.5 + math.cos(t) * rr, 7.5 + math.sin(t) * rr
+        for s in range(2 if rr > 3 else 1): pon(im, x + math.cos(t) * s, y + math.sin(t) * s, NACAR[(k // 9) % 5], .82 if k % 9 == 0 else 1.04, ruido=.01)
+    for y in range(16):
+        for x in range(16):
+            if im.getpixel((x, y))[3] == 0 and math.hypot(x - 7.5, y - 7.5) < 6.4: pon(im, x, y, (150, 128, 120), ruido=.03)
+    save(im, "block/nacre_spiral")
+    for i in range(3):
+        q = random.Random(f"concha{i}"); partes = []; puestas = []
+        while len(puestas) < 5:
+            t = q.choice((3, 4, 5.5)); x, z = q.uniform(1, 15 - t), q.uniform(1, 15 - t)
+            if all(max(abs(x + t / 2 - a), abs(z + t / 2 - c)) > (t + b) / 2 + .2 for a, c, b in puestas): puestas.append((x + t / 2, z + t / 2, t))
+        for k, (x, z, t) in enumerate(puestas):
+            f = lambda n: round(n, 2)
+            if k < 3:   # espiral acostada, más gorda en el medio
+                for ancho, y0, y1 in ((t, .2, 1.0), (t * .7, 0, 1.5)):
+                    partes.append({"from": [f(x - ancho / 2), y0, f(z - ancho / 2)], "to": [f(x + ancho / 2), y1, f(z + ancho / 2)], "rotation": {"origin": [f(x), 0, f(z)], "axis": "y", "angle": q.choice((0, 22.5, 45, -22.5))},
+                        "faces": {**{c: {"texture": "#t", "uv": [0, 0, 6, 2]} for c in ("north", "south", "east", "west")}, "up": {"texture": "#s", "uv": [f(8 - 8 * ancho / t), f(8 - 8 * ancho / t), f(8 + 8 * ancho / t), f(8 + 8 * ancho / t)]}}})
+            else:       # cono recto
+                for j in range(4):
+                    g_ = 2.0 - j * .42; partes.append({"from": [f(x - 4 + j * 2), 0, f(z - g_ / 2)], "to": [f(x - 2 + j * 2), f(g_), f(z + g_ / 2)], "rotation": {"origin": [f(x), 0, f(z)], "axis": "y", "angle": (22.5, -45)[k % 2]}, "faces": {c: {"texture": "#t", "uv": [j * 3, 0, j * 3 + 2, 2]} for c in v.GIROS}})
+        modelo(f"nacre_bed_{i}", {"t": m("block/nacre_bed"), "s": m("block/nacre_spiral")}, partes)
+    js(ASSETS / "blockstates/nacre_bed.json", {"variants": {f"facing={f}": [{"model": m(f"block/nacre_bed_{i}"), **({"y": y} if y else {})} for i in range(3) for y in (0, 90, 180, 270)] for f in v.GIROS}})
+    js(ASSETS / "models/item/nacre_bed.json", {"parent": "minecraft:item/generated", "textures": {"layer0": m("block/nacre_spiral")}})
+    # Frasco: el de vidrio del juego, con una nube adentro.
+    im = lienzo()
+    for x, y in ((6, 1), (7, 1), (8, 1), (9, 1)): pon(im, x, y, (128, 92, 60))
+    for y in range(2, 15):
+        a, b = (6, 9) if y < 5 else (4, 11) if y in (5, 14) else (3, 12)
+        for x in range(a, b + 1):
+            if x in (a, b) or y == 14: pon(im, x, y, (206, 222, 226), ruido=.02)
+            elif y > 5: pon(im, x, y, (158, 178, 92), 1 + .22 * math.sin(x * .9 + y * 1.1), 205)
+            else: pon(im, x, y, (190, 206, 170), 1, 120)
+    pon(im, 5, 7, (244, 250, 250)); pon(im, 5, 8, (244, 250, 250)); save(im, "item/gas_bottle"); js(ASSETS / "models/item/gas_bottle.json", {"parent": "minecraft:item/generated", "textures": {"layer0": m("item/gas_bottle")}})
+    # Botín
+    uno = lambda n, **k: {"rolls": 1, "entries": [{"type": "minecraft:item", "name": m(n), **k}]}
+    tabla = lambda n, *pozos: js(DATA / f"loot_table/blocks/{n}.json", {"type": "minecraft:block", "pools": list(pozos)})
+    sobrevive = v.g.sobrevive
+    tabla("stigmaria_root", {**uno("stigmaria_root"), "conditions": sobrevive}); tabla("bubbling_mud", {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:mud"}]})
+    tabla("fossil_nodule", uno("siderite"), uno("perfect_fossil"))
+    tabla("nacre_bed", uno("nacre_shell", functions=[{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]))

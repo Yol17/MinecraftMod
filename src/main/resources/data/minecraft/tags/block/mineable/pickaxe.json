@@ -23,6 +23,8 @@
     "finalera:clinker",
     "finalera:cave_column",
     "finalera:stalactite",
-    "finalera:stone_curtain"
+    "finalera:stone_curtain",
+    "finalera:fossil_nodule",
+    "finalera:nacre_bed"
   ]
 }

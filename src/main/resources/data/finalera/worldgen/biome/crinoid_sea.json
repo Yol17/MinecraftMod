@@ -81,7 +81,8 @@
   },
   "features": [
     [
-      "finalera:past_surface"
+      "finalera:past_surface",
+      "finalera:cave_site_dig"
     ],
     [],
     [],
@@ -104,7 +105,8 @@
       "minecraft:ore_copper"
     ],
     [
-      "finalera:cave_dressing"
+      "finalera:cave_dressing",
+      "finalera:cave_site_dress"
     ],
     [],
     [
@@ -112,6 +114,7 @@
       "finalera:fern_sparse"
     ],
     [
+      "finalera:cave_site_sign",
       "minecraft:freeze_top_layer"
     ]
   ]

@@ -22,16 +22,23 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Anfibio de cuatro metros con forma de anguila. Espera junto a la orilla con los ojos afuera, salta sobre lo que se
- * acerca y lo arrastra a lo hondo. Pegarle hace que suelte.
+ * acerca y lo arrastra a lo hondo. Pegarle hace que suelte. Tiene pulmones: sube a respirar, y de a ratos sale a la
+ * orilla a descansar.
  */
-public class Pholiderpeton extends WaterFauna {
+public class Pholiderpeton extends WaterFauna implements AirBreather {
+    /** Tres minutos abajo del agua. */
+    private static final int LUNGS = 3600;
     private static final EntityDataAccessor<Boolean> LURKING = SynchedEntityData.defineId(Pholiderpeton.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> HOLDING = SynchedEntityData.defineId(Pholiderpeton.class, EntityDataSerializers.BOOLEAN);
     /** Cuánto daño hay que hacerle para que suelte. */
@@ -40,9 +47,20 @@ public class Pholiderpeton extends WaterFauna {
     private LivingEntity held;
     private float beaten;
     private int rest;
+    private final PathNavigation water;
+    private final PathNavigation land;
+    /** Mientras sale, descansa en tierra y vuelve. */
+    private boolean hauling;
+    private int nextOuting;
 
     public Pholiderpeton(EntityType<? extends Pholiderpeton> type, Level level) {
         super(type, level, 0.8);
+        water = navigation;
+        land = new AmphibiousPathNavigation(this, level);
+        moveControl = new ShoreControl(this);
+        setPathfindingMalus(PathType.WALKABLE, 0.0F);
+        setPathfindingMalus(PathType.WATER_BORDER, 0.0F);
+        nextOuting = 400 + random.nextInt(1200);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -67,14 +85,51 @@ public class Pholiderpeton extends WaterFauna {
 
     @Override
     public String pose() {
-        return isHolding() ? "grab" : !isInWater() ? "walk" : isLurking() ? "lurk" : null;
+        return isHolding() ? "grab" : isInWater() && isLurking() ? "lurk" : null;
+    }
+
+    @Override
+    public boolean walksAshore() {
+        return true;
+    }
+
+    @Override
+    public int getMaxAirSupply() {
+        return LUNGS;
+    }
+
+    @Override
+    protected int increaseAirSupply(int air) {
+        return LUNGS;
+    }
+
+    @Override
+    public boolean needsAir() {
+        return getAirSupply() < LUNGS / 3 && held == null;
+    }
+
+    @Override
+    public void breathed() {
+        setAirSupply(LUNGS);
+    }
+
+    /** Las ganas de salir, para no esperar. */
+    public void restless() {
+        nextOuting = tickCount;
+    }
+
+    /** Si está afuera descansando. */
+    public boolean isAshore() {
+        return hauling && !isInWater() && onGround();
     }
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new DragGoal());
         goalSelector.addGoal(1, new LungeGoal());
+        goalSelector.addGoal(1, new BreatheGoal<>(this));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.7, true));
+        goalSelector.addGoal(3, new AshoreGoal());
         goalSelector.addGoal(4, new LurkGoal());
         goalSelector.addGoal(6, new RandomSwimmingGoal(this, 1.0, 40));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
@@ -93,6 +148,11 @@ public class Pholiderpeton extends WaterFauna {
     protected void customServerAiStep() {
         super.customServerAiStep();
         rest--;
+        navigation = hauling || !isInWater() ? land : water;
+        if (isLurking()) {
+            // Acecha con las narinas afuera.
+            setAirSupply(LUNGS);
+        }
         LivingEntity target = getTarget();
         if (target != null && held == null && !wet(target) && distanceToSqr(target) > 64.0) {
             setTarget(null);
@@ -144,9 +204,23 @@ public class Pholiderpeton extends WaterFauna {
     protected void handleAirSupply(int airSupply) {
     }
 
-    /** No coletea como un pez: vuelve al agua arrastrándose. */
+    /** No coletea como un pez: vuelve al agua caminando, y si no encuentra por dónde, a los empujones. */
     @Override
     protected void stranded() {
+        if (hauling || getTarget() != null) {
+            return;
+        }
+        if (navigation == land && (!land.isDone() || tickCount % 20 == 0)) {
+            if (land.isDone()) {
+                BlockPos near = WildAnimal.water(level(), blockPosition(), 12);
+                if (near != null) {
+                    land.moveTo(near.getX() + 0.5, near.getY(), near.getZ() + 0.5, 1.2);
+                }
+            }
+            if (!land.isDone() && !land.isStuck()) {
+                return;
+            }
+        }
         if (tickCount % 10 != 0 && getDeltaMovement().horizontalDistanceSqr() > 0.001) {
             return;
         }
@@ -182,6 +256,123 @@ public class Pholiderpeton extends WaterFauna {
     @Override
     public float getPickRadius() {
         return 0.6F;
+    }
+
+    /** Sale a la orilla, se echa un rato y vuelve. */
+    private class AshoreGoal extends Goal {
+        private BlockPos bed;
+        private int left;
+        private int ticks;
+        private boolean arrived;
+
+        AshoreGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (tickCount < nextOuting || !isInWater() || getTarget() != null || held != null) {
+                return false;
+            }
+            nextOuting = tickCount + 60;
+            for (int i = 0; i < 40; i++) {
+                BlockPos pos = blockPosition().offset(random.nextInt(31) - 15, 6, random.nextInt(31) - 15);
+                for (int down = 0; down < 14 && level().isEmptyBlock(pos); down++) {
+                    pos = pos.below();
+                }
+                // Suelo firme, con aire para el lomo y el agua a unos pasos: ni tan cerca que quede en el borde ni tan lejos.
+                if (!level().getBlockState(pos).isFaceSturdy(level(), pos, Direction.UP) || !level().isEmptyBlock(pos.above()) || !level().isEmptyBlock(pos.above(2))
+                        || WildAnimal.water(level(), pos, 1) != null || WildAnimal.water(level(), pos, 5) == null) {
+                    continue;
+                }
+                Path path = land.createPath(pos.above(), 1);
+                if (path != null && path.canReach()) {
+                    bed = pos.above();
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return left > 0 && getTarget() == null && hurtTime == 0 && (arrived ? !isInWater() : ticks < 900);
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void start() {
+            hauling = true;
+            arrived = false;
+            ticks = 0;
+            left = 700 + random.nextInt(900);
+            navigation = land;
+            land.moveTo(bed.getX() + 0.5, bed.getY(), bed.getZ() + 0.5, 1.0);
+        }
+
+        @Override
+        public void tick() {
+            ticks++;
+            if (arrived) {
+                if (--left % 200 == 100) {
+                    triggerAnim("action", "breathe");
+                }
+                return;
+            }
+            if (!isInWater() && onGround() && distanceToSqr(Vec3.atBottomCenterOf(bed)) < 4.0) {
+                arrived = true;
+                land.stop();
+            } else if (land.isDone() && ticks % 20 == 0) {
+                land.moveTo(bed.getX() + 0.5, bed.getY(), bed.getZ() + 0.5, 1.0);
+            }
+        }
+
+        @Override
+        public void stop() {
+            hauling = false;
+            land.stop();
+            nextOuting = tickCount + (arrived ? 2400 + random.nextInt(3600) : 400);
+        }
+    }
+
+    /** En el agua nada; en tierra camina despacio, con la panza a ras del suelo. */
+    private static class ShoreControl extends SwimControl {
+        private static final float STEP = 0.14F;
+
+        ShoreControl(Mob mob) {
+            super(mob);
+        }
+
+        @Override
+        public void tick() {
+            if (mob.isInWater()) {
+                super.tick();
+                // Contra la orilla se impulsa para subir.
+                if (operation == Operation.MOVE_TO && mob.horizontalCollision && !mob.getNavigation().isDone() && wantedY > mob.getY() - 0.3) {
+                    mob.setDeltaMovement(mob.getDeltaMovement().x, 0.32, mob.getDeltaMovement().z);
+                }
+                return;
+            }
+            mob.setYya(0.0F);
+            if (operation != Operation.MOVE_TO || mob.getNavigation().isDone()) {
+                mob.setSpeed(0.0F);
+                return;
+            }
+            double x = wantedX - mob.getX();
+            double z = wantedZ - mob.getZ();
+            if (x * x + z * z < 0.01) {
+                mob.setSpeed(0.0F);
+                return;
+            }
+            float course = (float) (Mth.atan2(z, x) * Mth.RAD_TO_DEG) - 90.0F;
+            mob.setYRot(rotlerp(mob.getYRot(), course, 7.0F));
+            mob.yBodyRot = mob.getYRot();
+            mob.setSpeed(STEP * (float) Math.min(speedModifier, 1.8));
+        }
     }
 
     /** Se instala en la orilla, con los ojos apenas afuera. */
@@ -247,8 +438,8 @@ public class Pholiderpeton extends WaterFauna {
             setYRot(Mth.approachDegrees(getYRot(), shore.toYRot(), 8.0F));
             yBodyRot = getYRot();
             yHeadRot = getYRot();
-            // El lomo queda justo bajo la superficie.
-            double lift = spot.getY() + 0.05 - getY();
+            // Los ojos y las narinas quedan afuera.
+            double lift = spot.getY() + 0.52 - getY();
             setDeltaMovement(getDeltaMovement().scale(0.5).add(0.0, Mth.clamp(lift * 0.1, -0.04, 0.04), 0.0));
         }
 

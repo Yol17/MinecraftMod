@@ -99,13 +99,13 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Carbonodraco>> CARBONODRACO = wild("carbonodraco", Carbonodraco::new, MobCategory.CREATURE, 0.36F, 0.27F, 0.17F);
     public static final DeferredHolder<EntityType<?>, EntityType<Anthracodromeus>> ANTHRACODROMEUS = wild("anthracodromeus", Anthracodromeus::new, MobCategory.CREATURE, 0.3F, 0.25F, 0.14F);
     public static final DeferredHolder<EntityType<?>, EntityType<Amphibamus>> AMPHIBAMUS = wild("amphibamus", Amphibamus::new, MobCategory.CREATURE, 0.3F, 0.25F, 0.15F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Phlegethontia>> PHLEGETHONTIA = wild("phlegethontia", Phlegethontia::new, MobCategory.CREATURE, 0.69F, 0.28F, 0.14F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Phlegethontia>> PHLEGETHONTIA = wild("phlegethontia", Phlegethontia::new, MobCategory.CREATURE, 0.5F, 0.25F, 0.12F);
     public static final DeferredHolder<EntityType<?>, EntityType<Arthropleura>> ARTHROPLEURA = wild("arthropleura", Arthropleura::new, MobCategory.CREATURE, 1.1F, 0.45F, 0.3F);
     public static final DeferredHolder<EntityType<?>, EntityType<Mazothairos>> MAZOTHAIROS = wild("mazothairos", Mazothairos::new, MobCategory.AMBIENT, 0.7F, 0.42F, 0.25F);
     public static final DeferredHolder<EntityType<?>, EntityType<Arthrolycosa>> ARTHROLYCOSA = wild("arthrolycosa", Arthrolycosa::new, MobCategory.AMBIENT, 0.7F, 0.42F, 0.29F);
     public static final DeferredHolder<EntityType<?>, EntityType<Eophrynus>> EOPHRYNUS = wild("eophrynus", Eophrynus::new, MobCategory.AMBIENT, 0.55F, 0.33F, 0.2F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Pholiderpeton>> PHOLIDERPETON = wild("pholiderpeton", Pholiderpeton::new, MobCategory.WATER_CREATURE, 1.4F, 0.8F, 0.6F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Strepsodus>> STREPSODUS = wild("strepsodus", Strepsodus::new, MobCategory.WATER_CREATURE, 1.4F, 1.1F, 0.6F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Pholiderpeton>> PHOLIDERPETON = wild("pholiderpeton", Pholiderpeton::new, MobCategory.WATER_CREATURE, 1.3F, 0.65F, 0.42F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Strepsodus>> STREPSODUS = wild("strepsodus", Strepsodus::new, MobCategory.WATER_CREATURE, 1.3F, 0.85F, 0.5F);
     public static final DeferredHolder<EntityType<?>, EntityType<Hibbertopterus>> HIBBERTOPTERUS = wild("hibbertopterus", Hibbertopterus::new, MobCategory.CREATURE, 1.3F, 0.65F, 0.45F);
     public static final DeferredHolder<EntityType<?>, EntityType<Ophiacodon>> OPHIACODON = wild("ophiacodon", Ophiacodon::new, MobCategory.CREATURE, 1.0F, 1.0F, 0.8F);
     public static final DeferredHolder<EntityType<?>, EntityType<Limnoscelis>> LIMNOSCELIS = wild("limnoscelis", Limnoscelis::new, MobCategory.CREATURE, 0.95F, 0.7F, 0.5F);
@@ -116,14 +116,14 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Meganeura>> MEGANEURA = wild("meganeura", Meganeura::new, MobCategory.AMBIENT, 0.7F, 0.42F, 0.25F);
     public static final DeferredHolder<EntityType<?>, EntityType<Stenodictya>> STENODICTYA = wild("stenodictya", Stenodictya::new, MobCategory.AMBIENT, 0.5F, 0.32F, 0.18F);
     public static final DeferredHolder<EntityType<?>, EntityType<Megarachne>> MEGARACHNE = wild("megarachne", Megarachne::new, MobCategory.CREATURE, 0.65F, 0.38F, 0.26F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Dracopristis>> DRACOPRISTIS = wild("dracopristis", Dracopristis::new, MobCategory.WATER_CREATURE, 1.1F, 0.7F, 0.4F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Iniopteryx>> INIOPTERYX = wild("iniopteryx", Iniopteryx::new, MobCategory.WATER_AMBIENT, 0.5F, 0.4F, 0.2F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Edestus>> EDESTUS = wild("edestus", Edestus::new, MobCategory.WATER_CREATURE, 2.4F, 1.7F, 0.9F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Listracanthus>> LISTRACANTHUS = wild("listracanthus", Listracanthus::new, MobCategory.WATER_CREATURE, 0.8F, 0.6F, 0.3F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Amphicentrum>> AMPHICENTRUM = wild("amphicentrum", Amphicentrum::new, MobCategory.WATER_AMBIENT, 0.4F, 0.5F, 0.25F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Orthacanthus>> ORTHACANTHUS = wild("orthacanthus", Orthacanthus::new, MobCategory.WATER_CREATURE, 1.0F, 0.8F, 0.4F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Tullimonstrum>> TULLIMONSTRUM = wild("tullimonstrum", Tullimonstrum::new, MobCategory.WATER_AMBIENT, 0.52F, 0.39F, 0.2F);
-    public static final DeferredHolder<EntityType<?>, EntityType<Bandringa>> BANDRINGA = wild("bandringa", Bandringa::new, MobCategory.WATER_AMBIENT, 0.65F, 0.41F, 0.24F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Dracopristis>> DRACOPRISTIS = wild("dracopristis", Dracopristis::new, MobCategory.WATER_CREATURE, 0.95F, 0.5F, 0.28F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Iniopteryx>> INIOPTERYX = wild("iniopteryx", Iniopteryx::new, MobCategory.WATER_AMBIENT, 0.4F, 0.3F, 0.18F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Edestus>> EDESTUS = wild("edestus", Edestus::new, MobCategory.WATER_CREATURE, 2.2F, 1.5F, 0.95F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Listracanthus>> LISTRACANTHUS = wild("listracanthus", Listracanthus::new, MobCategory.WATER_CREATURE, 0.7F, 0.5F, 0.28F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Amphicentrum>> AMPHICENTRUM = wild("amphicentrum", Amphicentrum::new, MobCategory.WATER_AMBIENT, 0.35F, 0.35F, 0.2F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Orthacanthus>> ORTHACANTHUS = wild("orthacanthus", Orthacanthus::new, MobCategory.WATER_CREATURE, 0.9F, 0.6F, 0.33F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Tullimonstrum>> TULLIMONSTRUM = wild("tullimonstrum", Tullimonstrum::new, MobCategory.WATER_AMBIENT, 0.35F, 0.27F, 0.15F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Bandringa>> BANDRINGA = wild("bandringa", Bandringa::new, MobCategory.WATER_AMBIENT, 0.4F, 0.27F, 0.15F);
 
     private static <T extends net.minecraft.world.entity.Entity> DeferredHolder<EntityType<?>, EntityType<T>> wild(String name, EntityType.EntityFactory<T> factory, MobCategory category, float width, float height, float eye) {
         return ENTITIES.register(name, () -> EntityType.Builder.of(factory, category).sized(width, height).eyeHeight(eye).clientTrackingRange(8).build(FinalEra.MOD_ID + ":" + name));

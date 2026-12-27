@@ -13,13 +13,15 @@ import net.minecraft.world.phys.Vec3;
  * Pez de tres metros y medio con colmillos. En el agua turbia no ve: siente lo que se mueve. Quieto no te encuentra,
  * y si estás lastimado te siente desde mucho más lejos.
  */
-public class Strepsodus extends WaterHunter {
+public class Strepsodus extends WaterHunter implements AirBreather {
     private static final double NEAR = 12.0;
     private static final double BLOOD = 22.0;
 
     private Player tracked;
     private Vec3 mark = Vec3.ZERO;
     private int still;
+    /** También tiene branquias: no se ahoga, pero cada tanto sube a tragar aire, como un pez pulmonado. */
+    private int gulp = 600;
 
     public Strepsodus(EntityType<? extends Strepsodus> type, Level level) {
         super(type, level, 0.95, 130);
@@ -28,6 +30,22 @@ public class Strepsodus extends WaterHunter {
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 44.0).add(Attributes.MOVEMENT_SPEED, 0.95).add(Attributes.ATTACK_DAMAGE, 8.0)
                 .add(Attributes.ATTACK_KNOCKBACK, 1.0).add(Attributes.KNOCKBACK_RESISTANCE, 0.6).add(Attributes.FOLLOW_RANGE, 24.0);
+    }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        goalSelector.addGoal(4, new BreatheGoal<>(this));
+    }
+
+    @Override
+    public boolean needsAir() {
+        return tickCount > gulp && getTarget() == null;
+    }
+
+    @Override
+    public void breathed() {
+        gulp = tickCount + 1800 + random.nextInt(1800);
     }
 
     @Override

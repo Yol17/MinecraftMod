@@ -196,6 +196,9 @@ def animar(p, patas, vel, M):
             r = {"body.r": (0, -.12 * s(TAU * f), 0), "b1.r": (0, .26 * s(TAU * f - .9), 0), "f1.r": (-.05, .06 * s(TAU * f), 0), "head.r": (-.05, .06 * s(TAU * f), 0)}
             for i, h in enumerate(cola): r[f"{h}.r"] = (0, (.36 + .06 * i) * s(TAU * f - 1.6 - .8 * i), 0)
             return r
+        # Asoma los ojos y el hocico, larga el aire y toma.
+        A["breathe"] = golpe(1.4, {"f1.r": [(0, (0, 0, 0)), (.25, (-.3, 0, 0), SALE), (.95, (-.26, 0, 0)), (1.4, (0, 0, 0))], "head.r": [(0, (0, 0, 0)), (.25, (-.35, 0, 0), SALE), (.95, (-.3, 0, 0)), (1.4, (0, 0, 0))],
+                                   "throat.p": [(0, (0, 0, 0))] + [(.2 + .12 * j, (0, 1.2 if j % 2 else 0, 0)) for j in range(8)] + [(1.4, (0, 0, 0))], "jaw.r": [(0, (0, 0, 0)), (.3, (.2, 0, 0)), (.5, (0, 0, 0)), (1.4, (0, 0, 0))]})
         A["swim"] = mover(p, patas, .55, True, nado, lambda f, q, x, z, gi: (x * .82, z + 3.5 + .8 * s(TAU * f + (0 if x < 0 else math.pi)), gi, 1.1, 3.5, .4), n=20)
     return A
 

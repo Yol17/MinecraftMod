@@ -2,13 +2,13 @@ package io.github.yol17.finalera.entity;
 
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -19,9 +19,12 @@ import net.minecraft.world.level.pathfinder.PathType;
 import software.bernie.geckolib.animation.AnimatableManager;
 
 /** Anfibio sin patas, largo como una víbora. No tiene veneno: prefiere irse al agua. */
-public class Phlegethontia extends WildAnimal {
+public class Phlegethontia extends WildAnimal implements AirBreather {
+    /** Cuántos ticks aguanta abajo del agua. */
+    private static final int LUNGS = 1200;
+
     public Phlegethontia(EntityType<? extends Phlegethontia> type, Level level) {
-        super(type, level, Motion.land(0.18), "attack");
+        super(type, level, Motion.land(0.18), "attack", "breathe");
         setPathfindingMalus(PathType.WATER, 0.0F);
         setPathfindingMalus(PathType.WATER_BORDER, 0.0F);
     }
@@ -32,13 +35,34 @@ public class Phlegethontia extends WildAnimal {
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(0, new DivingGoal<>(this));
+        goalSelector.addGoal(1, new BreatheGoal<>(this));
         goalSelector.addGoal(1, new DiveGoal());
         goalSelector.addGoal(2, new PanicGoal(this, 1.7));
         goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Player.class, 5.0F, 1.3, 1.7, WildAnimal::scary));
         goalSelector.addGoal(8, new RandomStrollGoal(this, 1.0));
         goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 6.0F));
         goalSelector.addGoal(10, new RandomLookAroundGoal(this));
+    }
+
+    @Override
+    public int getMaxAirSupply() {
+        return LUNGS;
+    }
+
+    @Override
+    protected int increaseAirSupply(int air) {
+        return LUNGS;
+    }
+
+    @Override
+    public boolean needsAir() {
+        return isEyeInFluid(FluidTags.WATER) && getAirSupply() < LUNGS * 0.4F;
+    }
+
+    @Override
+    public void breathed() {
+        setAirSupply(LUNGS);
     }
 
     @Override

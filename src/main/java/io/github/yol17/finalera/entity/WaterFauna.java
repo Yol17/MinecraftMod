@@ -32,7 +32,7 @@ public abstract class WaterFauna extends WaterAnimal implements Wildlife {
 
     protected WaterFauna(EntityType<? extends WaterFauna> type, Level level, double speed) {
         super(type, level);
-        motion = new Motion(this, speed * 0.09, "attack");
+        motion = new Motion(this, speed * 0.09, "attack", "breathe");
         setPathfindingMalus(PathType.WATER, 0.0F);
         moveControl = new SwimControl(this);
         lookControl = new SmoothSwimmingLookControl(this, 12);

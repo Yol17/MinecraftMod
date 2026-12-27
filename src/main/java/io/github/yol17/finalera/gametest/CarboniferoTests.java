@@ -219,6 +219,37 @@ public class CarboniferoTests {
         helper.succeedWhen(() -> helper.assertTrue(hunter.isLurking(), "Anda por " + helper.relativePos(hunter.blockPosition())));
     }
 
+    @GameTest(template = "prueba_grande", batch = "orilla", timeoutTicks = 3000)
+    public static void elPholiderpetonSaleATierraYVuelve(GameTestHelper helper) {
+        pool(helper);
+        Pholiderpeton animal = helper.spawn(ModEntities.PHOLIDERPETON.get(), new BlockPos(8, 2, 16));
+        animal.restless();
+        boolean[] out = new boolean[1];
+        helper.onEachTick(() -> animal.setNoActionTime(0));
+        helper.succeedWhen(() -> {
+            out[0] |= animal.isAshore();
+            helper.assertTrue(out[0] && animal.isInWater(), (out[0] ? "Salió pero no volvió" : "Nunca salió") + "; está en " + helper.relativePos(animal.blockPosition()));
+        });
+    }
+
+    /** Con poco aire, cada uno sube, respira y sigue vivo. */
+    @GameTest(template = "prueba_grande", batch = "respiran", timeoutTicks = 900)
+    public static void losDePulmonesSubenARespirar(GameTestHelper helper) {
+        pool(helper);
+        List<Mob> divers = List.of(helper.spawn(ModEntities.PHOLIDERPETON.get(), new BlockPos(5, 1, 14)), helper.spawn(ModEntities.AMPHIBAMUS.get(), new BlockPos(12, 1, 13)),
+                helper.spawn(ModEntities.PHLEGETHONTIA.get(), new BlockPos(12, 1, 20)));
+        divers.forEach(one -> {
+            one.targetSelector.removeAllGoals(goal -> true);
+            one.setAirSupply(200);
+        });
+        helper.succeedWhen(() -> {
+            for (Mob one : divers) {
+                helper.assertTrue(one.isAlive() && one.getHealth() == one.getMaxHealth(), "Se ahogó: " + one);
+                helper.assertTrue(one.getAirSupply() > one.getMaxAirSupply() / 2, "No respiró: " + one + ", aire " + one.getAirSupply() + ", en " + helper.relativePos(one.blockPosition()));
+            }
+        });
+    }
+
     @GameTest(template = "prueba_grande", batch = "strepsodus", timeoutTicks = 900)
     public static void elStrepsodusSoloSienteLoQueSeMueve(GameTestHelper helper) {
         pool(helper);

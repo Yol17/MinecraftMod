@@ -24,6 +24,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -193,6 +194,13 @@ public class LuzTests {
         RandomSource random = RandomSource.create(5L);
         BlockPos torch = new BlockPos(8, 2, 12);
         BlockPos below = torch.below();
+        var rule = level.getGameRules().getRule(GameRules.RULE_DOFIRETICK);
+        boolean before = rule.get();
+        helper.setBlock(below, ModBlocks.PEAT.get());
+        rule.set(false, level.getServer());
+        helper.assertFalse(TorchFire.spread(level, helper.absolutePos(torch), random), "Prendió con la regla del fuego apagada");
+        // El servidor de pruebas la trae apagada.
+        rule.set(true, level.getServer());
         for (var safe : List.of(Blocks.STONE, ModBlocks.CHARRED_LOG.get(), Blocks.CRIMSON_PLANKS)) {
             helper.setBlock(below, safe);
             helper.assertFalse(TorchFire.spread(level, helper.absolutePos(torch), random), "Prendió " + safe);
@@ -208,6 +216,7 @@ public class LuzTests {
         for (BlockPos pos : BlockPos.betweenClosed(torch.offset(-3, -1, -3), torch.offset(3, 2, 3))) {
             helper.setBlock(pos, Blocks.AIR);
         }
+        rule.set(before, level.getServer());
         helper.succeed();
     }
 

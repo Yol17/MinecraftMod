@@ -494,6 +494,21 @@ public final class Fotografo {
         player.onUpdateAbilities();
     }
 
+    /** Las cuatro caras de una antorcha del Carbonífero: recién puesta, pareja, por apagarse y quemada. */
+    private static void torches(ServerLevel level, boolean there) {
+        BlockState[] stages = new BlockState[4];
+        for (int i = 0; i < 3; i++) {
+            stages[i] = ModBlocks.BURNING_TORCH.get().defaultBlockState().setValue(io.github.yol17.finalera.block.BurningTorchBlock.AGE, new int[] {0, 4, 8}[i]);
+        }
+        stages[3] = ModBlocks.BURNT_TORCH.get().defaultBlockState();
+        Vec3 side = new Vec3(-caveWay.z, 0.0, caveWay.x);
+        for (int i = 0; i < 4; i++) {
+            BlockPos pos = BlockPos.containing(caveSpot.add(caveWay.scale(3.0)).add(side.scale(i - 1.5))).below();
+            level.setBlock(pos.below(), (there ? net.minecraft.world.level.block.Blocks.STONE : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState(), 2);
+            level.setBlock(pos, there ? stages[i] : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
     /** Una cueva de verdad, a oscuras: primero sin nada y después con cada luz. De paso revisa que la luz siga al jugador y no quede ninguna suelta. */
     private static void cave(Minecraft mc) throws Exception {
         mc.options.hideGui = false;
@@ -508,7 +523,7 @@ public final class Fotografo {
                 standIn(player, caveSpot);
             });
         }
-        if (mc.screen != null && ticks > 60) {
+        if (mc.screen != null && ticks > 60 && caveStart / 100 < 17) {
             mc.setScreen(null);
         }
         if (caveSpot == null || mc.level.dimension() != Era.PANTANO.dimension && caveStart == 0) {
@@ -532,7 +547,6 @@ public final class Fotografo {
             case 2 -> {
                 check("la luz siguió al jugador", blockLight(mc, ahead) >= 13 && blockLight(mc, caveSpot) <= 12, blockLight(mc, ahead) + " y atrás " + blockLight(mc, caveSpot));
                 check("hay una sola", leftovers(mc.level) == 1, leftovers(mc.level));
-                shoot(mc, "cueva_3_farol_adelante");
                 onServer(mc, player -> hands(player, none, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH)));
             }
             case 3 -> {
@@ -544,6 +558,11 @@ public final class Fotografo {
             }
             case 4 -> {
                 check("al guardar no queda luz", blockLight(mc, ahead) == 0 && blockLight(mc, caveSpot) == 0 && leftovers(mc.level) == 0, leftovers(mc.level));
+                onServer(mc, player -> torches(player.serverLevel(), true));
+            }
+            case 5 -> {
+                shoot(mc, "cueva_3_antorchas");
+                onServer(mc, player -> torches(player.serverLevel(), false));
                 net.minecraft.client.player.RemotePlayer other = new net.minecraft.client.player.RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "otro"));
                 other.setPos(ahead.x, ahead.y - 1.62, ahead.z);
                 other.setOldPosAndRot();
@@ -551,7 +570,7 @@ public final class Fotografo {
                 other.setItemInHand(InteractionHand.OFF_HAND, lantern);
                 mc.level.addEntity(other);
             }
-            case 5 -> {
+            case 6 -> {
                 check("se ve la luz de otro jugador", blockLight(mc, ahead) >= 12, blockLight(mc, ahead));
                 shoot(mc, "cueva_4_otro_jugador");
                 for (var one : List.copyOf(mc.level.players())) {
@@ -569,36 +588,52 @@ public final class Fotografo {
                     }
                 });
             }
-            case 6 -> {
+            case 7 -> {
                 Vec3 eye = mc.player.getEyePosition();
                 check("alumbra bajo el agua", mc.player.isUnderWater() && blockLight(mc, eye) >= 13, mc.player.isUnderWater() + " " + blockLight(mc, eye));
                 shoot(mc, "cueva_5_bajo_el_agua");
                 io.github.yol17.finalera.client.ClientConfig.MOVING_LIGHT.set(io.github.yol17.finalera.client.ClientConfig.MovingLight.OFF);
             }
-            case 7 -> {
+            case 8 -> {
                 check("la opción la apaga", leftovers(mc.level) == 0 && blockLight(mc, mc.player.getEyePosition()) == 0, leftovers(mc.level));
                 io.github.yol17.finalera.client.ClientConfig.MOVING_LIGHT.set(io.github.yol17.finalera.client.ClientConfig.MovingLight.AUTO);
                 onServer(mc, player -> player.teleportTo(player.server.overworld(), 0.5, -60.0, 0.5, 0.0F, 0.0F));
             }
-            case 8 -> {
+            case 9 -> {
                 check("en otra época sigue prendido", mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD && blockLight(mc, mc.player.getEyePosition()) >= 13, blockLight(mc, mc.player.getEyePosition()));
                 onServer(mc, player -> {
                     hands(player, none, none);
                     standIn(player, caveSpot);
                 });
             }
-            case 9 -> {
+            case 10 -> {
                 check("al volver no quedó ninguna", leftovers(mc.level) == 0, leftovers(mc.level));
                 onServer(mc, player -> check("el mundo guardado nunca tuvo una", leftovers(player.serverLevel()) == 0, leftovers(player.serverLevel())));
                 onServer(mc, player -> hands(player, lantern, none));
             }
-            case 10 -> {
+            case 11 -> {
                 check("vuelve a prender", leftovers(mc.level) == 1, leftovers(mc.level));
                 onServer(mc, ServerPlayer::kill);
             }
-            case 11 -> {
+            case 12 -> {
                 check("al morir se apaga", leftovers(mc.level) == 0, leftovers(mc.level));
                 System.out.println("FOTO luz: " + (caveBad == 0 ? "TODO BIEN" : caveBad + " cosas MAL"));
+                mc.player.respawn();
+            }
+            case 13 -> {
+                NotebookScreen book = new NotebookScreen();
+                onServer(mc, player -> player.setData(ModAttachments.FIELD_NOTES, FieldNotes.EMPTY.with(Page.of(Era.PANTANO).getFirst())));
+                book.openChapter(8);
+                mc.setScreen(book);
+            }
+            case 14 -> {
+                shoot(mc, "luz_6_cuaderno");
+                var options = new net.neoforged.neoforge.client.gui.ConfigurationScreen.ConfigurationSectionScreen(null, net.neoforged.fml.config.ModConfig.Type.CLIENT,
+                        net.neoforged.fml.config.ModConfigs.getFileMap().get("finalera-client.toml"), net.minecraft.network.chat.Component.translatable("finalera.configuration.title"));
+                mc.setScreen(options);
+            }
+            case 15 -> {
+                shoot(mc, "luz_7_opciones");
                 System.out.println("FOTO listo");
                 Runtime.getRuntime().halt(0);
             }

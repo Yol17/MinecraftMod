@@ -27,6 +27,8 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.VineBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -76,11 +78,14 @@ public class FuegoTests {
         CarboniferoTests.floor(helper);
         BlockPos spot = new BlockPos(8, 2, 12);
         BlockPos above = helper.absolutePos(spot.above());
-        helper.setBlock(spot.below(), Blocks.DIRT);
+        helper.setBlock(spot.east(), Blocks.STONE);
         for (var block : List.of(ModBlocks.LEPIDODENDRON_LOG, ModBlocks.CORDAITES_WOOD, ModBlocks.SIGILLARIA_PLANKS, ModBlocks.WALCHIA_LEAVES, ModBlocks.MEDULLOSA, ModBlocks.DRY_FERN,
                 ModBlocks.MARIOPTERIS, ModBlocks.CALAMITES, ModBlocks.PSARONIUS_TRUNK, ModBlocks.PSARONIUS_CROWN)) {
             Wildfires.get(level).clear();
-            level.setBlock(helper.absolutePos(spot), block.get().defaultBlockState(), 18);
+            // Cada una donde puede vivir: la liana contra una pared, la copa sobre su tronco y las matas en la tierra.
+            helper.setBlock(spot.below(), block == ModBlocks.PSARONIUS_CROWN ? ModBlocks.CORDAITES_LOG.get() : Blocks.DIRT);
+            BlockState planted = block.get().defaultBlockState();
+            level.setBlock(helper.absolutePos(spot), planted.hasProperty(VineBlock.EAST) ? planted.setValue(VineBlock.EAST, true) : planted, 18);
             helper.assertTrue(level.getBlockState(helper.absolutePos(spot)).isFlammable(level, helper.absolutePos(spot), Direction.UP), "No es inflamable: " + block.getId());
             FakePlayer player = FakePlayerFactory.getMinecraft(level);
             player.setGameMode(GameType.SURVIVAL);

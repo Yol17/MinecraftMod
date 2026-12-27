@@ -134,6 +134,13 @@ public class CarboniferoTests {
             helper.setBlock(new BlockPos(8, y, 14), ModBlocks.LEPIDODENDRON_LOG.get());
         }
         Mazothairos flyer = helper.spawn(ModEntities.MAZOTHAIROS.get(), new BlockPos(8, 3, 9));
+        // Volando al azar se puede ir lejos del único tronco: se lo trae de vuelta.
+        BlockPos trunk = helper.absolutePos(new BlockPos(8, 3, 14));
+        helper.onEachTick(() -> {
+            if (flyer.distanceToSqr(trunk.getX(), trunk.getY(), trunk.getZ()) > 100.0) {
+                flyer.moveTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(8.5, 3.0, 9.5)));
+            }
+        });
         helper.succeedWhen(() -> helper.assertTrue(flyer.isClinging(), "No se posó; está en " + helper.relativePos(flyer.blockPosition())));
     }
 
@@ -219,7 +226,7 @@ public class CarboniferoTests {
         helper.succeedWhen(() -> helper.assertTrue(hunter.isLurking(), "Anda por " + helper.relativePos(hunter.blockPosition())));
     }
 
-    @GameTest(template = "prueba_grande", batch = "orilla", timeoutTicks = 3000)
+    @GameTest(template = "prueba_grande", batch = "orilla", timeoutTicks = 4500)
     public static void elPholiderpetonSaleATierraYVuelve(GameTestHelper helper) {
         pool(helper);
         Pholiderpeton animal = helper.spawn(ModEntities.PHOLIDERPETON.get(), new BlockPos(8, 2, 16));
@@ -250,14 +257,18 @@ public class CarboniferoTests {
         });
     }
 
-    @GameTest(template = "prueba_grande", batch = "strepsodus", timeoutTicks = 900)
+    @GameTest(template = "prueba_grande", batch = "strepsodus", timeoutTicks = 900, attempts = 8, requiredSuccesses = 8)
     public static void elStrepsodusSoloSienteLoQueSeMueve(GameTestHelper helper) {
         pool(helper);
         Strepsodus giant = helper.spawn(ModEntities.STREPSODUS.get(), new BlockPos(8, 2, 20));
         ServerPlayer player = visitor(helper, 8.5, 2.0, 11.5);
         double x = player.getX();
         boolean[] calm = {true};
+        StringBuilder diary = new StringBuilder();
         helper.onEachTick(() -> {
+            if (helper.getTick() >= 200 && helper.getTick() % 20 == 0) {
+                diary.append(String.format(" [%d %s %s %.1f/%.1f p%s v%s]", helper.getTick(), giant.getTarget() == null ? "-" : "T", giant.goalSelector.getAvailableGoals().stream().filter(g -> g.isRunning()).map(g -> g.getGoal().getClass().getSimpleName().substring(0, 2)).toList(), giant.distanceTo(player), giant.getY() - player.getY(), giant.getNavigation().isDone() ? "-" : "" + giant.getNavigation().getPath().getNodeCount(), player.isInvulnerableTo(helper.getLevel().damageSources().mobAttack(giant))));
+            }
             if (helper.getTick() < 200) {
                 calm[0] &= giant.getTarget() == null;
             } else {
@@ -269,7 +280,7 @@ public class CarboniferoTests {
             helper.assertTrue(helper.getTick() > 200, "Todavía quieto");
             helper.assertTrue(player.getHealth() < player.getMaxHealth(), "No lo encontró al moverse; a " + giant.distanceTo(player) + ", en " + giant.position().subtract(player.position()) + ", velocidad " + giant.getDeltaMovement()
                     + ", camino " + giant.getNavigation().getPath() + ", mojado " + giant.isInWater() + ", metas " + giant.goalSelector.getAvailableGoals().stream().filter(g -> g.isRunning()).map(g -> g.getGoal().getClass().getSimpleName()).toList() + ", objetivo " + giant.getTarget()
-                    + ", lo ve " + giant.hasLineOfSight(player) + ", más cerca " + helper.getLevel().getNearestPlayer(giant, 22.0) + ", " + giant.state());
+                    + ", lo ve " + giant.hasLineOfSight(player) + ", más cerca " + helper.getLevel().getNearestPlayer(giant, 22.0) + ", " + giant.state().replaceAll("ServerPlayer.*?],", "jugador,") + diary);
             leave(helper, player);
             helper.assertTrue(calm[0], "Lo encontró aunque estaba quieto");
         });

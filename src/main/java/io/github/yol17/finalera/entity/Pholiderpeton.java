@@ -211,7 +211,8 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
         if (held == null && (hauling || getTarget() != null)) {
             return;
         }
-        if (held == null && navigation == land && (!land.isDone() || tickCount % 20 == 0)) {
+        // Ya en el borde se larga: el camino no sabe bajar el último escalón.
+        if (held == null && WildAnimal.water(level(), blockPosition(), 2) == null && navigation == land && (!land.isDone() || tickCount % 20 == 0)) {
             if (land.isDone()) {
                 BlockPos near = WildAnimal.water(level(), blockPosition(), 12);
                 if (near != null) {

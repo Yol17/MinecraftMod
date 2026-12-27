@@ -21,11 +21,11 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
- * Lo que crece en las cuevas del Carbonífero. Prueba lugares al azar del chunk y, si cae en el aire de una cueva, mira qué roca
+ * Lo que crece en las cuevas del Carbonífero. Baja por unas cuantas columnas del chunk y, en cada cueva que atraviesa, mira qué roca
  * hay en el techo y en el piso: cada formación sale solo en la suya.
  */
 public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
-    private static final int TRIES = 90;
+    private static final int COLUMNS = 40;
     private static final int TALLEST = 10;
 
     public CaveDressingFeature() {
@@ -39,7 +39,7 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
         int startX = context.origin().getX() & ~15;
         int startZ = context.origin().getZ() & ~15;
         boolean dressed = false;
-        for (int i = 0; i < TRIES; i++) {
+        for (int i = 0; i < COLUMNS; i++) {
             int x = startX + random.nextInt(16);
             int z = startZ + random.nextInt(16);
             int top = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 4;
@@ -50,19 +50,27 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
             }
             int bottom = range ? 0 : 20;
             int highest = Math.min(top, range ? 130 : 70);
-            if (highest <= bottom) {
-                continue;
-            }
-            BlockPos air = new BlockPos(x, bottom + random.nextInt(highest - bottom), z);
-            if (!level.isEmptyBlock(air)) {
-                continue;
-            }
-            BlockPos roof = reach(level, air, Direction.UP);
-            BlockPos floor = reach(level, air, Direction.DOWN);
-            if (range) {
-                dressed |= range(level, random, roof, floor);
-            } else {
-                dressed |= basin(level, random, roof, floor, biome.is(ModBiomes.BURNT_UPLAND));
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, highest, z);
+            while (pos.getY() > bottom) {
+                if (!level.isEmptyBlock(pos)) {
+                    pos.move(Direction.DOWN);
+                    continue;
+                }
+                BlockPos air = pos.immutable();
+                while (pos.getY() > bottom && level.isEmptyBlock(pos)) {
+                    pos.move(Direction.DOWN);
+                }
+                // En una cueva muy alta, el techo y el piso no se ven juntos: el piso queda en nulo.
+                BlockPos roof = air.getY() == highest ? null : reach(level, air, Direction.UP);
+                BlockPos floor = air.getY() - pos.getY() > TALLEST && roof != null && random.nextBoolean() ? null : reach(level, pos.above(), Direction.DOWN);
+                if (floor != null && roof != null && roof.getY() - floor.getY() >= TALLEST) {
+                    roof = null;
+                }
+                if (range) {
+                    dressed |= range(level, random, roof, floor);
+                } else {
+                    dressed |= basin(level, random, roof, floor, biome.is(ModBiomes.BURNT_UPLAND));
+                }
             }
         }
         return dressed;
@@ -83,7 +91,7 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
 
     private static boolean range(WorldGenLevel level, RandomSource random, BlockPos roof, BlockPos floor) {
         BlockPos from = random.nextBoolean() ? roof : floor;
-        if (from == null || random.nextInt(9) != 0) {
+        if (from == null || random.nextInt(12) != 0) {
             return false;
         }
         scatter(level, random, from, ModBlocks.VEIN_QUARTZ.get(), 3 + random.nextInt(5), 2, null);
@@ -93,7 +101,7 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
     private static boolean basin(WorldGenLevel level, RandomSource random, BlockPos roof, BlockPos floor, boolean burnt) {
         BlockState above = roof == null ? Blocks.AIR.defaultBlockState() : level.getBlockState(roof.above());
         BlockState below = floor == null ? Blocks.AIR.defaultBlockState() : level.getBlockState(floor.below());
-        if (burnt && (above.is(ModBlocks.CLINKER.get()) || below.is(ModBlocks.CLINKER.get()))) {
+        if (burnt && random.nextInt(3) == 0 && (above.is(ModBlocks.CLINKER.get()) || below.is(ModBlocks.CLINKER.get()))) {
             BlockPos from = above.is(ModBlocks.CLINKER.get()) ? roof : floor;
             scatter(level, random, from, (random.nextInt(3) > 0 ? ModBlocks.SULFUR_CRUST : ModBlocks.SAL_AMMONIAC).get(), 3 + random.nextInt(5), 2, ModBlocks.CLINKER.get());
             return true;
@@ -111,7 +119,7 @@ public class CaveDressingFeature extends Feature<NoneFeatureConfiguration> {
         if (isLimestone(above) || isLimestone(below)) {
             return limestone(level, random, roof, floor, isLimestone(above));
         }
-        if (floor != null && floor.getY() > 32 && random.nextInt(9) == 0) {
+        if (floor != null && floor.getY() > 32 && random.nextInt(14) == 0) {
             return buried(level, random, floor);
         }
         return false;

@@ -54,10 +54,16 @@ public class CuevasTests {
         ServerLevel past = PasadoTests.past(helper, Era.with(key));
         BlockPos center = PasadoTests.find(helper, past, key);
         Map<Block, Integer> count = new HashMap<>();
-        for (BlockPos pos : BlockPos.betweenClosed(center.getX() - REACH, -60, center.getZ() - REACH, center.getX() + REACH - 1, 180, center.getZ() + REACH - 1)) {
-            BlockState state = past.getBlockState(pos);
-            if (!state.isAir() && past.getBiome(pos.atY(Math.max(64, pos.getY()))).is(key)) {
-                count.merge(state.getBlock(), 1, Integer::sum);
+        for (BlockPos column : BlockPos.betweenClosed(center.getX() - REACH, 64, center.getZ() - REACH, center.getX() + REACH - 1, 64, center.getZ() + REACH - 1)) {
+            // El borde entre biomas es irregular: se cuentan las columnas que están bien adentro.
+            if (!past.getBiome(column).is(key) || List.of(column.east(12), column.west(12), column.south(12), column.north(12)).stream().anyMatch(side -> !past.getBiome(side).is(key))) {
+                continue;
+            }
+            for (int y = -60; y <= 180; y++) {
+                BlockState state = past.getBlockState(column.atY(y));
+                if (!state.isAir()) {
+                    count.merge(state.getBlock(), 1, Integer::sum);
+                }
             }
         }
         StringBuilder report = new StringBuilder("BIOMA cuevas " + key.location().getPath() + " " + center.toShortString());

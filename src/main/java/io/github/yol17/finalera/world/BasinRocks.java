@@ -51,14 +51,14 @@ final class BasinRocks {
     }
 
     /**
-     * Lutita, con bochas de siderita. Una de cada cinco casillas de 4x4 tiene una; se calcula con una cuenta fija y no al azar,
+     * Lutita, con bochas de siderita. Una de cada once casillas de 4x4 tiene una; se calcula con una cuenta fija y no al azar,
      * para que las que tocan dos columnas salgan enteras.
      */
     private static BlockState shale(long seed, int x, int y, int z) {
         long cell = net.minecraft.util.Mth.getSeed(x >> 2, y + 8 >> 4, z >> 2) ^ seed;
         cell = (cell ^ cell >>> 29) * 0x9E3779B97F4A7C15L;
         cell ^= cell >>> 32;
-        if (Math.floorMod(cell, 5) == 0) {
+        if (Math.floorMod(cell, 11) == 0) {
             double dx = (x & 3) - 1.0 - (cell >> 8 & 1);
             double dz = (z & 3) - 1.0 - (cell >> 9 & 1);
             if (dx * dx + dz * dz <= ((cell >> 10 & 3) == 0 ? 2.0 : (cell >> 10 & 3) == 1 ? 0.5 : 1.0)) {

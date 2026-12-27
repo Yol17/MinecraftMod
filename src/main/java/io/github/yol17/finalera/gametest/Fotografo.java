@@ -75,6 +75,7 @@ public final class Fotografo {
             if (mc.getOverlay() == null && mc.screen != null) {
                 started = true;
                 mc.options.pauseOnLostFocus = false;
+                mc.options.gamma().set(1.0);
                 mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                 mc.options.renderDistance().set(SCENE.equals("carnotaurus") ? 6 : 10);
                 LevelSettings settings = new LevelSettings("foto", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT);
@@ -804,7 +805,7 @@ public final class Fotografo {
                 }
                 player.getAbilities().flying = true;
                 player.onUpdateAbilities();
-                player.connection.teleport(0.5, y + 2.4, 11.5, 180.0F, 4.0F);
+                player.connection.teleport(0.5, y + 2.4, 14.5, 180.0F, 4.0F);
             });
         }
         if (ticks > 60 && mc.screen != null) {
@@ -812,7 +813,7 @@ public final class Fotografo {
         }
         if (ticks == 260) {
             shoot(mc, "minerales_a");
-            onServer(mc, player -> player.connection.teleport(-3.0, player.getY() - 1.2, 8.8, 180.0F, 16.0F));
+            onServer(mc, player -> player.connection.teleport(-1.0, player.getY() - 1.2, 9.0, 180.0F, 14.0F));
         }
         if (ticks == 320) {
             shoot(mc, "minerales_b");
@@ -833,6 +834,7 @@ public final class Fotografo {
             mc.getSingleplayerServer().execute(() -> {
                 seek(mc.getSingleplayerServer());
                 looked = true;
+                arrived = 0;
             });
         }
         if (ticks > 60 && mc.screen != null) {
@@ -861,9 +863,17 @@ public final class Fotografo {
                 int lit = 0;
                 for (BlockPos pos : BlockPos.withinManhattan(view.eye, 3, 2, 3)) {
                     Vec3 way = Vec3.atCenterOf(pos).subtract(eye);
-                    if (lit < 4 && past.isEmptyBlock(pos) && !pos.closerThan(view.eye, 1.2) && way.normalize().dot(to.normalize()) < 0.2) {
+                    if (lit < 7 && past.isEmptyBlock(pos) && !pos.closerThan(view.eye, 1.2) && way.normalize().dot(to.normalize()) < 0.2) {
                         past.setBlock(pos, ModBlocks.AMBER_LANTERN.get().defaultBlockState(), 2);
                         lit++;
+                    }
+                }
+                // Y uno del lado de lo que se mira, sin tapar.
+                for (BlockPos pos : BlockPos.withinManhattan(view.target, 4, 3, 4)) {
+                    Vec3 way = Vec3.atCenterOf(pos).subtract(eye).normalize();
+                    if (past.isEmptyBlock(pos) && !pos.closerThan(view.target, 2.5) && way.dot(to.normalize()) < 0.8) {
+                        past.setBlock(pos, ModBlocks.AMBER_LANTERN.get().defaultBlockState(), 2);
+                        break;
                     }
                 }
             });
@@ -916,8 +926,8 @@ public final class Fotografo {
 
     private static void consider(ServerLevel past, BlockPos target, net.minecraft.world.level.block.Block block, java.util.Map<net.minecraft.world.level.block.Block, View> best) {
         List<BlockPos> eyes = new ArrayList<>();
-        for (int[] step : new int[][] {{4, 0}, {-4, 0}, {0, 4}, {0, -4}, {3, 3}, {-3, 3}, {3, -3}, {-3, -3}}) {
-            for (int dy = -1; dy <= 1; dy++) {
+        for (int[] step : new int[][] {{4, 0}, {-4, 0}, {0, 4}, {0, -4}, {3, 3}, {-3, 3}, {3, -3}, {-3, -3}, {2, 0}, {-2, 0}, {0, 2}, {0, -2}}) {
+            for (int dy = -1; dy <= 3; dy++) {
                 BlockPos eye = target.offset(step[0], dy, step[1]);
                 if (past.isEmptyBlock(eye) && past.isEmptyBlock(eye.below()) && !past.canSeeSky(eye)) {
                     var hit = past.clip(new net.minecraft.world.level.ClipContext(Vec3.atCenterOf(eye), Vec3.atCenterOf(target), net.minecraft.world.level.ClipContext.Block.OUTLINE,

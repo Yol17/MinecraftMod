@@ -1864,12 +1864,13 @@ botin("ophiacodon", (CARNE, 3, 5, 1), (HUESO, 1, 2, 1)); botin("limnoscelis", (C
 botin("ianthasaurus", (CARNE, 1, 1, 1)); botin("ianthodon", (CARNE, 1, 1, 1)); botin("petrolacosaurus", (CARNE, 1, 1, .5)); botin("meganeura", (f"{MOD}:chitin", 1, 2, 1)); botin("stenodictya", (f"{MOD}:chitin", 1, 1, .5))
 botin("megarachne", (f"{MOD}:chitin", 1, 2, 1)); botin("dracopristis", (CARNE, 2, 4, 1), (HUESO, 2, 2, 1)); botin("listracanthus", (CARNE, 1, 3, 1), (HUESO, 1, 3, 1))
 botin("edestus", (CARNE, 6, 10, 1), (HUESO, 3, 6, 1)); botin("iniopteryx", (CARNE, 1, 1, .7)); botin("amphicentrum", (CARNE, 1, 1, .7))
+botin("diplocaulus", (CARNE, 1, 2, 1), (HUESO, 0, 1, 1)); botin("actiobates", (CARNE, 1, 1, .7))
 botin("arthrolycosa", ("minecraft:string", 1, 2, .8), (f"{MOD}:chitin", 1, 1, .15)); botin("orthacanthus", (CARNE, 2, 4, 1), ("minecraft:bone", 0, 1, 1)); botin("tullimonstrum", (CARNE, 1, 1, .5)); botin("bandringa", (CARNE, 1, 1, 1))
 for tipo, ticks in (("smelting", 200), ("smoking", 100), ("campfire_cooking", 600)):
     js(DATA / f"recipe/cooked_meat_{tipo}.json", {"type": f"minecraft:{tipo}", "category": "food", "cookingtime": ticks, "experience": .35, "ingredient": {"item": CARNE}, "result": {"id": f"{MOD}:cooked_meat"}})
 js(RES / "data/minecraft/tags/item/meat.json", {"values": [CARNE, f"{MOD}:cooked_meat"]})
 js(RES / "data/minecraft/tags/entity_type/arthropod.json", {"values": [f"{MOD}:{b}" for b in ("arthropleura", "mazothairos", "arthrolycosa", "eophrynus", "hibbertopterus", "meganeura", "stenodictya", "megarachne")]})
-js(RES / "data/minecraft/tags/entity_type/aquatic.json", {"values": [f"{MOD}:{b}" for b in ("orthacanthus", "tullimonstrum", "bandringa", "strepsodus", "pholiderpeton", "dracopristis", "listracanthus", "edestus", "iniopteryx", "amphicentrum")]})
+js(RES / "data/minecraft/tags/entity_type/aquatic.json", {"values": [f"{MOD}:{b}" for b in ("orthacanthus", "tullimonstrum", "bandringa", "strepsodus", "pholiderpeton", "dracopristis", "listracanthus", "edestus", "iniopteryx", "amphicentrum", "diplocaulus")]})
 for e in ("carnotaurus", "buitreraptor"):
     p = DATA / f"tags/item/{e}_food.json"; t = json.loads(p.read_text())
     t["values"] += [i for i in (CARNE, f"{MOD}:cooked_meat") if i not in t["values"]]; js(p, t)
@@ -1956,7 +1957,7 @@ ES |= {"block.finalera.araucaria_log": "Tronco de araucaria", "block.finalera.ar
        "message.finalera.skeleton_missing": "Falta: %s. Usá esos huesos sobre el esqueleto para completarlo",
        "message.finalera.rift_open": "El esqueleto completo abrió una grieta. Un ámbar podría atraparla", 
        "message.finalera.not_in_past": "Ya estás en el presente"}
-FAUNA = ("vincelestes", "patagoniaemys", "yaminuechelys", *(n.lower() for n in CARBONIFERO))
+FAUNA = ("vincelestes", "patagoniaemys", "yaminuechelys", *(n.lower() for n in CARBONIFERO), "diplocaulus", "actiobates")
 TEXTOS = {
 "item.raw_meat": ("Raw Meat", "Carne cruda"), "item.cooked_meat": ("Cooked Meat", "Carne asada"),
 "block.resin_log": ("Araucaria Log with Resin", "Tronco de araucaria con resina"), "block.dry_fern": ("Dry Fern", "Helecho seco"),

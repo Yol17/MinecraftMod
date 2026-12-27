@@ -31,7 +31,9 @@ import io.github.yol17.finalera.entity.Arthrolycosa;
 import io.github.yol17.finalera.entity.Mazothairos;
 import io.github.yol17.finalera.entity.Arthropleura;
 import io.github.yol17.finalera.entity.Phlegethontia;
+import io.github.yol17.finalera.entity.Actiobates;
 import io.github.yol17.finalera.entity.Amphibamus;
+import io.github.yol17.finalera.entity.Diplocaulus;
 import io.github.yol17.finalera.entity.Anthracodromeus;
 import io.github.yol17.finalera.entity.Carbonodraco;
 import io.github.yol17.finalera.entity.Melanedaphodon;
@@ -120,6 +122,8 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Meganeura>> MEGANEURA = wild("meganeura", Meganeura::new, MobCategory.AMBIENT, 0.7F, 0.42F, 0.25F);
     public static final DeferredHolder<EntityType<?>, EntityType<Stenodictya>> STENODICTYA = wild("stenodictya", Stenodictya::new, MobCategory.AMBIENT, 0.5F, 0.32F, 0.18F);
     public static final DeferredHolder<EntityType<?>, EntityType<Megarachne>> MEGARACHNE = wild("megarachne", Megarachne::new, MobCategory.CREATURE, 0.65F, 0.38F, 0.26F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Diplocaulus>> DIPLOCAULUS = wild("diplocaulus", Diplocaulus::new, MobCategory.WATER_CREATURE, 0.6F, 0.3F, 0.2F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Actiobates>> ACTIOBATES = wild("actiobates", Actiobates::new, MobCategory.CREATURE, 0.35F, 0.27F, 0.2F);
     public static final DeferredHolder<EntityType<?>, EntityType<Dracopristis>> DRACOPRISTIS = wild("dracopristis", Dracopristis::new, MobCategory.WATER_CREATURE, 0.95F, 0.5F, 0.28F);
     public static final DeferredHolder<EntityType<?>, EntityType<Iniopteryx>> INIOPTERYX = wild("iniopteryx", Iniopteryx::new, MobCategory.WATER_AMBIENT, 0.4F, 0.3F, 0.18F);
     public static final DeferredHolder<EntityType<?>, EntityType<Edestus>> EDESTUS = wild("edestus", Edestus::new, MobCategory.WATER_CREATURE, 2.2F, 1.5F, 0.95F);
@@ -167,6 +171,8 @@ public final class ModEntities {
         event.put(PETROLACOSAURUS.get(), Petrolacosaurus.createAttributes().build());
         event.put(MEGANEURA.get(), Meganeura.createAttributes().build());
         event.put(STENODICTYA.get(), Stenodictya.createAttributes().build());
+        event.put(DIPLOCAULUS.get(), Diplocaulus.createAttributes().build());
+        event.put(ACTIOBATES.get(), Actiobates.createAttributes().build());
         event.put(MEGARACHNE.get(), Megarachne.createAttributes().build());
         event.put(DRACOPRISTIS.get(), Dracopristis.createAttributes().build());
         event.put(INIOPTERYX.get(), Iniopteryx.createAttributes().build());
@@ -239,6 +245,10 @@ public final class ModEntities {
                 WildAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(STENODICTYA.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 WildAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(DIPLOCAULUS.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WaterFauna::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ACTIOBATES.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                WildAnimal::canSpawnAshore, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(MEGARACHNE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 WildAnimal::canSpawnAshore, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(DRACOPRISTIS.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

@@ -77,6 +77,8 @@ public enum Page {
     MEGANEURA(Era.QUEMADO, ModEntities.MEGANEURA::get, () -> ModItems.MEGANEURA_SPAWN_EGG.toStack()),
     STENODICTYA(Era.QUEMADO, ModEntities.STENODICTYA::get, () -> ModItems.STENODICTYA_SPAWN_EGG.toStack()),
     MEGARACHNE(Era.QUEMADO, ModEntities.MEGARACHNE::get, () -> ModItems.MEGARACHNE_SPAWN_EGG.toStack()),
+    DIPLOCAULUS(Era.QUEMADO, ModEntities.DIPLOCAULUS::get, () -> ModItems.DIPLOCAULUS_SPAWN_EGG.toStack()),
+    ACTIOBATES(Era.QUEMADO, ModEntities.ACTIOBATES::get, () -> ModItems.ACTIOBATES_SPAWN_EGG.toStack()),
     DRACOPRISTIS(Era.QUEMADO, ModEntities.DRACOPRISTIS::get, () -> ModItems.DRACOPRISTIS_SPAWN_EGG.toStack()),
     INIOPTERYX(Era.QUEMADO, ModEntities.INIOPTERYX::get, () -> ModItems.INIOPTERYX_SPAWN_EGG.toStack()),
     EDESTUS(Era.QUEMADO, ModEntities.EDESTUS::get, () -> ModItems.EDESTUS_SPAWN_EGG.toStack()),

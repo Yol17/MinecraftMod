@@ -69,6 +69,8 @@ public class FinalEraClient {
         event.registerEntityRenderer(ModEntities.PETROLACOSAURUS.get(), context -> new WildlifeRenderer<>(context, "petrolacosaurus", 0.2F, 0.1F, 90.0F));
         event.registerEntityRenderer(ModEntities.MEGANEURA.get(), context -> new WildlifeRenderer<>(context, "meganeura", 0.3F, 0.3F, 180.0F));
         event.registerEntityRenderer(ModEntities.STENODICTYA.get(), context -> new WildlifeRenderer<>(context, "stenodictya", 0.22F, 0.15F, 180.0F));
+        event.registerEntityRenderer(ModEntities.DIPLOCAULUS.get(), context -> new WildlifeRenderer<>(context, "diplocaulus", 0.25F, 0.25F, 90.0F));
+        event.registerEntityRenderer(ModEntities.ACTIOBATES.get(), context -> new WildlifeRenderer<>(context, "actiobates", 0.17F, 0.12F, 90.0F));
         event.registerEntityRenderer(ModEntities.MEGARACHNE.get(), context -> new WildlifeRenderer<>(context, "megarachne", 0.26F, 0.25F, 180.0F));
         event.registerEntityRenderer(ModEntities.DRACOPRISTIS.get(), context -> new WildlifeRenderer<>(context, "dracopristis", 0.45F, 0.35F, 90.0F));
         event.registerEntityRenderer(ModEntities.INIOPTERYX.get(), context -> new WildlifeRenderer<>(context, "iniopteryx", 0.22F, 0.12F, 90.0F));

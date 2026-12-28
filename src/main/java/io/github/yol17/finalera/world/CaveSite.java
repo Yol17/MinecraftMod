@@ -58,7 +58,7 @@ public final class CaveSite {
     final double shift;
     final List<Blob> blobs = new ArrayList<>();
     /** Los rincones del gas y, en la cueva de raíces, las puntas de las raíces grandes. */
-    final List<BlockPos> nodes = new ArrayList<>();
+    public final List<BlockPos> nodes = new ArrayList<>();
 
     CaveSite(Kind kind, BlockPos mouth, BlockPos heart, long seed) {
         this.kind = kind;

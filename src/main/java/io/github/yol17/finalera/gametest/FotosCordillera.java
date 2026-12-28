@@ -29,9 +29,18 @@ final class FotosCordillera {
     }
 
     /** step: ticks desde que cargó el paisaje. */
-    static void tick(Minecraft mc, String scene, int step) throws Exception {
+    /** Buscar el cauce tarda: los segundos se cuentan recién desde que lo encontró. */
+    private static volatile boolean ready;
+    private static int late;
+
+    static void tick(Minecraft mc, String scene, int ticks) throws Exception {
+        int step = ticks - late;
         if (!scene.equals("cordillera")) {
-            if (step == 0) {
+            if (ticks > 1 && !ready) {
+                late++;
+                return;
+            }
+            if (ticks == 0) {
                 Fotografo.onServer(mc, player -> {
                     player.serverLevel().getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
                     if (scene.startsWith("cordillera_rio")) {
@@ -39,6 +48,7 @@ final class FotosCordillera {
                     } else {
                         place(player);
                     }
+                    ready = true;
                 });
             }
             for (int shot = 1; shot <= 3; shot++) {

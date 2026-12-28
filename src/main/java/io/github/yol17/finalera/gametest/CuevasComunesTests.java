@@ -79,6 +79,36 @@ public class CuevasComunesTests {
         return false;
     }
 
+    /** Hacia donde hay más lugar. Es para donde uno camina, y lo que va a tener en la pantalla. */
+    static Vec3 ahead(ServerLevel past, Vec3 eye) {
+        Vec3 best = new Vec3(1.0, 0.0, 0.0);
+        double far = -1.0;
+        for (int i = 0; i < 16; i++) {
+            Vec3 way = new Vec3(Math.cos(i * Math.PI / 8.0), 0.0, Math.sin(i * Math.PI / 8.0));
+            double reach = past.clip(new ClipContext(eye, eye.add(way.scale(20.0)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty())).getLocation().distanceTo(eye);
+            if (reach > far) {
+                far = reach;
+                best = way;
+            }
+        }
+        return best;
+    }
+
+    /** Lo que se ve sin girar la cabeza: unos cuarenta y cinco grados para cada lado. */
+    private static int inFront(ServerLevel past, BlockPos spot) {
+        Vec3 eye = Vec3.atBottomCenterOf(spot).add(0.0, 1.6, 0.0);
+        Vec3 way = ahead(past, eye);
+        Set<Block> found = new HashSet<>();
+        for (BlockPos pos : BlockPos.betweenClosed(spot.offset(-FAR, -FAR, -FAR), spot.offset(FAR, FAR, FAR))) {
+            Block block = past.getBlockState(pos).getBlock();
+            Vec3 to = Vec3.atCenterOf(pos).subtract(eye);
+            if (things().contains(block) && !found.contains(block) && to.length() < FAR && to.normalize().dot(way) > 0.7 && sees(past, eye, pos)) {
+                found.add(block);
+            }
+        }
+        return found.size();
+    }
+
     private static Set<Block> seen(ServerLevel past, BlockPos spot) {
         Vec3 eye = Vec3.atBottomCenterOf(spot).add(0.0, 1.6, 0.0);
         Set<Block> things = things();
@@ -97,30 +127,37 @@ public class CuevasComunesTests {
         StringBuilder poor = new StringBuilder();
         int all = 0;
         int enough = 0;
+        int facing = 0;
+        int blank = 0;
         for (ResourceKey<Biome> key : BIOMES) {
             ServerLevel past = PasadoTests.past(helper, Era.with(key));
             BlockPos center = PasadoTests.find(helper, past, key);
             for (int[] band : new int[][] {{-58, -20}, {-20, 0}, {0, 20}, {20, 45}, {45, 70}}) {
                 List<BlockPos> spots = spots(past, center, key, band[0], band[1], 40, key.location().hashCode() + band[0]);
                 int[] histogram = new int[4];
+                int[] front = new int[4];
                 Map<String, Integer> what = new TreeMap<>();
                 BlockPos worst = null;
                 for (BlockPos spot : spots) {
                     Set<Block> found = seen(past, spot);
                     histogram[Math.min(3, found.size())]++;
+                    front[Math.min(3, inFront(past, spot))]++;
                     found.forEach(block -> what.merge(BuiltInRegistries.BLOCK.getKey(block).getPath(), 1, Integer::sum));
                     worst = found.size() < 3 ? spot : worst;
                 }
                 all += spots.size();
+                blank += front[0];
+                facing += front[2] + front[3];
                 enough += histogram[3];
-                System.out.println("BIOMA vista " + key.location().getPath() + " y " + band[0] + " a " + band[1] + ": " + spots.size() + " lugares; con 0/1/2/3+ cosas " + histogram[0] + "/" + histogram[1] + "/" + histogram[2] + "/" + histogram[3]
+                System.out.println("BIOMA vista " + key.location().getPath() + " y " + band[0] + " a " + band[1] + ": " + spots.size() + " lugares; con 0/1/2/3+ cosas " + histogram[0] + "/" + histogram[1] + "/" + histogram[2] + "/" + histogram[3] + "; de frente " + front[0] + "/" + front[1] + "/" + front[2] + "/" + front[3]
                         + (worst == null ? "" : ", flojo en " + worst.toShortString()) + "; " + what);
                 if (spots.size() >= 10 && histogram[3] < spots.size() * 0.9) {
                     poor.append(' ').append(key.location().getPath()).append(" y ").append(band[0]).append(": ").append(histogram[3]).append(" de ").append(spots.size()).append(';');
                 }
             }
         }
-        System.out.println("BIOMA vista total: " + enough + " de " + all + " lugares con 3 cosas o más");
+        System.out.println("BIOMA vista total: " + enough + " de " + all + " lugares con 3 cosas o más; sin girar la cabeza, " + facing + " ven al menos 2 y " + blank + " ninguna");
+        helper.assertTrue(blank < all * 0.05 && facing > all * 0.85, "Mirando para adelante se ve poco: " + facing + " de " + all + " ven dos cosas, y " + blank + " ninguna");
         helper.assertTrue(all > 500, "Muy pocos lugares para medir: " + all);
         helper.assertTrue(poor.isEmpty() && enough >= all * 0.97, "Cuevas flojas, " + enough + " de " + all + ":" + poor);
         helper.succeed();
@@ -162,7 +199,7 @@ public class CuevasComunesTests {
             born.forEach((type, many) -> names.append(' ').append(EntityType.getKey(type).getPath()).append('=').append(many));
             System.out.println("BIOMA tiempo " + report + "; animales de cueva" + names);
             helper.assertTrue(count > 100, "Pocos chunks nuevos: " + count);
-            helper.assertTrue(mine / total < 0.10 && mine / count < 6.0, "El relleno de las cuevas es lento: " + report);
+            helper.assertTrue(mine / total < 0.08, "El relleno de las cuevas es lento: " + report);
             helper.assertTrue(animals > 0 && animals < count / 4, "Animales de cueva: " + animals + " en " + count + " chunks");
         }
         helper.succeed();

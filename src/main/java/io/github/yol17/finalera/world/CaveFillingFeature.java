@@ -83,6 +83,7 @@ public class CaveFillingFeature extends Feature<NoneFeatureConfiguration> {
         private final int[] ground = new int[256];
         private final boolean range;
         private final Holder<Biome> biome;
+        private boolean veined;
 
         Filling(WorldGenLevel level, RandomSource random, int startX, int startZ) {
             this.level = level;
@@ -179,7 +180,8 @@ public class CaveFillingFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         private boolean furnish(List<Run> group) {
-            int wanted = group.size() >= 6 ? 4 : group.size() >= 2 ? 3 : 1;
+            int wanted = group.size() >= 20 ? 5 : group.size() >= 6 ? 4 : group.size() >= 2 ? 3 : 1;
+            veined = random.nextInt(range ? 3 : 7) == 0;
             List<Thing> things = new ArrayList<>(EnumSet.allOf(Thing.class));
             Util.shuffle(things, random);
             // Lo propio de cada roca primero; lo que va en cualquiera completa.
@@ -411,9 +413,11 @@ public class CaveFillingFeature extends Feature<NoneFeatureConfiguration> {
 
         /** Una veta de cuarzo blanco: un plano que corta la roca en cualquier dirección, así cruza paredes, techo y piso. */
         private boolean vein(Run run) {
-            if (!range && run.low > 12) {
+            if (!veined || !range && run.low > 12) {
                 return false;
             }
+            // Una por pedazo y no en todos: si cruzan muchas, deja de verse la veta.
+            veined = false;
             double turn = random.nextDouble() * Math.PI;
             double lean = (random.nextDouble() - 0.5) * 1.6;
             double nx = Math.cos(turn) * Math.cos(lean);
@@ -421,7 +425,7 @@ public class CaveFillingFeature extends Feature<NoneFeatureConfiguration> {
             double nz = Math.sin(turn) * Math.cos(lean);
             int middle = (run.low + Math.min(run.high, run.low + 5)) / 2;
             int done = 0;
-            for (BlockPos pos : BlockPos.betweenClosed(run.x - 6, middle - 5, run.z - 6, run.x + 6, middle + 5, run.z + 6)) {
+            for (BlockPos pos : BlockPos.betweenClosed(Math.max(startX, run.x - 7), middle - 6, Math.max(startZ, run.z - 7), Math.min(startX + 15, run.x + 7), middle + 6, Math.min(startZ + 15, run.z + 7))) {
                 double off = (pos.getX() - run.x) * nx + (pos.getY() - middle) * ny + (pos.getZ() - run.z) * nz;
                 if (Math.abs(off + Dunes.noise(pos.getX() / 5.0, pos.getZ() / 5.0 + pos.getY() / 5.0) * 0.8) < 0.5 && isMine(pos) && isPlain(level.getBlockState(pos)) && touchesAir(pos)) {
                     set(pos.immutable(), ModBlocks.MILKY_QUARTZ.get().defaultBlockState());

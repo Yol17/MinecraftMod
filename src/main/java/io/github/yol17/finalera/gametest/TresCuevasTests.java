@@ -156,7 +156,7 @@ public class TresCuevasTests {
             helper.assertTrue(hall != null, "La segunda sala no tiene aire: " + site);
             helper.assertTrue(reaches(past, site, site.mouth, hall, TresCuevasTests::isFree), "No se llega nadando: " + site);
             helper.assertFalse(reaches(past, site, site.mouth.above(), hall, state -> isFree(state) && state.getFluidState().isEmpty()), "Se llega sin mojarse: " + site);
-            helper.assertTrue(past.getBlockState(site.mouth.north(2)).is(Blocks.WATER) && past.getBlockState(site.mouth.north(2).above(2)).isAir(), "La boca no queda medio tapada: " + site);
+            helper.assertTrue(past.getBlockState(site.mouth.north(2)).is(Blocks.WATER) && isFree(past.getBlockState(site.mouth.north(2).above(2))) && past.getFluidState(site.mouth.north(2).above(2)).isEmpty(), "La boca no queda medio tapada: " + site);
         }
         helper.succeed();
     }

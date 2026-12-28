@@ -653,8 +653,11 @@ def cuevas_comunes(v):
     im = lienzo(); q = random.Random(77)
     for y in range(16):
         for x in range(16): pon(im, x, y, q.choice([(222, 220, 214), (232, 230, 226), (210, 208, 204)]), 1 + .05 * math.sin(x * .7 + y * 1.1), ruido=.02)
-    for x0, y0, dx in ((2, 0, 1), (11, 3, -1), (6, 9, 1)):
-        for k in range(7): pon(im, (x0 + dx * k) % 16, y0 + k, (176, 172, 168) if k % 3 else (186, 142, 96), ruido=.03)
+    # Fisuras cortas y torcidas, sin dibujo que se repita de un bloque a otro.
+    for x0, y0, pasos in ((3, 2, ((1, 0), (1, 1), (0, 1))), (10, 6, ((1, 1), (1, 0), (1, 1), (0, 1))), (5, 11, ((1, 0), (1, 1)))):
+        x, y = x0, y0
+        for a, b in pasos: pon(im, x, y, (188, 184, 180), ruido=.03); x += a; y += b
+    pon(im, 12, 3, (204, 176, 146)); pon(im, 4, 12, (204, 176, 146))
     save(im, "block/milky_quartz"); js(ASSETS / "models/block/milky_quartz.json", {"parent": "minecraft:block/cube_all", "textures": {"all": m("block/milky_quartz")}})
     js(ASSETS / "blockstates/milky_quartz.json", {"variants": {"": {"model": m("block/milky_quartz")}}}); js(ASSETS / "models/item/milky_quartz.json", {"parent": m("block/milky_quartz")})
     # Huellas de anfibio: manos de cuatro dedos y pies de cinco, en dos filas. Salen de la roca.

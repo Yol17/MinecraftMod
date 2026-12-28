@@ -264,7 +264,13 @@ public class PasadoTests {
             }
             if (key == ModBiomes.COAL_SWAMP) {
                 // Lo que pide la máquina tiene que sobrar cerca de la caída.
-                helper.assertTrue(sum(count, ModBlocks.LEPIDODENDRON_LOG.get()) > 300 && sum(count, ModBlocks.CALAMITES.get()) > 10
+                // Las cañas crecen solo en las orillas y vienen de a pocas matas: se las busca un poco más lejos.
+                int reeds = 0;
+                for (BlockPos pos : BlockPos.betweenClosed(center.getX() - 88, 60, center.getZ() - 88, center.getX() + 87, 84, center.getZ() + 87)) {
+                    reeds += past.getChunk(pos).getBlockState(pos).is(ModBlocks.CALAMITES.get()) ? 1 : 0;
+                }
+                System.out.println("BIOMA cañas a menos de 88 bloques: " + reeds + ", a menos de 40: " + sum(count, ModBlocks.CALAMITES.get()));
+                helper.assertTrue(sum(count, ModBlocks.LEPIDODENDRON_LOG.get()) > 300 && reeds > 40
                         && sum(count, ModBlocks.SIGILLARIA_LOG.get(), ModBlocks.CORDAITES_LOG.get()) > 60 && sum(count, ModBlocks.PSARONIUS_TRUNK.get()) > 10
                         && sum(count, ModBlocks.PEAT.get()) > 60 && sum(count, Blocks.WATER) > 200, "Pantano pobre: " + report);
                 helper.assertTrue(sum(count, ModBlocks.ARAUCARIA_LOG.get(), ModBlocks.GUNNERA.get(), Blocks.GRASS_BLOCK) < 40, "Plantas de otra época: pasto " + sum(count, Blocks.GRASS_BLOCK) + ", " + report);

@@ -1,0 +1,26 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "finalera:block/cave_column"
+      }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "finalera:block/cave_column_end"
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "finalera:block/cave_column_end",
+        "x": 180
+      }
+    }
+  ]
+}

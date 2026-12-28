@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "axis=x,bottom=true": {
+      "model": "finalera:block/stone_curtain_hem"
+    },
+    "axis=x,bottom=false": {
+      "model": "finalera:block/stone_curtain"
+    },
+    "axis=z,bottom=true": {
+      "model": "finalera:block/stone_curtain_hem",
+      "y": 90
+    },
+    "axis=z,bottom=false": {
+      "model": "finalera:block/stone_curtain",
+      "y": 90
+    }
+  }
+}

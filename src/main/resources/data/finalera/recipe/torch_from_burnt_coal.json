@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "minecraft:coals"
+    },
+    {
+      "item": "finalera:burnt_torch"
+    },
+    {
+      "item": "finalera:burnt_torch"
+    },
+    {
+      "item": "finalera:burnt_torch"
+    },
+    {
+      "item": "finalera:burnt_torch"
+    }
+  ],
+  "result": {
+    "id": "minecraft:torch",
+    "count": 4
+  }
+}

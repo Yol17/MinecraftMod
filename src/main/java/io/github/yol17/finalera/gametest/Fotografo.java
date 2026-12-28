@@ -31,6 +31,8 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -75,6 +77,7 @@ public final class Fotografo {
             if (mc.getOverlay() == null && mc.screen != null) {
                 started = true;
                 mc.options.pauseOnLostFocus = false;
+                mc.options.gamma().set(1.0);
                 mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                 mc.options.renderDistance().set(SCENE.equals("carnotaurus") ? 6 : 10);
                 LevelSettings settings = new LevelSettings("foto", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT);
@@ -102,6 +105,30 @@ public final class Fotografo {
         }
         if (SCENE.equals("salas")) {
             rooms(mc);
+            return;
+        }
+        if (SCENE.equals("minerales")) {
+            gallery(mc);
+            return;
+        }
+        if (SCENE.equals("retoques")) {
+            closeUps(mc);
+            return;
+        }
+        if (SCENE.equals("hueso")) {
+            unearth(mc);
+            return;
+        }
+        if (SCENE.startsWith("sitio_")) {
+            sites(mc);
+            return;
+        }
+        if (SCENE.startsWith("cueva_")) {
+            caves(mc);
+            return;
+        }
+        if (SCENE.equals("cueva")) {
+            cave(mc);
             return;
         }
         if (!SCENE.equals("carnotaurus")) {
@@ -388,7 +415,7 @@ public final class Fotografo {
                     }
                 }
                 List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> cast = turn < 2 ? types.subList(turn * 3, turn * 3 + 3) : turn < 4 ? types.subList(turn + 4, turn + 5)
-                        : turn == 4 ? List.of(ModEntities.ANTHRACODROMEUS.get(), ModEntities.MEGANEURA.get()) : List.of(ModEntities.ARTHROPLEURA.get(), ModEntities.EOSCORPIUS.get());
+                        : turn == 4 ? List.of(ModEntities.EOSCORPIUS.get(), ModEntities.MEGANEURA.get()) : List.of(ModEntities.ARTHROPLEURA.get(), ModEntities.EOSCORPIUS.get());
                 double gap = turn == 1 ? 1.7 : 1.2;
                 for (int i = 0; i < cast.size(); i++) {
                     net.minecraft.world.entity.Mob one = cast.get(i).create(level);
@@ -450,6 +477,246 @@ public final class Fotografo {
             }
             player.connection.teleport(0.0, -58.4, 1.0, 180.0F, 24.0F);
         });
+    }
+
+    private static volatile Vec3 caveSpot;
+    private static volatile Vec3 caveWay;
+    private static int caveStart;
+    private static int caveBad;
+
+    private static void check(String what, boolean good, Object found) {
+        caveBad += good ? 0 : 1;
+        System.out.println("FOTO luz " + (good ? "bien: " : "MAL: ") + what + " (" + found + ")");
+    }
+
+    private static int blockLight(Minecraft mc, Vec3 eye) {
+        return mc.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, BlockPos.containing(eye));
+    }
+
+    /** Bloques de luz que haya cerca de la cueva, en ese mundo. */
+    private static int leftovers(net.minecraft.world.level.Level level) {
+        int found = 0;
+        BlockPos center = BlockPos.containing(caveSpot);
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-14, -8, -14), center.offset(14, 8, 14))) {
+            found += level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.LIGHT) ? 1 : 0;
+        }
+        return found;
+    }
+
+    private static void hands(ServerPlayer player, net.minecraft.world.item.ItemStack main, net.minecraft.world.item.ItemStack off) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, main);
+        player.setItemInHand(InteractionHand.OFF_HAND, off);
+    }
+
+    private static void standIn(ServerPlayer player, Vec3 eye) {
+        float yaw = (float) Math.toDegrees(Math.atan2(-caveWay.x, caveWay.z));
+        player.teleportTo(player.server.getLevel(Era.PANTANO.dimension), eye.x, eye.y - 1.62, eye.z, yaw, 6.0F);
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+    }
+
+    /** Las cuatro caras de una antorcha del Carbonífero: recién puesta, pareja, por apagarse y quemada. */
+    private static void torches(ServerLevel level, boolean there) {
+        BlockState[] stages = new BlockState[4];
+        for (int i = 0; i < 3; i++) {
+            stages[i] = ModBlocks.BURNING_TORCH.get().defaultBlockState().setValue(io.github.yol17.finalera.block.BurningTorchBlock.AGE, new int[] {0, 4, 8}[i]);
+        }
+        stages[3] = ModBlocks.BURNT_TORCH.get().defaultBlockState();
+        Vec3 side = new Vec3(-caveWay.z, 0.0, caveWay.x);
+        for (int i = 0; i < 4; i++) {
+            BlockPos pos = BlockPos.containing(caveSpot.add(caveWay.scale(3.0)).add(side.scale(i - 1.5))).below();
+            level.setBlock(pos.below(), (there ? net.minecraft.world.level.block.Blocks.STONE : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState(), 2);
+            level.setBlock(pos, there ? stages[i] : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
+    /** Una cueva de verdad, a oscuras: primero sin nada y después con cada luz. De paso revisa que la luz siga al jugador y no quede ninguna suelta. */
+    private static void cave(Minecraft mc) throws Exception {
+        mc.options.hideGui = false;
+        net.minecraft.world.item.ItemStack none = net.minecraft.world.item.ItemStack.EMPTY;
+        net.minecraft.world.item.ItemStack lantern = ModItems.AMBER_LANTERN.toStack();
+        if (ticks == 40) {
+            onServer(mc, player -> {
+                ServerLevel past = player.server.getLevel(Era.PANTANO.dimension);
+                past.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
+                player.getInventory().clearContent();
+                findCave(past);
+                standIn(player, caveSpot);
+            });
+        }
+        if (mc.screen != null && ticks > 60 && caveStart / 100 < 17) {
+            mc.setScreen(null);
+        }
+        if (caveSpot == null || mc.level.dimension() != Era.PANTANO.dimension && caveStart == 0) {
+            return;
+        }
+        if (++caveStart < 500 || caveStart % 100 != 0) {
+            return;
+        }
+        Vec3 ahead = caveSpot.add(caveWay.scale(4.0));
+        switch (caveStart / 100 - 5) {
+            case 0 -> {
+                check("la cueva está a oscuras", blockLight(mc, caveSpot) == 0, blockLight(mc, caveSpot));
+                shoot(mc, "cueva_1_sin_farol");
+                onServer(mc, player -> hands(player, lantern, none));
+            }
+            case 1 -> {
+                check("el farol alumbra", blockLight(mc, caveSpot) >= 13, blockLight(mc, caveSpot));
+                shoot(mc, "cueva_2_farol");
+                onServer(mc, player -> standIn(player, ahead));
+            }
+            case 2 -> {
+                check("la luz siguió al jugador", blockLight(mc, ahead) >= 13 && blockLight(mc, caveSpot) <= 12, blockLight(mc, ahead) + " y atrás " + blockLight(mc, caveSpot));
+                check("hay una sola", leftovers(mc.level) == 1, leftovers(mc.level));
+                onServer(mc, player -> hands(player, none, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH)));
+            }
+            case 3 -> {
+                check("la antorcha alumbra menos", blockLight(mc, ahead) >= 9 && blockLight(mc, ahead) <= 12, blockLight(mc, ahead));
+                onServer(mc, player -> {
+                    hands(player, none, none);
+                    standIn(player, caveSpot);
+                });
+            }
+            case 4 -> {
+                check("al guardar no queda luz", blockLight(mc, ahead) == 0 && blockLight(mc, caveSpot) == 0 && leftovers(mc.level) == 0, leftovers(mc.level));
+                onServer(mc, player -> torches(player.serverLevel(), true));
+            }
+            case 5 -> {
+                shoot(mc, "cueva_3_antorchas");
+                onServer(mc, player -> torches(player.serverLevel(), false));
+                net.minecraft.client.player.RemotePlayer other = new net.minecraft.client.player.RemotePlayer(mc.level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "otro"));
+                other.setPos(ahead.x, ahead.y - 1.62, ahead.z);
+                other.setOldPosAndRot();
+                other.setNoGravity(true);
+                other.setItemInHand(InteractionHand.OFF_HAND, lantern);
+                mc.level.addEntity(other);
+            }
+            case 6 -> {
+                check("se ve la luz de otro jugador", blockLight(mc, ahead) >= 12, blockLight(mc, ahead));
+                shoot(mc, "cueva_4_otro_jugador");
+                for (var one : List.copyOf(mc.level.players())) {
+                    if (one != mc.player) {
+                        mc.level.removeEntity(one.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+                    }
+                }
+                onServer(mc, player -> {
+                    hands(player, none, lantern);
+                    BlockPos center = BlockPos.containing(caveSpot);
+                    for (BlockPos pos : BlockPos.betweenClosed(center.offset(-5, -3, -5), center.offset(5, 2, 5))) {
+                        if (player.level().isEmptyBlock(pos)) {
+                            player.level().setBlock(pos, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
+                        }
+                    }
+                });
+            }
+            case 7 -> {
+                Vec3 eye = mc.player.getEyePosition();
+                check("alumbra bajo el agua", mc.player.isUnderWater() && blockLight(mc, eye) >= 13, mc.player.isUnderWater() + " " + blockLight(mc, eye));
+                shoot(mc, "cueva_5_bajo_el_agua");
+                io.github.yol17.finalera.client.ClientConfig.MOVING_LIGHT.set(io.github.yol17.finalera.client.ClientConfig.MovingLight.OFF);
+            }
+            case 8 -> {
+                check("la opción la apaga", leftovers(mc.level) == 0 && blockLight(mc, mc.player.getEyePosition()) == 0, leftovers(mc.level));
+                io.github.yol17.finalera.client.ClientConfig.MOVING_LIGHT.set(io.github.yol17.finalera.client.ClientConfig.MovingLight.AUTO);
+                onServer(mc, player -> player.teleportTo(player.server.overworld(), 0.5, -60.0, 0.5, 0.0F, 0.0F));
+            }
+            case 9 -> {
+                check("en otra época sigue prendido", mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD && blockLight(mc, mc.player.getEyePosition()) >= 13, blockLight(mc, mc.player.getEyePosition()));
+                onServer(mc, player -> {
+                    hands(player, none, none);
+                    standIn(player, caveSpot);
+                });
+            }
+            case 10 -> {
+                check("al volver no quedó ninguna", leftovers(mc.level) == 0, leftovers(mc.level));
+                onServer(mc, player -> check("el mundo guardado nunca tuvo una", leftovers(player.serverLevel()) == 0, leftovers(player.serverLevel())));
+                onServer(mc, player -> hands(player, lantern, none));
+            }
+            case 11 -> {
+                check("vuelve a prender", leftovers(mc.level) == 1, leftovers(mc.level));
+                onServer(mc, ServerPlayer::kill);
+            }
+            case 12 -> {
+                check("al morir se apaga", leftovers(mc.level) == 0, leftovers(mc.level));
+                System.out.println("FOTO luz: " + (caveBad == 0 ? "TODO BIEN" : caveBad + " cosas MAL"));
+                mc.player.respawn();
+            }
+            case 13 -> {
+                NotebookScreen book = new NotebookScreen();
+                onServer(mc, player -> player.setData(ModAttachments.FIELD_NOTES, FieldNotes.EMPTY.with(Page.of(Era.PANTANO).getFirst())));
+                book.openChapter(8);
+                mc.setScreen(book);
+            }
+            case 14 -> {
+                shoot(mc, "luz_6_cuaderno");
+                var options = new net.neoforged.neoforge.client.gui.ConfigurationScreen.ConfigurationSectionScreen(null, net.neoforged.fml.config.ModConfig.Type.CLIENT,
+                        net.neoforged.fml.config.ModConfigs.getFileMap().get("finalera-client.toml"), net.minecraft.network.chat.Component.translatable("finalera.configuration.title"));
+                mc.setScreen(options);
+            }
+            case 15 -> {
+                shoot(mc, "luz_7_opciones");
+                System.out.println("FOTO listo");
+                Runtime.getRuntime().halt(0);
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** El hueco más amplio que haya cerca, sin luz ni agua, y hacia dónde se abre. */
+    private static void findCave(ServerLevel past) {
+        int most = 0;
+        Vec3 spot = null;
+        Direction way = Direction.SOUTH;
+        BlockPos start = io.github.yol17.finalera.rift.RiftTravel.home(past, new BlockPos(0, 80, 0), Era.PANTANO);
+        for (int i = 0; i < 196 && most < 420; i++) {
+            int cx = (start.getX() >> 4) + i % 14 - 7;
+            int cz = (start.getZ() >> 4) + i / 14 - 7;
+            past.getChunk(cx, cz);
+            for (int x = 3; x < 16; x += 5) {
+                for (int z = 3; z < 16; z += 5) {
+                    for (int y = 14; y < 48; y += 3) {
+                        BlockPos pos = new BlockPos((cx << 4) + x, y, (cz << 4) + z);
+                        if (!past.isEmptyBlock(pos)) {
+                            continue;
+                        }
+                        for (Direction side : Direction.Plane.HORIZONTAL) {
+                            boolean open = true;
+                            for (int step = 1; step <= 8 && open; step++) {
+                                open = past.isEmptyBlock(pos.relative(side, step)) && past.isEmptyBlock(pos.relative(side, step).below());
+                            }
+                            if (!open) {
+                                continue;
+                            }
+                            int air = 0;
+                            for (BlockPos near : BlockPos.betweenClosed(pos.relative(side, 5).offset(-6, -4, -6), pos.relative(side, 5).offset(6, 4, 6))) {
+                                BlockState state = past.getBlockState(near);
+                                air += state.isAir() ? 1 : state.getLightEmission(past, near) > 0 || !state.getFluidState().isEmpty() ? -40 : 0;
+                            }
+                            // Ni un pasillo ni un salón tan grande que no se vean las paredes.
+                            if (air > most && air < 900) {
+                                most = air;
+                                spot = Vec3.atCenterOf(pos);
+                                way = side;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (spot == null) {
+            BlockPos dug = new BlockPos(start.getX(), 30, start.getZ());
+            for (BlockPos pos : BlockPos.betweenClosed(dug.offset(-6, -3, -3), dug.offset(6, 3, 12))) {
+                double far = Math.pow((pos.getX() - dug.getX()) / 5.0, 2) + Math.pow((pos.getY() - dug.getY()) / 3.0, 2) + Math.pow((pos.getZ() - dug.getZ() - 4) / 7.0, 2);
+                if (far < 1.0) {
+                    past.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+            spot = Vec3.atCenterOf(dug);
+        }
+        System.out.println("FOTO cueva de " + most + " en " + spot);
+        caveWay = Vec3.atLowerCornerOf(way.getNormal());
+        caveSpot = spot;
     }
 
     /** Todas las salas, ya crecidas. */
@@ -533,6 +800,10 @@ public final class Fotografo {
             endings(mc);
             return;
         }
+        if (SCENE.equals("incendio") && ticks >= WAIT) {
+            blaze(mc);
+            return;
+        }
         if (ticks == WAIT) {
             shoot(mc, SCENE + "_a");
             mc.getSingleplayerServer().execute(() -> {
@@ -550,6 +821,45 @@ public final class Fotografo {
             shoot(mc, SCENE + "_b");
         }
         if (ticks == WAIT + 310) {
+            System.out.println("FOTO listo");
+            mc.stop();
+        }
+    }
+
+    /** Un incendio de verdad en el Bosque muerto: antes, avanzando y lo que deja. */
+    private static void blaze(Minecraft mc) throws Exception {
+        int step = ticks - WAIT;
+        if (step == 0) {
+            shoot(mc, "incendio_1_antes");
+            onServer(mc, player -> {
+                ServerLevel level = player.serverLevel();
+                player.getInventory().clearContent();
+                for (int i = 0; i < 12; i++) {
+                    BlockPos ground = io.github.yol17.finalera.ship.Landing.ground(level, player.getBlockX() + i % 4 * 3 - 5, player.getBlockZ() + 9 + i / 4 * 3);
+                    for (BlockPos pos : BlockPos.betweenClosed(ground.offset(-1, -1, -1), ground.offset(1, 3, 1))) {
+                        if (level.isEmptyBlock(pos) && io.github.yol17.finalera.fire.Fuel.of(level, pos.below(), Direction.UP) != null) {
+                            level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState());
+                            break;
+                        }
+                    }
+                }
+            });
+        }
+        if (step > 0 && step % 100 == 0) {
+            onServer(mc, player -> {
+                int flames = 0;
+                for (BlockPos pos : BlockPos.betweenClosed(player.blockPosition().offset(-40, -12, -40), player.blockPosition().offset(40, 30, 40))) {
+                    flames += player.level().getBlockState(pos).is(ModBlocks.WILDFIRE.get()) ? 1 : 0;
+                }
+                String used = io.github.yol17.finalera.fire.Wildfires.get(player.serverLevel()).all().stream().map(fire -> fire.used() + "/" + fire.limit).toList().toString();
+                System.out.println("FOTO incendio a los " + step + ": " + flames + " llamas, usó " + used + ", " + player.server.getAverageTickTimeNanos() / 100000 / 10.0 + " ms por tick");
+            });
+        }
+        if (step == 200 || step == 450) {
+            shoot(mc, step == 200 ? "incendio_2_empieza" : "incendio_3_avanza");
+        }
+        if (step == 1500) {
+            shoot(mc, "incendio_4_queda");
             System.out.println("FOTO listo");
             mc.stop();
         }
@@ -636,7 +946,7 @@ public final class Fotografo {
 
     /** Vuela al bioma pedido, un poco adentro del borde. */
     private static void visit(MinecraftServer server) {
-        ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, SCENE.startsWith("final") ? "kawas_coast" : SCENE));
+        ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, SCENE.startsWith("final") ? "kawas_coast" : SCENE.equals("incendio") ? "burnt_upland" : SCENE));
         ServerLevel past = server.getLevel((SCENE.equals("capas") ? Era.QUEMADO : Era.with(key)).dimension);
         ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
         past.setDayTime(3500);
@@ -721,7 +1031,7 @@ public final class Fotografo {
         if (SCENE.equals("pangea_range")) {
             top += 22;
         }
-        boolean low = SCENE.equals("coal_swamp") || SCENE.equals("burnt_upland") || SCENE.equals("polar_forest");
+        boolean low = SCENE.equals("coal_swamp") || SCENE.equals("incendio") || SCENE.equals("burnt_upland") || SCENE.equals("polar_forest");
         double y = low ? io.github.yol17.finalera.ship.Landing.ground(player.serverLevel(), player.getBlockX(), player.getBlockZ()).getY() + 3.0 : top + 5.0;
         player.connection.teleport(player.getX(), y, player.getZ(), yaw, low ? 2.0F : SCENE.startsWith("final") ? -8.0F : 17.0F);
     }
@@ -749,6 +1059,505 @@ public final class Fotografo {
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
         player.connection.teleport(0.0, y + 3.5, 18.0, 180.0F, 14.0F);
+    }
+
+    /** Una pared con cada mineral, y formaciones en su roca. Afuera y de día, para que se vea el dibujo. */
+    private static void gallery(Minecraft mc) throws Exception {
+        if (ticks == 40) {
+            onServer(mc, player -> {
+                ServerLevel level = mc.getSingleplayerServer().overworld();
+                level.setDayTime(3500);
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
+                for (BlockPos pos : BlockPos.betweenClosed(-8, y, 0, 8, y + 7, 1)) {
+                    level.setBlockAndUpdate(pos, (pos.getY() < y + 4 ? ModBlocks.BLACK_SHALE.get() : ModBlocks.FUSULINID_LIMESTONE.get()).defaultBlockState());
+                }
+                for (BlockPos pos : BlockPos.betweenClosed(-8, y + 7, 2, 8, y + 7, 3)) {
+                    level.setBlockAndUpdate(pos, ModBlocks.FUSULINID_LIMESTONE.get().defaultBlockState());
+                }
+                List<net.minecraft.world.level.block.Block> solid = List.of(ModBlocks.SIDERITE_NODULE.get(), ModBlocks.PYRITE_ORE.get(), ModBlocks.ANTHRACITE_ORE.get(), ModBlocks.IRIDESCENT_ANTHRACITE.get(), ModBlocks.CLINKER.get());
+                for (int i = 0; i < solid.size() * 4; i++) {
+                    level.setBlockAndUpdate(new BlockPos(-7 + i / 4 * 3 + i % 2, y + 1 + i % 4 / 2, 1), solid.get(i / 4).defaultBlockState());
+                }
+                var facing = io.github.yol17.finalera.block.FormationBlock.FACING;
+                List<net.minecraft.world.level.block.Block> stuck = List.of(ModBlocks.PYRITE_SUN.get(), ModBlocks.SULFUR_CRUST.get(), ModBlocks.SAL_AMMONIAC.get(), ModBlocks.VEIN_QUARTZ.get(), ModBlocks.GYPSUM_FLOWER.get());
+                for (int i = 0; i < stuck.size(); i++) {
+                    level.setBlockAndUpdate(new BlockPos(-7 + i * 3, y + 4, 2), stuck.get(i).defaultBlockState().setValue(facing, net.minecraft.core.Direction.SOUTH));
+                    level.setBlockAndUpdate(new BlockPos(-6 + i * 3, y, 3), stuck.get(i).defaultBlockState());
+                }
+                for (int tone = 0; tone < 4; tone++) {
+                    level.setBlockAndUpdate(new BlockPos(-7 + tone * 2, y, 5), ModBlocks.VIVIANITE.get().defaultBlockState().setValue(io.github.yol17.finalera.block.VivianiteBlock.TONE, tone));
+                }
+                level.setBlockAndUpdate(new BlockPos(2, y, 5), ModBlocks.CAVE_PEARLS.get().defaultBlockState());
+                level.setBlockAndUpdate(new BlockPos(3, y, 5), ModBlocks.CAVE_PEARLS.get().defaultBlockState());
+                for (int i = 0; i < 3; i++) {
+                    for (int x : new int[] {-7, -5, -4}) {
+                        if (i < 1 - x % 3) {
+                            level.setBlockAndUpdate(new BlockPos(x, y + 6 - i, 3), ModBlocks.STALACTITE.get().defaultBlockState().setValue(io.github.yol17.finalera.block.SpikeBlock.HANGING, true)
+                                    .setValue(io.github.yol17.finalera.block.SpikeBlock.SIZE, Math.max(0, -(x % 3) - i)));
+                        }
+                    }
+                    for (int x = 4; x < 8 && i < 2; x++) {
+                        level.setBlockAndUpdate(new BlockPos(x, y + 6 - i, 3), ModBlocks.STONE_CURTAIN.get().defaultBlockState().setValue(io.github.yol17.finalera.block.CurtainBlock.HEM, i == 1));
+                    }
+                }
+                for (int h = 0; h < 7; h++) {
+                    level.setBlockAndUpdate(new BlockPos(8, y + h, 3), ModBlocks.CAVE_COLUMN.get().defaultBlockState().setValue(io.github.yol17.finalera.block.ColumnBlock.TOP, h == 6)
+                            .setValue(io.github.yol17.finalera.block.ColumnBlock.BOTTOM, h == 0));
+                }
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+                player.connection.teleport(0.5, y + 2.4, 14.5, 180.0F, 4.0F);
+            });
+        }
+        if (ticks > 60 && mc.screen != null) {
+            mc.setScreen(null);
+        }
+        if (ticks == 260) {
+            shoot(mc, "minerales_a");
+            onServer(mc, player -> player.connection.teleport(-1.0, player.getY() - 1.2, 9.0, 180.0F, 14.0F));
+        }
+        if (ticks == 320) {
+            shoot(mc, "minerales_b");
+            System.out.println("FOTO listo");
+            mc.stop();
+        }
+    }
+
+    private record Frame(Vec3 eye, Vec3 target, String name) {
+    }
+
+    private static BlockPos grave;
+
+    /** Los huesos enterrados: el lugar sin tocar, recién destapado y unos segundos después. */
+    private static void unearth(Minecraft mc) throws Exception {
+        if (ticks == 40) {
+            onServer(mc, player -> {
+                ServerLevel past = player.server.getLevel(Era.PANTANO.dimension);
+                past.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
+                past.setDayTime(5000);
+                player.server.getWorldData().overworldData().setGameTime(13000L);
+                var key = io.github.yol17.finalera.world.ModBiomes.COAL_SWAMP;
+                BlockPos home = past.findClosestBiome3d(biome -> biome.is(key), new BlockPos(0, 80, 0), 6400, 64, 64).getFirst();
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+                search:
+                for (int cx = -10; cx <= 10; cx++) {
+                    for (int cz = -10; cz <= 10; cz++) {
+                        var chunk = past.getChunk((home.getX() >> 4) + cx, (home.getZ() >> 4) + cz);
+                        for (BlockPos pos : BlockPos.betweenClosed(chunk.getPos().getMinBlockX(), 58, chunk.getPos().getMinBlockZ(), chunk.getPos().getMaxBlockX(), 100, chunk.getPos().getMaxBlockZ())) {
+                            if (past.getBlockState(pos).is(ModBlocks.VIVIANITE.get()) && past.getBlockState(pos.above()).is(ModBlocks.PEAT.get())) {
+                                grave = pos.immutable();
+                                break search;
+                            }
+                        }
+                    }
+                }
+                System.out.println("FOTO huesos en " + grave);
+                // Desde arriba y de costado, lejos para que la luz no la cambie todavía.
+                player.teleportTo(past, grave.getX() + 0.5, grave.getY() + 6.0, grave.getZ() + 5.5, 180.0F, 50.0F);
+                player.setItemInHand(InteractionHand.OFF_HAND, ModItems.AMBER_LANTERN.toStack());
+            });
+        }
+        if (ticks > 60 && mc.screen != null) {
+            mc.setScreen(null);
+        }
+        if (grave == null || mc.level.dimension() != Era.PANTANO.dimension) {
+            return;
+        }
+        arrived++;
+        if (arrived == 700) {
+            shoot(mc, "hueso_1_tapado");
+            // Se cava un pozo del lado de la cámara, hasta el hueso.
+            onServer(mc, player -> {
+                for (BlockPos pos : BlockPos.betweenClosed(grave.offset(-1, 0, 0), grave.offset(1, 5, 2))) {
+                    if (!player.serverLevel().getBlockState(pos).is(ModBlocks.VIVIANITE.get())) {
+                        player.serverLevel().setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    }
+                }
+                player.connection.teleport(grave.getX() + 0.5, grave.getY() + 1.2, grave.getZ() + 2.8, 180.0F, 38.0F);
+            });
+        }
+        if (arrived == 712) {
+            shoot(mc, "hueso_2_recien_destapado");
+        }
+        if (arrived == 840) {
+            shoot(mc, "hueso_3_con_luz");
+            System.out.println("FOTO listo");
+            mc.stop();
+        }
+    }
+
+    private static final List<Frame> FRAMES = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Las tres cuevas: la señal desde afuera y lo de adentro, con el farol en la mano y algunos más puestos en las salas. */
+    private static void sites(Minecraft mc) throws Exception {
+        if (ticks == 40) {
+            onServer(mc, player -> {
+                tour(player);
+                looked = true;
+                arrived = 0;
+            });
+        }
+        if (ticks > 60 && mc.screen != null) {
+            mc.setScreen(null);
+        }
+        if (!looked || mc.level.dimension() != Era.PANTANO.dimension) {
+            return;
+        }
+        arrived++;
+        // La primera espera más: hay que cargar el lugar.
+        int shot = arrived < 700 ? 0 : 1 + (arrived - 700) / 240;
+        int since = arrived < 700 ? arrived : (arrived - 700) % 240;
+        if (shot >= FRAMES.size()) {
+            System.out.println("FOTO listo");
+            mc.stop();
+            return;
+        }
+        Frame frame = FRAMES.get(shot);
+        if (since == (shot == 0 ? 1 : 0)) {
+            onServer(mc, player -> {
+                Vec3 to = frame.target.subtract(frame.eye);
+                player.connection.teleport(frame.eye.x, frame.eye.y - player.getEyeHeight(), frame.eye.z, (float) Math.toDegrees(Math.atan2(-to.x, to.z)), (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));
+            });
+        }
+        if (frame.name.equals("aviso") && since == 190) {
+            onServer(mc, player -> io.github.yol17.finalera.gas.GasPocket.warn(player.serverLevel(), BlockPos.containing(frame.target)));
+        }
+        if (since == (shot == 0 ? 690 : 225)) {
+            shoot(mc, SCENE + "_" + (char) ('a' + shot) + "_" + frame.name);
+        }
+    }
+
+    private static boolean sees(ServerLevel level, Vec3 eye, Vec3 target) {
+        var hit = level.clip(new net.minecraft.world.level.ClipContext(eye, target, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS || hit.getLocation().distanceTo(target) < 1.8;
+    }
+
+    /** El lugar libre desde donde ese punto se ve de más lejos, entre esas distancias. */
+    private static void frame(ServerLevel past, BlockPos target, double near, double far, int low, int high, String name) {
+        Vec3 to = Vec3.atCenterOf(target);
+        Vec3 best = null;
+        double most = -1.0;
+        for (int i = 0; i < 500; i++) {
+            double turn = i * 2.39996;
+            double reach = near + (far - near) * ((i * 37 % 100) / 100.0);
+            BlockPos spot = BlockPos.containing(to.x + Math.cos(turn) * reach, target.getY() + low + i % (high - low + 1), to.z + Math.sin(turn) * reach);
+            past.getChunk(spot);
+            if (!past.isEmptyBlock(spot) || !past.isEmptyBlock(spot.below())) {
+                continue;
+            }
+            Vec3 eye = Vec3.atCenterOf(spot);
+            if (sees(past, eye, to)) {
+                // Mejor si alrededor también hay aire: no queda una pared contra la cara.
+                double room = reach;
+                for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+                    room += past.isEmptyBlock(spot.relative(side)) ? 1.5 : 0.0;
+                }
+                if (room > most) {
+                    most = room;
+                    best = eye;
+                }
+            }
+        }
+        System.out.println("FOTO " + name + ": " + target.toShortString() + " desde " + best);
+        if (best != null) {
+            FRAMES.add(new Frame(best, to, name));
+        }
+    }
+
+    private static BlockPos closest(ServerLevel past, BlockPos center, int reach, net.minecraft.world.level.block.Block block) {
+        return BlockPos.betweenClosedStream(center.offset(-reach, -12, -reach), center.offset(reach, 8, reach)).filter(pos -> past.getBlockState(pos).is(block)
+                && (past.isEmptyBlock(pos.above()) || past.isEmptyBlock(pos.north()) || past.isEmptyBlock(pos.south()) || past.isEmptyBlock(pos.east()) || past.isEmptyBlock(pos.west()) || past.getBlockState(pos.above()).is(net.minecraft.world.level.block.Blocks.WATER)))
+                .map(BlockPos::immutable).min(java.util.Comparator.comparingDouble(pos -> pos.distSqr(center))).orElse(center);
+    }
+
+    private static void lanterns(ServerLevel past, io.github.yol17.finalera.world.CaveSite site, BlockPos center, int reach, int most) {
+        int placed = 0;
+        for (int i = 0; i < 400 && placed < most; i++) {
+            BlockPos pos = center.offset((int) (Math.cos(i * 2.39996) * reach * (0.5 + i % 5 / 10.0)), 0, (int) (Math.sin(i * 2.39996) * reach * (0.5 + i % 5 / 10.0)));
+            while (site.open(pos.getX(), pos.getY() - 1, pos.getZ()) && past.isEmptyBlock(pos.below())) {
+                pos = pos.below();
+            }
+            if (past.isEmptyBlock(pos) && site.open(pos.getX(), pos.getY(), pos.getZ()) && BlockPos.betweenClosedStream(pos.offset(-4, -3, -4), pos.offset(4, 3, 4)).noneMatch(near -> past.getBlockState(near).is(ModBlocks.AMBER_LANTERN.get()))) {
+                past.setBlock(pos, ModBlocks.AMBER_LANTERN.get().defaultBlockState(), 2);
+                placed++;
+            }
+        }
+    }
+
+    private static void tour(ServerPlayer player) {
+        ServerLevel past = player.server.getLevel(Era.PANTANO.dimension);
+        past.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
+        past.setDayTime(5000);
+        player.server.getWorldData().overworldData().setGameTime(13000L);
+        var kind = SCENE.equals("sitio_raices") ? io.github.yol17.finalera.world.CaveSite.Kind.ROOTS : SCENE.equals("sitio_gas") ? io.github.yol17.finalera.world.CaveSite.Kind.GAS : io.github.yol17.finalera.world.CaveSite.Kind.LIMESTONE;
+        var site = io.github.yol17.finalera.world.CaveSites.nearest(past, kind, BlockPos.ZERO, 4500);
+        System.out.println("FOTO " + site);
+        for (int x = -80; x <= 80; x += 16) {
+            for (int z = -80; z <= 80; z += 16) {
+                past.getChunk(site.mouth.offset(x, 0, z));
+            }
+        }
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        player.setItemInHand(InteractionHand.OFF_HAND, ModItems.AMBER_LANTERN.toStack());
+        player.teleportTo(past, site.mouth.getX() + 0.5, site.mouth.getY() + 14.0, site.mouth.getZ() + 0.5, 0.0F, 30.0F);
+        switch (kind) {
+            case ROOTS -> {
+                frame(past, site.mouth.above(5), 9.0, 13.0, -2, 4, "tocon");
+                FRAMES.add(new Frame(Vec3.atCenterOf(site.mouth.above(16)), Vec3.atCenterOf(site.mouth.below(12)).add(0.6, 0.0, 0.0), "bajada"));
+                BlockPos foot = site.mouth.atY(site.heart.getY());
+                lanterns(past, site, site.heart, 11, 6);
+                frame(past, foot.above(2), 9.0, 18.0, -5, 0, "sala");
+                frame(past, closest(past, site.heart, 18, ModBlocks.VIVIANITE.get()), 3.0, 6.0, 0, 2, "vivianita");
+                frame(past, closest(past, site.heart, 18, ModBlocks.FOSSIL_NODULE.get()), 2.5, 5.0, -1, 2, "fosil");
+            }
+            case GAS -> {
+                frame(past, closest(past, site.mouth, 16, ModBlocks.BUBBLING_MUD.get()).above(2), 4.0, 8.0, 1, 4, "burbujas");
+                frame(past, site.mouth.below(), 7.0, 11.0, 4, 8, "boca");
+                lanterns(past, site, site.heart, 8, 4);
+                frame(past, closest(past, site.heart, 24, ModBlocks.PYRITE_SUN.get()), 3.0, 6.0, -3, 0, "sol");
+                BlockPos gas = closest(past, site.heart, 26, ModBlocks.SWAMP_GAS.get());
+                lanterns(past, site, gas.below(2), 4, 2);
+                frame(past, gas, 5.0, 9.0, -3, 0, "gas");
+                frame(past, gas, 5.0, 9.0, -3, 0, "aviso");
+            }
+            case LIMESTONE -> {
+                FRAMES.add(new Frame(Vec3.atCenterOf(site.mouth.offset(4, 4, -20)), Vec3.atCenterOf(site.mouth.above(3)), "boca"));
+                BlockPos hall = site.mouth.offset(0, 1, 16);
+                lanterns(past, site, hall, 6, 3);
+                FRAMES.add(new Frame(Vec3.atCenterOf(site.mouth.offset(0, 2, 5)), Vec3.atCenterOf(hall.south(4)), "sala_1"));
+                FRAMES.add(new Frame(Vec3.atCenterOf(site.mouth.offset(0, -3, 11)), Vec3.atCenterOf(site.mouth.offset(3, -8, 20)), "bajo_el_agua"));
+                BlockPos beach = site.heart.offset(0, 1, 3);
+                lanterns(past, site, beach, 7, 5);
+                frame(past, beach.offset(0, 1, 2), 6.0, 14.0, 0, 3, "sala_2");
+                frame(past, closest(past, beach, 12, ModBlocks.CAVE_PEARLS.get()), 3.0, 5.0, 2, 4, "perlas");
+            }
+        }
+    }
+
+    private static BlockPos room;
+
+    /** Un cuarto cerrado bajo el pantano, a oscuras: la única luz es el farol en la mano. Sirve para comparar un dibujo antes y después. */
+    private static void closeUps(Minecraft mc) throws Exception {
+        if (ticks == 40) {
+            onServer(mc, player -> {
+                ServerLevel past = player.server.getLevel(Era.PANTANO.dimension);
+                past.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
+                var key = io.github.yol17.finalera.world.ModBiomes.COAL_SWAMP;
+                BlockPos home = past.findClosestBiome3d(biome -> biome.is(key), new BlockPos(0, 80, 0), 6400, 64, 64).getFirst().atY(40);
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+                player.teleportTo(past, home.getX() + 8.5, home.getY() + 2.0, home.getZ() + 6.5, 180.0F, 10.0F);
+                player.setItemInHand(InteractionHand.OFF_HAND, ModItems.AMBER_LANTERN.toStack());
+                var facing = io.github.yol17.finalera.block.FormationBlock.FACING;
+                for (BlockPos pos : BlockPos.betweenClosed(home.offset(-3, -4, -3), home.offset(20, 9, 13))) {
+                    past.setBlock(pos, ModBlocks.BLACK_SHALE.get().defaultBlockState(), 2);
+                }
+                for (BlockPos pos : BlockPos.betweenClosed(home, home.offset(17, 5, 10))) {
+                    past.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                }
+                // La pared del fondo: lutita con siderita tal como sale en el mundo, y antracita con la tornasolada.
+                // Se copia un pedazo de veta que tenga unas cuantas.
+                for (int shift = 0, found = 0; shift < 4000 && found < 6; shift += 9) {
+                    found = 0;
+                    for (int i = 0; i < 54; i++) {
+                        var rock = io.github.yol17.finalera.world.BasinRocks.shale(past.getSeed(), home.getX() + i % 9 + shift, home.getY() + i / 9, home.getZ() - 1);
+                        found += rock.is(ModBlocks.SIDERITE_NODULE.get()) ? 1 : 0;
+                        past.setBlock(home.offset(i % 9, i / 9, -1), rock, 2);
+                    }
+                }
+                for (int x = 10; x < 17; x++) {
+                    for (int y = 0; y < 5; y++) {
+                        past.setBlock(home.offset(x, y, -1), ((x * 7 + y * 5) % 9 == 0 ? ModBlocks.IRIDESCENT_ANTHRACITE : ModBlocks.ANTHRACITE_ORE).get().defaultBlockState(), 2);
+                    }
+                }
+                List<net.minecraft.world.level.block.Block> crystals = List.of(ModBlocks.VIVIANITE.get(), ModBlocks.VEIN_QUARTZ.get(), ModBlocks.GYPSUM_FLOWER.get(), ModBlocks.SAL_AMMONIAC.get());
+                for (int i = 0; i < 8; i++) {
+                    past.setBlock(home.offset(1 + i / 2 * 2 + i % 2 * (i / 2 % 2), 0, 3 + i % 2), crystals.get(i / 2).defaultBlockState(), 2);
+                }
+                for (int i = 0; i < 4; i++) {
+                    past.setBlock(home.offset(0, 1 + i % 2, 5 + i), crystals.get(i).defaultBlockState().setValue(facing, net.minecraft.core.Direction.EAST), 2);
+                }
+                // Un charco con perlas y una cortina del techo al piso, en caliza.
+                for (BlockPos pos : BlockPos.betweenClosed(home.offset(10, -1, 1), home.offset(17, -1, 8))) {
+                    past.setBlock(pos, ModBlocks.FUSULINID_LIMESTONE.get().defaultBlockState(), 2);
+                }
+                for (int x = 11; x < 16; x++) {
+                    for (int z = 5; z < 8; z++) {
+                        past.setBlock(home.offset(x, -1, z), (x + z) % 3 == 0 ? net.minecraft.world.level.block.Blocks.WATER.defaultBlockState()
+                                : ModBlocks.CAVE_PEARLS.get().defaultBlockState().setValue(io.github.yol17.finalera.block.FormationBlock.WATERLOGGED, true), 2);
+                    }
+                }
+                for (int x = 10; x < 17; x++) {
+                    int hang = 2 + (x == 12 || x == 13 || x == 14 ? 1 : 0);
+                    for (int i = 0; i < hang; i++) {
+                        past.setBlock(home.offset(x, 5 - i, 2), ModBlocks.STONE_CURTAIN.get().defaultBlockState().setValue(io.github.yol17.finalera.block.CurtainBlock.HEM, i == hang - 1), 2);
+                    }
+                }
+                room = home;
+            });
+        }
+        if (ticks > 60 && mc.screen != null) {
+            mc.setScreen(null);
+        }
+        if (room == null || mc.level.dimension() != Era.PANTANO.dimension) {
+            return;
+        }
+        arrived++;
+        float[][] shots = {{4.5F, 0.3F, 7.4F, 180.0F, 14.0F}, {4.3F, 2.2F, 4.4F, 180.0F, 84.0F}, {4.5F, 1.0F, 4.0F, 180.0F, -6.0F}, {13.5F, 0.6F, 3.6F, 180.0F, -4.0F}, {13.5F, 1.2F, 9.2F, 180.0F, 30.0F}, {13.5F, 0.9F, 6.6F, 180.0F, -18.0F}};
+        String[] names = {"cristales", "cristales_de_arriba", "siderita", "antracita", "charco", "cortina"};
+        int shot = arrived / 120 - 2;
+        if (shot < 0) {
+            return;
+        }
+        if (shot >= shots.length) {
+            System.out.println("FOTO listo");
+            mc.stop();
+            return;
+        }
+        if (arrived % 120 == 0) {
+            float[] at = shots[shot];
+            onServer(mc, player -> player.connection.teleport(room.getX() + at[0], room.getY() + at[1], room.getZ() + at[2], at[3], at[4]));
+        }
+        if (arrived % 120 == 100) {
+            shoot(mc, "retoques_" + (char) ('a' + shot) + "_" + names[shot]);
+        }
+    }
+
+    private record View(BlockPos eye, BlockPos target, int score, String name) {
+    }
+
+    private static final List<View> VIEWS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static volatile boolean looked;
+
+    /** Cuevas de verdad: recorre los chunks, busca dónde se ve mejor cada formación y pone faroles para la foto. */
+    private static void caves(Minecraft mc) throws Exception {
+        if (ticks == 40) {
+            mc.getSingleplayerServer().execute(() -> {
+                seek(mc.getSingleplayerServer());
+                looked = true;
+                arrived = 0;
+            });
+        }
+        if (ticks > 60 && mc.screen != null) {
+            mc.setScreen(null);
+        }
+        if (!looked) {
+            return;
+        }
+        arrived++;
+        int shot = arrived / 260;
+        if (shot >= VIEWS.size()) {
+            System.out.println("FOTO listo");
+            mc.stop();
+            return;
+        }
+        View view = VIEWS.get(shot);
+        if (arrived % 260 == 1) {
+            onServer(mc, player -> {
+                ServerLevel past = player.serverLevel();
+                Vec3 eye = Vec3.atCenterOf(view.eye);
+                Vec3 to = Vec3.atCenterOf(view.target).subtract(eye);
+                float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+                float pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
+                player.connection.teleport(eye.x, eye.y - player.getEyeHeight(), eye.z, yaw, pitch);
+                // Los faroles van atrás y a los costados, fuera de cuadro.
+                int lit = 0;
+                for (BlockPos pos : BlockPos.withinManhattan(view.eye, 3, 2, 3)) {
+                    Vec3 way = Vec3.atCenterOf(pos).subtract(eye);
+                    if (lit < 7 && past.isEmptyBlock(pos) && !pos.closerThan(view.eye, 1.2) && way.normalize().dot(to.normalize()) < 0.2) {
+                        past.setBlock(pos, ModBlocks.AMBER_LANTERN.get().defaultBlockState(), 2);
+                        lit++;
+                    }
+                }
+                // Y uno del lado de lo que se mira, sin tapar.
+                for (BlockPos pos : BlockPos.withinManhattan(view.target, 4, 3, 4)) {
+                    Vec3 way = Vec3.atCenterOf(pos).subtract(eye).normalize();
+                    if (past.isEmptyBlock(pos) && !pos.closerThan(view.target, 2.5) && way.dot(to.normalize()) < 0.8) {
+                        past.setBlock(pos, ModBlocks.AMBER_LANTERN.get().defaultBlockState(), 2);
+                        break;
+                    }
+                }
+            });
+        }
+        if (arrived % 260 == 230) {
+            shoot(mc, SCENE + "_" + (char) ('a' + shot) + "_" + view.name);
+        }
+    }
+
+    private static void seek(MinecraftServer server) {
+        boolean range = SCENE.equals("cueva_cordillera");
+        ResourceKey<Biome> key = range ? io.github.yol17.finalera.world.ModBiomes.PANGEA_RANGE : SCENE.equals("cueva_305") ? io.github.yol17.finalera.world.ModBiomes.BURNT_UPLAND : io.github.yol17.finalera.world.ModBiomes.COAL_SWAMP;
+        List<net.minecraft.world.level.block.Block> wanted = range ? List.of(ModBlocks.ANTHRACITE_ORE.get(), ModBlocks.IRIDESCENT_ANTHRACITE.get(), ModBlocks.VEIN_QUARTZ.get())
+                : SCENE.equals("cueva_305") ? List.of(ModBlocks.SULFUR_CRUST.get(), ModBlocks.SAL_AMMONIAC.get(), ModBlocks.SIDERITE_NODULE.get())
+                : List.of(ModBlocks.CAVE_COLUMN.get(), ModBlocks.CAVE_PEARLS.get(), ModBlocks.PYRITE_SUN.get(), ModBlocks.VIVIANITE.get());
+        ServerLevel past = server.getLevel(Era.with(key).dimension);
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        past.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
+        BlockPos home = past.findClosestBiome3d(biome -> biome.is(key), new BlockPos(0, 80, 0), 6400, 64, 64).getFirst();
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        player.teleportTo(past, home.getX(), 200.0, home.getZ(), 0.0F, 20.0F);
+        java.util.Map<net.minecraft.world.level.block.Block, View> best = new java.util.HashMap<>();
+        for (int cx = -7; cx <= 7; cx++) {
+            for (int cz = -7; cz <= 7; cz++) {
+                var chunk = past.getChunk((home.getX() >> 4) + cx, (home.getZ() >> 4) + cz);
+                for (int index = 0; index < chunk.getSectionsCount(); index++) {
+                    var section = chunk.getSection(index);
+                    if (section.hasOnlyAir() || !section.maybeHas(state -> wanted.contains(state.getBlock()))) {
+                        continue;
+                    }
+                    int low = net.minecraft.core.SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(index));
+                    for (int i = 0; i < 4096; i++) {
+                        var block = section.getBlockState(i & 15, i >> 8, i >> 4 & 15).getBlock();
+                        if (wanted.contains(block)) {
+                            consider(past, chunk.getPos().getBlockAt(i & 15, low + (i >> 8), i >> 4 & 15), block, best);
+                        }
+                    }
+                }
+            }
+        }
+        for (var block : wanted) {
+            View view = best.get(block);
+            System.out.println("FOTO " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath() + ": " + view);
+            if (view != null) {
+                if (VIEWS.isEmpty()) {
+                    // La primera se repite: la luz de los faroles tarda en llegar recién cargado el lugar.
+                    VIEWS.add(view);
+                }
+                VIEWS.add(view);
+            }
+        }
+    }
+
+    private static void consider(ServerLevel past, BlockPos target, net.minecraft.world.level.block.Block block, java.util.Map<net.minecraft.world.level.block.Block, View> best) {
+        List<BlockPos> eyes = new ArrayList<>();
+        for (int[] step : new int[][] {{4, 0}, {-4, 0}, {0, 4}, {0, -4}, {3, 3}, {-3, 3}, {3, -3}, {-3, -3}, {2, 0}, {-2, 0}, {0, 2}, {0, -2}}) {
+            for (int dy = -1; dy <= 3; dy++) {
+                BlockPos eye = target.offset(step[0], dy, step[1]);
+                if (past.isEmptyBlock(eye) && past.isEmptyBlock(eye.below()) && !past.canSeeSky(eye)) {
+                    var hit = past.clip(new net.minecraft.world.level.ClipContext(Vec3.atCenterOf(eye), Vec3.atCenterOf(target), net.minecraft.world.level.ClipContext.Block.OUTLINE,
+                            net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+                    if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS || hit.getBlockPos().equals(target)) {
+                        eyes.add(eye);
+                    }
+                }
+            }
+        }
+        if (eyes.isEmpty()) {
+            return;
+        }
+        int score = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(target.offset(-3, -3, -3), target.offset(3, 3, 3))) {
+            var state = past.getBlockState(pos);
+            boolean open = past.isEmptyBlock(pos.above()) || past.isEmptyBlock(pos.below()) || past.isEmptyBlock(pos.north()) || past.isEmptyBlock(pos.south()) || past.isEmptyBlock(pos.east()) || past.isEmptyBlock(pos.west());
+            score += state.is(block) && open ? 3 : state.is(io.github.yol17.finalera.registry.ModTags.FORMATIONS) && open ? 1 : 0;
+        }
+        View old = best.get(block);
+        if (old == null || score > old.score) {
+            best.put(block, new View(eyes.getFirst(), target.immutable(), score, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath()));
+        }
     }
 
     private static void shoot(Minecraft mc, String name) throws Exception {

@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "finalera:block/sulfur_crust"
+    },
+    "facing=down": {
+      "model": "finalera:block/sulfur_crust",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "finalera:block/sulfur_crust",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "finalera:block/sulfur_crust",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east": {
+      "model": "finalera:block/sulfur_crust",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west": {
+      "model": "finalera:block/sulfur_crust",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

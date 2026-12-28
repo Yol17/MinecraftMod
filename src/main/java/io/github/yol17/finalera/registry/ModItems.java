@@ -1,5 +1,9 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.item.AncientDnaItem;
+import io.github.yol17.finalera.item.PerfectFossilItem;
+import net.minecraft.world.item.component.Tool;
+import net.minecraft.core.component.DataComponents;
 import io.github.yol17.finalera.item.DiverHelmetItem;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.resources.ResourceLocation;
@@ -31,6 +35,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PlaceOnWaterBlockItem;
+import net.minecraft.world.item.StandingAndWallBlockItem;
+import net.minecraft.core.Direction;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -134,6 +140,35 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SYRINGOPORA = ITEMS.registerSimpleBlockItem(ModBlocks.SYRINGOPORA);
     public static final DeferredItem<BlockItem> GLASS_SPONGE = ITEMS.registerSimpleBlockItem(ModBlocks.GLASS_SPONGE);
     public static final DeferredItem<BlockItem> BLACK_SHALE = ITEMS.registerSimpleBlockItem(ModBlocks.BLACK_SHALE);
+    public static final DeferredItem<BlockItem> SIDERITE_NODULE = ITEMS.registerSimpleBlockItem(ModBlocks.SIDERITE_NODULE);
+    public static final DeferredItem<BlockItem> PYRITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.PYRITE_ORE);
+    public static final DeferredItem<BlockItem> ANTHRACITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.ANTHRACITE_ORE);
+    public static final DeferredItem<BlockItem> IRIDESCENT_ANTHRACITE = ITEMS.registerSimpleBlockItem(ModBlocks.IRIDESCENT_ANTHRACITE);
+    public static final DeferredItem<BlockItem> CLINKER = ITEMS.registerSimpleBlockItem(ModBlocks.CLINKER);
+    public static final DeferredItem<BlockItem> VIVIANITE = ITEMS.registerSimpleBlockItem(ModBlocks.VIVIANITE);
+    public static final DeferredItem<BlockItem> PYRITE_SUN = ITEMS.registerSimpleBlockItem(ModBlocks.PYRITE_SUN);
+    public static final DeferredItem<BlockItem> CAVE_PEARLS = ITEMS.registerSimpleBlockItem(ModBlocks.CAVE_PEARLS);
+    public static final DeferredItem<BlockItem> SULFUR_CRUST = ITEMS.registerSimpleBlockItem(ModBlocks.SULFUR_CRUST);
+    public static final DeferredItem<BlockItem> SAL_AMMONIAC = ITEMS.registerSimpleBlockItem(ModBlocks.SAL_AMMONIAC);
+    public static final DeferredItem<BlockItem> VEIN_QUARTZ = ITEMS.registerSimpleBlockItem(ModBlocks.VEIN_QUARTZ);
+    public static final DeferredItem<BlockItem> GYPSUM_FLOWER = ITEMS.registerSimpleBlockItem(ModBlocks.GYPSUM_FLOWER);
+    public static final DeferredItem<BlockItem> STALACTITE = ITEMS.registerSimpleBlockItem(ModBlocks.STALACTITE);
+    public static final DeferredItem<BlockItem> CAVE_COLUMN = ITEMS.registerSimpleBlockItem(ModBlocks.CAVE_COLUMN);
+    public static final DeferredItem<BlockItem> STONE_CURTAIN = ITEMS.registerSimpleBlockItem(ModBlocks.STONE_CURTAIN);
+    public static final DeferredItem<Item> SIDERITE = ITEMS.registerSimpleItem("siderite");
+    public static final DeferredItem<Item> PYRITE = ITEMS.registerSimpleItem("pyrite");
+    public static final DeferredItem<Item> ANTHRACITE = ITEMS.registerSimpleItem("anthracite");
+    public static final DeferredItem<PerfectFossilItem> PERFECT_FOSSIL = ITEMS.registerItem("perfect_fossil", PerfectFossilItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<AncientDnaItem> ANCIENT_DNA = ITEMS.registerItem("ancient_dna", AncientDnaItem::new, new Item.Properties().stacksTo(16));
+    /** Con él las formaciones de las cuevas salen enteras. Se gasta de a un golpe. */
+    public static final DeferredItem<BlockItem> STIGMARIA_ROOT = ITEMS.registerSimpleBlockItem(ModBlocks.STIGMARIA_ROOT);
+    public static final DeferredItem<BlockItem> FOSSIL_NODULE = ITEMS.registerSimpleBlockItem(ModBlocks.FOSSIL_NODULE);
+    public static final DeferredItem<BlockItem> BUBBLING_MUD = ITEMS.registerSimpleBlockItem(ModBlocks.BUBBLING_MUD);
+    public static final DeferredItem<BlockItem> NACRE_BED = ITEMS.registerSimpleBlockItem(ModBlocks.NACRE_BED);
+    public static final DeferredItem<io.github.yol17.finalera.item.GasBottleItem> GAS_BOTTLE = ITEMS.registerItem("gas_bottle", io.github.yol17.finalera.item.GasBottleItem::new,
+            new Item.Properties().stacksTo(16).craftRemainder(net.minecraft.world.item.Items.GLASS_BOTTLE));
+    public static final DeferredItem<Item> CHISEL = ITEMS.registerSimpleItem("chisel", new Item.Properties().durability(160).component(DataComponents.TOOL,
+            new Tool(java.util.List.of(Tool.Rule.minesAndDrops(ModTags.FORMATIONS, 8.0F)), 1.0F, 1)));
     public static final DeferredItem<BlockItem> SPHENOPHYLLUM = ITEMS.registerSimpleBlockItem(ModBlocks.SPHENOPHYLLUM);
     public static final DeferredItem<BlockItem> MARIOPTERIS = ITEMS.registerSimpleBlockItem(ModBlocks.MARIOPTERIS);
     public static final DeferredItem<BlockItem> FUSULINID_LIMESTONE = ITEMS.registerSimpleBlockItem(ModBlocks.FUSULINID_LIMESTONE);
@@ -171,6 +206,10 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> GASTROLITH = ITEMS.registerSimpleBlockItem(ModBlocks.GASTROLITH);
     public static final DeferredItem<BlockItem> CLATHROPTERIS = ITEMS.registerSimpleBlockItem(ModBlocks.CLATHROPTERIS);
     /** El bloque es líquido: esto es un pedazo, que sale de un balde. */
+    /** De los troncos de Cordaites y Walchia, los primeros árboles que la daban. */
+    public static final DeferredItem<Item> RESIN = ITEMS.registerSimpleItem("resin");
+    public static final DeferredItem<StandingAndWallBlockItem> BURNT_TORCH = ITEMS.registerItem("burnt_torch",
+            properties -> new StandingAndWallBlockItem(ModBlocks.BURNT_TORCH.get(), ModBlocks.BURNT_WALL_TORCH.get(), properties, Direction.DOWN));
     public static final DeferredItem<Item> TAR = ITEMS.registerSimpleItem("tar");
     public static final DeferredItem<BucketItem> TAR_BUCKET = ITEMS.registerItem("tar_bucket", properties -> new BucketItem(ModFluids.TAR.get(), properties),
             new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));

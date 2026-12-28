@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.DensityFunction;
 
 /** Las rocas del Carbonífero: las capas repetidas de la cuenca, los pliegues de la cordillera y el fondo del mar según la hondura. */
-final class BasinRocks {
+public final class BasinRocks {
     private static final int DEEPEST = 22;
     private static final int CYCLE = 16;
 
@@ -23,21 +23,29 @@ final class BasinRocks {
                 || biome.is(ModBiomes.BURNT_UPLAND) || biome.is(ModBiomes.LAST_REFUGE);
     }
 
+    /** Cuánto suben o bajan las capas en ese lugar. */
+    static int sway(int x, int z) {
+        return (int) Math.round(Dunes.noise(x / 110.0 + 60.0, z / 110.0) * 4.0 + Dunes.noise(x / 31.0, z / 31.0 + 60.0));
+    }
+
     /**
      * Ciclotemas. Cada vuelta cuenta lo mismo: ríos (arenisca), pantano (arcilla y carbón), mar hondo sin oxígeno (lutita negra)
      * y mar claro (caliza). Pasaba cada vez que crecía y se achicaba el hielo del sur.
      */
-    static void layers(WorldGenLevel level, int x, int top, int z, RandomSource random) {
-        int sway = (int) Math.round(Dunes.noise(x / 110.0 + 60.0, z / 110.0) * 4.0 + Dunes.noise(x / 31.0, z / 31.0 + 60.0));
+    static void layers(WorldGenLevel level, Holder<Biome> biome, int x, int top, int z, RandomSource random) {
+        int sway = sway(x, z);
         boolean seam = Dunes.noise(x / 24.0 - 800.0, z / 24.0) > -0.25;
+        // Donde la veta se prendió fuego, la roca de arriba se coció como un ladrillo.
+        boolean baked = seam && biome.is(ModBiomes.BURNT_UPLAND) && Dunes.noise(x / 46.0 + 1500.0, z / 46.0) + Dunes.noise(x / 9.0, z / 9.0 + 1500.0) * 0.2 > 0.42;
+        long seed = level.getSeed();
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int y = top; y >= DEEPEST; y--) {
             int step = Math.floorMod(y + sway, CYCLE);
-            BlockState rock = switch (step) {
+            BlockState rock = baked && step > 7 && step < 13 ? ModBlocks.CLINKER.get().defaultBlockState() : switch (step) {
                 case 0, 1, 2 -> Blocks.SANDSTONE.defaultBlockState();
                 case 6 -> Blocks.CLAY.defaultBlockState();
-                case 7 -> seam && random.nextInt(5) < 2 ? Blocks.COAL_ORE.defaultBlockState() : ModBlocks.BLACK_SHALE.get().defaultBlockState();
-                case 8, 9 -> ModBlocks.BLACK_SHALE.get().defaultBlockState();
+                case 7 -> seam && random.nextInt(5) < 2 ? (random.nextInt(16) == 0 ? ModBlocks.PYRITE_ORE.get() : Blocks.COAL_ORE).defaultBlockState() : shale(seed, x, y, z);
+                case 8, 9 -> shale(seed, x, y, z);
                 case 10, 11 -> ModBlocks.FUSULINID_LIMESTONE.get().defaultBlockState();
                 default -> null;
             };
@@ -47,9 +55,40 @@ final class BasinRocks {
         }
     }
 
+    /**
+     * Lutita, con bochas de siderita sueltas. Se juntan en manchones, porque crecían donde el barro tenía más hierro, pero cada una
+     * cae donde quiere: sin filas ni dibujos.
+     */
+    public static BlockState shale(long seed, int x, int y, int z) {
+        long roll = net.minecraft.util.Mth.getSeed(x, y, z) ^ seed;
+        roll = (roll ^ roll >>> 29) * 0x9E3779B97F4A7C15L;
+        roll = (roll ^ roll >>> 31) * 0xBF58476D1CE4E5B9L;
+        double rich = Dunes.noise(x / 11.0 + y * 0.35 + 2300.0, z / 11.0 - y * 0.2);
+        double chance = rich > 0.3 ? 0.10 : 0.004;
+        return ((roll >>> 11) * 0x1.0p-53 < chance ? ModBlocks.SIDERITE_NODULE : ModBlocks.BLACK_SHALE).get().defaultBlockState();
+    }
+
+    /** Las mismas vetas de la cuenca, dobladas y apretadas hasta volverse antracita. Siguen el pliegue de la roca. */
+    static void anthracite(WorldGenLevel level, int x, int top, int z, RandomSource random) {
+        if (Dunes.noise(x / 21.0 + 1900.0, z / 21.0) < 0.35) {
+            return;
+        }
+        double bend = bend(x, z);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int y = Math.min(top, 170); y >= 0; y--) {
+            if (Math.floorMod((int) Math.floor(y * 0.8 + bend), 30) == 9 && random.nextInt(5) < 3 && level.getBlockState(pos.set(x, y, z)).is(Blocks.STONE)) {
+                level.setBlock(pos, (random.nextInt(18) == 0 ? ModBlocks.IRIDESCENT_ANTHRACITE : ModBlocks.ANTHRACITE_ORE).get().defaultBlockState(), 2);
+            }
+        }
+    }
+
+    private static double bend(int x, int z) {
+        return Math.sin(z / 17.0 + Dunes.noise(x / 90.0, z / 90.0 + 700.0) * 2.5) * 9.0 + Dunes.noise(x / 40.0 + 700.0, z / 40.0) * 4.0;
+    }
+
     /** En la cordillera las capas no están acostadas: el choque las dobló. */
     static BlockState folded(int x, int y, int z) {
-        double fold = y * 0.8 + Math.sin(z / 17.0 + Dunes.noise(x / 90.0, z / 90.0 + 700.0) * 2.5) * 9.0 + Dunes.noise(x / 40.0 + 700.0, z / 40.0) * 4.0;
+        double fold = y * 0.8 + bend(x, z);
         return (switch (Math.floorMod((int) Math.floor(fold), 15)) {
             case 0, 1, 2 -> Blocks.TUFF;
             case 5 -> Blocks.CALCITE;

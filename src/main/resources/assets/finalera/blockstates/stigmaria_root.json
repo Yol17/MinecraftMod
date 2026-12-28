@@ -1,0 +1,38 @@
+{
+  "variants": {
+    "tip=true": [
+      {
+        "model": "finalera:block/stigmaria_root_tip"
+      },
+      {
+        "model": "finalera:block/stigmaria_root_tip",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/stigmaria_root_tip",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/stigmaria_root_tip",
+        "y": 270
+      }
+    ],
+    "tip=false": [
+      {
+        "model": "finalera:block/stigmaria_root"
+      },
+      {
+        "model": "finalera:block/stigmaria_root",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/stigmaria_root",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/stigmaria_root",
+        "y": 270
+      }
+    ]
+  }
+}

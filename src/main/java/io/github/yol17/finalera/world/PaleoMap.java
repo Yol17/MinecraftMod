@@ -5,7 +5,9 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
@@ -69,6 +71,16 @@ public final class PaleoMap {
     static NoiseGeneratorSettings redraw(NoiseGeneratorSettings old, Era era, long seed) {
         PaleoMap map = new PaleoMap(era, seed);
         return new NoiseGeneratorSettings(old.noiseSettings(), old.defaultBlock(), old.defaultFluid(), old.noiseRouter().mapAll(new Painter(map)), old.surfaceRule(),
+                old.spawnTarget(), old.seaLevel(), old.disableMobGeneration(), old.aquifersEnabled(), old.oreVeinsEnabled(), old.useLegacyRandomSource());
+    }
+
+    /** Sin las vetas gigantes de hierro: en el Carbonífero el hierro sale de la siderita. Las de cobre quedan. */
+    static NoiseGeneratorSettings withoutIron(NoiseGeneratorSettings old) {
+        NoiseRouter r = old.noiseRouter();
+        // Valores negativos de este ruido son hierro, y positivos, cobre.
+        NoiseRouter router = new NoiseRouter(r.barrierNoise(), r.fluidLevelFloodednessNoise(), r.fluidLevelSpreadNoise(), r.lavaNoise(), r.temperature(), r.vegetation(), r.continents(), r.erosion(),
+                r.depth(), r.ridges(), r.initialDensityWithoutJaggedness(), r.finalDensity(), DensityFunctions.max(r.veinToggle(), DensityFunctions.zero()), r.veinRidged(), r.veinGap());
+        return new NoiseGeneratorSettings(old.noiseSettings(), old.defaultBlock(), old.defaultFluid(), router, old.surfaceRule(),
                 old.spawnTarget(), old.seaLevel(), old.disableMobGeneration(), old.aquifersEnabled(), old.oreVeinsEnabled(), old.useLegacyRandomSource());
     }
 

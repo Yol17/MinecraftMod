@@ -1,7 +1,13 @@
 package io.github.yol17.finalera.registry;
 
 import io.github.yol17.finalera.block.SeabedBlock;
+import io.github.yol17.finalera.block.AnthraciteBlock;
+import io.github.yol17.finalera.block.ColumnBlock;
 import io.github.yol17.finalera.block.CrinoidBlock;
+import io.github.yol17.finalera.block.CurtainBlock;
+import io.github.yol17.finalera.block.FormationBlock;
+import io.github.yol17.finalera.block.SpikeBlock;
+import io.github.yol17.finalera.block.VivianiteBlock;
 import io.github.yol17.finalera.block.LianaBlock;
 import io.github.yol17.finalera.ship.Room;
 import io.github.yol17.finalera.block.DecorBlock;
@@ -31,6 +37,13 @@ import io.github.yol17.finalera.block.SedimentBlock;
 import io.github.yol17.finalera.block.GastrolithBlock;
 import io.github.yol17.finalera.block.SulfurBlock;
 import io.github.yol17.finalera.block.TarBlock;
+import io.github.yol17.finalera.block.AshBlock;
+import io.github.yol17.finalera.block.SmolderingPeatBlock;
+import io.github.yol17.finalera.block.WildfireBlock;
+import io.github.yol17.finalera.block.BurningTorchBlock;
+import io.github.yol17.finalera.block.BurningWallTorchBlock;
+import io.github.yol17.finalera.block.BurntTorchBlock;
+import io.github.yol17.finalera.block.BurntWallTorchBlock;
 import io.github.yol17.finalera.block.TimeMachineBlock;
 import io.github.yol17.finalera.entity.Species;
 import java.util.EnumMap;
@@ -125,6 +138,29 @@ public final class ModBlocks {
     /** Barro del fondo sin oxígeno, hecho piedra. */
     public static final DeferredBlock<Block> BLACK_SHALE = BLOCKS.registerSimpleBlock("black_shale",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.2F, 4.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE_TILES));
+    /** Bocha de carbonato de hierro: el hierro del Carbonífero. A veces guarda un animal entero. */
+    public static final DeferredBlock<Block> SIDERITE_NODULE = BLOCKS.registerSimpleBlock("siderite_nodule",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.5F, 4.0F).requiresCorrectToolForDrops().sound(SoundType.TUFF));
+    public static final DeferredBlock<Block> PYRITE_ORE = BLOCKS.registerSimpleBlock("pyrite_ore",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3.0F, 3.0F).requiresCorrectToolForDrops().sound(SoundType.STONE));
+    public static final DeferredBlock<AnthraciteBlock> ANTHRACITE_ORE = BLOCKS.registerBlock("anthracite_ore", AnthraciteBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(5.0F, 6.0F).sound(SoundType.DEEPSLATE));
+    /** La misma, con una película de óxido finita que separa los colores, como el aceite en el agua. */
+    public static final DeferredBlock<AnthraciteBlock> IRIDESCENT_ANTHRACITE = BLOCKS.registerBlock("iridescent_anthracite", AnthraciteBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(5.0F, 6.0F).sound(SoundType.DEEPSLATE));
+    /** Lutita cocida por una veta que ardió abajo. */
+    public static final DeferredBlock<Block> CLINKER = BLOCKS.registerSimpleBlock("clinker",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).strength(1.6F, 5.0F).requiresCorrectToolForDrops().sound(SoundType.NETHER_BRICKS));
+    public static final DeferredBlock<VivianiteBlock> VIVIANITE = BLOCKS.registerBlock("vivianite", VivianiteBlock::new, formation(MapColor.COLOR_BLUE, SoundType.AMETHYST_CLUSTER));
+    public static final DeferredBlock<FormationBlock> PYRITE_SUN = BLOCKS.registerBlock("pyrite_sun", properties -> new FormationBlock(properties, 14, 2, false), formation(MapColor.GOLD, SoundType.METAL));
+    public static final DeferredBlock<FormationBlock> CAVE_PEARLS = BLOCKS.registerBlock("cave_pearls", properties -> new FormationBlock(properties, 12, 4, true), formation(MapColor.QUARTZ, SoundType.CALCITE));
+    public static final DeferredBlock<FormationBlock> SULFUR_CRUST = BLOCKS.registerBlock("sulfur_crust", properties -> new FormationBlock(properties, 14, 4, false), formation(MapColor.COLOR_YELLOW, SoundType.CALCITE));
+    public static final DeferredBlock<FormationBlock> SAL_AMMONIAC = BLOCKS.registerBlock("sal_ammoniac", properties -> new FormationBlock(properties, 12, 9, false), formation(MapColor.SNOW, SoundType.AMETHYST_CLUSTER));
+    public static final DeferredBlock<FormationBlock> VEIN_QUARTZ = BLOCKS.registerBlock("vein_quartz", properties -> new FormationBlock(properties, 12, 12, false), formation(MapColor.QUARTZ, SoundType.AMETHYST_CLUSTER));
+    public static final DeferredBlock<FormationBlock> GYPSUM_FLOWER = BLOCKS.registerBlock("gypsum_flower", properties -> new FormationBlock(properties, 12, 9, false), formation(MapColor.SNOW, SoundType.CALCITE));
+    public static final DeferredBlock<SpikeBlock> STALACTITE = BLOCKS.registerBlock("stalactite", SpikeBlock::new, formation(MapColor.TERRACOTTA_WHITE, SoundType.POINTED_DRIPSTONE));
+    public static final DeferredBlock<ColumnBlock> CAVE_COLUMN = BLOCKS.registerBlock("cave_column", ColumnBlock::new, formation(MapColor.TERRACOTTA_WHITE, SoundType.DRIPSTONE_BLOCK).strength(1.0F));
+    public static final DeferredBlock<CurtainBlock> STONE_CURTAIN = BLOCKS.registerBlock("stone_curtain", CurtainBlock::new, formation(MapColor.TERRACOTTA_WHITE, SoundType.DRIPSTONE_BLOCK));
     /** Esponja con esqueleto de piedra, de las que levantaban arrecifes. */
     public static final DeferredBlock<Block> CHAETETID = BLOCKS.registerSimpleBlock("chaetetid",
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.2F, 4.0F).requiresCorrectToolForDrops().sound(SoundType.CORAL_BLOCK));
@@ -179,7 +215,7 @@ public final class ModBlocks {
     public static final DeferredBlock<RotatedPillarBlock> CHARRED_LOG = BLOCKS.registerBlock("charred_log", RotatedPillarBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.2F, 2.0F).sound(SoundType.NETHER_WOOD));
     /** De un volcán o de un incendio. Las plantas crecen bien encima. */
-    public static final DeferredBlock<Block> ASH = BLOCKS.registerSimpleBlock("ash", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.4F).sound(SoundType.SAND));
+    public static final DeferredBlock<AshBlock> ASH = BLOCKS.registerBlock("ash", AshBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.4F).sound(SoundType.SAND));
     /** Lo que queda cuando se seca una laguna salada. */
     public static final DeferredBlock<Block> GYPSUM = BLOCKS.registerSimpleBlock("gypsum",
             BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.0F, 3.0F).sound(SoundType.CALCITE).requiresCorrectToolForDrops());
@@ -262,6 +298,40 @@ public final class ModBlocks {
     public static final DeferredBlock<DecorBlock> AMBER_LANTERN = BLOCKS.registerBlock("amber_lantern", properties -> new DecorBlock(properties, Block.box(4, 2, 4, 12, 16, 12)), decor(SoundType.LANTERN).lightLevel(state -> 15));
     public static final DeferredBlock<DecorBlock> STRAW = BLOCKS.registerBlock("straw", properties -> new DecorBlock(properties, Block.box(0, 0, 0, 16, 1, 16)), decor(SoundType.GRASS));
     public static final DeferredBlock<DecorBlock> COPPER_PIPE = BLOCKS.registerBlock("copper_pipe", properties -> new DecorBlock(properties, Block.box(4, 0, 4, 12, 16, 12)), decor(SoundType.COPPER));
+
+    // Lo propio de cada cueva.
+    /** La raíz de los árboles escama, colgando del techo. Se trepa. */
+    public static final DeferredBlock<io.github.yol17.finalera.block.RootBlock> STIGMARIA_ROOT = BLOCKS.registerBlock("stigmaria_root", io.github.yol17.finalera.block.RootBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.4F).noCollission().noOcclusion().sound(SoundType.ROOTS).ignitedByLava().pushReaction(PushReaction.DESTROY));
+    /** Una bocha partida por el agua, con el fósil a la vista. */
+    public static final DeferredBlock<Block> FOSSIL_NODULE = BLOCKS.registerSimpleBlock("fossil_nodule",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.5F, 5.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE));
+    public static final DeferredBlock<io.github.yol17.finalera.block.BubblingMudBlock> BUBBLING_MUD = BLOCKS.registerBlock("bubbling_mud", io.github.yol17.finalera.block.BubblingMudBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_CYAN).strength(0.5F).sound(SoundType.MUD));
+    public static final DeferredBlock<io.github.yol17.finalera.block.SwampGasBlock> SWAMP_GAS = BLOCKS.registerBlock("swamp_gas", io.github.yol17.finalera.block.SwampGasBlock::new,
+            BlockBehaviour.Properties.of().replaceable().noCollission().noOcclusion().noLootTable().strength(-1.0F, 0.0F).pushReaction(PushReaction.DESTROY)
+                    .isViewBlocking((state, level, pos) -> false).isSuffocating((state, level, pos) -> false));
+    /** Conchas de goniatites y nautiloideos en el fondo, con el nácar todavía. */
+    public static final DeferredBlock<FormationBlock> NACRE_BED = BLOCKS.registerBlock("nacre_bed", properties -> new FormationBlock(properties, 14, 5, true),
+            BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(0.6F).noOcclusion().sound(SoundType.CALCITE).pushReaction(PushReaction.DESTROY));
+
+    private static BlockBehaviour.Properties formation(MapColor color, SoundType sound) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(0.4F).noOcclusion().sound(sound).pushReaction(PushReaction.DESTROY);
+    }
+
+    /** El fuego que avanza por la vegetación del mod. No tiene objeto: aparece al prender algo. */
+    public static final DeferredBlock<WildfireBlock> WILDFIRE = BLOCKS.registerBlock("wildfire", WildfireBlock::new, BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.FIRE));
+    public static final DeferredBlock<SmolderingPeatBlock> SMOLDERING_PEAT = BLOCKS.registerBlock("smoldering_peat", SmolderingPeatBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.6F).sound(SoundType.MUD).lightLevel(state -> 5));
+    /** La antorcha común, puesta en el Carbonífero: se consume. No tiene objeto propio. */
+    public static final DeferredBlock<BurningTorchBlock> BURNING_TORCH = BLOCKS.registerBlock("burning_torch", BurningTorchBlock::new, torch().lightLevel(BurningTorchBlock::light));
+    public static final DeferredBlock<BurningWallTorchBlock> BURNING_WALL_TORCH = BLOCKS.registerBlock("burning_wall_torch", BurningWallTorchBlock::new, torch().lightLevel(BurningTorchBlock::light));
+    public static final DeferredBlock<BurntTorchBlock> BURNT_TORCH = BLOCKS.registerBlock("burnt_torch", BurntTorchBlock::new, torch());
+    public static final DeferredBlock<BurntWallTorchBlock> BURNT_WALL_TORCH = BLOCKS.registerBlock("burnt_wall_torch", BurntWallTorchBlock::new, torch());
+
+    private static BlockBehaviour.Properties torch() {
+        return BlockBehaviour.Properties.of().noCollission().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY);
+    }
 
     private static BlockBehaviour.Properties decor(SoundType sound) {
         return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(0.5F).sound(sound).noOcclusion();

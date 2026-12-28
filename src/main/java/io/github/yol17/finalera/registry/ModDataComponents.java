@@ -48,6 +48,11 @@ public final class ModDataComponents {
             COMPONENTS.registerComponentType("trait", builder -> builder.persistent(Trait.CODEC)
                     .networkSynchronized(ByteBufCodecs.fromCodec(Trait.CODEC)));
 
+    /** De qué animal salvaje es una muestra de ADN. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.resources.ResourceLocation>> ANIMAL =
+            COMPONENTS.registerComponentType("animal", builder -> builder.persistent(net.minecraft.resources.ResourceLocation.CODEC)
+                    .networkSynchronized(net.minecraft.resources.ResourceLocation.STREAM_CODEC));
+
     private ModDataComponents() {
     }
 }

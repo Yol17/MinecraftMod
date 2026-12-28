@@ -1739,6 +1739,11 @@ def poner(nombre, *a, **k):
 
 
 rasgo("past_surface", [])
+rasgo("cave_dressing", [])
+rasgo("buried_bones", [{"type": "minecraft:rarity_filter", "chance": 9}])
+for paso in ("dig", "dress", "sign"): rasgo(f"cave_site_{paso}", [])
+# Los biomas que puede pisar una de las tres cuevas del Carbonífero.
+CON_CUEVAS = ("coal_swamp", "calamites_marsh", "coal_lagoon", "crinoid_sea", "burnt_upland", "last_refuge")
 rasgo("lagoon", esparcir(uno_cada=4, mapa="WORLD_SURFACE_WG"))
 variante("lagoon_common", "lagoon", esparcir(uno_cada=2, mapa="WORLD_SURFACE_WG"))
 variante("lagoon_rare", "lagoon", esparcir(uno_cada=14, mapa="WORLD_SURFACE_WG"))
@@ -1816,6 +1821,9 @@ ORDEN += ["herd_forest", "herd_plain", "herd_desert", "herd_coast", "herd_kawas_
 # Los mismos minerales que en el presente. Los mantos de carbón del Carbonífero los pone BasinRocks.java, en capas.
 VETAS = [f"minecraft:ore_{v}" for v in ("granite_lower", "diorite_lower", "andesite_lower", "tuff", "coal_upper", "coal_lower", "iron_upper", "iron_middle", "iron_small", "gold",
     "gold_lower", "redstone", "redstone_lower", "diamond", "diamond_medium", "diamond_large", "diamond_buried", "lapis", "lapis_buried", "copper")]
+# En el Carbonífero no hay diamante, y el hierro sale de la siderita. Las vetas gigantes de hierro las saca PaleoMap.java.
+CARBONIFERO_310_305 = {b for d in ("carboniferous_310", "carboniferous_305") for b in EPOCAS[d]}
+VETAS_CARBONIFERO = [v for v in VETAS if "iron" not in v and "diamond" not in v]
 
 
 # ---------- quién vive en cada bioma del Carbonífero ----------
@@ -1860,9 +1868,9 @@ def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7,
                      "water_ambient": pez + lista(agua_chicos), "creature": cria},
         "spawn_costs": {}, "creature_spawn_probability": vida,
         "carvers": {"air": ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"]},
-        "features": [[f"{MOD}:past_surface"], [f"{MOD}:{lagunas}"] if lagunas else [], [], [], [], [],
-                     VETAS, [], ["minecraft:spring_water"] if manantiales else [],
-                     [f"minecraft:{v}" for v in mar] + [f"{MOD}:{v}" for v in ORDEN if v in vegetacion], ["minecraft:freeze_top_layer"]]})
+        "features": [[f"{MOD}:past_surface"] + ([f"{MOD}:cave_site_dig"] if nombre in CON_CUEVAS else []), [f"{MOD}:{lagunas}"] if lagunas else [], [], [], [], [],
+                     VETAS_CARBONIFERO if nombre in CARBONIFERO_310_305 else VETAS, ([f"{MOD}:cave_dressing"] + ([f"{MOD}:cave_site_dress"] if nombre in CON_CUEVAS else []) + ([f"{MOD}:buried_bones"] if nombre == "coal_swamp" else [])) if nombre in CARBONIFERO_310_305 else [], ["minecraft:spring_water"] if manantiales else [],
+                     [f"minecraft:{v}" for v in mar] + [f"{MOD}:{v}" for v in ORDEN if v in vegetacion], ([f"{MOD}:cave_site_sign"] if nombre in CON_CUEVAS else []) + ["minecraft:freeze_top_layer"]]})
 
 
 import bosque_muerto, mar
@@ -2014,8 +2022,13 @@ import interior; interior.generar(globals())
 import salas; salas.generar(globals())
 mar.generar(globals()); TEXTOS |= mar.TEXTOS
 paisaje.generar(globals()); TEXTOS |= paisaje.TEXTOS
+import cuevas
+cuevas.generar(globals()); TEXTOS |= cuevas.TEXTOS
 from textos_cuaderno import TEXTOS as TEXTOS_CUADERNO
 TEXTOS |= TEXTOS_CUADERNO
+import luz; luz.generar(globals()); TEXTOS |= luz.TEXTOS
+import fuego; fuego.generar(globals()); TEXTOS |= fuego.TEXTOS
+for k, (en, es) in luz.OPCIONES.items(): EN[f"{MOD}.configuration.{k}"] = en; ES[f"{MOD}.configuration.{k}"] = es
 for k, (en, es) in TEXTOS.items():
     tipo, resto = k.split(".", 1); EN[f"{tipo}.{MOD}.{resto}"] = en; ES[f"{tipo}.{MOD}.{resto}"] = es
 for e in FAUNA: js(ASSETS / f"models/item/{e}_spawn_egg.json", {"parent": "minecraft:item/template_spawn_egg"})

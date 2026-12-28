@@ -3,9 +3,17 @@ package io.github.yol17.finalera.gametest;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Eoscorpius;
 import io.github.yol17.finalera.registry.ModEntities;
+import io.github.yol17.finalera.light.HeldLight;
+import io.github.yol17.finalera.registry.ModItems;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
@@ -73,6 +81,48 @@ public class EscorpionTests {
         helper.runAfterDelay(20, animal::climbSoon);
         helper.succeedWhen(() -> helper.assertTrue(animal.isClinging() && animal.getY() > helper.absolutePos(new BlockPos(0, 1, 0)).getY() + 1.5,
                 "No trepó; está en " + helper.relativePos(animal.blockPosition()) + ", agarrado " + animal.isClinging()));
+    }
+
+    /** Muchos a la vez y en una cueva despareja, sin pedírselo a ninguno: tienen que trepar casi todos, no uno de suerte. */
+    @GameTest(template = "prueba_grande", batch = "escorpionesparedes", timeoutTicks = 2400)
+    public static void losEscorpionesTrepanSolos(GameTestHelper helper) {
+        cave(helper);
+        java.util.Random rocks = new java.util.Random(7);
+        for (int x = 1; x < 16; x++) {
+            for (int z = 1; z < 24; z++) {
+                boolean edge = x < 3 || x > 13 || z < 3 || z > 21;
+                int tall = edge ? rocks.nextInt(6) : rocks.nextInt(9) == 0 ? 1 + rocks.nextInt(3) : 0;
+                for (int y = 1; y <= tall; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+                }
+            }
+        }
+        List<Eoscorpius> all = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            BlockPos pos = new BlockPos(5 + 3 * (i % 3), 1, 5 + 4 * (i / 3));
+            helper.setBlock(pos, Blocks.AIR);
+            helper.setBlock(pos.above(), Blocks.AIR);
+            all.add(helper.spawn(ModEntities.EOSCORPIUS.get(), pos));
+        }
+        double floor = helper.absolutePos(new BlockPos(0, 1, 0)).getY();
+        Set<Eoscorpius> climbed = new HashSet<>();
+        helper.onEachTick(() -> all.stream().filter(animal -> animal.isPerched() && animal.getY() > floor + 1.0).forEach(climbed::add));
+        helper.succeedWhen(() -> helper.assertTrue(climbed.size() >= 11, "Treparon " + climbed.size() + " de 12; faltan "
+                + all.stream().filter(animal -> !climbed.contains(animal)).map(animal -> helper.relativePos(animal.blockPosition()).toShortString()).toList()));
+    }
+
+    /** El farol en la mano no pone luz en el mundo, pero igual lo espanta. */
+    @GameTest(template = "prueba_grande", batch = "escorpionfarol", timeoutTicks = 700)
+    public static void elEscorpionHuyeDelFarol(GameTestHelper helper) {
+        cave(helper);
+        ServerPlayer visitor = CarboniferoTests.visitor(helper, 8.5, 1.0, 20.5);
+        visitor.setItemInHand(InteractionHand.MAIN_HAND, ModItems.AMBER_LANTERN.toStack());
+        Eoscorpius animal = helper.spawn(ModEntities.EOSCORPIUS.get(), new BlockPos(8, 1, 18));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(HeldLight.of(visitor) == HeldLight.LANTERN, "El farol no alumbra: " + HeldLight.of(visitor));
+            helper.assertTrue(visitor.blockPosition().distManhattan(animal.blockPosition()) >= 6, "Sigue cerca del farol, a " + animal.distanceTo(visitor));
+            CarboniferoTests.leave(helper, visitor);
+        });
     }
 
     /** Aparece bajo techo y a oscuras, y en ningún otro lado. */

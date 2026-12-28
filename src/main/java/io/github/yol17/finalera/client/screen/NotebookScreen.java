@@ -37,8 +37,9 @@ public class NotebookScreen extends Screen {
     private static final int RUST = 0xFFA6481E;
     private static final int CELL = 24;
     /** Hojas del capítulo 1. */
-    /** Las dos últimas hojas se escriben después de la caída. */
-    private static final int SHEETS = 9;
+    private static final int SHEETS = 10;
+    /** Las que ya están escritas antes de la caída. */
+    private static final int BEFORE_FALL = 6;
 
     private final Map<Page, LivingEntity> models = new HashMap<>();
     private final List<Link> links = new ArrayList<>();
@@ -90,7 +91,7 @@ public class NotebookScreen extends Screen {
         if (episode != null) {
             renderEpisode(graphics, notes, left, right, top, mouseX, mouseY);
         } else if (sheet >= 0) {
-            int sheets = notes.visited(Era.PANTANO) ? SHEETS : SHEETS - 3;
+            int sheets = notes.visited(Era.PANTANO) ? SHEETS : BEFORE_FALL;
             renderSheet(graphics, sheet, left, top);
             if (sheet + 1 < sheets) {
                 renderSheet(graphics, sheet + 1, right, top);
@@ -213,8 +214,9 @@ public class NotebookScreen extends Screen {
         // Con muchas páginas, casilleros más chicos para que entren sin pisar el índice.
         boolean many = pages.size() > 15;
         boolean crowded = pages.size() > 28;
-        int columns = crowded ? 8 : many ? 7 : 5;
-        int cell = crowded ? 17 : many ? 19 : CELL;
+        boolean packed = pages.size() > 40;
+        int columns = packed ? 9 : crowded ? 8 : many ? 7 : 5;
+        int cell = packed ? 15 : crowded ? 17 : many ? 19 : CELL;
         for (int i = 0; i < pages.size(); i++) {
             Page page = pages.get(i);
             int x = left + i % columns * cell;

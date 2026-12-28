@@ -1,6 +1,10 @@
 package io.github.yol17.finalera.entity;
 
+import com.mojang.datafixers.util.Pair;
+import io.github.yol17.finalera.light.HeldLight;
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
@@ -28,6 +32,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.LevelAccessor;
 
 /** Escorpión de las cuevas: caza a oscuras, trepa paredes, le escapa a la luz y levanta la cola antes de picar. */
@@ -66,12 +71,33 @@ public class Eoscorpius extends WildAnimal {
     }
 
     private static boolean lit(Entity entity, int limit) {
-        return entity.level().getMaxLocalRawBrightness(entity.blockPosition()) > limit;
+        return entity.level().getMaxLocalRawBrightness(entity.blockPosition()) > limit || carried(entity.level(), entity.blockPosition(), entity) > limit;
+    }
+
+    /** La luz que alguien trae en la mano: no está en el mundo, así que se calcula aparte. Con "seen", solo si de verdad le llega. */
+    private static int carried(Level level, BlockPos pos, Entity seen) {
+        int best = 0;
+        for (Player player : level.players()) {
+            int light = HeldLight.of(player) - player.blockPosition().distManhattan(pos);
+            if (light > best && (seen == null || seen == player || player.hasLineOfSight(seen))) {
+                best = light;
+            }
+        }
+        return best;
+    }
+
+    private static int light(Level level, BlockPos pos) {
+        return Math.max(level.getMaxLocalRawBrightness(pos), carried(level, pos, null));
     }
 
     /** Las ganas de treparse, para no esperar. */
     public void climbSoon() {
         eager = true;
+    }
+
+    /** Quieto en una pared elegida. */
+    public boolean isPerched() {
+        return perched;
     }
 
     /** Con la cola levantada. */
@@ -159,14 +185,14 @@ public class Eoscorpius extends WildAnimal {
 
         @Override
         public boolean canUse() {
-            if (getTarget() != null || !lit(Eoscorpius.this, BRIGHT) || random.nextInt(reducedTickDelay(10)) != 0) {
+            if (getTarget() != null || random.nextInt(reducedTickDelay(10)) != 0 || !lit(Eoscorpius.this, BRIGHT)) {
                 return false;
             }
             shade = null;
-            int best = level().getMaxLocalRawBrightness(blockPosition()) - 2;
+            int best = light(level(), blockPosition()) - 2;
             for (int i = 0; i < 40; i++) {
                 BlockPos pos = blockPosition().offset(random.nextInt(25) - 12, random.nextInt(7) - 3, random.nextInt(25) - 12);
-                int light = level().getMaxLocalRawBrightness(pos);
+                int light = light(level(), pos);
                 if (light <= best && level().isEmptyBlock(pos) && level().getBlockState(pos.below()).isFaceSturdy(level(), pos.below(), Direction.UP)) {
                     best = light - 1;
                     shade = pos;
@@ -278,6 +304,8 @@ public class Eoscorpius extends WildAnimal {
 
     /** Sube por una pared y se queda ahí un rato, quieto, hasta que pasa algo. */
     private class WallGoal extends Goal {
+        private static final int REACH = 6;
+
         private BlockPos base;
         private Direction side;
         private double height;
@@ -288,28 +316,43 @@ public class Eoscorpius extends WildAnimal {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
         }
 
-        private boolean wall(BlockPos pos) {
-            return level().isEmptyBlock(pos) && level().getBlockState(pos.relative(side)).isFaceSturdy(level(), pos.relative(side), side.getOpposite());
+        private boolean wall(BlockPos pos, Direction way) {
+            return level().isEmptyBlock(pos) && level().getBlockState(pos.relative(way)).isFaceSturdy(level(), pos.relative(way), way.getOpposite());
+        }
+
+        /** Cuántos bloques seguidos de pared lisa hay desde el piso. */
+        private int free(BlockPos pos, Direction way) {
+            int free = 0;
+            while (free < REACH && wall(pos.above(free), way)) {
+                free++;
+            }
+            return free;
         }
 
         @Override
         public boolean canUse() {
-            if (!onGround() || isInWater() || getTarget() != null || !eager && random.nextInt(reducedTickDelay(160)) != 0) {
+            if (!onGround() || isInWater() || getTarget() != null || random.nextInt(reducedTickDelay(eager ? 10 : 300)) != 0) {
                 return false;
             }
-            for (int i = 0; i < 30; i++) {
-                BlockPos pos = blockPosition().offset(random.nextInt(13) - 6, random.nextInt(3) - 1, random.nextInt(13) - 6);
-                side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-                if (!level().getBlockState(pos.below()).isFaceSturdy(level(), pos.below(), Direction.UP) || level().getMaxLocalRawBrightness(pos) > DIM) {
+            // Mira todas las paredes de alrededor, no unas pocas al azar, y se queda con una a la que pueda llegar.
+            List<Pair<BlockPos, Direction>> walls = new ArrayList<>();
+            for (BlockPos pos : BlockPos.betweenClosed(blockPosition().offset(-REACH, -1, -REACH), blockPosition().offset(REACH, 1, REACH))) {
+                if (!level().isEmptyBlock(pos) || !level().getBlockState(pos.below()).isFaceSturdy(level(), pos.below(), Direction.UP) || light(level(), pos) > DIM) {
                     continue;
                 }
-                int free = 0;
-                while (free < 6 && wall(pos.above(free))) {
-                    free++;
+                for (Direction way : Direction.Plane.HORIZONTAL) {
+                    if (free(pos, way) >= 3) {
+                        walls.add(Pair.of(pos.immutable(), way));
+                    }
                 }
-                if (free >= 3) {
-                    base = pos;
-                    height = pos.getY() + free - 1.6;
+            }
+            for (int i = 0; i < 4 && !walls.isEmpty(); i++) {
+                Pair<BlockPos, Direction> choice = walls.remove(random.nextInt(walls.size()));
+                Path path = navigation.createPath(choice.getFirst(), 0);
+                if (path != null && path.canReach()) {
+                    base = choice.getFirst();
+                    side = choice.getSecond();
+                    height = base.getY() + free(base, side) - 1.6;
                     return true;
                 }
             }
@@ -318,8 +361,11 @@ public class Eoscorpius extends WildAnimal {
 
         @Override
         public boolean canContinueToUse() {
-            return ticks < stay && getTarget() == null && hurtTime == 0 && !lit(Eoscorpius.this, BRIGHT)
-                    && (perched ? wall(blockPosition()) : ticks < 300);
+            if (ticks >= stay || getTarget() != null || hurtTime > 0 || lit(Eoscorpius.this, BRIGHT)) {
+                return false;
+            }
+            // La pared que cuenta es la que eligió: al agarrarse todavía puede estar parado en el bloque de al lado.
+            return perched ? wall(new BlockPos(base.getX(), getBlockY(), base.getZ()), side) && gap() < 1.5 : ticks < 300;
         }
 
         @Override
@@ -328,37 +374,45 @@ public class Eoscorpius extends WildAnimal {
         }
 
         private double x() {
-            return base.getX() + 0.5 + side.getStepX() * (0.48 - getBbWidth() / 2.0);
+            return base.getX() + 0.5 + side.getStepX() * (0.48 - getBbWidth() / 2.0) - getX();
         }
 
         private double z() {
-            return base.getZ() + 0.5 + side.getStepZ() * (0.48 - getBbWidth() / 2.0);
+            return base.getZ() + 0.5 + side.getStepZ() * (0.48 - getBbWidth() / 2.0) - getZ();
+        }
+
+        private double gap() {
+            return x() * x() + z() * z();
+        }
+
+        private void approach() {
+            navigation.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.75);
         }
 
         @Override
         public void start() {
-            eager = false;
             ticks = 0;
             stay = 500 + random.nextInt(700);
-            navigation.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.75);
+            approach();
         }
 
         @Override
         public void tick() {
             ticks++;
-            double x = x() - getX();
-            double z = z() - getZ();
             if (!perched) {
-                if (x * x + z * z < 0.8 && Math.abs(getY() - base.getY()) < 1.0) {
+                if (gap() < 0.8 && Math.abs(getY() - base.getY()) < 1.0) {
                     navigation.stop();
                     perched = true;
+                    eager = false;
                     setClinging(true);
                 } else if (navigation.isDone() && ticks % 20 == 0) {
-                    navigation.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.75);
+                    approach();
                 }
                 return;
             }
-            setDeltaMovement(x * 0.3, Mth.clamp(height - getY(), -0.05, 0.05), z * 0.3);
+            // Primero se arrima a la pared y después sube.
+            double up = gap() < 0.05 ? Mth.clamp(height - getY(), -0.05, 0.05) : 0.0;
+            setDeltaMovement(Mth.clamp(x() * 0.3, -0.1, 0.1), up, Mth.clamp(z() * 0.3, -0.1, 0.1));
             setYRot(side.toYRot());
             yBodyRot = getYRot();
             yHeadRot = getYRot();

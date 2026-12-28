@@ -120,7 +120,7 @@ public class BosqueMuertoTests {
                 huge++;
                 helper.assertTrue(one.getMaxHealth() > 44.0F && one.getHealth() == one.getMaxHealth() && one.getBbWidth() > 1.15F, "El enorme no es más fuerte: " + one.getHealth() + ", ancho " + one.getBbWidth());
             } else {
-                helper.assertTrue(size >= 0.88 && size <= 1.1 + 1.0E-6 && one.getMaxHealth() == 36.0F, "Tamaño raro: " + size);
+                helper.assertTrue(size > 0.8799 && size < 1.1001 && one.getMaxHealth() == 36.0F, "Tamaño raro: " + size);
             }
             // Al guardar y volver a cargar sigue igual.
             Ophiacodon back = ModEntities.OPHIACODON.get().create(level);

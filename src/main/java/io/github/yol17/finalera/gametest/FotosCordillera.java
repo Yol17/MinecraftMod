@@ -232,8 +232,7 @@ final class FotosCordillera {
     }
 
     private static void look(ServerPlayer player, double x, double y, double z, double atX, double atY, double atZ) {
-        player.getAbilities().flying = true;
-        player.onUpdateAbilities();
+        player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
         double dx = atX - x;
         double dz = atZ - z;
         float yaw = (float) (Math.atan2(dz, dx) * 180.0 / Math.PI) - 90.0F;
@@ -247,9 +246,17 @@ final class FotosCordillera {
     private static void stream(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         BlockPos center = player.blockPosition();
+        for (int bottom = 4; bottom > 0; bottom--) {
+            BlockPos bed = CordilleraTests.narrowRiver(level, level.getBiome(center).unwrapKey().orElseThrow(), center, 1600, bottom, new int[2]);
+            if (bed != null) {
+                center = bed;
+                break;
+            }
+        }
+        System.out.println("FOTO cauce en " + center);
         double best = -1.0E9;
-        for (int dx = -112; dx <= 112; dx += 2) {
-            for (int dz = -112; dz <= 112; dz += 2) {
+        for (int dx = -40; dx <= 40; dx++) {
+            for (int dz = -40; dz <= 40; dz++) {
                 BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.offset(dx, 0, dz)).below();
                 if (!level.getFluidState(top).isSource()) {
                     continue;

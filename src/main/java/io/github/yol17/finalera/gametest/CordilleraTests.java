@@ -332,6 +332,8 @@ public class CordilleraTests {
         fish.forEach(type -> fits.put(net.minecraft.world.entity.EntityType.getKey(type).getPath(), new int[2]));
         var random = net.minecraft.util.RandomSource.create(5L);
         int[] tally = new int[2];
+        int hollow = 0;
+        int dens = 0;
         StringBuilder spots = new StringBuilder();
         for (int place = 1; place <= 3; place++) {
             var found = past.findClosestBiome3d(biome -> biome.is(key), new BlockPos(place * 5000, 80, 0), 6400, 64, 64);
@@ -349,6 +351,8 @@ public class CordilleraTests {
                     past.getChunk(startX + x >> 4, startZ + z >> 4);
                     top[x][z] = past.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, startX + x, startZ + z) - 1;
                     BlockPos pos = new BlockPos(startX + x, top[x][z], startZ + z);
+                    hollow += past.getBlockState(pos).is(ModBlocks.HOLLOW_LOG.get()) ? 1 : 0;
+                    dens += Archaeothyris.opening(past, pos) != null ? 1 : 0;
                     wet[x][z] = past.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER) && past.getBiome(pos).is(key);
                 }
             }
@@ -398,8 +402,9 @@ public class CordilleraTests {
         StringBuilder where = new StringBuilder();
         fits.forEach((name, count) -> where.append(' ').append(name).append('=').append(count[0]).append(" angosto + ").append(count[1]).append(" ancho;"));
         String report = key.location().getPath() + ": con agua " + tally[1] + " de " + tally[0] + " columnas, cauces" + spots + " agua por ancho 1-3/4-8/9-16/17+ " + java.util.Arrays.toString(widths) + ", hondura en lo angosto 1..6+ " + java.util.Arrays.toString(depths)
-                + ", alturas " + levels + ", huecos entre piedras " + nooks + ", lugares:" + where;
+                + ", alturas " + levels + ", huecos entre piedras " + nooks + ", tronco hueco " + hollow + " bloques con " + dens + " entradas libres" + ", lugares:" + where;
         System.out.println("BIOMA a rios " + report);
+        helper.assertTrue(key != ModBiomes.PANGEA_RANGE_305 || dens > 0, "Ningún tronco hueco con entrada: " + report);
         helper.assertTrue(narrow > 50, "Casi no hay ríos angostos: " + report);
         fits.forEach((name, count) -> helper.assertTrue(count[0] > 0, name + " no nace en ningún río angosto; " + report));
     }

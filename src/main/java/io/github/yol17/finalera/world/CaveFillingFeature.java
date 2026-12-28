@@ -226,7 +226,7 @@ public class CaveFillingFeature extends Feature<NoneFeatureConfiguration> {
 
         /** Roca del lugar que se puede cambiar sin sacar nada valioso. */
         private static boolean isPlain(BlockState state) {
-            return state.is(ModTags.NATURAL_GROUND) && !state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES) && !state.is(ModTags.FORMATIONS) && !state.is(ModBlocks.SIDERITE_NODULE.get())
+            return state.is(ModTags.NATURAL_GROUND) && !state.is(net.neoforged.neoforge.common.Tags.Blocks.ORES) && !state.is(ModTags.FORMATIONS) && !state.is(ModBlocks.CRACKED_ROCK.get()) && !state.is(ModBlocks.ROASTED_SIDERITE_NODULE.get()) && !state.is(ModBlocks.SCORCHED_GROUND.get()) && !state.is(ModBlocks.SIDERITE_NODULE.get())
                     && !state.is(ModBlocks.FOSSIL_NODULE.get()) && !state.is(ModBlocks.ANTHRACITE_ORE.get()) && !state.is(ModBlocks.PYRITE_ORE.get());
         }
 

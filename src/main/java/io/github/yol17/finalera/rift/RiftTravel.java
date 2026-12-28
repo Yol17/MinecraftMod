@@ -173,7 +173,8 @@ public final class RiftTravel {
     /** Lleva a la boca de la cueva más cercana. Para mirarlas sin salir a buscarlas. */
     private static LiteralArgumentBuilder<CommandSourceStack> caveCommands() {
         LiteralArgumentBuilder<CommandSourceStack> caves = Commands.literal("cueva").requires(source -> source.hasPermission(2));
-        java.util.Map.of("raices", io.github.yol17.finalera.world.CaveSite.Kind.ROOTS, "gas", io.github.yol17.finalera.world.CaveSite.Kind.GAS, "caliza", io.github.yol17.finalera.world.CaveSite.Kind.LIMESTONE)
+        java.util.Map.of("raices", io.github.yol17.finalera.world.CaveSite.Kind.ROOTS, "gas", io.github.yol17.finalera.world.CaveSite.Kind.GAS, "caliza", io.github.yol17.finalera.world.CaveSite.Kind.LIMESTONE,
+                        "mina", io.github.yol17.finalera.world.CaveSite.Kind.MINE, "brasas", io.github.yol17.finalera.world.CaveSite.Kind.EMBERS)
                 .forEach((name, kind) -> caves.then(Commands.literal(name).executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();
                     var site = io.github.yol17.finalera.world.CaveSites.nearest(player.serverLevel(), kind, player.blockPosition(), 4500);

@@ -82,7 +82,7 @@ public final class BasinRocks {
         }
     }
 
-    private static double bend(int x, int z) {
+    static double bend(int x, int z) {
         return Math.sin(z / 17.0 + Dunes.noise(x / 90.0, z / 90.0 + 700.0) * 2.5) * 9.0 + Dunes.noise(x / 40.0 + 700.0, z / 40.0) * 4.0;
     }
 

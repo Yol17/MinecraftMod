@@ -3,8 +3,11 @@ package io.github.yol17.finalera.world;
 import io.github.yol17.finalera.block.ColumnBlock;
 import io.github.yol17.finalera.block.FormationBlock;
 import io.github.yol17.finalera.block.RootBlock;
+import io.github.yol17.finalera.block.RubbleBlock;
+import io.github.yol17.finalera.block.ScorchedGroundBlock;
 import io.github.yol17.finalera.block.SpikeBlock;
 import io.github.yol17.finalera.registry.ModBlocks;
+import io.github.yol17.finalera.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -47,6 +50,15 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
             if (pass == Pass.DIG && site.kind == CaveSite.Kind.GAS) {
                 ponds(level, site, startX, startZ);
             }
+            if (pass == Pass.DIG && (site.kind == CaveSite.Kind.MINE || site.kind == CaveSite.Kind.EMBERS)) {
+                for (int i = 0; i < 256; i++) {
+                    if (site.kind == CaveSite.Kind.MINE) {
+                        outcrop(level, site, startX + i % 16, startZ + i / 16);
+                    } else {
+                        scorch(level, site, startX + i % 16, startZ + i / 16);
+                    }
+                }
+            }
             for (int x = startX; x < startX + 16; x++) {
                 for (int z = startZ; z < startZ + 16; z++) {
                     switch (pass) {
@@ -79,12 +91,20 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
             } else if (site.isWall(x, y, z)) {
                 BlockState old = level.getBlockState(pos);
                 // Afuera, alrededor de la boca, no se tapa nada.
-                boolean outside = site.kind == CaveSite.Kind.LIMESTONE ? z < site.mouth.getZ() - 1 : y >= site.mouth.getY();
+                boolean outside = site.kind == CaveSite.Kind.LIMESTONE ? z < site.mouth.getZ() - 1 : site.kind == CaveSite.Kind.MINE ? isDownhill(site, x, z) : y >= site.mouth.getY();
                 if (outside) {
                     continue;
                 }
                 boolean leaks = !old.getFluidState().isEmpty() || old.getBlock() instanceof FallingBlock;
-                if (site.kind == CaveSite.Kind.LIMESTONE) {
+                if (site.kind == CaveSite.Kind.MINE) {
+                    if (leaks || site.isCrust(x, y, z) || old.isAir() || old.is(ModTags.NATURAL_GROUND)) {
+                        set(level, pos, coalMeasure(site, x, y, z));
+                    }
+                } else if (site.kind == CaveSite.Kind.EMBERS) {
+                    if (leaks || old.is(ModTags.NATURAL_GROUND)) {
+                        set(level, pos, burning(site, x, y, z));
+                    }
+                } else if (site.kind == CaveSite.Kind.LIMESTONE) {
                     // Entre dos bancos de caliza queda una faja de lutita, y la siderita está solo ahí.
                     boolean shale = Math.abs(y - 55.5 - Dunes.noise(x / 17.0 + site.shift, z / 17.0) * 1.2) < 1.6;
                     set(level, pos, (!shale ? ModBlocks.FUSULINID_LIMESTONE : site.roll(x, y, z, 1) < 0.17 ? ModBlocks.SIDERITE_NODULE : ModBlocks.BLACK_SHALE).get().defaultBlockState());
@@ -97,6 +117,123 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
                 } else if (old.is(BlockTags.BASE_STONE_OVERWORLD) || old.is(ModBlocks.BLACK_SHALE.get()) || old.is(Blocks.COAL_ORE)) {
                     wall(level, site, pos);
                 }
+            }
+        }
+    }
+
+    // ---- Mina de la cordillera
+
+    /** Del lado de afuera de la boca. */
+    private static boolean isDownhill(CaveSite site, int x, int z) {
+        double dx = site.heart.getX() - site.mouth.getX();
+        double dz = site.heart.getZ() - site.mouth.getZ();
+        return ((x - site.mouth.getX()) * dx + (z - site.mouth.getZ()) * dz) / Math.hypot(dx, dz) < 1.0;
+    }
+
+    /** Las capas plegadas, con la veta de antracita que se repite. La tornasolada abunda solo en la sala honda. */
+    private static BlockState coalMeasure(CaveSite site, int x, int y, int z) {
+        BlockState rock = BasinRocks.folded(x, y, z);
+        double roll = site.roll(x, y, z, 13);
+        boolean roof = site.open(x, y - 1, z);
+        // En la entrada todavía no hay peligro: se aprende a reconocerla de lejos.
+        boolean deep = Math.hypot(x - site.mouth.getX(), z - site.mouth.getZ()) > 13.0;
+        if (site.isCrust(x, y, z) || roof && deep && Dunes.noise(x / 3.5 + site.shift, z / 3.5 + y) > 0.42 && roll < 0.8) {
+            return ModBlocks.CRACKED_ROCK.get().defaultBlockState().setValue(RubbleBlock.ROCK, rock.is(Blocks.GRANITE) ? RubbleBlock.Rock.GRANITE : rock.is(Blocks.ANDESITE) ? RubbleBlock.Rock.ANDESITE
+                    : rock.is(Blocks.TUFF) ? RubbleBlock.Rock.TUFF : rock.is(Blocks.CALCITE) ? RubbleBlock.Rock.CALCITE : RubbleBlock.Rock.STONE);
+        }
+        if (isBlackBand(x, y, z)) {
+            double rich = y < site.heart.getY() + 9 && Math.hypot(x - site.heart.getX(), z - site.heart.getZ()) < 14.0 ? 0.13 : 0.025;
+            return (roll < rich ? ModBlocks.IRIDESCENT_ANTHRACITE : roll < 0.62 ? ModBlocks.ANTHRACITE_ORE : ModBlocks.BLACK_SHALE).get().defaultBlockState();
+        }
+        return rock;
+    }
+
+    private static boolean isBlackBand(int x, int y, int z) {
+        return Math.floorMod((int) Math.floor(y * 0.8 + BasinRocks.bend(x, z)), 8) < 2;
+    }
+
+    /** La señal: en la ladera de la boca las capas negras quedan a la vista. Casi todo es lutita con carbón; la antracita buena está adentro. */
+    private static void outcrop(WorldGenLevel level, CaveSite site, int x, int z) {
+        double far = Math.hypot(x - site.mouth.getX(), z - site.mouth.getZ()) + Dunes.noise(x / 5.0, z / 5.0 + site.shift) * 3.0;
+        if (far > 19.0) {
+            return;
+        }
+        int top = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1;
+        for (int y = top; y > top - 5; y--) {
+            BlockPos pos = new BlockPos(x, y, z);
+            if (!level.getBlockState(pos).is(ModTags.NATURAL_GROUND)) {
+                continue;
+            }
+            if (isBlackBand(x, y, z)) {
+                set(level, pos, (site.roll(x, y, z, 14) < 0.14 ? ModBlocks.ANTHRACITE_ORE : ModBlocks.BLACK_SHALE).get().defaultBlockState());
+            } else {
+                set(level, pos, BasinRocks.folded(x, y, z));
+            }
+        }
+    }
+
+    // ---- Carbón que arde
+
+    private static BlockState burning(CaveSite site, int x, int y, int z) {
+        double roll = site.roll(x, y, z, 15);
+        int above = site.aboveSeam(x, y, z);
+        BlockState clinker = ModBlocks.CLINKER.get().defaultBlockState();
+        boolean deep = y < site.mouth.getY() - 6;
+        if (deep && site.open(x, y + 1, z)) {
+            // El piso: ceniza y tierra quemada, con manchones de brasas que se pueden rodear.
+            double hot = Dunes.noise(x / 4.0 + site.shift, z / 4.0);
+            return hot > 0.38 && roll < 0.75 ? ModBlocks.COAL_EMBERS.get().defaultBlockState() : roll < 0.45 ? ModBlocks.SCORCHED_GROUND.get().defaultBlockState() : clinker;
+        }
+        if (deep && above > 1 && site.open(x, y - 1, z) && Dunes.noise(x / 3.5 + site.shift, z / 3.5 + 40.0) > 0.35 && roll < 0.85) {
+            return ModBlocks.CRACKED_ROCK.get().defaultBlockState().setValue(RubbleBlock.ROCK, RubbleBlock.Rock.CLINKER);
+        }
+        if (deep && above >= -1 && above <= 1) {
+            return roll < 0.34 ? ModBlocks.COAL_EMBERS.get().defaultBlockState() : roll < 0.52 ? Blocks.COAL_ORE.defaultBlockState() : roll < 0.60 ? ModBlocks.ROASTED_SIDERITE_NODULE.get().defaultBlockState() : clinker;
+        }
+        return deep && above > 1 && roll < 0.085 ? ModBlocks.ROASTED_SIDERITE_NODULE.get().defaultBlockState() : clinker;
+    }
+
+    /** La señal: el suelo negro y las bocas de humo, alrededor del hundimiento y arriba de cada galería. */
+    private static void scorch(WorldGenLevel level, CaveSite site, int x, int z) {
+        double far = Math.hypot(x - site.mouth.getX(), z - site.mouth.getZ()) / 11.0;
+        for (BlockPos node : site.nodes) {
+            far = Math.min(far, Math.hypot(x - node.getX(), z - node.getZ()) / 5.5);
+        }
+        double roll = site.roll(x, 0, z, 16);
+        if (far + Dunes.noise(x / 3.5, z / 3.5 + site.shift) * 0.45 > 0.8 || roll > 0.93) {
+            return;
+        }
+        BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1, z);
+        if (level.getBlockState(top).is(ModTags.NATURAL_GROUND) && level.isEmptyBlock(top.above())) {
+            set(level, top, ModBlocks.SCORCHED_GROUND.get().defaultBlockState().setValue(ScorchedGroundBlock.VENT, roll < 0.045));
+        }
+    }
+
+    private static void smolder(WorldGenLevel level, CaveSite site, BlockPos ceiling, BlockPos floor) {
+        int x = ceiling.getX();
+        int z = ceiling.getZ();
+        int nearest = 0;
+        double far = 99.0;
+        for (int i = 0; i < site.nodes.size(); i++) {
+            double here = Math.hypot(x - site.nodes.get(i).getX(), z - site.nodes.get(i).getZ());
+            if (here < far) {
+                far = here;
+                nearest = i;
+            }
+        }
+        double roll = site.roll(x, 1, z, 17);
+        if (level.isEmptyBlock(ceiling) && isRock(level, ceiling.above(), Direction.DOWN) && !level.getBlockState(ceiling.above()).is(ModBlocks.CRACKED_ROCK.get()) && roll < (far < 6.0 ? 0.42 : 0.07)) {
+            set(level, ceiling, (roll < 0.03 || far < 6.0 && roll > 0.36 ? ModBlocks.SAL_AMMONIAC : ModBlocks.SULFUR_CRUST).get().defaultBlockState().setValue(FormationBlock.FACING, Direction.DOWN));
+        } else if (far < 6.0 && roll > 0.86 && level.isEmptyBlock(floor) && isRock(level, floor.below(), Direction.UP) && !level.getBlockState(floor.below()).is(ModBlocks.COAL_EMBERS.get())) {
+            set(level, floor, ModBlocks.SULFUR_CRUST.get().defaultBlockState());
+        }
+        // La mitad de las puntas está llena de humo. En el resto queda pegado al techo, y se pasa por abajo.
+        boolean thick = nearest % 2 == 0 && far < 6.6;
+        int low = thick ? floor.getY() + 1 : ceiling.getY();
+        for (int y = ceiling.getY(); y >= low && (thick || ceiling.getY() - floor.getY() >= 3); y--) {
+            BlockPos pos = new BlockPos(x, y, z);
+            if (level.isEmptyBlock(pos)) {
+                set(level, pos, ModBlocks.COAL_SMOKE.get().defaultBlockState());
             }
         }
     }
@@ -126,7 +263,7 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
 
     private static void dress(WorldGenLevel level, CaveSite site, int x, int z) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        int most = site.kind == CaveSite.Kind.LIMESTONE ? site.top() : site.mouth.getY() - 7;
+        int most = site.kind == CaveSite.Kind.LIMESTONE || site.kind == CaveSite.Kind.MINE ? site.top() : site.mouth.getY() - 7;
         int roof = 0;
         boolean was = false;
         for (int y = most; y >= site.bottom() - 1; y--) {
@@ -145,6 +282,8 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
                     case ROOTS -> hang(level, site, ceiling, floor);
                     case GAS -> gallery(level, site, ceiling, floor);
                     case LIMESTONE -> karst(level, site, ceiling, floor);
+                    case EMBERS -> smolder(level, site, ceiling, floor);
+                    case MINE -> { }
                 }
             }
             was = open;

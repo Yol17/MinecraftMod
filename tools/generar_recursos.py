@@ -1744,7 +1744,7 @@ rasgo("cave_filling", [])
 rasgo("buried_bones", [{"type": "minecraft:rarity_filter", "chance": 9}])
 for paso in ("dig", "dress", "sign"): rasgo(f"cave_site_{paso}", [])
 # Los biomas que puede pisar una de las tres cuevas del Carbonífero.
-CON_CUEVAS = ("coal_swamp", "calamites_marsh", "coal_lagoon", "crinoid_sea", "burnt_upland", "last_refuge")
+CON_CUEVAS = ("coal_swamp", "calamites_marsh", "coal_lagoon", "crinoid_sea", "burnt_upland", "last_refuge", "pangea_range", "pangea_range_305")
 rasgo("lagoon", esparcir(uno_cada=4, mapa="WORLD_SURFACE_WG"))
 variante("lagoon_common", "lagoon", esparcir(uno_cada=2, mapa="WORLD_SURFACE_WG"))
 variante("lagoon_rare", "lagoon", esparcir(uno_cada=14, mapa="WORLD_SURFACE_WG"))

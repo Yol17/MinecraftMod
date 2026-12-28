@@ -30,6 +30,9 @@
     "finalera:fern_shale",
     "finalera:cast_log",
     "finalera:milky_quartz",
-    "finalera:loose_rocks"
+    "finalera:loose_rocks",
+    "finalera:cracked_rock",
+    "finalera:coal_embers",
+    "finalera:roasted_siderite_nodule"
   ]
 }

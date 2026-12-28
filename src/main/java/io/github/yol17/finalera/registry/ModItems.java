@@ -170,6 +170,11 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> CAST_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_LOG);
     public static final DeferredItem<BlockItem> MILKY_QUARTZ = ITEMS.registerSimpleBlockItem(ModBlocks.MILKY_QUARTZ);
     public static final DeferredItem<BlockItem> FOOTPRINTS = ITEMS.registerSimpleBlockItem(ModBlocks.FOOTPRINTS);
+    public static final DeferredItem<BlockItem> CRACKED_ROCK = ITEMS.registerSimpleBlockItem(ModBlocks.CRACKED_ROCK);
+    public static final DeferredItem<BlockItem> COAL_EMBERS = ITEMS.registerSimpleBlockItem(ModBlocks.COAL_EMBERS);
+    public static final DeferredItem<BlockItem> SCORCHED_GROUND = ITEMS.registerSimpleBlockItem(ModBlocks.SCORCHED_GROUND);
+    public static final DeferredItem<BlockItem> ROASTED_SIDERITE_NODULE = ITEMS.registerSimpleBlockItem(ModBlocks.ROASTED_SIDERITE_NODULE);
+    public static final DeferredItem<Item> ROASTED_SIDERITE = ITEMS.registerSimpleItem("roasted_siderite");
     public static final DeferredItem<BlockItem> STIGMARIA_ROOT = ITEMS.registerSimpleBlockItem(ModBlocks.STIGMARIA_ROOT);
     public static final DeferredItem<BlockItem> FOSSIL_NODULE = ITEMS.registerSimpleBlockItem(ModBlocks.FOSSIL_NODULE);
     public static final DeferredItem<BlockItem> BUBBLING_MUD = ITEMS.registerSimpleBlockItem(ModBlocks.BUBBLING_MUD);

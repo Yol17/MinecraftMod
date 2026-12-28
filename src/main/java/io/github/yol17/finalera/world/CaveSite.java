@@ -16,7 +16,11 @@ public final class CaveSite {
         /** Galerías por la veta de carbón, bajo el pantano. Se la encuentra por las burbujas. */
         GAS(240, 72),
         /** En la costa, detrás de una boca medio tapada por el agua. */
-        LIMESTONE(200, 78);
+        LIMESTONE(200, 78),
+        /** Una mina natural en la ladera de la cordillera: galerías que siguen la antracita, y un pozo. */
+        MINE(230, 66),
+        /** Bajo el Bosque muerto: la veta prendida fuego. Se la encuentra por el humo. */
+        EMBERS(220, 70);
 
         /** Una por casilla de este lado, si el lugar da. */
         public final int cell;
@@ -70,7 +74,7 @@ public final class CaveSite {
 
     /** Hasta qué altura hay que cuidar: más arriba es cielo abierto. */
     int top() {
-        return kind == Kind.LIMESTONE ? 74 : mouth.getY() + 5;
+        return kind == Kind.LIMESTONE ? 74 : mouth.getY() + (kind == Kind.MINE ? 9 : 5);
     }
 
     int bottom() {
@@ -78,12 +82,14 @@ public final class CaveSite {
             case ROOTS -> heart.getY() - 8;
             case GAS -> 28;
             case LIMESTONE -> 44;
+            case MINE -> heart.getY() - 8;
+            case EMBERS -> 44;
         };
     }
 
     private double inside(int x, int y, int z) {
         // En la galería la cueva sigue a la veta, que sube y baja.
-        double height = kind == Kind.GAS ? y - (seam(x, z) - heart.getY()) * followed(x, y, z) : y;
+        double height = kind == Kind.GAS || kind == Kind.EMBERS ? y + BasinRocks.sway(x, z) * followed(y) : y;
         double most = -99.0;
         for (Blob blob : blobs) {
             most = Math.max(most, blob.inside(x, height, z));
@@ -93,8 +99,37 @@ public final class CaveSite {
     }
 
     /** Cerca de la veta la sigue del todo; subiendo hacia la boca, cada vez menos. */
-    private double followed(int x, int y, int z) {
-        return Math.clamp((heart.getY() + 14 - y) / 8.0, 0.0, 1.0);
+    private double followed(int y) {
+        return kind == Kind.EMBERS ? Math.clamp((heart.getY() + 10 - y) / 6.0, 0.0, 1.0) : Math.clamp((heart.getY() + 14 - y) / 8.0, 0.0, 1.0);
+    }
+
+    /** Cuántos bloques arriba de la veta de esta cueva está ese lugar. */
+    int aboveSeam(int x, int y, int z) {
+        return y - (heart.getY() - BasinRocks.sway(x, z));
+    }
+
+    // ---- El pozo de la mina
+
+    /** El eje del pozo, o nulo si esta cueva no tiene. */
+    BlockPos pit;
+    static final double PIT_HOLE = 2.6;
+    static final double PIT_WIDE = 6.4;
+
+    /** El piso de la primera sala que quedó sin nada abajo: una cáscara de un bloque alrededor del pozo. */
+    boolean isCrust(int x, int y, int z) {
+        if (pit == null || y != pit.getY()) {
+            return false;
+        }
+        double far = Math.hypot(x - pit.getX(), z - pit.getZ()) + Dunes.noise(x / 3.0 + shift, z / 3.0) * 0.9;
+        return far > PIT_HOLE && far < PIT_WIDE;
+    }
+
+    /** Lo hueco del pozo y lo que hay justo arriba. */
+    private boolean isPit(int x, int y, int z) {
+        if (pit == null || y > pit.getY() + 3 || y < heart.getY() - 4) {
+            return false;
+        }
+        return Math.hypot(x - pit.getX(), z - pit.getZ()) + Dunes.noise(x / 3.0 + shift, z / 3.0) * 0.9 < (y < pit.getY() ? PIT_WIDE : PIT_WIDE + 0.6);
     }
 
     /** La altura de la veta de carbón en ese lugar. Es la misma cuenta que las capas de la cuenca. */
@@ -109,7 +144,10 @@ public final class CaveSite {
         if (kind == Kind.LIMESTONE && y <= beach(z)) {
             return false;
         }
-        return inside(x, y, z) > 0.0;
+        if (isCrust(x, y, z)) {
+            return false;
+        }
+        return isPit(x, y, z) || inside(x, y, z) > 0.0;
     }
 
     /** En la segunda sala el fondo sube hasta quedar a ras del agua: ahí se puede salir. Devuelve hasta qué altura es piedra. */

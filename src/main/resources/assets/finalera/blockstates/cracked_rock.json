@@ -1,0 +1,474 @@
+{
+  "variants": {
+    "rock=shale": [
+      {
+        "model": "finalera:block/cracked_rock_shale_0"
+      },
+      {
+        "model": "finalera:block/cracked_rock_shale_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_shale_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_shale_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_shale_1"
+      },
+      {
+        "model": "finalera:block/cracked_rock_shale_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_shale_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_shale_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_shale_2"
+      },
+      {
+        "model": "finalera:block/cracked_rock_shale_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_shale_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_shale_2",
+        "y": 270
+      }
+    ],
+    "rock=sandstone": [
+      {
+        "model": "finalera:block/cracked_rock_sandstone_0"
+      },
+      {
+        "model": "finalera:block/cracked_rock_sandstone_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_sandstone_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_sandstone_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_sandstone_1"
+      },
+      {
+        "model": "finalera:block/cracked_rock_sandstone_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_sandstone_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_sandstone_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_sandstone_2"
+      },
+      {
+        "model": "finalera:block/cracked_rock_sandstone_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_sandstone_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_sandstone_2",
+        "y": 270
+      }
+    ],
+    "rock=limestone": [
+      {
+        "model": "finalera:block/cracked_rock_limestone_0"
+      },
+      {
+        "model": "finalera:block/cracked_rock_limestone_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_limestone_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_limestone_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_limestone_1"
+      },
+      {
+        "model": "finalera:block/cracked_rock_limestone_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_limestone_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_limestone_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_limestone_2"
+      },
+      {
+        "model": "finalera:block/cracked_rock_limestone_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_limestone_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_limestone_2",
+        "y": 270
+      }
+    ],
+    "rock=clinker": [
+      {
+        "model": "finalera:block/cracked_rock_clinker_0"
+      },
+      {
+        "model": "finalera:block/cracked_rock_clinker_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_clinker_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_clinker_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_clinker_1"
+      },
+      {
+        "model": "finalera:block/cracked_rock_clinker_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_clinker_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_clinker_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_clinker_2"
+      },
+      {
+        "model": "finalera:block/cracked_rock_clinker_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_clinker_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_clinker_2",
+        "y": 270
+      }
+    ],
+    "rock=stone": [
+      {
+        "model": "finalera:block/cracked_rock_stone_0"
+      },
+      {
+        "model": "finalera:block/cracked_rock_stone_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_stone_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_stone_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_stone_1"
+      },
+      {
+        "model": "finalera:block/cracked_rock_stone_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_stone_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_stone_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_stone_2"
+      },
+      {
+        "model": "finalera:block/cracked_rock_stone_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_stone_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_stone_2",
+        "y": 270
+      }
+    ],
+    "rock=deepslate": [
+      {
+        "model": "finalera:block/cracked_rock_deepslate_0"
+      },
+      {
+        "model": "finalera:block/cracked_rock_deepslate_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_deepslate_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_deepslate_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_deepslate_1"
+      },
+      {
+        "model": "finalera:block/cracked_rock_deepslate_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_deepslate_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_deepslate_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_deepslate_2"
+      },
+      {
+        "model": "finalera:block/cracked_rock_deepslate_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_deepslate_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_deepslate_2",
+        "y": 270
+      }
+    ],
+    "rock=granite": [
+      {
+        "model": "finalera:block/cracked_rock_granite_0"
+      },
+      {
+        "model": "finalera:block/cracked_rock_granite_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_granite_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_granite_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_granite_1"
+      },
+      {
+        "model": "finalera:block/cracked_rock_granite_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_granite_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_granite_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_granite_2"
+      },
+      {
+        "model": "finalera:block/cracked_rock_granite_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_granite_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_granite_2",
+        "y": 270
+      }
+    ],
+    "rock=andesite": [
+      {
+        "model": "finalera:block/cracked_rock_andesite_0"
+      },
+      {
+        "model": "finalera:block/cracked_rock_andesite_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_andesite_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_andesite_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_andesite_1"
+      },
+      {
+        "model": "finalera:block/cracked_rock_andesite_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_andesite_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_andesite_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_andesite_2"
+      },
+      {
+        "model": "finalera:block/cracked_rock_andesite_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_andesite_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_andesite_2",
+        "y": 270
+      }
+    ],
+    "rock=tuff": [
+      {
+        "model": "finalera:block/cracked_rock_tuff_0"
+      },
+      {
+        "model": "finalera:block/cracked_rock_tuff_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_tuff_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_tuff_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_tuff_1"
+      },
+      {
+        "model": "finalera:block/cracked_rock_tuff_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_tuff_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_tuff_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_tuff_2"
+      },
+      {
+        "model": "finalera:block/cracked_rock_tuff_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_tuff_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_tuff_2",
+        "y": 270
+      }
+    ],
+    "rock=calcite": [
+      {
+        "model": "finalera:block/cracked_rock_calcite_0"
+      },
+      {
+        "model": "finalera:block/cracked_rock_calcite_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_calcite_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_calcite_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_calcite_1"
+      },
+      {
+        "model": "finalera:block/cracked_rock_calcite_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_calcite_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_calcite_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/cracked_rock_calcite_2"
+      },
+      {
+        "model": "finalera:block/cracked_rock_calcite_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/cracked_rock_calcite_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/cracked_rock_calcite_2",
+        "y": 270
+      }
+    ]
+  }
+}

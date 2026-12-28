@@ -53,6 +53,7 @@ public enum Page {
     FERN_SHALE(Era.PANTANO, ModBlocks.FERN_SHALE),
     CAST_LOG(Era.PANTANO, ModBlocks.CAST_LOG),
     FOOTPRINTS(Era.PANTANO, ModBlocks.FOOTPRINTS),
+    CRACKED_ROCK(Era.PANTANO, ModBlocks.CRACKED_ROCK),
     AMMONITE(Era.PANTANO, ModBlocks.AMMONITE_RIB, ModBlocks.AMMONITE_SHELL),
     MELANEDAPHODON(Era.PANTANO, ModEntities.MELANEDAPHODON::get, () -> ModItems.MELANEDAPHODON_SPAWN_EGG.toStack()),
     CARBONODRACO(Era.PANTANO, ModEntities.CARBONODRACO::get, () -> ModItems.CARBONODRACO_SPAWN_EGG.toStack()),
@@ -85,6 +86,8 @@ public enum Page {
     CLINKER(Era.QUEMADO, ModBlocks.CLINKER),
     SULFUR_CRUST(Era.QUEMADO, ModBlocks.SULFUR_CRUST),
     SAL_AMMONIAC(Era.QUEMADO, ModBlocks.SAL_AMMONIAC),
+    COAL_EMBERS(Era.QUEMADO, ModBlocks.COAL_EMBERS, ModBlocks.SCORCHED_GROUND),
+    ROASTED_SIDERITE(Era.QUEMADO, ModBlocks.ROASTED_SIDERITE_NODULE),
     LAST_FERNS(Era.QUEMADO, ModBlocks.PSARONIUS_CROWN, ModBlocks.PSARONIUS_TRUNK, ModBlocks.MEDULLOSA),
     CRINOID(Era.QUEMADO, ModBlocks.CRINOID),
     OPHIACODON(Era.QUEMADO, ModEntities.OPHIACODON::get, () -> ModItems.OPHIACODON_SPAWN_EGG.toStack()),
@@ -277,7 +280,7 @@ public enum Page {
         }
         // Las cuevas son las mismas en las dos paradas del Carbonífero, y sus páginas están en la primera.
         if (here == Era.QUEMADO) {
-            for (Page page : java.util.EnumSet.range(SIDERITE, FOOTPRINTS)) {
+            for (Page page : java.util.EnumSet.range(SIDERITE, CRACKED_ROCK)) {
                 if (page.blocks.stream().anyMatch(block -> state.is(block.get()))) {
                     return page;
                 }

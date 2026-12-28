@@ -24,6 +24,8 @@ public final class ModTags {
     public static final TagKey<Block> CRUMBLES = TagKey.create(Registries.BLOCK, id("crumbles"));
     /** Roca y tierra del lugar: lo que hace que un hueco sea una cueva. Los troncos y las hojas no están. */
     public static final TagKey<Block> NATURAL_GROUND = TagKey.create(Registries.BLOCK, id("natural_ground"));
+    /** Madera que sirve de puntal: sostiene la roca floja de alrededor. */
+    public static final TagKey<Block> PIT_PROPS = TagKey.create(Registries.BLOCK, id("pit_props"));
     public static final TagKey<Block> GRAZEABLE = TagKey.create(Registries.BLOCK, id("grazeable"));
     /** Suelos donde aparecen y prefieren andar los dinosaurios. */
     public static final TagKey<Block> PAST_GROUND = TagKey.create(Registries.BLOCK, id("past_ground"));

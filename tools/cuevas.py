@@ -69,6 +69,17 @@ TEXTOS = {
 "notebook.footprints": ("Footprints on the Roof", "Huellas en el techo"),
 "notebook.footprints.text": ("An animal crossed the mud, and the next layer filled its prints. The mud is gone and the filling sticks out. Miners in Alabama saw them overhead.",
     "Un animal cruzó el barro y la capa siguiente rellenó sus pisadas. El barro ya no está y el relleno sobresale. Las vieron mineros de Alabama."),
+"block.cracked_rock": ("Loose Rock", "Roca floja"), "block.coal_embers": ("Burning Coal", "Brasas de carbón"), "block.coal_smoke": ("Coal Smoke", "Humo de carbón"),
+"block.scorched_ground": ("Scorched Ground", "Suelo quemado"), "block.roasted_siderite_nodule": ("Roasted Siderite Nodule", "Bocha de siderita tostada"), "item.roasted_siderite": ("Roasted Siderite", "Siderita tostada"),
+"notebook.cracked_rock": ("Loose Rock", "Roca floja"),
+"notebook.cracked_rock.text": ("It creaks before it falls. Miners listened to the roof \"talk\", tapped it, and held it up with logs. Walk crouched, or put a log up to the roof.",
+    "Cruje antes de caer. Los mineros escuchaban «hablar» al techo, lo golpeaban y lo sostenían con troncos. Pasá agachado o poné un tronco hasta arriba."),
+"notebook.coal_embers": ("Burning Coal", "Carbón que arde"),
+"notebook.coal_embers.text": ("A seam can smolder underground for thousands of years. Mount Wingen, in Australia, still does. The ground sinks, and smoke comes out of the cracks.",
+    "Una veta puede arder sin llama bajo tierra miles de años. El monte Wingen, en Australia, sigue así. El suelo se hunde y sale humo por las grietas."),
+"notebook.roasted_siderite": ("Roasted Siderite", "Siderita tostada"),
+"notebook.roasted_siderite.text": ("The heat drove off its carbon dioxide and left the iron. Ironworks did the same on purpose, in roasting kilns. It gives twice the iron.",
+    "El calor le sacó el dióxido de carbono y le dejó el hierro. Las fundiciones hacían lo mismo a propósito, en hornos de tostar. Rinde el doble."),
 "notebook.clinker": ("Baked Rock", "Roca cocida"),
 "notebook.clinker.text": ("A coal seam caught fire underground and baked the shale above it like a brick. Miners in the United States call it red dog.",
     "Una veta de carbón se prendió fuego bajo tierra y coció la lutita de arriba como un ladrillo. Los mineros de Estados Unidos la llaman «perro rojo»."),
@@ -422,6 +433,7 @@ def generar(prestado):
     botin = lambda n, *pozos: js(DATA / f"loot_table/blocks/{n}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [e], "conditions": c} for e, c in pozos]})
     cuantos = lambda a, b: {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": a, "max": b}}
     fortuna = {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}
+    cuevas_dificiles(SimpleNamespace(**{**locals(), "todas": todas}))
     for n in FORMACIONES:
         if n == "vivianite":      # molida se usó de pigmento
             botin(n, (alguno(item(n, {"function": "minecraft:copy_state", "block": m(n), "properties": ["tone"]}, conditions=[con("chisels")]), item("minecraft:blue_dye")), []))
@@ -448,14 +460,14 @@ def generar(prestado):
     # Cuando exista el pico de quitina, se cambia acá.
     js(DATA / "tags/item/mines_anthracite.json", {"values": ["minecraft:iron_pickaxe", "minecraft:diamond_pickaxe", "minecraft:netherite_pickaxe"]})
     js(DATA / "tags/block/formations.json", {"values": [m(n) for n in FORMACIONES + ("iridescent_anthracite",)]})
-    sumar("data/minecraft/tags/block/mineable/pickaxe.json", MACIZOS + ("cave_column", "stalactite", "stone_curtain", "fossil_nodule", "nacre_bed", "rippled_sandstone", "fern_shale", "cast_log", "milky_quartz", "loose_rocks"))
-    js(RES / "data/minecraft/tags/block/needs_stone_tool.json", {"values": [m("siderite_nodule"), m("fossil_nodule")]})
+    sumar("data/minecraft/tags/block/mineable/pickaxe.json", MACIZOS + ("cave_column", "stalactite", "stone_curtain", "fossil_nodule", "nacre_bed", "rippled_sandstone", "fern_shale", "cast_log", "milky_quartz", "loose_rocks", "cracked_rock", "coal_embers", "roasted_siderite_nodule"))
+    js(RES / "data/minecraft/tags/block/needs_stone_tool.json", {"values": [m("siderite_nodule"), m("fossil_nodule"), m("roasted_siderite_nodule")]})
     sumar("data/minecraft/tags/item/enchantable/durability.json", ["chisel"])
     sumar("data/minecraft/tags/item/enchantable/mining.json", ["chisel"])
     js(DATA / "tags/block/crumbles.json", {"values": [m(n) for n in ("black_shale", "siderite_nodule", "fossil_nodule", "pyrite_ore", "clinker", "fusulinid_limestone", "peat", "rippled_sandstone", "rooted_clay", "fern_shale", "cast_log", "milky_quartz")]
         + ["#minecraft:base_stone_overworld", "#minecraft:coal_ores", "minecraft:sandstone", "minecraft:clay", "minecraft:mud", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:gravel"]})
-    js(DATA / "tags/block/natural_ground.json", {"values": [f"#{MOD}:crumbles", f"#{MOD}:past_ground", "#c:ores", m("anthracite_ore"), m("iridescent_anthracite"), m("smoldering_peat")]})
-    sumar("data/minecraft/tags/block/climbable.json", ["stigmaria_root"]); sumar("data/minecraft/tags/block/mineable/shovel.json", ["bubbling_mud", "rooted_clay"]); sumar("data/minecraft/tags/block/mineable/axe.json", ["stigmaria_root"])
+    js(DATA / "tags/block/natural_ground.json", {"values": [f"#{MOD}:crumbles", f"#{MOD}:past_ground", "#c:ores", m("anthracite_ore"), m("iridescent_anthracite"), m("smoldering_peat"), m("cracked_rock"), m("roasted_siderite_nodule"), m("scorched_ground")]})
+    sumar("data/minecraft/tags/block/climbable.json", ["stigmaria_root"]); sumar("data/minecraft/tags/block/mineable/shovel.json", ["bubbling_mud", "rooted_clay", "scorched_ground"]); sumar("data/minecraft/tags/block/mineable/axe.json", ["stigmaria_root"])
     p = RES / "data/neoforge/data_maps/item/furnace_fuels.json"; t = json.loads(p.read_text())
     t["values"][m("gas_bottle")] = {"burn_time": 800}
     t["values"][m("anthracite")] = {"burn_time": 6400}; js(p, t)
@@ -689,3 +701,85 @@ def cuevas_comunes(v):
     for n in ("rippled_sandstone", "rooted_clay", "cast_log", "milky_quartz", "footprints"): js(DATA / f"loot_table/blocks/{n}.json", {"type": "minecraft:block", "pools": [v.g.entrega(m(n), sobrevive)]})
     js(DATA / "loot_table/blocks/loose_rocks.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": m("loose_rocks"), "functions": [{"function": "minecraft:copy_state", "block": m("loose_rocks"), "properties": ["rock"]}]}], "conditions": sobrevive}]})
     js(DATA / "loot_table/blocks/fern_shale.json", {"type": "minecraft:block", "pools": [v.g.entrega(m("fern_shale"), sobrevive)]})
+
+
+def cuevas_dificiles(v):
+    """La mina de la cordillera y el carbón que arde."""
+    js, save, m, pon, lienzo, bloque = v.js, v.save, v.m, v.pon, v.lienzo, v.bloque; ASSETS, DATA = v.ASSETS, v.DATA
+    simple = lambda n: (js(ASSETS / f"models/block/{n}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": m(f"block/{n}")}}), js(ASSETS / f"blockstates/{n}.json", {"variants": {"": {"model": m(f"block/{n}")}}}), js(ASSETS / f"models/item/{n}.json", {"parent": m(f"block/{n}")}))
+    # Roca floja: la textura de cada roca y encima las grietas, bien abiertas, con el borde gastado claro.
+    for i in range(3):
+        q = random.Random(f"grieta{i}"); im = lienzo(); cx, cy = q.uniform(5, 11), q.uniform(5, 11)
+        for rama in range(5):
+            an = rama * 6.283 / 5 + q.uniform(-.4, .4); x, y = cx, cy
+            for k in range(13):
+                pon(im, x, y, (22, 20, 20), a=255, ruido=.05)
+                if k < 5: pon(im, x + 1, y, (30, 27, 26), a=255, ruido=.05)
+                lx, ly = int(round(x)), int(round(y)) + 1
+                if 0 <= lx < 16 and 0 <= ly < 16 and im.getpixel((lx, ly))[3] == 0 and k % 3: pon(im, lx, ly, (158, 152, 144), a=255, ruido=.05)
+                x += math.cos(an) * .95; y += math.sin(an) * .95; an += q.uniform(-.55, .55)
+        save(im, f"block/crack_overlay_{i}")
+    ROCAS = {"shale": m("block/black_shale"), "sandstone": "minecraft:block/sandstone_top", "limestone": m("block/fusulinid_limestone"), "clinker": m("block/clinker"), **{n: f"minecraft:block/{n}" for n in ("stone", "deepslate", "granite", "andesite", "tuff", "calcite")}}
+    lados = lambda t: {f: {"texture": t, "cullface": f} for f in ("up", "down", "north", "south", "east", "west")}
+    for n, t in ROCAS.items():
+        for i in range(3):
+            js(ASSETS / f"models/block/cracked_rock_{n}_{i}.json", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "textures": {"base": t, "crack": m(f"block/crack_overlay_{i}"), "particle": t},
+                "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": lados("#base")}, {"from": [0, 0, 0], "to": [16, 16, 16], "faces": lados("#crack")}]})
+    js(ASSETS / "blockstates/cracked_rock.json", {"variants": {f"rock={n}": [{"model": m(f"block/cracked_rock_{n}_{i}"), **({"y": y} if y else {})} for i in range(3) for y in (0, 90, 180, 270)] for n in ROCAS}})
+    js(ASSETS / "models/item/cracked_rock.json", {"parent": m("block/cracked_rock_stone_0")})
+    # Brasas: carbón negro partido en trozos, con lo rojo en las juntas. Late despacio, en cuatro cuadros.
+    q = random.Random(404); trozos = [(q.uniform(0, 16), q.uniform(0, 16)) for _ in range(6)]; tira = Image.new("RGBA", (16, 64))
+    for cuadro in range(4):
+        im = lienzo(); calor = (.82, 1.0, 1.14, .98)[cuadro]
+        for y in range(16):
+            for x in range(16):
+                ds = sorted((min(abs(x - a), 16 - abs(x - a)) ** 2 + min(abs(y - b), 16 - abs(y - b)) ** 2) ** .5 for a, b in trozos); junta = ds[1] - ds[0]
+                if junta < .42: pon(im, x, y, (240, 128, 44), calor, ruido=.04)
+                elif junta < 1.0: pon(im, x, y, (176, 58, 22), calor, ruido=.05)
+                elif junta < 1.5: pon(im, x, y, (84, 34, 24), calor, ruido=.05)
+                else: pon(im, x, y, (44, 38, 38) if (x * 5 + y * 3) % 7 else (96, 90, 86), ruido=.05)
+        tira.paste(im, (0, cuadro * 16))
+    save(tira, "block/coal_embers"); js(ASSETS / "textures/block/coal_embers.png.mcmeta", {"animation": {"interpolate": True, "frametime": 14}}); simple("coal_embers")
+    js(ASSETS / "models/block/coal_smoke.json", {"textures": {"particle": m("block/scorched_ground")}}); js(ASSETS / "blockstates/coal_smoke.json", {"variants": {"": {"model": m("block/coal_smoke")}}})
+    # Suelo quemado: negro, con ceniza clara y algo de tierra roja. La boca de humo tiene una grieta que se ve caliente en el fondo.
+    im = lienzo()
+    for y in range(16):
+        for x in range(16):
+            o = math.sin(x * .7 + 1.7 * math.sin(y * .45)) + math.sin(y * .9 + x * .2); pon(im, x, y, (40, 35, 33) if o < .9 else (98, 92, 88) if o > 1.45 else (62, 45, 38), ruido=.09)
+    save(im, "block/scorched_ground"); simple("scorched_ground")
+    y = 7.5
+    for x in range(1, 15):
+        for s in (-2, -1, 0, 1, 2):
+            if abs(s) <= 2.2 - abs(x - 7.5) * .24: pon(im, x, y + s, (206, 78, 24) if s == 0 and 4 < x < 11 else (18, 14, 13) if abs(s) < 2 else (178, 160, 96), ruido=.05)
+        y += (.5, -.3, .4, -.6)[x % 4]
+    save(im, "block/scorched_vent")
+    js(ASSETS / "models/block/scorched_vent.json", {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": m("block/scorched_vent"), "side": m("block/scorched_ground"), "bottom": m("block/scorched_ground")}})
+    js(ASSETS / "blockstates/scorched_ground.json", {"variants": {**{"vent=false": [{"model": m("block/scorched_ground"), **({"y": g_} if g_ else {})} for g_ in (0, 90, 180, 270)]}, "vent=true": [{"model": m("block/scorched_vent"), **({"y": g_} if g_ else {})} for g_ in (0, 90)]}})
+    # Siderita tostada: la misma bocha, roja oscura y partida en gajos por el calor, metida en la roca cocida.
+    for n in range(6):
+        vieja = Image.open(ASSETS / f"textures/block/siderite_nodule_{n}.png").convert("RGBA"); im = bloque("clinker"); q = random.Random(8200 + n)
+        for y in range(16):
+            for x in range(16):
+                if v.BOCHAS[n][y][x]:
+                    p = vieja.getpixel((x, y)); luz_ = (p[0] + p[1] + p[2]) / 262
+                    # Se rajó en gajos, y por la raja se ve el rojo vivo del óxido.
+                    raja = abs(math.sin(x * .55 + 1.3 * math.sin(y * .5 + n) + n)) < .16
+                    pon(im, x, y, (196, 74, 48) if raja else q.choice([(74, 30, 32), (84, 34, 34), (64, 28, 32)]), luz_, ruido=.05)
+                elif any(0 <= x + a < 16 and 0 <= y + b < 16 and v.BOCHAS[n][y + b][x + a] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))): pon(im, x, y, (44, 20, 20))
+        save(im, f"block/roasted_siderite_nodule_{n}")
+    for i in range(4):
+        viejo = (ASSETS / f"models/block/siderite_nodule_{i}.json").read_text()
+        js(ASSETS / f"models/block/roasted_siderite_nodule_{i}.json", json.loads(viejo.replace("siderite_nodule", "roasted_siderite_nodule")))
+    js(ASSETS / "blockstates/roasted_siderite_nodule.json", {"variants": {"": [{"model": m(f"block/roasted_siderite_nodule_{i}"), **({"y": g_} if g_ else {})} for i in range(4) for g_ in (0, 90, 180, 270)]}})
+    js(ASSETS / "models/item/roasted_siderite_nodule.json", {"parent": m("block/roasted_siderite_nodule_0")})
+    save(v.piedra([(132, 50, 40), (104, 36, 34), (158, 72, 54)], (6.2, 5.2), ((5, 5), (6, 5), (9, 8))), "item/roasted_siderite"); v.plano("roasted_siderite", "item/roasted_siderite")
+    # Botín: la roca floja se deshace en piedras.
+    piedras = [{"type": "minecraft:item", "name": m("loose_rocks"), "functions": [{"function": "minecraft:copy_state", "block": m("cracked_rock"), "properties": ["rock"]}]}]
+    js(DATA / "loot_table/blocks/cracked_rock.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": piedras, "conditions": v.g.sobrevive}]})
+    v.botin("coal_embers", (v.item("minecraft:charcoal"), []))
+    js(DATA / "loot_table/blocks/scorched_ground.json", {"type": "minecraft:block", "pools": [v.g.entrega(m("scorched_ground"), v.g.sobrevive)]})
+    v.botin("roasted_siderite_nodule", (v.alguno(v.item("roasted_siderite_nodule", conditions=[v.seda]), v.item("roasted_siderite", v.fortuna)), []))
+    for forma, ticks in (("smelting", 200), ("blasting", 100)):
+        js(DATA / f"recipe/iron_from_roasted_siderite_{forma}.json", {"type": f"minecraft:{forma}", "category": "misc", "cookingtime": ticks, "experience": 1.0,
+            "ingredient": [{"item": m("roasted_siderite")}, {"item": m("roasted_siderite_nodule")}], "result": {"id": "minecraft:iron_ingot", "count": 2}})
+    js(DATA / "tags/block/pit_props.json", {"values": ["#minecraft:logs", "#minecraft:fences"]})

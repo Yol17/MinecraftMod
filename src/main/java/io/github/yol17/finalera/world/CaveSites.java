@@ -92,6 +92,8 @@ public final class CaveSites {
             case ROOTS -> roots(level, random, column * kind.cell, row * kind.cell, kind.cell, seed);
             case GAS -> gas(level, random, column * kind.cell, row * kind.cell, kind.cell, seed);
             case LIMESTONE -> limestone(level, random, column * kind.cell, row * kind.cell, kind.cell, seed);
+            case MINE -> mine(level, random, column * kind.cell, row * kind.cell, kind.cell, seed);
+            case EMBERS -> embers(level, random, column * kind.cell, row * kind.cell, kind.cell, seed);
         };
     }
 
@@ -231,6 +233,117 @@ public final class CaveSites {
                 site.add(x + 2, 61.5, shore + 51, x + 2, 61.5, shore + 55, 10.5, 0.74);
                 return site;
             }
+        }
+        return null;
+    }
+
+    /** Busca una ladera: que adelante baje y que atrás haya montaña de sobra para tapar las salas. */
+    private static CaveSite mine(ServerLevel level, SingleThreadedRandomSource random, int x0, int z0, int cell, long seed) {
+        for (int i = 0; i < 14; i++) {
+            int x = x0 + random.nextInt(cell);
+            int z = z0 + random.nextInt(cell);
+            if (!ModBiomes.isRange(biome(level, x, z))) {
+                continue;
+            }
+            int ground = height(level, x, z);
+            if (ground < 78 || ground > 165) {
+                continue;
+            }
+            double best = 0.0;
+            double way = 0.0;
+            for (int turn = 0; turn < 8; turn++) {
+                double angle = turn * Math.PI / 4.0;
+                int front = height(level, x - (int) (Math.cos(angle) * 12.0), z - (int) (Math.sin(angle) * 12.0));
+                if (front > ground - 4) {
+                    continue;
+                }
+                int[] over = new int[3];
+                for (int far = 0; far < 3; far++) {
+                    over[far] = height(level, x + (int) (Math.cos(angle) * (15.0 + far * 14.0)), z + (int) (Math.sin(angle) * (15.0 + far * 14.0))) - ground;
+                }
+                if (over[0] >= 9 && over[1] >= 11 && over[2] >= 6 && over[1] + ground - front > best && ModBiomes.isRange(biome(level, x + (int) (Math.cos(angle) * 50.0), z + (int) (Math.sin(angle) * 50.0)))) {
+                    best = over[1] + ground - front;
+                    way = angle;
+                }
+            }
+            if (best == 0.0) {
+                continue;
+            }
+            double dx = Math.cos(way);
+            double dz = Math.sin(way);
+            double side = random.nextBoolean() ? 1.0 : -1.0;
+            double sx = -dz * side;
+            double sz = dx * side;
+            CaveSite site = new CaveSite(CaveSite.Kind.MINE, new BlockPos(x, ground, z), BlockPos.containing(x + dx * 32.0, ground - 14, z + dz * 32.0), seed);
+            // La galería de entrada, casi derecha.
+            site.add(x - dx * 6.0, ground + 1.8, z - dz * 6.0, x + dx * 14.0, ground + 0.6, z + dz * 14.0, 3.0, 1.0);
+            // La primera sala, con el pozo de un lado.
+            site.add(x + dx * 22.0, ground + 1.0, z + dz * 22.0, x + dx * 24.0, ground + 1.0, z + dz * 24.0, 10.5, 0.48);
+            site.pit = BlockPos.containing(x + dx * 25.0 + sx * 3.5, ground - 4, z + dz * 25.0 + sz * 3.5);
+            // La bajada segura: sale del otro lado de la sala y da la vuelta.
+            double rx = x + dx * 27.0 - sx * 13.0;
+            double rz = z + dz * 27.0 - sz * 13.0;
+            site.add(x + dx * 21.0 - sx * 7.0, ground - 1.5, z + dz * 21.0 - sz * 7.0, rx, ground - 6.0, rz, 2.5, 1.0);
+            site.add(rx, ground - 6.0, rz, rx + dx * 13.0, ground - 10.0, rz + dz * 13.0, 2.5, 1.0);
+            site.add(rx + dx * 13.0, ground - 10.0, rz + dz * 13.0, x + dx * 36.0, ground - 14.5, z + dz * 36.0, 2.6, 1.0);
+            // La sala honda, la de la antracita, con tres galerías cortas.
+            site.add(x + dx * 30.0, ground - 14.0, z + dz * 30.0, x + dx * 33.0, ground - 14.0, z + dz * 33.0, 11.0, 0.52);
+            for (int arm = -1; arm <= 1; arm++) {
+                double turn = way + arm * 1.1 + (random.nextDouble() - 0.5) * 0.4;
+                double ax = x + dx * 32.0 + Math.cos(turn) * 21.0;
+                double az = z + dz * 32.0 + Math.sin(turn) * 21.0;
+                site.add(x + dx * 32.0, ground - 15.5, z + dz * 32.0, ax, ground - 14.5, az, 2.4, 0.9);
+                site.add(ax, ground - 14.0, az, ax, ground - 14.0, az, 4.4, 0.8);
+                site.nodes.add(BlockPos.containing(ax, ground - 14.5, az));
+            }
+            return site;
+        }
+        return null;
+    }
+
+    private static boolean isBurnt(Holder<Biome> biome) {
+        return biome.is(ModBiomes.BURNT_UPLAND);
+    }
+
+    /** La veta de arriba, a unos quince bloques del suelo: por eso el calor llega afuera. */
+    private static CaveSite embers(ServerLevel level, SingleThreadedRandomSource random, int x0, int z0, int cell, long seed) {
+        for (int i = 0; i < 10; i++) {
+            int x = x0 + random.nextInt(cell);
+            int z = z0 + random.nextInt(cell);
+            int ground = isBurnt(biome(level, x, z)) ? firm(level, x, z, 68, 88) : 0;
+            if (ground == 0) {
+                continue;
+            }
+            double way = random.nextDouble() * Math.PI * 2.0;
+            int deep = 55;
+            int drop = ground - deep;
+            double hx = x + Math.cos(way) * (drop + 13.0);
+            double hz = z + Math.sin(way) * (drop + 13.0);
+            // Que quede techo encima de la sala y de las puntas.
+            if (!isBurnt(biome(level, (int) hx, (int) hz)) || !isBurnt(biome(level, (int) (hx + Math.cos(way) * 18.0), (int) (hz + Math.sin(way) * 18.0)))
+                    || height(level, (int) hx, (int) hz) < 67 || height(level, (int) (hx + Math.cos(way) * 18.0), (int) (hz + Math.sin(way) * 18.0)) < 67) {
+                continue;
+            }
+            CaveSite site = new CaveSite(CaveSite.Kind.EMBERS, new BlockPos(x, ground, z), BlockPos.containing(hx, deep, hz), seed);
+            site.add(hx, deep, hz, hx, deep, hz, 7.5, 0.52);
+            double fx = x + Math.cos(way) * (drop + 2.0);
+            double fz = z + Math.sin(way) * (drop + 2.0);
+            site.add(x - Math.cos(way) * 1.5, ground + 1.5, z - Math.sin(way) * 1.5, fx, deep + 0.5, fz, 2.5, 1.0);
+            // Arriba, el suelo hundido: abajo el carbón se hizo ceniza y ya no sostiene nada.
+            site.add(x, ground + 1.0, z, x, ground + 1.0, z, 5.0, 0.8);
+            site.add(x, ground, z, x + Math.cos(way) * 7.0, ground - 7.0, z + Math.sin(way) * 7.0, 3.4, 1.0);
+            site.add(fx, deep, fz, hx, deep, hz, 2.6, 0.85);
+            int arms = 4;
+            for (int arm = 0; arm < arms; arm++) {
+                double turn = way + (arm - (arms - 1) / 2.0) * 1.25 + (random.nextDouble() - 0.5) * 0.4;
+                double far = 14.0 + random.nextDouble() * 7.0;
+                double ax = hx + Math.cos(turn) * far;
+                double az = hz + Math.sin(turn) * far;
+                site.add(hx, deep - 0.3, hz, ax, deep - 0.3, az, 2.5, 0.8);
+                site.add(ax, deep + 0.6, az, ax, deep + 0.6, az, 5.2, 0.66);
+                site.nodes.add(BlockPos.containing(ax, deep, az));
+            }
+            return site;
         }
         return null;
     }

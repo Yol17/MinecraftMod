@@ -1335,11 +1335,11 @@ public final class Fotografo {
     }
 
     private static void tour(ServerPlayer player) {
-        ServerLevel past = player.server.getLevel(Era.PANTANO.dimension);
+        ServerLevel past = player.server.getLevel((SCENE.equals("sitio_brasas") ? Era.QUEMADO : Era.PANTANO).dimension);
         past.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
         past.setDayTime(5000);
         player.server.getWorldData().overworldData().setGameTime(13000L);
-        var kind = SCENE.equals("sitio_raices") ? io.github.yol17.finalera.world.CaveSite.Kind.ROOTS : SCENE.equals("sitio_gas") ? io.github.yol17.finalera.world.CaveSite.Kind.GAS : io.github.yol17.finalera.world.CaveSite.Kind.LIMESTONE;
+        var kind = SCENE.equals("sitio_raices") ? io.github.yol17.finalera.world.CaveSite.Kind.ROOTS : SCENE.equals("sitio_mina") ? io.github.yol17.finalera.world.CaveSite.Kind.MINE : SCENE.equals("sitio_brasas") ? io.github.yol17.finalera.world.CaveSite.Kind.EMBERS : SCENE.equals("sitio_gas") ? io.github.yol17.finalera.world.CaveSite.Kind.GAS : io.github.yol17.finalera.world.CaveSite.Kind.LIMESTONE;
         var site = io.github.yol17.finalera.world.CaveSites.nearest(past, kind, BlockPos.ZERO, 4500);
         System.out.println("FOTO " + site);
         for (int x = -80; x <= 80; x += 16) {
@@ -1370,6 +1370,25 @@ public final class Fotografo {
                 lanterns(past, site, gas.below(2), 4, 2);
                 frame(past, gas, 5.0, 9.0, -3, 0, "gas");
                 frame(past, gas, 5.0, 9.0, -3, 0, "aviso");
+            }
+            case MINE -> {
+                frame(past, site.mouth.above(2), 13.0, 20.0, 0, 8, "boca");
+                BlockPos toward = site.mouth.offset((site.heart.getX() - site.mouth.getX()) * 23 / 32, 1, (site.heart.getZ() - site.mouth.getZ()) * 23 / 32);
+                lanterns(past, site, toward, 8, 4);
+                frame(past, site.heart.atY(site.mouth.getY() - 4).offset((site.mouth.getX() - site.heart.getX()) * 6 / 32, 0, (site.mouth.getZ() - site.heart.getZ()) * 6 / 32), 5.0, 11.0, 2, 6, "pozo");
+                frame(past, closest(past, toward.above(3), 9, ModBlocks.CRACKED_ROCK.get()), 3.0, 6.0, -5, -2, "techo_flojo");
+                lanterns(past, site, site.heart, 9, 5);
+                frame(past, site.heart, 8.0, 14.0, -2, 2, "sala_honda");
+                frame(past, closest(past, site.heart, 14, ModBlocks.IRIDESCENT_ANTHRACITE.get()), 2.5, 5.0, -1, 2, "tornasolada");
+            }
+            case EMBERS -> {
+                frame(past, site.mouth.above(2), 13.0, 20.0, 3, 8, "boca");
+                frame(past, site.heart, 5.0, 11.0, -1, 2, "sala");
+                frame(past, closest(past, site.heart, 14, ModBlocks.COAL_EMBERS.get()), 3.0, 6.0, 1, 3, "brasas");
+                lanterns(past, site, site.heart, 7, 3);
+                frame(past, closest(past, site.heart, 16, ModBlocks.ROASTED_SIDERITE_NODULE.get()), 2.5, 5.0, -2, 2, "tostada");
+                frame(past, closest(past, site.nodes.get(1), 9, ModBlocks.SULFUR_CRUST.get()), 3.0, 6.0, -3, 0, "azufre");
+                frame(past, closest(past, site.nodes.get(0), 6, ModBlocks.COAL_SMOKE.get()), 6.0, 11.0, -2, 1, "humo");
             }
             case LIMESTONE -> {
                 FRAMES.add(new Frame(Vec3.atCenterOf(site.mouth.offset(4, 4, -20)), Vec3.atCenterOf(site.mouth.above(3)), "boca"));

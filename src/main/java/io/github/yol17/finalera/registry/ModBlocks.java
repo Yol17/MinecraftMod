@@ -315,6 +315,20 @@ public final class ModBlocks {
     public static final DeferredBlock<FormationBlock> NACRE_BED = BLOCKS.registerBlock("nacre_bed", properties -> new FormationBlock(properties, 14, 5, true),
             BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(0.6F).noOcclusion().sound(SoundType.CALCITE).pushReaction(PushReaction.DESTROY));
 
+    // Las dos cuevas difíciles.
+    public static final DeferredBlock<io.github.yol17.finalera.block.CrackedRockBlock> CRACKED_ROCK = BLOCKS.registerBlock("cracked_rock", io.github.yol17.finalera.block.CrackedRockBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.8F, 2.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE));
+    public static final DeferredBlock<io.github.yol17.finalera.block.CoalEmbersBlock> COAL_EMBERS = BLOCKS.registerBlock("coal_embers", io.github.yol17.finalera.block.CoalEmbersBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.FIRE).strength(1.0F).requiresCorrectToolForDrops().lightLevel(state -> 9).sound(SoundType.NETHERRACK));
+    public static final DeferredBlock<io.github.yol17.finalera.block.CoalSmokeBlock> COAL_SMOKE = BLOCKS.registerBlock("coal_smoke", io.github.yol17.finalera.block.CoalSmokeBlock::new,
+            BlockBehaviour.Properties.of().replaceable().noCollission().noOcclusion().noLootTable().strength(-1.0F, 0.0F).pushReaction(PushReaction.DESTROY)
+                    .isViewBlocking((state, level, pos) -> false).isSuffocating((state, level, pos) -> false));
+    public static final DeferredBlock<io.github.yol17.finalera.block.ScorchedGroundBlock> SCORCHED_GROUND = BLOCKS.registerBlock("scorched_ground", io.github.yol17.finalera.block.ScorchedGroundBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.6F).sound(SoundType.GRAVEL));
+    /** Siderita que se tostó al lado del fuego: perdió el gas y le quedó el hierro. */
+    public static final DeferredBlock<Block> ROASTED_SIDERITE_NODULE = BLOCKS.registerSimpleBlock("roasted_siderite_nodule",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(3.0F, 5.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE));
+
     // Lo común de todas las cuevas.
     public static final DeferredBlock<io.github.yol17.finalera.block.RubbleBlock> LOOSE_ROCKS = BLOCKS.registerBlock("loose_rocks", io.github.yol17.finalera.block.RubbleBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.3F).noCollission().noOcclusion().sound(SoundType.GRAVEL).pushReaction(PushReaction.DESTROY));

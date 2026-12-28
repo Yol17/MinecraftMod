@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "vent=false": [
+      {
+        "model": "finalera:block/scorched_ground"
+      },
+      {
+        "model": "finalera:block/scorched_ground",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/scorched_ground",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/scorched_ground",
+        "y": 270
+      }
+    ],
+    "vent=true": [
+      {
+        "model": "finalera:block/scorched_vent"
+      },
+      {
+        "model": "finalera:block/scorched_vent",
+        "y": 90
+      }
+    ]
+  }
+}

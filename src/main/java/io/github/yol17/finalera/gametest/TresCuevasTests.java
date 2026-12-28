@@ -43,13 +43,13 @@ public class TresCuevasTests {
         return List.of(ModBlocks.STIGMARIA_ROOT.get(), ModBlocks.FOSSIL_NODULE.get(), ModBlocks.BUBBLING_MUD.get(), ModBlocks.SWAMP_GAS.get(), ModBlocks.NACRE_BED.get());
     }
 
-    private static CaveSite site(GameTestHelper helper, ServerLevel past, CaveSite.Kind kind, BlockPos from) {
+    static CaveSite site(GameTestHelper helper, ServerLevel past, CaveSite.Kind kind, BlockPos from) {
         CaveSite site = CaveSites.nearest(past, kind, from, 4500);
         helper.assertTrue(site != null, "No hay ninguna cueva " + kind);
         return site;
     }
 
-    private static Map<Block, Integer> count(ServerLevel past, CaveSite site) {
+    static Map<Block, Integer> count(ServerLevel past, CaveSite site) {
         Map<Block, Integer> count = new HashMap<>();
         int reach = site.kind.reach;
         for (BlockPos pos : BlockPos.betweenClosed(site.mouth.offset(-reach, 28 - site.mouth.getY(), -reach), site.mouth.offset(reach, 14, reach))) {
@@ -61,7 +61,8 @@ public class TresCuevasTests {
         StringBuilder report = new StringBuilder("BIOMA sitio " + site);
         for (Block block : List.of(ModBlocks.STIGMARIA_ROOT.get(), ModBlocks.FOSSIL_NODULE.get(), ModBlocks.EXUVIA.get(), ModBlocks.VIVIANITE.get(), ModBlocks.SIDERITE_NODULE.get(), ModBlocks.LEPIDODENDRON_WOOD.get(),
                 ModBlocks.BUBBLING_MUD.get(), ModBlocks.SWAMP_GAS.get(), ModBlocks.PYRITE_ORE.get(), ModBlocks.PYRITE_SUN.get(), Blocks.COAL_ORE,
-                ModBlocks.NACRE_BED.get(), ModBlocks.CAVE_PEARLS.get(), ModBlocks.STALACTITE.get(), ModBlocks.CAVE_COLUMN.get())) {
+                ModBlocks.NACRE_BED.get(), ModBlocks.CAVE_PEARLS.get(), ModBlocks.STALACTITE.get(), ModBlocks.CAVE_COLUMN.get(), ModBlocks.ANTHRACITE_ORE.get(), ModBlocks.IRIDESCENT_ANTHRACITE.get(), ModBlocks.CRACKED_ROCK.get(),
+                ModBlocks.COAL_EMBERS.get(), ModBlocks.COAL_SMOKE.get(), ModBlocks.SCORCHED_GROUND.get(), ModBlocks.ROASTED_SIDERITE_NODULE.get(), ModBlocks.SULFUR_CRUST.get(), ModBlocks.SAL_AMMONIAC.get())) {
             report.append(' ').append(BuiltInRegistries.BLOCK.getKey(block).getPath()).append('=').append(count.getOrDefault(block, 0));
         }
         System.out.println(report);
@@ -92,7 +93,7 @@ public class TresCuevasTests {
         return !state.blocksMotion();
     }
 
-    private static void least(GameTestHelper helper, CaveSite site, Map<Block, Integer> count, int least, Block... blocks) {
+    static void least(GameTestHelper helper, CaveSite site, Map<Block, Integer> count, int least, Block... blocks) {
         for (Block block : blocks) {
             helper.assertTrue(count.getOrDefault(block, 0) >= least, site + ": hay " + count.getOrDefault(block, 0) + " de " + block + ", se esperaban " + least);
         }
@@ -169,7 +170,8 @@ public class TresCuevasTests {
             helper.assertTrue(CaveSites.nearest(burnt, kind, BlockPos.ZERO, 3000) == null, kind + " también está en 305");
         }
         ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
-        for (CaveSite.Kind kind : CaveSite.Kind.values()) {
+        helper.assertTrue(CaveSites.nearest(past, CaveSite.Kind.EMBERS, BlockPos.ZERO, 3000) == null, "El carbón que arde también está en 310");
+        for (CaveSite.Kind kind : List.of(CaveSite.Kind.ROOTS, CaveSite.Kind.GAS, CaveSite.Kind.LIMESTONE)) {
             Set<BlockPos> found = new HashSet<>();
             for (int x = -1500; x <= 1500; x += 150) {
                 for (int z = -900; z <= 900; z += 150) {

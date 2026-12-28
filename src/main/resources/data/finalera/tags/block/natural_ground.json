@@ -5,6 +5,9 @@
     "#c:ores",
     "finalera:anthracite_ore",
     "finalera:iridescent_anthracite",
-    "finalera:smoldering_peat"
+    "finalera:smoldering_peat",
+    "finalera:cracked_rock",
+    "finalera:roasted_siderite_nodule",
+    "finalera:scorched_ground"
   ]
 }

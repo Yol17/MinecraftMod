@@ -60,13 +60,14 @@ public class Banco {
         }
         double floor = helper.absolutePos(new BlockPos(0, 1, 0)).getY();
         List<Eoscorpius> all = new ArrayList<>();
+        java.util.Map<Eoscorpius, String> diary = new java.util.HashMap<>();
         List<Eoscorpius> left = new ArrayList<>();
         int[] n = new int[3];
         helper.onEachTick(() -> {
-            if (n[0] > 30) return;
+            if (n[0] > 60) return;
             if (all.isEmpty()) {
-                if (n[0] == 30) {
-                    System.out.println("BANCO muchos FIN no treparon " + n[2] + " de " + 360);
+                if (n[0] == 60) {
+                    System.out.println("BANCO muchos FIN no treparon " + n[2] + " de " + 720);
                     helper.succeed();
                     n[0]++;
                     return;
@@ -82,12 +83,18 @@ public class Banco {
                 return;
             }
             n[1]++;
+            if (n[1] % 200 == 0) for (Eoscorpius a : left) {
+                var at = helper.relativeVec(a.position());
+                var path = a.getNavigation().getPath();
+                diary.merge(a, String.format(" [%d %.2f %.2f %.2f suelo=%s choca=%s trepa=%s v=%.3f,%.3f,%.3f %s va=%s]", n[1], at.x, at.y, at.z, a.onGround(), a.horizontalCollision, a.isClinging(), a.getDeltaMovement().x, a.getDeltaMovement().y, a.getDeltaMovement().z,
+                        a.goalSelector.getAvailableGoals().stream().filter(g -> g.isRunning()).map(g -> g.getGoal().getClass().getSimpleName()).toList(), path == null ? "-" : helper.relativePos(path.getTarget()).toShortString() + "/" + path.getNextNodeIndex() + "de" + path.getNodeCount()), String::concat);
+            }
             left.removeIf(a -> a.isPerched() && a.getY() > floor + 1.0);
             if (left.isEmpty() || n[1] >= 2400) {
                 n[0]++;
                 n[2] += left.size();
                 System.out.println("BANCO muchos faltan " + left.size() + " a los " + n[1]);
-                for (Eoscorpius a : left) System.out.println("BANCO muchos FALLA en " + helper.relativePos(a.blockPosition()).toShortString() + " vivo " + a.isAlive() + a.trace);
+                for (Eoscorpius a : left) System.out.println("BANCO muchos FALLA en " + helper.relativePos(a.blockPosition()).toShortString() + " vivo " + a.isAlive() + a.trace + " || " + diary.get(a));
                 all.forEach(a -> a.discard());
                 all.clear();
                 left.clear();

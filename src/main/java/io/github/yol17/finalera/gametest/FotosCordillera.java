@@ -43,7 +43,7 @@ final class FotosCordillera {
             }
             for (int shot = 1; shot <= 3; shot++) {
                 int now = shot;
-                if (step == shot * 100) {
+                if (step == shot * 100 + 200) {
                     Fotografo.onServer(mc, player -> {
                         if (scene.startsWith("cordillera_rio")) {
                             swim(player, scene, now);
@@ -52,11 +52,11 @@ final class FotosCordillera {
                         }
                     });
                 }
-                if (step == shot * 100 + 60) {
+                if (step == shot * 100 + 270) {
                     Fotografo.shoot(mc, scene.substring(11) + "_" + shot);
                 }
             }
-            if (step == 370) {
+            if (step == 580) {
                 System.out.println("FOTO listo");
                 mc.stop();
             }
@@ -257,6 +257,7 @@ final class FotosCordillera {
         double best = -1.0E9;
         for (int dx = -40; dx <= 40; dx++) {
             for (int dz = -40; dz <= 40; dz++) {
+                level.getChunk(center.getX() + dx >> 4, center.getZ() + dz >> 4);
                 BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.offset(dx, 0, dz)).below();
                 if (!level.getFluidState(top).isSource()) {
                     continue;
@@ -287,6 +288,7 @@ final class FotosCordillera {
             return;
         }
         System.out.println("FOTO río en " + log + " hacia " + front + ", hondura " + io.github.yol17.finalera.entity.RiverFish.depth(level, log) + ", " + level.getBiome(log).unwrapKey().orElseThrow().location());
+        look(player, log.getX() + 0.5, log.getY() + 6.0, log.getZ() + 0.5, log.getX() + 0.5 + front.getStepX() * 4.0, log.getY(), log.getZ() + 0.5 + front.getStepZ() * 4.0);
         player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 9999));
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, io.github.yol17.finalera.registry.ModItems.DIVER_HELMET.toStack());
     }
@@ -322,6 +324,10 @@ final class FotosCordillera {
             }
         } else if (shot == 2) {
             fish(player, ModEntities.RHABDODERMA.get(), 1.9, 0.1, deep, 80.0F);
+            BlockPos bed = log.relative(front, 3).below((int) Math.ceil(deep));
+            for (BlockPos pos : new BlockPos[] {bed.relative(front.getClockWise()), bed.relative(front.getCounterClockWise()), bed.relative(front)}) {
+                player.serverLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+            }
         } else {
             fish(player, ModEntities.MEGALICHTHYS.get(), away, 0.0, deep + 0.2, 70.0F);
             fish(player, ModEntities.ELONICHTHYS.get(), away - 1.4, -0.8, deep - 0.3, 100.0F);

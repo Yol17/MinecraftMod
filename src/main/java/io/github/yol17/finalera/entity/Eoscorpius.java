@@ -44,6 +44,8 @@ public class Eoscorpius extends WildAnimal {
 
     /** Apoyado contra una pared: sube. */
     private boolean pushing;
+    /** Cuánto falta para volver a agarrarse después de soltarse del techo. */
+    private int drop;
     /** Quieto en la pared, a la espera. */
     private boolean perched;
     private boolean eager;
@@ -132,7 +134,12 @@ public class Eoscorpius extends WildAnimal {
     public void tick() {
         super.tick();
         if (!level().isClientSide) {
-            pushing = horizontalCollision;
+            // Rozar la pared no alcanza: tiene que estar yendo a algún lado. Y si llegó al techo se suelta, o se queda pegado ahí para siempre.
+            if (!perched && verticalCollision && !verticalCollisionBelow && !onGround()) {
+                drop = 30;
+            }
+            drop = Math.max(0, drop - 1);
+            pushing = horizontalCollision && zza > 0.0F && drop == 0;
             if (!perched) {
                 setClinging(pushing && !onGround() && !isInWater());
             }

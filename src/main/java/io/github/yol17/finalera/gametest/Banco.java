@@ -24,7 +24,7 @@ public class Banco {
         int[] n = new int[3];
         helper.onEachTick(() -> {
             if (one[0] == null) {
-                if (n[0] == 150) {
+                if (n[0] == 5) {
                     System.out.println("BANCO solo FIN fallas " + n[2] + " de " + n[0]);
                     helper.succeed();
                     n[0]++;
@@ -136,7 +136,7 @@ public class Banco {
             if (ok || n[1] >= 6000) {
                 n[0]++;
                 if (!ok) n[2]++;
-                System.out.println("BANCO pholi " + (ok ? "bien FALLA " + n[1] + diary : "FALLA salio " + out[0] + diary));
+                System.out.println("BANCO pholi " + (ok ? "bien FALLA " + n[1] + a.searches : "FALLA salio " + out[0] + diary + a.searches));
                 a.discard();
                 one[0] = null;
             }

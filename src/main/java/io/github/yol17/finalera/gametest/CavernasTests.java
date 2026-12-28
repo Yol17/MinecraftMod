@@ -409,4 +409,50 @@ public class CavernasTests {
         helper.assertTrue(kept == 1, "El laboratorio se quedó el fósil");
         helper.succeed();
     }
+
+    /** En ninguna cueva puede quedar algo pegado a una pared, un piso o un techo que ya no está. */
+    @GameTest(template = "prueba_vacia", batch = "cavernas_flotando", timeoutTicks = 24000)
+    public static void nadaQuedaFlotando(GameTestHelper helper) {
+        int total = 0;
+        StringBuilder where = new StringBuilder();
+        for (Era era : List.of(Era.PANTANO, Era.QUEMADO)) {
+            ServerLevel past = PasadoTests.past(helper, era);
+            for (CaveSite.Kind kind : CaveSite.Kind.values()) {
+                CaveSite site = CaveSites.nearest(past, kind, BlockPos.ZERO, 3000);
+                if (site == null) {
+                    continue;
+                }
+                int reach = kind.reach;
+                // Primero se genera todo, con sus vecinos: recién ahí está terminado.
+                for (int cx = site.mouth.getX() - reach >> 4; cx <= site.mouth.getX() + reach >> 4; cx++) {
+                    for (int cz = site.mouth.getZ() - reach >> 4; cz <= site.mouth.getZ() + reach >> 4; cz++) {
+                        past.getChunk(cx, cz);
+                    }
+                }
+                Map<String, Integer> loose = new TreeMap<>();
+                int attached = 0;
+                int low = Math.min(site.mouth.getY(), site.heart.getY()) - 22;
+                int high = Math.max(site.mouth.getY(), site.heart.getY() + 18) + 8;
+                for (BlockPos pos : BlockPos.betweenClosed(site.mouth.getX() - reach, low, site.mouth.getZ() - reach, site.mouth.getX() + reach, high, site.mouth.getZ() + reach)) {
+                    BlockState state = past.getBlockState(pos);
+                    var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
+                    if (!id.getNamespace().equals(FinalEra.MOD_ID) || state.isCollisionShapeFullBlock(past, pos)) {
+                        continue;
+                    }
+                    attached++;
+                    if (!state.canSurvive(past, pos)) {
+                        loose.merge(id.getPath(), 1, Integer::sum);
+                        if (where.length() < 200) {
+                            where.append(' ').append(id.getPath()).append(" en ").append(pos.toShortString()).append(';');
+                        }
+                    }
+                }
+                int sum = loose.values().stream().mapToInt(Integer::intValue).sum();
+                total += sum;
+                System.out.println("BIOMA flotando " + era + " " + kind + ": " + sum + " de " + attached + " " + loose);
+            }
+        }
+        helper.assertTrue(total == 0, "Hay " + total + " cosas flotando:" + where);
+        helper.succeed();
+    }
 }

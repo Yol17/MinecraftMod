@@ -77,8 +77,36 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
             if (site.kind == CaveSite.Kind.ROOTS && pass == Pass.DIG) {
                 bigRoots(level, site, startX, startZ);
             }
+            if (pass != Pass.DRESS) {
+                settle(level, site, startX, startZ, pass == Pass.DIG);
+            }
         }
         return any;
+    }
+
+    /**
+     * Saca lo que quedó sin de dónde agarrarse. El juego termina un chunk entero antes de empezar el de al lado: lo que el vecino
+     * pegó contra este pierde la pared cuando acá se cava. Por eso, al cavar, se repasa el borde de los vecinos.
+     */
+    private static void settle(WorldGenLevel level, CaveSite site, int startX, int startZ, boolean edge) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int low = site.bottom() - 2;
+        int high = site.top() + 2;
+        for (int x = startX - 1; x <= startX + 16; x++) {
+            for (int z = startZ - 1; z <= startZ + 16; z++) {
+                if (edge && x >= startX && x < startX + 16 && z >= startZ && z < startZ + 16) {
+                    continue;
+                }
+                // De arriba para abajo caen las que cuelgan, y de abajo para arriba las que crecen del piso.
+                for (int i = 0; i <= (high - low) * 2; i++) {
+                    pos.set(x, i <= high - low ? high - i : low + i - (high - low), z);
+                    BlockState state = level.getBlockState(pos);
+                    if (!state.isAir() && (!state.blocksMotion() || !state.isCollisionShapeFullBlock(level, pos)) && !state.canSurvive(level, pos)) {
+                        set(level, pos, state.getFluidState().createLegacyBlock());
+                    }
+                }
+            }
+        }
     }
 
     static void set(WorldGenLevel level, BlockPos pos, BlockState state) {

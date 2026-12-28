@@ -137,7 +137,7 @@ final class FotosCordillera {
         CAST.clear();
         if (shot == 1) {
             // Uno raspando el tronco y otro de costado.
-            put(player, ModEntities.ACANTHERPESTES.get(), 0.98, -0.45, 35.0F).triggerAnim("action", "eat");
+            put(player, ModEntities.ACANTHERPESTES.get(), 1.0, -0.4, 12.0F).triggerAnim("action", "eat");
             put(player, ModEntities.ACANTHERPESTES.get(), 1.3, 0.45, 70.0F);
             camera(player, 2.15, 0.8, 27.0F);
         } else if (shot == 2) {

@@ -342,7 +342,7 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).strength(2.0F, 5.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE));
 
     private static BlockBehaviour.Properties ancientFossil() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3.0F, 1200.0F).requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK).sound(SoundType.DEEPSLATE);
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3.0F, 1200.0F).pushReaction(PushReaction.BLOCK).sound(SoundType.DEEPSLATE);
     }
 
     // Lo común de todas las cuevas.

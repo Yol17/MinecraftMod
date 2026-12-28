@@ -325,6 +325,15 @@ public class CavernasTests {
         least(helper, open, count(past, open), 40, net.minecraft.world.level.block.Blocks.FERN, net.minecraft.world.level.block.Blocks.MOSS_BLOCK);
         BlockPos middle = open.heart;
         helper.assertTrue(past.getChunk(middle).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, middle.getX(), middle.getZ()) < middle.getY(), "No se ve el cielo desde abajo: " + open);
+        int floating = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(open.heart.offset(-24, -15, -24), open.heart.offset(24, 24, 24))) {
+            if (open.open(pos.getX(), pos.getY(), pos.getZ())) {
+                BlockState state = past.getBlockState(pos);
+                floating += state.is(net.minecraft.tags.BlockTags.LOGS) || state.is(net.minecraft.tags.BlockTags.LEAVES) || state.is(ModBlocks.PSARONIUS_CROWN.get()) || state.is(ModBlocks.PSARONIUS_TRUNK.get()) ? 1 : 0;
+            }
+        }
+        System.out.println("BIOMA caverna SKYLIGHT pedazos de árbol en el hueco: " + floating);
+        helper.assertTrue(floating < 40, "Quedaron pedazos de árbol en el agujero: " + floating);
         helper.assertTrue(CuevasDificilesTests.walks(past, open, ModBlocks.CRACKED_ROCK.get()), "No se puede salir trepando: " + open);
         helper.assertTrue(io.github.yol17.finalera.hazard.CavernEcho.around(past, lake.heart) != null, "El lago no suena");
         helper.succeed();

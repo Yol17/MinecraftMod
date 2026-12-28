@@ -828,14 +828,14 @@ def mar_petrificado(v):
     save(im, "block/red_mudstone"); cubo("red_mudstone"); js(ASSETS / "blockstates/red_mudstone.json", {"variants": {"": {"model": m("block/red_mudstone")}}})
     # Fondo de mar: valvas de braquiópodo, tallos de crinoideo en rodajas, un trilobites y coral cuerno.
     for i in range(3):
-        q = random.Random(70 + i); im = roca("lime", 16, 16, 40 + i); d = ImageDraw.Draw(im); claro, osc = (176, 172, 156, 255), (66, 64, 58, 255)
+        q = random.Random(70 + i); im = roca("lime", 16, 16, 40 + i); d = ImageDraw.Draw(im); claro, osc = (146, 143, 129, 255), (66, 64, 58, 255)
         # Abanicos con costillas, coral cuerno y rodajas de tallo, en distintas poses.
         SELLOS = (("..a.a..", ".aababa", "abababa", ".ababa.", "..aba..", "...a..."), ("..aa", ".aba", "abba", "aba.", ".a.."), (".aa.", "abba", "a.ba", ".aa."), ("a....", "aa...", ".aba.", "..aba", "...aa"))
         for k_, (sx, sy) in enumerate(((1 + i, 1), (10 - i, 2 + i), (2, 10 - i), (9, 9 + i % 2))):
             sello = SELLOS[(k_ + i) % 4]
             for fy, fila in enumerate(sello if (k_ + i) % 3 else sello[::-1]):
                 for fx, c in enumerate(fila):
-                    if c != "." and sx + fx < 16 and sy + fy < 16: im.putpixel((sx + fx, sy + fy), claro if c == "a" else (128, 122, 106, 255))
+                    if c != "." and sx + fx < 16 and sy + fy < 16: im.putpixel((sx + fx, sy + fy), claro if c == "a" else (120, 116, 103, 255))
         save(im, f"block/petrified_seabed_{i}"); js(ASSETS / f"models/block/petrified_seabed_{i}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": m(f"block/petrified_seabed_{i}")}})
     js(ASSETS / "blockstates/petrified_seabed.json", {"variants": {"": [{"model": m(f"block/petrified_seabed_{i}"), **({"y": y} if y else {})} for i in range(3) for y in (0, 90, 180, 270)]}}); js(ASSETS / "models/item/petrified_seabed.json", {"parent": m("block/petrified_seabed_0")})
 

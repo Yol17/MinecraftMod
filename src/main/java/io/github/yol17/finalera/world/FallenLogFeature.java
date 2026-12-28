@@ -19,6 +19,9 @@ public class FallenLogFeature extends Feature<NoneFeatureConfiguration> {
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        if (CaveSites.isSunken(context.level(), context.origin())) {
+            return false;
+        }
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
         Direction side = Direction.Plane.HORIZONTAL.getRandomDirection(random);

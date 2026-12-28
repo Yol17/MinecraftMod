@@ -159,6 +159,9 @@ public abstract class TreeShape extends Feature<NoneFeatureConfiguration> {
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        if (CaveSites.isSunken(context.level(), context.origin())) {
+            return false;
+        }
         WorldGenLevel level = context.level();
         BlockPos base = context.origin();
         BlockState soil = level.getBlockState(base.below());

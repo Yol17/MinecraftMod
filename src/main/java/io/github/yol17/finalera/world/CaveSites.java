@@ -359,6 +359,20 @@ public final class CaveSites {
         return null;
     }
 
+    /** En el agujero de un techo caído, o pegado al borde. Ahí no crece ningún árbol: el resto de la copa quedaría flotando. */
+    static boolean isSunken(net.minecraft.world.level.WorldGenLevel level, BlockPos pos) {
+        Era era = Era.of(level.getLevel().dimension());
+        if (era == null || !PaleoMap.covers(era)) {
+            return false;
+        }
+        for (CaveSite site : touching(level.getLevel(), pos.getX() & ~15, pos.getZ() & ~15)) {
+            if (site.kind == CaveSite.Kind.SKYLIGHT && Math.hypot(pos.getX() - site.heart.getX(), pos.getZ() - site.heart.getZ()) < 17.0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Las cavernas grandes. Cada una tiene su franja de altura, así no se pisan entre ellas ni con las otras cuevas. */
     private static CaveSite cavern(ServerLevel level, CaveSite.Kind kind, SingleThreadedRandomSource random, int column, int row, long seed) {
         // El lago y el salón van a la misma altura: en cada casilla toca uno solo.

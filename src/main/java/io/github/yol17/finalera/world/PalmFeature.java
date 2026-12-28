@@ -25,6 +25,9 @@ public class PalmFeature extends Feature<NoneFeatureConfiguration> {
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        if (CaveSites.isSunken(context.level(), context.origin())) {
+            return false;
+        }
         if (!EraTrees.canLiveIn(context.level(), context.origin())) {
             return false;
         }

@@ -1425,9 +1425,10 @@ public final class Fotografo {
             }
             case COLUMNS -> {
                 lanterns(past, site, site.heart.below(9), 24, 22);
+                lanterns(past, site, closest(past, site.heart, 20, ModBlocks.STONE_CURTAIN.get()).below(4), 6, 6);
                 frame(past, site.heart.below(4), 14.0, 26.0, -4, 4, "salon");
                 frame(past, site.heart.below(8), 12.0, 24.0, 6, 14, "desde_arriba");
-                frame(past, closest(past, site.heart, 20, ModBlocks.STONE_CURTAIN.get()), 5.0, 10.0, -7, -2, "cortina");
+                frame(past, closest(past, site.heart, 20, ModBlocks.STONE_CURTAIN.get()), 5.0, 10.0, -5, 0, "cortina");
                 frame(past, closest(past, site.heart.below(9), 20, ModBlocks.CAVE_PEARLS.get()), 3.0, 6.0, 2, 4, "perlas");
             }
             case SKYLIGHT -> {
@@ -1443,7 +1444,8 @@ public final class Fotografo {
                     if (shown.add(fossil)) {
                         net.minecraft.core.Direction facing = past.getBlockState(first).getValue(io.github.yol17.finalera.block.AncientFossilBlock.FACING);
                         Vec3 middle = Vec3.atCenterOf(first).add(Vec3.atLowerCornerOf(facing.getCounterClockWise().getNormal()).scale((fossil.width - 1) / 2.0)).add(0.0, (fossil.height - 1) / 2.0, 0.0);
-                        lanterns(past, site, first.relative(facing, 3), 3, 2);
+                        lanterns(past, site, first.relative(facing, 2).relative(facing.getClockWise(), 2), 1, 1);
+                        lanterns(past, site, first.relative(facing, 2).relative(facing.getCounterClockWise(), fossil.width + 1), 1, 1);
                         FRAMES.add(new Frame(middle.add(Vec3.atLowerCornerOf(facing.getNormal()).scale(fossil.width + 0.4)).add(0.0, 0.3, 0.0), middle, fossil.builtInRegistryHolder().key().location().getPath()));
                     }
                 });

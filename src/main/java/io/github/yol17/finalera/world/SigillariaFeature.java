@@ -16,6 +16,9 @@ public class SigillariaFeature extends TreeShape {
     /** Prefería el barro firme de los bordes de los ríos a la turba. */
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        if (CaveSites.isSunken(context.level(), context.origin())) {
+            return false;
+        }
         BlockPos pos = context.origin();
         return (!context.level().getBiome(pos).is(ModBiomes.COAL_SWAMP) || EraTrees.mire(pos.getX(), pos.getZ()) < 0.2 || context.random().nextInt(5) == 0) && super.place(context);
     }

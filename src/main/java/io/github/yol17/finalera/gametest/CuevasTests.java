@@ -61,7 +61,8 @@ public class CuevasTests {
             }
             for (int y = -60; y <= 180; y++) {
                 BlockState state = past.getBlockState(column.atY(y));
-                if (!state.isAir()) {
+                // Las cavernas grandes traen lo suyo a cualquier roca: tienen su propia prueba.
+                if (!state.isAir() && !(own().contains(state.getBlock()) && inCavern(past, column.atY(y)))) {
                     count.merge(state.getBlock(), 1, Integer::sum);
                 }
             }
@@ -73,6 +74,12 @@ public class CuevasTests {
         }
         System.out.println(report);
         return count;
+    }
+
+    private static boolean inCavern(ServerLevel past, BlockPos pos) {
+        Era era = Era.of(past.dimension());
+        return era != null && io.github.yol17.finalera.world.PaleoMap.covers(era) && io.github.yol17.finalera.world.CaveSites.touching(past, pos.getX() & ~15, pos.getZ() & ~15).stream()
+                .anyMatch(site -> site.kind.isCavern() && Math.abs(pos.getY() - site.heart.getY()) < 20 && Math.hypot(pos.getX() - site.heart.getX(), pos.getZ() - site.heart.getZ()) < site.kind.reach);
     }
 
     private static void has(GameTestHelper helper, ResourceKey<Biome> key, Map<Block, Integer> count, Map<Block, Integer> wanted) {
@@ -183,7 +190,7 @@ public class CuevasTests {
         }
         ServerLevel level = helper.getLevel();
         BlockPos top = helper.absolutePos(new BlockPos(2, 7, 2));
-        helper.assertTrue(io.github.yol17.finalera.world.BuriedBonesFeature.bury(level, level.random, top), "No enterró nada");
+        helper.assertTrue(io.github.yol17.finalera.world.BuriedBonesFeature.bury(level, net.minecraft.util.RandomSource.create(7L), top), "No enterró nada");
         BlockPos crystal = BlockPos.betweenClosedStream(top.offset(-3, -4, -3), top.offset(3, 0, 3)).filter(pos -> level.getBlockState(pos).is(ModBlocks.VIVIANITE.get())).map(BlockPos::immutable).findFirst().orElseThrow();
         helper.setBlock(new BlockPos(2, 8, 2), ModBlocks.AMBER_LANTERN.get());
         helper.runAfterDelay(40, () -> {

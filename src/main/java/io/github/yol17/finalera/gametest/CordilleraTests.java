@@ -279,6 +279,48 @@ public class CordilleraTests {
         helper.succeed();
     }
 
+    /** Busca con el puro ruido, sin generar terreno: un cauce hondo con las dos orillas cerca. Suma en {@code tally} las columnas miradas y las que tienen agua. */
+    static BlockPos narrowRiver(net.minecraft.server.level.ServerLevel level, net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> key, BlockPos from, int reach, int bottom, int[] tally) {
+        var source = level.getChunkSource();
+        var noise = source.randomState();
+        for (int ring = 0; ring <= reach; ring += 16) {
+            for (int dx = -ring; dx <= ring; dx += 16) {
+                for (int dz = -ring; dz <= ring; dz += Math.abs(dx) == ring ? 16 : Math.max(16, ring * 2)) {
+                    int x = from.getX() + dx;
+                    int z = from.getZ() + dz;
+                    if (!source.getGenerator().getBiomeSource().getNoiseBiome(x >> 2, level.getSeaLevel() >> 2, z >> 2, noise.sampler()).is(key)) {
+                        continue;
+                    }
+                    tally[0]++;
+                    int floor = floorAt(level, x, z);
+                    if (floor >= level.getSeaLevel()) {
+                        continue;
+                    }
+                    tally[1]++;
+                    if (floor > level.getSeaLevel() - bottom) {
+                        continue;
+                    }
+                    for (int[] way : new int[][] {{1, 0}, {0, 1}}) {
+                        int width = 1;
+                        for (int side = -1; side <= 1; side += 2) {
+                            for (int i = 1; i <= 12 && floorAt(level, x + way[0] * i * side, z + way[1] * i * side) < level.getSeaLevel(); i++) {
+                                width++;
+                            }
+                        }
+                        if (width <= 12) {
+                            return new BlockPos(x, level.getSeaLevel() - 1, z);
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static int floorAt(net.minecraft.server.level.ServerLevel level, int x, int z) {
+        return level.getChunkSource().getGenerator().getBaseHeight(x, z, net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState());
+    }
+
     private static void rivers(GameTestHelper helper, Era era, net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> key, java.util.List<net.minecraft.world.entity.EntityType<?>> fish) {
         var past = PasadoTests.past(helper, era);
         int[] widths = new int[4];
@@ -289,12 +331,17 @@ public class CordilleraTests {
         java.util.Map<String, int[]> fits = new java.util.TreeMap<>();
         fish.forEach(type -> fits.put(net.minecraft.world.entity.EntityType.getKey(type).getPath(), new int[2]));
         var random = net.minecraft.util.RandomSource.create(5L);
+        int[] tally = new int[2];
+        StringBuilder spots = new StringBuilder();
         for (int place = 1; place <= 3; place++) {
             var found = past.findClosestBiome3d(biome -> biome.is(key), new BlockPos(place * 5000, 80, 0), 6400, 64, 64);
             helper.assertTrue(found != null, "No aparece " + key.location());
-            int startX = (found.getFirst().getX() >> 4) - 5 << 4;
-            int startZ = (found.getFirst().getZ() >> 4) - 5 << 4;
-            int size = 176;
+            BlockPos bed = narrowRiver(past, key, found.getFirst(), 1200, 2, tally);
+            spots.append(' ').append(bed == null ? "ninguno" : bed.toShortString()).append(';');
+            BlockPos middle = bed == null ? found.getFirst() : bed;
+            int startX = (middle.getX() >> 4) - 4 << 4;
+            int startZ = (middle.getZ() >> 4) - 4 << 4;
+            int size = 144;
             boolean[][] wet = new boolean[size][size];
             int[][] top = new int[size][size];
             for (int x = 0; x < size; x++) {
@@ -350,7 +397,7 @@ public class CordilleraTests {
         }
         StringBuilder where = new StringBuilder();
         fits.forEach((name, count) -> where.append(' ').append(name).append('=').append(count[0]).append(" angosto + ").append(count[1]).append(" ancho;"));
-        String report = key.location().getPath() + ": agua por ancho 1-3/4-8/9-16/17+ " + java.util.Arrays.toString(widths) + ", hondura en lo angosto 1..6+ " + java.util.Arrays.toString(depths)
+        String report = key.location().getPath() + ": con agua " + tally[1] + " de " + tally[0] + " columnas, cauces" + spots + " agua por ancho 1-3/4-8/9-16/17+ " + java.util.Arrays.toString(widths) + ", hondura en lo angosto 1..6+ " + java.util.Arrays.toString(depths)
                 + ", alturas " + levels + ", huecos entre piedras " + nooks + ", lugares:" + where;
         System.out.println("BIOMA a rios " + report);
         helper.assertTrue(narrow > 50, "Casi no hay ríos angostos: " + report);

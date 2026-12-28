@@ -1247,7 +1247,7 @@ public final class Fotografo {
         if (ticks > 60 && mc.screen != null) {
             mc.setScreen(null);
         }
-        if (looked && mc.level.dimension() == Era.PANTANO.dimension) {
+        if (looked && mc.level.dimension() == (SCENE.equals("sitio_brasas") ? Era.QUEMADO : Era.PANTANO).dimension) {
             shootFrames(mc);
         }
     }
@@ -1271,6 +1271,9 @@ public final class Fotografo {
         }
         if (frame.name.equals("aviso") && since == 190) {
             onServer(mc, player -> io.github.yol17.finalera.gas.GasPocket.warn(player.serverLevel(), BlockPos.containing(frame.target)));
+        }
+        if (frame.name.equals("derrumbe") && since == 190) {
+            onServer(mc, player -> io.github.yol17.finalera.block.CrackedRockBlock.shake(player.serverLevel(), BlockPos.containing(frame.target)));
         }
         if (since == (shot == 0 ? 690 : 225)) {
             shoot(mc, SCENE + "_" + (char) ('a' + shot) + "_" + frame.name);
@@ -1372,12 +1375,28 @@ public final class Fotografo {
                 frame(past, gas, 5.0, 9.0, -3, 0, "aviso");
             }
             case MINE -> {
-                frame(past, site.mouth.above(2), 13.0, 20.0, 0, 8, "boca");
+                // De frente, desde ladera abajo, como la ve el que llega.
+                double dx = (site.heart.getX() - site.mouth.getX()) / 32.0;
+                double dz = (site.heart.getZ() - site.mouth.getZ()) / 32.0;
+                Vec3 door = Vec3.atCenterOf(site.mouth.above(2));
+                for (int i = 0; i < 60; i++) {
+                    double far = 27.0 - i / 5 * 1.5;
+                    double side = (i % 5 - 2) * 5.0;
+                    Vec3 eye = door.add(-dx * far - dz * side, 5.0, -dz * far + dx * side);
+                    if (past.isEmptyBlock(BlockPos.containing(eye)) && sees(past, eye, door)) {
+                        FRAMES.add(new Frame(eye, door, "boca"));
+                        break;
+                    }
+                }
                 BlockPos toward = site.mouth.offset((site.heart.getX() - site.mouth.getX()) * 23 / 32, 1, (site.heart.getZ() - site.mouth.getZ()) * 23 / 32);
                 lanterns(past, site, toward, 8, 4);
                 frame(past, site.heart.atY(site.mouth.getY() - 4).offset((site.mouth.getX() - site.heart.getX()) * 6 / 32, 0, (site.mouth.getZ() - site.heart.getZ()) * 6 / 32), 5.0, 11.0, 2, 6, "pozo");
-                frame(past, closest(past, toward.above(3), 9, ModBlocks.CRACKED_ROCK.get()), 3.0, 6.0, -5, -2, "techo_flojo");
                 lanterns(past, site, site.heart, 9, 5);
+                // El pedazo de techo flojo más grande de la sala honda.
+                BlockPos loose = BlockPos.betweenClosedStream(site.heart.offset(-11, 0, -11), site.heart.offset(11, 9, 11)).filter(pos -> past.getBlockState(pos).is(ModBlocks.CRACKED_ROCK.get()) && past.isEmptyBlock(pos.below(3)))
+                        .map(BlockPos::immutable).max(java.util.Comparator.comparingLong(pos -> BlockPos.betweenClosedStream(pos.offset(-2, 0, -2), pos.offset(2, 0, 2)).filter(near -> past.getBlockState(near).is(ModBlocks.CRACKED_ROCK.get())).count())).orElse(site.heart);
+                frame(past, loose, 4.0, 8.0, -6, -2, "techo_flojo");
+                frame(past, loose, 6.0, 10.0, -7, -3, "derrumbe");
                 frame(past, site.heart, 8.0, 14.0, -2, 2, "sala_honda");
                 frame(past, closest(past, site.heart, 14, ModBlocks.IRIDESCENT_ANTHRACITE.get()), 2.5, 5.0, -1, 2, "tornasolada");
             }

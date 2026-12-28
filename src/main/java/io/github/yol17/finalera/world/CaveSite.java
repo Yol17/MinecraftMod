@@ -108,6 +108,37 @@ public final class CaveSite {
         return y - (heart.getY() - BasinRocks.sway(x, z));
     }
 
+    // ---- La senda
+
+    /** Un tramo de senda, con la altura de los pies en cada punta. */
+    private record Step(double ax, double ay, double az, double bx, double by, double bz) {
+    }
+
+    private final List<Step> trail = new ArrayList<>();
+    private static final double TRAIL_WIDE = 1.7;
+
+    /** Sigue la senda hasta ahí. Por la senda siempre se puede caminar, por más rugosas que salgan las paredes. */
+    void walk(double ax, double ay, double az, double bx, double by, double bz) {
+        trail.add(new Step(ax, ay, az, bx, by, bz));
+    }
+
+    /** La altura de los pies en esa columna de la senda, o {@link Integer#MIN_VALUE} si no pasa por ahí. */
+    int trail(int x, int z) {
+        double nearest = TRAIL_WIDE;
+        int feet = Integer.MIN_VALUE;
+        for (Step step : trail) {
+            double ex = step.bx - step.ax;
+            double ez = step.bz - step.az;
+            double t = Math.clamp(((x - step.ax) * ex + (z - step.az) * ez) / (ex * ex + ez * ez), 0.0, 1.0);
+            double far = Math.hypot(x - step.ax - ex * t, z - step.az - ez * t);
+            if (far < nearest) {
+                nearest = far;
+                feet = (int) Math.round(step.ay + (step.by - step.ay) * t);
+            }
+        }
+        return feet;
+    }
+
     // ---- El pozo de la mina
 
     /** El eje del pozo, o nulo si esta cueva no tiene. */
@@ -143,6 +174,10 @@ public final class CaveSite {
         }
         if (kind == Kind.LIMESTONE && y <= beach(z)) {
             return false;
+        }
+        int feet = trail.isEmpty() ? Integer.MIN_VALUE : trail(x, z);
+        if (feet != Integer.MIN_VALUE && y < feet + 3 && y > feet - 9) {
+            return y >= feet;
         }
         if (isCrust(x, y, z)) {
             return false;

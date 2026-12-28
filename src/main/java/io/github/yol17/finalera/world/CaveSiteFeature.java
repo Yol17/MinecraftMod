@@ -137,7 +137,7 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
         boolean roof = site.open(x, y - 1, z);
         // En la entrada todavía no hay peligro: se aprende a reconocerla de lejos.
         boolean deep = Math.hypot(x - site.mouth.getX(), z - site.mouth.getZ()) > 13.0;
-        if (site.isCrust(x, y, z) || roof && deep && Dunes.noise(x / 3.5 + site.shift, z / 3.5 + y) > 0.42 && roll < 0.8) {
+        if (site.isCrust(x, y, z) && site.trail(x, z) == Integer.MIN_VALUE || roof && deep && Dunes.noise(x / 3.5 + site.shift, z / 3.5 + y) > 0.42 && roll < 0.8) {
             return ModBlocks.CRACKED_ROCK.get().defaultBlockState().setValue(RubbleBlock.ROCK, rock.is(Blocks.GRANITE) ? RubbleBlock.Rock.GRANITE : rock.is(Blocks.ANDESITE) ? RubbleBlock.Rock.ANDESITE
                     : rock.is(Blocks.TUFF) ? RubbleBlock.Rock.TUFF : rock.is(Blocks.CALCITE) ? RubbleBlock.Rock.CALCITE : RubbleBlock.Rock.STONE);
         }
@@ -182,7 +182,7 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
         if (deep && site.open(x, y + 1, z)) {
             // El piso: ceniza y tierra quemada, con manchones de brasas que se pueden rodear.
             double hot = Dunes.noise(x / 4.0 + site.shift, z / 4.0);
-            return hot > 0.38 && roll < 0.75 ? ModBlocks.COAL_EMBERS.get().defaultBlockState() : roll < 0.45 ? ModBlocks.SCORCHED_GROUND.get().defaultBlockState() : clinker;
+            return hot > 0.38 && roll < 0.75 && site.trail(x, z) == Integer.MIN_VALUE ? ModBlocks.COAL_EMBERS.get().defaultBlockState() : roll < 0.45 ? ModBlocks.SCORCHED_GROUND.get().defaultBlockState() : clinker;
         }
         if (deep && above > 1 && site.open(x, y - 1, z) && Dunes.noise(x / 3.5 + site.shift, z / 3.5 + 40.0) > 0.35 && roll < 0.85) {
             return ModBlocks.CRACKED_ROCK.get().defaultBlockState().setValue(RubbleBlock.ROCK, RubbleBlock.Rock.CLINKER);

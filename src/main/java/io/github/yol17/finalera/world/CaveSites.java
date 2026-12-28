@@ -288,6 +288,13 @@ public final class CaveSites {
             site.add(rx + dx * 13.0, ground - 10.0, rz + dz * 13.0, x + dx * 36.0, ground - 14.5, z + dz * 36.0, 2.6, 1.0);
             // La sala honda, la de la antracita, con tres galerías cortas.
             site.add(x + dx * 30.0, ground - 14.0, z + dz * 30.0, x + dx * 33.0, ground - 14.0, z + dz * 33.0, 11.0, 0.52);
+            // Por la senda se llega hasta el fondo sin pisar el piso flojo.
+            double[][] path = {{-3.0, 0.0, -1.0}, {14.0, 0.0, -2.0}, {20.0, -6.5, -4.0}, {27.0, -13.0, -8.0}, {40.0, -13.0, -13.0}, {34.0, -3.0, -19.0}};
+            for (int j = 1; j < path.length; j++) {
+                double[] a = path[j - 1];
+                double[] b = path[j];
+                site.walk(x + dx * a[0] + sx * a[1], ground + a[2], z + dz * a[0] + sz * a[1], x + dx * b[0] + sx * b[1], ground + b[2], z + dz * b[0] + sz * b[1]);
+            }
             for (int arm = -1; arm <= 1; arm++) {
                 double turn = way + arm * 1.1 + (random.nextDouble() - 0.5) * 0.4;
                 double ax = x + dx * 32.0 + Math.cos(turn) * 21.0;
@@ -333,6 +340,9 @@ public final class CaveSites {
             site.add(x, ground + 1.0, z, x, ground + 1.0, z, 5.0, 0.8);
             site.add(x, ground, z, x + Math.cos(way) * 7.0, ground - 7.0, z + Math.sin(way) * 7.0, 3.4, 1.0);
             site.add(fx, deep, fz, hx, deep, hz, 2.6, 0.85);
+            double foot = Math.max(deep - 2.0 - BasinRocks.sway((int) fx, (int) fz), ground - (drop + 6.0) * 0.95);
+            site.walk(x - Math.cos(way) * 5.0, ground, z - Math.sin(way) * 5.0, fx, foot, fz);
+            site.walk(fx, foot, fz, hx, deep - 3.0 - BasinRocks.sway((int) hx, (int) hz), hz);
             int arms = 4;
             for (int arm = 0; arm < arms; arm++) {
                 double turn = way + (arm - (arms - 1) / 2.0) * 1.25 + (random.nextDouble() - 0.5) * 0.4;

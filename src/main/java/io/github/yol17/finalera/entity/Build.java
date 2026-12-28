@@ -24,6 +24,7 @@ final class Build {
             huge(mob);
         } else {
             mob.getAttribute(Attributes.SCALE).setBaseValue(Mth.clamp(1.0 + random.nextGaussian() * 0.05, 0.88, 1.1));
+            mob.refreshDimensions();
         }
     }
 
@@ -32,6 +33,7 @@ final class Build {
         multiply(mob, Attributes.MAX_HEALTH, 1.25);
         multiply(mob, Attributes.ATTACK_DAMAGE, 1.3);
         mob.setHealth(mob.getMaxHealth());
+        mob.refreshDimensions();
     }
 
     private static void multiply(Mob mob, Holder<Attribute> attribute, double by) {

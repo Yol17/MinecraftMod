@@ -425,12 +425,15 @@ public class Eoscorpius extends WildAnimal {
         public void tick() {
             ticks++;
             if (!perched) {
-                if (gap() < 0.8 && Math.abs(getY() - base.getY()) < 1.0) {
+                if (gap() < 0.8 && Math.abs(getY() - base.getY()) < 0.3) {
                     navigation.stop();
                     perched = true;
                     log("agarra a" + String.format("%.2f", gap()));
                     eager = false;
                     setClinging(true);
+                } else if (navigation.isDone() && gap() < 4.0) {
+                    // El camino se da por terminado un paso antes: el último tramo va derecho.
+                    getMoveControl().setWantedPosition(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.75);
                 } else if (navigation.isDone() && ticks % 20 == 0) {
                     approach();
                 }

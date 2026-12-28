@@ -46,7 +46,7 @@ public class RepartoTests {
             ModBiomes.CALAMITES_MARSH, Set.of("amphibamus 14 3-5", "phlegethontia 12 1-2", "hibbertopterus 10 1-2", "pholiderpeton 10 1-1", "mazothairos 6 1-2", "amphicentrum 5 2-4",
                     "tullimonstrum 4 1-3"),
             ModBiomes.COAL_LAGOON, Set.of("orthacanthus 10 1-1", "strepsodus 8 1-1", "tullimonstrum 10 2-5", "amphicentrum 9 3-6", "bandringa 8 1-3"),
-            ModBiomes.PANGEA_RANGE, Set.of("carbonodraco 10 1-2", "arthrolycosa 10 1-2"),
+            ModBiomes.PANGEA_RANGE, Set.of("carbonodraco 10 1-2", "acantherpestes 10 1-2", "arthrolycosa 10 1-2"),
             ModBiomes.BURNT_UPLAND, Set.of("ianthasaurus 10 1-3", "ianthodon 8 1-2", "desmatodon 8 2-3", "ophiacodon 4 1-1", "meganeura 8 1-2", "stenodictya 4 1-2"),
             ModBiomes.LAST_REFUGE, Set.of("petrolacosaurus 12 2-3", "megarachne 10 1-2", "limnoscelis 7 1-1", "arthropleura 7 1-1", "ophiacodon 4 1-1", "stenodictya 14 1-3", "actiobates 8 1-2", "diplocaulus 10 1-2"),
             ModBiomes.PANGEA_RANGE_305, Set.of("desmatodon 8 1-2", "petrolacosaurus 8 1-2"),

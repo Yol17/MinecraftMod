@@ -800,7 +800,7 @@ public final class Fotografo {
 
     private static int tunnel;
 
-    private static void onServer(Minecraft mc, java.util.function.Consumer<ServerPlayer> action) {
+    static void onServer(Minecraft mc, java.util.function.Consumer<ServerPlayer> action) {
         mc.getSingleplayerServer().execute(() -> action.accept(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst()));
     }
 
@@ -813,6 +813,10 @@ public final class Fotografo {
         }
         if (SCENE.startsWith("final") && ticks >= WAIT) {
             endings(mc);
+            return;
+        }
+        if (SCENE.equals("cordillera") && ticks >= WAIT) {
+            FotosCordillera.tick(mc, ticks - WAIT);
             return;
         }
         if (SCENE.equals("incendio") && ticks >= WAIT) {
@@ -961,7 +965,7 @@ public final class Fotografo {
 
     /** Vuela al bioma pedido, un poco adentro del borde. */
     private static void visit(MinecraftServer server) {
-        ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, SCENE.startsWith("final") ? "kawas_coast" : SCENE.equals("incendio") ? "burnt_upland" : SCENE));
+        ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, SCENE.startsWith("final") ? "kawas_coast" : SCENE.equals("incendio") ? "burnt_upland" : SCENE.equals("cordillera") ? "pangea_range" : SCENE));
         ServerLevel past = server.getLevel((SCENE.equals("capas") ? Era.QUEMADO : Era.with(key)).dimension);
         ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
         past.setDayTime(3500);
@@ -1655,7 +1659,7 @@ public final class Fotografo {
         }
     }
 
-    private static void shoot(Minecraft mc, String name) throws Exception {
+    static void shoot(Minecraft mc, String name) throws Exception {
         Path folder = Path.of("fotos");
         Files.createDirectories(folder);
         try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {

@@ -1151,18 +1151,7 @@ public final class Fotografo {
                     }
                     Vec3 eye = Vec3.atBottomCenterOf(one.getFirst()).add(0.0, 1.6, 0.0);
                     // Mira para donde hay más lugar, que es lo que uno haría.
-                    Vec3 best = null;
-                    double far = -1.0;
-                    for (int i = 0; i < 16; i++) {
-                        Vec3 way = new Vec3(Math.cos(i * Math.PI / 8.0), -0.06, Math.sin(i * Math.PI / 8.0));
-                        var hit = past.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(way.scale(20.0)), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
-                                net.minecraft.world.phys.shapes.CollisionContext.empty()));
-                        double reach = hit.getLocation().distanceTo(eye);
-                        if (reach > far) {
-                            far = reach;
-                            best = way;
-                        }
-                    }
+                    Vec3 best = CuevasComunesTests.ahead(past, eye).add(0.0, -0.06, 0.0);
                     System.out.println("FOTO azar " + one.getFirst().toShortString());
                     FRAMES.add(new Frame(eye, eye.add(best.scale(5.0)), "y" + one.getFirst().getY()));
                 }

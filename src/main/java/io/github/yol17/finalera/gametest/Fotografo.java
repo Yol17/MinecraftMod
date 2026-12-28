@@ -1272,7 +1272,7 @@ public final class Fotografo {
         if (frame.name.equals("aviso") && since == 190) {
             onServer(mc, player -> io.github.yol17.finalera.gas.GasPocket.warn(player.serverLevel(), BlockPos.containing(frame.target)));
         }
-        if (frame.name.equals("derrumbe") && since == 172) {
+        if (frame.name.equals("derrumbe") && since == 180) {
             onServer(mc, player -> io.github.yol17.finalera.block.CrackedRockBlock.shake(player.serverLevel(), BlockPos.containing(frame.target)));
         }
         if (since == (shot == 0 ? 690 : 225)) {

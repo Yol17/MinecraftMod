@@ -7,7 +7,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -74,8 +73,9 @@ public class CrackedRockBlock extends Block implements Fallable {
         while (!next.isEmpty() && found.size() < MOST) {
             BlockPos pos = next.poll();
             if (level.isLoaded(pos) && isLoose(level, pos) && canFall(level, pos) && found.add(pos)) {
-                for (Direction side : Direction.values()) {
-                    next.add(pos.relative(side));
+                // También en diagonal: los techos de cueva van en escalones.
+                for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+                    next.add(near.immutable());
                 }
             }
         }

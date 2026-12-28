@@ -161,6 +161,15 @@ public final class ModItems {
     public static final DeferredItem<PerfectFossilItem> PERFECT_FOSSIL = ITEMS.registerItem("perfect_fossil", PerfectFossilItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<AncientDnaItem> ANCIENT_DNA = ITEMS.registerItem("ancient_dna", AncientDnaItem::new, new Item.Properties().stacksTo(16));
     /** Con él las formaciones de las cuevas salen enteras. Se gasta de a un golpe. */
+    public static final DeferredItem<BlockItem> LOOSE_ROCKS = ITEMS.registerSimpleBlockItem(ModBlocks.LOOSE_ROCKS);
+    public static final DeferredItem<BlockItem> SEEP = ITEMS.registerSimpleBlockItem(ModBlocks.SEEP);
+    public static final DeferredItem<BlockItem> RUST_STAIN = ITEMS.registerSimpleBlockItem(ModBlocks.RUST_STAIN);
+    public static final DeferredItem<BlockItem> RIPPLED_SANDSTONE = ITEMS.registerSimpleBlockItem(ModBlocks.RIPPLED_SANDSTONE);
+    public static final DeferredItem<BlockItem> ROOTED_CLAY = ITEMS.registerSimpleBlockItem(ModBlocks.ROOTED_CLAY);
+    public static final DeferredItem<BlockItem> FERN_SHALE = ITEMS.registerSimpleBlockItem(ModBlocks.FERN_SHALE);
+    public static final DeferredItem<BlockItem> CAST_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.CAST_LOG);
+    public static final DeferredItem<BlockItem> MILKY_QUARTZ = ITEMS.registerSimpleBlockItem(ModBlocks.MILKY_QUARTZ);
+    public static final DeferredItem<BlockItem> FOOTPRINTS = ITEMS.registerSimpleBlockItem(ModBlocks.FOOTPRINTS);
     public static final DeferredItem<BlockItem> STIGMARIA_ROOT = ITEMS.registerSimpleBlockItem(ModBlocks.STIGMARIA_ROOT);
     public static final DeferredItem<BlockItem> FOSSIL_NODULE = ITEMS.registerSimpleBlockItem(ModBlocks.FOSSIL_NODULE);
     public static final DeferredItem<BlockItem> BUBBLING_MUD = ITEMS.registerSimpleBlockItem(ModBlocks.BUBBLING_MUD);

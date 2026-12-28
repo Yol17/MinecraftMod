@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/rooted_clay_0"
+      },
+      {
+        "model": "finalera:block/rooted_clay_1"
+      },
+      {
+        "model": "finalera:block/rooted_clay_2"
+      }
+    ]
+  }
+}

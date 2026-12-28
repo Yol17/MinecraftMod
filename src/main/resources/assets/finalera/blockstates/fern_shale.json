@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/fern_shale_0"
+      },
+      {
+        "model": "finalera:block/fern_shale_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/fern_shale_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/fern_shale_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/fern_shale_1"
+      },
+      {
+        "model": "finalera:block/fern_shale_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/fern_shale_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/fern_shale_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/fern_shale_2"
+      },
+      {
+        "model": "finalera:block/fern_shale_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/fern_shale_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/fern_shale_2",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/fern_shale_3"
+      },
+      {
+        "model": "finalera:block/fern_shale_3",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/fern_shale_3",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/fern_shale_3",
+        "y": 270
+      }
+    ]
+  }
+}

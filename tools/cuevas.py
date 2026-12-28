@@ -57,6 +57,18 @@ TEXTOS = {
 "notebook.nacre_bed": ("Nacre Shells", "Conchas nacaradas"),
 "notebook.nacre_bed.text": ("Shells of nautiloids and goniatites that still shine. The oldest known nacre is from this time: the Buckhorn quarry, in Oklahoma.",
     "Conchas de nautiloideos y goniatites que todavía brillan. El nácar más viejo que se conoce es de esta época: la cantera Buckhorn, en Oklahoma."),
+"block.loose_rocks": ("Fallen Rocks", "Piedras caídas"), "block.seep": ("Drip", "Gotera"), "block.rust_stain": ("Rust Stain", "Mancha de óxido"),
+"block.rippled_sandstone": ("Rippled Sandstone", "Arenisca ondulada"), "block.rooted_clay": ("Rooted Clay", "Arcilla con raíces"), "block.fern_shale": ("Shale with Ferns", "Lutita con helechos"),
+"block.cast_log": ("Stone Trunk", "Tronco de piedra"), "block.milky_quartz": ("Milky Quartz", "Cuarzo lechoso"), "block.footprints": ("Footprints", "Huellas"),
+"notebook.fern_shale": ("Ferns in Shale", "Helechos en la lutita"),
+"notebook.fern_shale.text": ("The leaves fell on the mud above the peat and were pressed thin as paper. That is why they show up on the roofs of coal mines.",
+    "Las hojas cayeron en el barro que tapó la turba y quedaron finas como papel. Por eso aparecen en el techo de las minas de carbón."),
+"notebook.cast_log": ("Stone Trunks", "Troncos de piedra"),
+"notebook.cast_log.text": ("Sand buried these trees standing up. The inside rotted and small animals ended up there. In Joggins, Canada, the oldest known reptile was found in one.",
+    "La arena los tapó parados. El centro se pudrió y ahí quedaron animales chicos. En Joggins, Canadá, el reptil más antiguo conocido salió de uno."),
+"notebook.footprints": ("Footprints on the Roof", "Huellas en el techo"),
+"notebook.footprints.text": ("An animal crossed the mud, and the next layer filled its prints. The mud is gone and the filling sticks out. Miners in Alabama saw them overhead.",
+    "Un animal cruzó el barro y la capa siguiente rellenó sus pisadas. El barro ya no está y el relleno sobresale. Las vieron mineros de Alabama."),
 "notebook.clinker": ("Baked Rock", "Roca cocida"),
 "notebook.clinker.text": ("A coal seam caught fire underground and baked the shale above it like a brick. Miners in the United States call it red dog.",
     "Una veta de carbón se prendió fuego bajo tierra y coció la lutita de arriba como un ladrillo. Los mineros de Estados Unidos la llaman «perro rojo»."),
@@ -400,6 +412,7 @@ def generar(prestado):
         "elements": [cubo_([4, 3, 4], [12, 13, 12]), cubo_([2, 13, 2], [14, 16, 14]), cubo_([2, 0, 2], [14, 3, 14])]})
 
     cuevas_propias(SimpleNamespace(**{**locals(), "todas": todas}))
+    cuevas_comunes(SimpleNamespace(**{**locals(), "todas": todas}))
 
     # ---------------- Botín: con cincel, entero. La vivianita se acuerda del tono que tenía.
     con = lambda etiqueta: {"condition": "minecraft:match_tool", "predicate": {"items": f"#{MOD}:{etiqueta}"}}
@@ -435,14 +448,14 @@ def generar(prestado):
     # Cuando exista el pico de quitina, se cambia acá.
     js(DATA / "tags/item/mines_anthracite.json", {"values": ["minecraft:iron_pickaxe", "minecraft:diamond_pickaxe", "minecraft:netherite_pickaxe"]})
     js(DATA / "tags/block/formations.json", {"values": [m(n) for n in FORMACIONES + ("iridescent_anthracite",)]})
-    sumar("data/minecraft/tags/block/mineable/pickaxe.json", MACIZOS + ("cave_column", "stalactite", "stone_curtain", "fossil_nodule", "nacre_bed"))
+    sumar("data/minecraft/tags/block/mineable/pickaxe.json", MACIZOS + ("cave_column", "stalactite", "stone_curtain", "fossil_nodule", "nacre_bed", "rippled_sandstone", "fern_shale", "cast_log", "milky_quartz", "loose_rocks"))
     js(RES / "data/minecraft/tags/block/needs_stone_tool.json", {"values": [m("siderite_nodule"), m("fossil_nodule")]})
     sumar("data/minecraft/tags/item/enchantable/durability.json", ["chisel"])
     sumar("data/minecraft/tags/item/enchantable/mining.json", ["chisel"])
-    js(DATA / "tags/block/crumbles.json", {"values": [m(n) for n in ("black_shale", "siderite_nodule", "fossil_nodule", "pyrite_ore", "clinker", "fusulinid_limestone", "peat")]
+    js(DATA / "tags/block/crumbles.json", {"values": [m(n) for n in ("black_shale", "siderite_nodule", "fossil_nodule", "pyrite_ore", "clinker", "fusulinid_limestone", "peat", "rippled_sandstone", "rooted_clay", "fern_shale", "cast_log", "milky_quartz")]
         + ["#minecraft:base_stone_overworld", "#minecraft:coal_ores", "minecraft:sandstone", "minecraft:clay", "minecraft:mud", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:gravel"]})
     js(DATA / "tags/block/natural_ground.json", {"values": [f"#{MOD}:crumbles", f"#{MOD}:past_ground", "#c:ores", m("anthracite_ore"), m("iridescent_anthracite"), m("smoldering_peat")]})
-    sumar("data/minecraft/tags/block/climbable.json", ["stigmaria_root"]); sumar("data/minecraft/tags/block/mineable/shovel.json", ["bubbling_mud"]); sumar("data/minecraft/tags/block/mineable/axe.json", ["stigmaria_root"])
+    sumar("data/minecraft/tags/block/climbable.json", ["stigmaria_root"]); sumar("data/minecraft/tags/block/mineable/shovel.json", ["bubbling_mud", "rooted_clay"]); sumar("data/minecraft/tags/block/mineable/axe.json", ["stigmaria_root"])
     p = RES / "data/neoforge/data_maps/item/furnace_fuels.json"; t = json.loads(p.read_text())
     t["values"][m("gas_bottle")] = {"burn_time": 800}
     t["values"][m("anthracite")] = {"burn_time": 6400}; js(p, t)
@@ -549,3 +562,127 @@ def cuevas_propias(v):
     tabla("stigmaria_root", {**uno("stigmaria_root"), "conditions": sobrevive}); tabla("bubbling_mud", {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:mud"}]})
     tabla("fossil_nodule", uno("siderite"), uno("perfect_fossil"))
     tabla("nacre_bed", uno("nacre_shell", functions=[{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]))
+
+
+def cuevas_comunes(v):
+    """Lo que tienen todas las cuevas: piedras caídas, goteras, óxido, y lo propio de cada roca."""
+    js, save, m, pon, lienzo, modelo, bloque = v.js, v.save, v.m, v.pon, v.lienzo, v.modelo, v.bloque; ASSETS, DATA = v.ASSETS, v.DATA
+    f = lambda n: round(n, 2)
+    # Piedras sueltas. Lajas chatas en la lutita; en el resto, cascotes. La textura es la de la roca de arriba.
+    ROCAS = {"shale": m("block/black_shale"), "sandstone": "minecraft:block/sandstone_top", "limestone": m("block/fusulinid_limestone"), "clinker": m("block/clinker"), "stone": "minecraft:block/stone", "deepslate": "minecraft:block/deepslate",
+             "granite": "minecraft:block/granite", "andesite": "minecraft:block/andesite", "tuff": "minecraft:block/tuff", "calcite": "minecraft:block/calcite"}
+    formas = {}
+    for laja in (True, False):
+        for i in range(4):
+            q = random.Random(f"piedras{laja}{i}"); partes = []
+            for k in range(5 if laja else 7):
+                a = q.uniform(3.5, 7.5) if laja else q.uniform(1.4, 4.4); b = a * q.uniform(.6, .95); h = q.uniform(.6, 1.2) if laja else a * q.uniform(.45, .8)
+                x, z = q.uniform(a / 2 + .5, 15.5 - a / 2), q.uniform(b / 2 + .5, 15.5 - b / 2); y = q.choice((0, 0, .7, 1.2)) if laja else 0; u, w = q.uniform(0, 16 - a), q.uniform(0, 16 - b)
+                lado = lambda n: {"texture": "#t", "uv": [f(u), f(w), f(u + n), f(min(16, w + max(1, h)))]}
+                partes.append({"from": [f(x - a / 2), y - .3, f(z - b / 2)], "to": [f(x + a / 2), f(y + h), f(z + b / 2)], "rotation": {"origin": [f(x), 0, f(z)], "axis": "y" if not laja or k % 3 else "x", "angle": q.choice((-45, -22.5, 0, 22.5, 45)) if not laja or k % 3 else q.choice((-22.5, 22.5))},
+                    "faces": {"up": {"texture": "#t", "uv": [f(u), f(w), f(u + a), f(w + b)]}, "north": lado(a), "south": lado(a), "east": lado(b), "west": lado(b)}})
+            formas[laja, i] = partes
+    variantes = {}
+    for n, t in ROCAS.items():
+        for i in range(4): modelo(f"loose_rocks_{n}_{i}", {"t": t}, formas[n == "shale", i], "solid")
+        variantes[f"rock={n}"] = [{"model": m(f"block/loose_rocks_{n}_{i}"), **({"y": y} if y else {})} for i in range(4) for y in (0, 90, 180, 270)]
+    js(ASSETS / "blockstates/loose_rocks.json", {"variants": variantes}); js(ASSETS / "models/item/loose_rocks.json", {"parent": m("block/loose_rocks_stone_0")})
+    # Manchas: láminas pegadas a la roca.
+    def mancha(n, cuantas, color_, borde, a=255, chorrea=False):
+        for i in range(cuantas):
+            q = random.Random(f"{n}{i}"); im = lienzo(); fase = [q.uniform(0, 6.28) for _ in range(4)]
+            for y in range(16):
+                for x in range(16):
+                    an = math.atan2(y - 7.5, x - 7.5); d = math.hypot(x - 7.5, y - 7.5) / (6.2 * (1 + .22 * math.sin(an * 2 + fase[0]) + .16 * math.sin(an * 3 + fase[1]) + .1 * math.sin(an * 7 + fase[2])))
+                    if chorrea and abs(x - 7.5 - 2 * math.sin(fase[3] + y * .3)) < 1.6 + .5 * math.sin(x): d = min(d, .7)
+                    if d < 1 and (d < .72 or q.random() < 1.9 - 1.6 * d): pon(im, x, y, q.choice(color_ if d < .75 else borde), 1, int(a * (1 if d < .7 else .72)), ruido=.06)
+            save(im, f"block/{n}_{i}")
+            modelo(f"{n}_{i}", {"t": m(f"block/{n}_{i}")}, [{"from": [0, .12, 0], "to": [16, .12, 16], "faces": {c: {"texture": "#t", "uv": [0, 0, 16, 16]} for c in ("up", "down")}}], "translucent", ambientocclusion=False)
+        js(ASSETS / f"blockstates/{n}.json", {"variants": {f"facing={k}": [{"model": m(f"block/{n}_{i}"), **g_, **({"y": y} if y else {})} for i in range(cuantas) for y in ((0, 90, 180, 270) if k in ("up", "down") else (0,))] for k, g_ in v.GIROS.items()}})
+        js(ASSETS / f"models/item/{n}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": m(f"block/{n}_0")}})
+    mancha("rust_stain", 4, [(168, 84, 36), (190, 104, 44), (142, 66, 32), (206, 128, 60)], [(150, 88, 50), (128, 70, 42)], 225, True)
+    mancha("seep", 2, [(34, 40, 44), (44, 54, 60), (28, 32, 38)], [(52, 58, 60)], 165)
+    # Arenisca con ondas de corriente: lomos parejos, apenas torcidos, claros del lado de donde venía el agua.
+    im = lienzo()
+    for y in range(16):
+        for x in range(16):
+            o = math.sin((y + 1.1 * math.sin(x * math.pi / 8)) * math.pi / 2); pon(im, x, y, (216, 202, 154), 1 + .17 * o - (.10 if o < -.8 else 0), ruido=.025)
+    save(im, "block/rippled_sandstone_top")
+    js(ASSETS / "models/block/rippled_sandstone.json", {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": m("block/rippled_sandstone_top"), "side": "minecraft:block/sandstone", "bottom": "minecraft:block/sandstone_bottom"}})
+    js(ASSETS / "blockstates/rippled_sandstone.json", {"variants": {"": {"model": m("block/rippled_sandstone")}}}); js(ASSETS / "models/item/rippled_sandstone.json", {"parent": m("block/rippled_sandstone")})
+    # Arcilla gris con raicillas negras que se abren hacia abajo.
+    for i in range(3):
+        q = random.Random(f"raices{i}"); im = lienzo()
+        for y in range(16):
+            for x in range(16): pon(im, x, y, (150, 156, 168), 1 + .05 * math.sin(x * .9 + y * .4), ruido=.03)
+        for _ in range(4):
+            x, y, a = q.uniform(2, 14), q.uniform(0, 5), q.uniform(-.5, .5)
+            for k in range(q.randrange(7, 14)):
+                pon(im, x % 16, y, (54, 46, 42), 1.1 if k % 4 else .8, ruido=.05); x += a; y += .9; a += q.uniform(-.35, .35)
+                if k % 3 == 1:
+                    s = q.choice((-1, 1)); [pon(im, (x + s * j) % 16, y + j * .5, (92, 80, 72), ruido=.04) for j in (1, 2)]
+        save(im, f"block/rooted_clay_{i}"); js(ASSETS / f"models/block/rooted_clay_{i}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": m(f"block/rooted_clay_{i}")}})
+    js(ASSETS / "blockstates/rooted_clay.json", {"variants": {"": [{"model": m(f"block/rooted_clay_{i}")} for i in range(3)]}}); js(ASSETS / "models/item/rooted_clay.json", {"parent": m("block/rooted_clay_0")})
+    # Helechos marcados: el carbón de la hoja brilla gris sobre la lutita negra.
+    for i in range(4):
+        q = random.Random(f"helecho{i}"); im = bloque("black_shale")
+        for x0, y0, an, largo in ([(2, 14, .75, 15)], [(13, 14, -.6, 14), (4, 6, .2, 6)], [(1, 5, 1.35, 13)], [(8, 15, .05, 14)])[i]:
+            for k in range(int(largo)):
+                x, y = x0 + math.sin(an) * k, y0 - math.cos(an) * k; pon(im, x, y, (128, 126, 120), ruido=.04)
+                hoja = 3.6 * math.sin(math.pi * (k + 1.5) / (largo + 2))
+                if k % 2 == 0:
+                    for s in (-1, 1):
+                        for j in [n * .5 for n in range(2, int(hoja * 2) + 1)]: pon(im, x + math.cos(an) * s * j + math.sin(an) * j * .5, y + math.sin(an) * s * j - math.cos(an) * j * .5, (146, 144, 136), 1.08 - .10 * j, ruido=.04)
+        save(im, f"block/fern_shale_{i}"); js(ASSETS / f"models/block/fern_shale_{i}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": m(f"block/fern_shale_{i}")}})
+    js(ASSETS / "blockstates/fern_shale.json", {"variants": {"": [{"model": m(f"block/fern_shale_{i}"), **({"y": y} if y else {})} for i in range(4) for y in (0, 90, 180, 270)]}}); js(ASSETS / "models/item/fern_shale.json", {"parent": m("block/fern_shale_0")})
+    # Tronco de piedra: los rombos del Lepidodendron en arenisca, con restos de corteza hecha carbón.
+    im = lienzo()
+    for y in range(16):
+        for x in range(16):
+            a, b = (x + y) % 8, (x - y) % 8; borde = a in (0,) or b in (0,)
+            pon(im, x, y, (92, 78, 60) if borde else (186, 160, 112), 1.12 if (a, b) in ((4, 4), (3, 4), (4, 3)) else .95 + .02 * a, ruido=.04)
+    for x, y in ((3, 2), (4, 2), (12, 9), (12, 10), (7, 13)): pon(im, x, y, (40, 36, 34))
+    save(im, "block/cast_log")
+    im = lienzo()
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5); pon(im, x, y, (48, 42, 38) if d > 7.2 else (110, 90, 66) if d > 6.2 else (204, 184, 136) if d > 2.2 else (150, 126, 88), 1 + .05 * math.sin(d * 3), ruido=.04)
+    save(im, "block/cast_log_top")
+    js(ASSETS / "models/block/cast_log.json", {"parent": "minecraft:block/cube_column", "textures": {"end": m("block/cast_log_top"), "side": m("block/cast_log")}})
+    js(ASSETS / "blockstates/cast_log.json", {"variants": {"axis=y": {"model": m("block/cast_log")}, "axis=z": {"model": m("block/cast_log"), "x": 90}, "axis=x": {"model": m("block/cast_log"), "x": 90, "y": 90}}}); js(ASSETS / "models/item/cast_log.json", {"parent": m("block/cast_log")})
+    im = lienzo(); q = random.Random(77)
+    for y in range(16):
+        for x in range(16): pon(im, x, y, q.choice([(222, 220, 214), (232, 230, 226), (210, 208, 204)]), 1 + .05 * math.sin(x * .7 + y * 1.1), ruido=.02)
+    for x0, y0, dx in ((2, 0, 1), (11, 3, -1), (6, 9, 1)):
+        for k in range(7): pon(im, (x0 + dx * k) % 16, y0 + k, (176, 172, 168) if k % 3 else (186, 142, 96), ruido=.03)
+    save(im, "block/milky_quartz"); js(ASSETS / "models/block/milky_quartz.json", {"parent": "minecraft:block/cube_all", "textures": {"all": m("block/milky_quartz")}})
+    js(ASSETS / "blockstates/milky_quartz.json", {"variants": {"": {"model": m("block/milky_quartz")}}}); js(ASSETS / "models/item/milky_quartz.json", {"parent": m("block/milky_quartz")})
+    # Huellas de anfibio: manos de cuatro dedos y pies de cinco, en dos filas. Salen de la roca.
+    im = lienzo()
+    for y in range(16):
+        for x in range(16): pon(im, x, y, (70, 68, 72) if (x + y) % 5 else (58, 56, 60), ruido=.05)
+    save(im, "block/footprints"); partes = []
+    def pisada(cx, cz, s, dedos):
+        partes.append({"from": [f(cx - .8 * s), 15.2, f(cz - .7 * s)], "to": [f(cx + .8 * s), 16, f(cz + .7 * s)]})
+        for k in range(dedos):
+            x = cx + (k - (dedos - 1) / 2) * .62 * s; largo = (1.5 - abs(k - (dedos - 1) / 2) * .28) * s
+            partes.append({"from": [f(x - .2 * s), 15.4, f(cz - .7 * s - largo)], "to": [f(x + .2 * s), 16, f(cz - .7 * s)]})
+    for z in (3.8, 11.8): pisada(4.4, z, .95, 4); pisada(4.0, z + 2.6, 1.2, 5)
+    for z in (7.8, ): pisada(11.6, z, .95, 4); pisada(12.0, z + 2.6, 1.2, 5)
+    pisada(11.6, 15.0, .95, 4)
+    for k in range(5): partes.append({"from": [f(7.8 + .5 * math.sin(k)), 15.7, k * 3.3], "to": [f(8.2 + .5 * math.sin(k)), 16, f(k * 3.3 + 2.2)]})      # la cola, arrastrada
+    for p in partes: p["faces"] = {c: {"texture": "#t", "uv": [2, 2, 5, 4]} for c in ("down", "north", "south", "east", "west")}
+    modelo("footprints", {"t": m("block/footprints")}, partes, "solid")
+    js(ASSETS / "blockstates/footprints.json", {"variants": {f"facing={c}": {"model": m("block/footprints"), **({"y": y} if y else {})} for c, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
+    im = lienzo()
+    for cx, cy, s in ((4, 11, 1), (11, 6, 1)):
+        for x in range(-2, 3):
+            for y in range(0, 3): pon(im, cx + x, cy + y, (108, 104, 110))
+        for k in (-2, 0, 2): pon(im, cx + k, cy - 1, (108, 104, 110)); pon(im, cx + k, cy - 2, (88, 84, 90)); k == 0 and pon(im, cx, cy - 3, (88, 84, 90))
+    save(im, "item/footprints"); js(ASSETS / "models/item/footprints.json", {"parent": "minecraft:item/generated", "textures": {"layer0": m("item/footprints")}})
+    # Botín
+    sobrevive = v.g.sobrevive; vacio = lambda n: js(DATA / f"loot_table/blocks/{n}.json", {"type": "minecraft:block", "pools": []})
+    vacio("seep"); vacio("rust_stain")
+    for n in ("rippled_sandstone", "rooted_clay", "cast_log", "milky_quartz", "footprints"): js(DATA / f"loot_table/blocks/{n}.json", {"type": "minecraft:block", "pools": [v.g.entrega(m(n), sobrevive)]})
+    js(DATA / "loot_table/blocks/loose_rocks.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": m("loose_rocks"), "functions": [{"function": "minecraft:copy_state", "block": m("loose_rocks"), "properties": ["rock"]}]}], "conditions": sobrevive}]})
+    js(DATA / "loot_table/blocks/fern_shale.json", {"type": "minecraft:block", "pools": [v.g.entrega(m("fern_shale"), sobrevive)]})

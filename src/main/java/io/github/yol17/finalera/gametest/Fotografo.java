@@ -119,6 +119,10 @@ public final class Fotografo {
             unearth(mc);
             return;
         }
+        if (SCENE.startsWith("azar_")) {
+            anywhere(mc);
+            return;
+        }
         if (SCENE.startsWith("sitio_")) {
             sites(mc);
             return;
@@ -1126,6 +1130,56 @@ public final class Fotografo {
     private record Frame(Vec3 eye, Vec3 target, String name) {
     }
 
+    /** Cuevas sorteadas: el lugar y la altura salen de un número fijo, sin mirar si quedaron lindas. Solo el farol de la mano. */
+    private static void anywhere(Minecraft mc) throws Exception {
+        var biomes = java.util.Map.of("azar_pantano", io.github.yol17.finalera.world.ModBiomes.COAL_SWAMP, "azar_cordillera", io.github.yol17.finalera.world.ModBiomes.PANGEA_RANGE, "azar_305", io.github.yol17.finalera.world.ModBiomes.BURNT_UPLAND);
+        ResourceKey<Biome> key = biomes.get(SCENE);
+        if (ticks == 40) {
+            onServer(mc, player -> {
+                ServerLevel past = player.server.getLevel(Era.with(key).dimension);
+                past.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
+                BlockPos home = past.findClosestBiome3d(biome -> biome.is(key), new BlockPos(1700, 80, 300), 6400, 64, 64).getFirst();
+                player.getAbilities().flying = true;
+                player.onUpdateAbilities();
+                player.setItemInHand(InteractionHand.OFF_HAND, ModItems.AMBER_LANTERN.toStack());
+                int[][] bands = {{45, 68}, {22, 45}, {0, 22}, {-50, 0}};
+                for (int[] band : bands) {
+                    List<BlockPos> one = CuevasComunesTests.spots(past, home, key, band[0], band[1], 1, 20261227L + band[0]);
+                    if (one.isEmpty()) {
+                        System.out.println("FOTO sin cueva entre " + band[0] + " y " + band[1]);
+                        continue;
+                    }
+                    Vec3 eye = Vec3.atBottomCenterOf(one.getFirst()).add(0.0, 1.6, 0.0);
+                    // Mira para donde hay más lugar, que es lo que uno haría.
+                    Vec3 best = null;
+                    double far = -1.0;
+                    for (int i = 0; i < 16; i++) {
+                        Vec3 way = new Vec3(Math.cos(i * Math.PI / 8.0), -0.06, Math.sin(i * Math.PI / 8.0));
+                        var hit = past.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(way.scale(20.0)), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
+                                net.minecraft.world.phys.shapes.CollisionContext.empty()));
+                        double reach = hit.getLocation().distanceTo(eye);
+                        if (reach > far) {
+                            far = reach;
+                            best = way;
+                        }
+                    }
+                    System.out.println("FOTO azar " + one.getFirst().toShortString());
+                    FRAMES.add(new Frame(eye, eye.add(best.scale(5.0)), "y" + one.getFirst().getY()));
+                }
+                Vec3 first = FRAMES.getFirst().eye;
+                player.teleportTo(past, first.x, first.y - 1.6, first.z, 0.0F, 0.0F);
+                looked = true;
+                arrived = 0;
+            });
+        }
+        if (ticks > 60 && mc.screen != null) {
+            mc.setScreen(null);
+        }
+        if (looked && mc.level.dimension() == Era.with(key).dimension) {
+            shootFrames(mc);
+        }
+    }
+
     private static BlockPos grave;
 
     /** Los huesos enterrados: el lugar sin tocar, recién destapado y unos segundos después. */
@@ -1201,9 +1255,12 @@ public final class Fotografo {
         if (ticks > 60 && mc.screen != null) {
             mc.setScreen(null);
         }
-        if (!looked || mc.level.dimension() != Era.PANTANO.dimension) {
-            return;
+        if (looked && mc.level.dimension() == Era.PANTANO.dimension) {
+            shootFrames(mc);
         }
+    }
+
+    private static void shootFrames(Minecraft mc) throws Exception {
         arrived++;
         // La primera espera más: hay que cargar el lugar.
         int shot = arrived < 700 ? 0 : 1 + (arrived - 700) / 240;

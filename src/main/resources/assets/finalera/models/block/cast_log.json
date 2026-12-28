@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "finalera:block/cast_log_top",
+    "side": "finalera:block/cast_log"
+  }
+}

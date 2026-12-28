@@ -1838,7 +1838,7 @@ REPARTO = {
     "calamites_marsh": [("amphibamus", 14, 3, 5), ("phlegethontia", 12, 1, 2), ("hibbertopterus", 10, 1, 2), ("pholiderpeton", 10, 1, 1), ("mazothairos", 6, 1, 2),
                         ("amphicentrum", 5, 2, 4), ("tullimonstrum", 4, 1, 3)],
     "coal_lagoon": [("orthacanthus", 10, 1, 1), ("strepsodus", 8, 1, 1), ("tullimonstrum", 10, 2, 5), ("amphicentrum", 9, 3, 6), ("bandringa", 8, 1, 3)],
-    "pangea_range": [("carbonodraco", 10, 1, 2), ("arthrolycosa", 10, 1, 2)],
+    "pangea_range": [("carbonodraco", 10, 1, 2), ("acantherpestes", 10, 1, 2), ("arthrolycosa", 10, 1, 2)],
     # 305 millones de años
     "burnt_upland": [("ianthasaurus", 10, 1, 3), ("ianthodon", 8, 1, 2), ("desmatodon", 8, 2, 3), ("ophiacodon", 4, 1, 1), ("meganeura", 8, 1, 2), ("stenodictya", 4, 1, 2)],
     "last_refuge": [("petrolacosaurus", 12, 2, 3), ("megarachne", 10, 1, 2), ("limnoscelis", 7, 1, 1), ("arthropleura", 7, 1, 1), ("ophiacodon", 4, 1, 1), ("stenodictya", 14, 1, 3),
@@ -1898,11 +1898,12 @@ botin("megarachne", (f"{MOD}:chitin", 1, 2, 1)); botin("dracopristis", (CARNE, 2
 botin("edestus", (CARNE, 6, 10, 1), (HUESO, 3, 6, 1)); botin("iniopteryx", (CARNE, 1, 1, .7)); botin("amphicentrum", (CARNE, 1, 1, .7))
 botin("diplocaulus", (CARNE, 1, 2, 1), (HUESO, 0, 1, 1)); botin("actiobates", (CARNE, 1, 1, .7))
 botin("eoscorpius", (f"{MOD}:chitin", 1, 1, .6), ("minecraft:spider_eye", 1, 1, .35))
+botin("acantherpestes", (f"{MOD}:millipede_spine", 1, 3, 1))
 botin("arthrolycosa", ("minecraft:string", 1, 2, .8), (f"{MOD}:chitin", 1, 1, .15)); botin("orthacanthus", (CARNE, 2, 4, 1), ("minecraft:bone", 0, 1, 1)); botin("tullimonstrum", (CARNE, 1, 1, .5)); botin("bandringa", (CARNE, 1, 1, 1))
 for tipo, ticks in (("smelting", 200), ("smoking", 100), ("campfire_cooking", 600)):
     js(DATA / f"recipe/cooked_meat_{tipo}.json", {"type": f"minecraft:{tipo}", "category": "food", "cookingtime": ticks, "experience": .35, "ingredient": {"item": CARNE}, "result": {"id": f"{MOD}:cooked_meat"}})
 js(RES / "data/minecraft/tags/item/meat.json", {"values": [CARNE, f"{MOD}:cooked_meat"]})
-js(RES / "data/minecraft/tags/entity_type/arthropod.json", {"values": [f"{MOD}:{b}" for b in ("arthropleura", "mazothairos", "arthrolycosa", "eophrynus", "hibbertopterus", "meganeura", "stenodictya", "megarachne", "eoscorpius")]})
+js(RES / "data/minecraft/tags/entity_type/arthropod.json", {"values": [f"{MOD}:{b}" for b in ("arthropleura", "mazothairos", "arthrolycosa", "eophrynus", "hibbertopterus", "meganeura", "stenodictya", "megarachne", "eoscorpius", "acantherpestes")]})
 js(RES / "data/minecraft/tags/entity_type/aquatic.json", {"values": [f"{MOD}:{b}" for b in ("orthacanthus", "tullimonstrum", "bandringa", "strepsodus", "pholiderpeton", "dracopristis", "listracanthus", "edestus", "iniopteryx", "amphicentrum", "diplocaulus")]})
 for e in ("carnotaurus", "buitreraptor"):
     p = DATA / f"tags/item/{e}_food.json"; t = json.loads(p.read_text())
@@ -1919,6 +1920,13 @@ for nombre, tono, grasa, tostado in (("raw_meat", (176, 62, 58), (232, 190, 172)
                 k = rr.uniform(.93, 1.07) * (1.12 if y < 7 else 1); im.putpixel((x, y), tuple(min(255, int(v * k)) for v in c) + (255,))
     for x, y in ((11, 5), (12, 4), (13, 3), (13, 2), (14, 3), (11, 4), (12, 3)): im.putpixel((x, y), (236, 226, 200, 255) if (x + y) % 2 == 0 else (206, 192, 160, 255))
     save(im, f"item/{nombre}"); js(ASSETS / f"models/item/{nombre}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/{nombre}"}})
+# La púa del Acantherpestes: finita, clara en la punta y partida en dos.
+im = Image.new("RGBA", (16, 16)); rr = random.Random(12)
+for i in range(12):
+    f = i / 11; base = tuple(int(a + (b - a) * max(0, f * 1.5 - .5)) for a, b in zip((196, 104, 48) if f > .15 else (70, 36, 34), (246, 226, 170)))
+    for q, k in ((0, 1.08), (1, .72)) if i < 9 else ((0, 1),): im.putpixel((2 + i + q, 13 - i), tuple(min(255, int(v * k * rr.uniform(.95, 1.05))) for v in base) + (255,))
+for x, y in ((9, 8), (10, 8), (11, 8), (12, 7)): im.putpixel((x, y), (232, 200, 136, 255) if y == 8 else (246, 226, 170, 255))
+save(im, "item/millipede_spine"); js(ASSETS / "models/item/millipede_spine.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/millipede_spine"}})
 MAMIFERO, TORTUGA, TORTUGA_DE_AGUA = ("vincelestes", 7, 1, 3), ("patagoniaemys", 5, 1, 2), ("yaminuechelys", 7, 1, 3)
 # Cada bioma lleva las plantas de su momento: las que tienen flor (haya austral, palmera, nalca, loto) recién están en la última época.
 bioma("coal_swamp", "9db8a4", "a9b894", "4c5a34", "5f7f3a", [],
@@ -1991,7 +1999,7 @@ ES |= {"block.finalera.araucaria_log": "Tronco de araucaria", "block.finalera.ar
        "message.finalera.skeleton_missing": "Falta: %s. Usá esos huesos sobre el esqueleto para completarlo",
        "message.finalera.rift_open": "El esqueleto completo abrió una grieta. Un ámbar podría atraparla", 
        "message.finalera.not_in_past": "Ya estás en el presente"}
-FAUNA = ("vincelestes", "patagoniaemys", "yaminuechelys", *(n.lower() for n in CARBONIFERO), "diplocaulus", "actiobates", "eoscorpius")
+FAUNA = ("vincelestes", "patagoniaemys", "yaminuechelys", *(n.lower() for n in CARBONIFERO), "diplocaulus", "actiobates", "eoscorpius", "acantherpestes")
 TEXTOS = {
 "item.raw_meat": ("Raw Meat", "Carne cruda"), "item.cooked_meat": ("Cooked Meat", "Carne asada"),
 "block.resin_log": ("Araucaria Log with Resin", "Tronco de araucaria con resina"), "block.dry_fern": ("Dry Fern", "Helecho seco"),

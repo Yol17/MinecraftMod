@@ -116,6 +116,7 @@ public final class ModItems {
     public static final DeferredItem<HookItem> HOOK = ITEMS.registerItem("hook", HookItem::new, new Item.Properties().durability(400));
     public static final DeferredItem<BolasItem> BOLAS = ITEMS.registerItem("bolas", BolasItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> CHITIN = ITEMS.registerSimpleItem("chitin");
+    public static final DeferredItem<Item> MILLIPEDE_SPINE = ITEMS.registerSimpleItem("millipede_spine");
     public static final DeferredItem<Item> NACRE_SHELL = ITEMS.registerSimpleItem("nacre_shell");
     public static final DeferredItem<DiverHelmetItem> DIVER_HELMET = ITEMS.registerItem("diver_helmet", properties -> new DiverHelmetItem(ModArmor.NACRE, properties),
             new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(20)));
@@ -263,6 +264,8 @@ public final class ModItems {
             properties -> new DeferredSpawnEggItem(ModEntities.ARTHROPLEURA, 0x743A22, 0xCE964A, properties));
     public static final DeferredItem<DeferredSpawnEggItem> MAZOTHAIROS_SPAWN_EGG = ITEMS.registerItem("mazothairos_spawn_egg",
             properties -> new DeferredSpawnEggItem(ModEntities.MAZOTHAIROS, 0x8E5828, 0xEED8A4, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> ACANTHERPESTES_SPAWN_EGG = ITEMS.registerItem("acantherpestes_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.ACANTHERPESTES, 0x5C2C28, 0xF0D696, properties));
     public static final DeferredItem<DeferredSpawnEggItem> EOSCORPIUS_SPAWN_EGG = ITEMS.registerItem("eoscorpius_spawn_egg",
             properties -> new DeferredSpawnEggItem(ModEntities.EOSCORPIUS, 0x704224, 0xCE9448, properties));
     public static final DeferredItem<DeferredSpawnEggItem> ARTHROLYCOSA_SPAWN_EGG = ITEMS.registerItem("arthrolycosa_spawn_egg",

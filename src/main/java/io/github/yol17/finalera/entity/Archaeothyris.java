@@ -237,7 +237,7 @@ public class Archaeothyris extends AnimatedDinosaur {
             Player player = watcher();
             boolean afraid = player != null && scares(player) && jumpy <= 0;
             boolean tired = sleepy || !isClone() && random.nextInt(reducedTickDelay(900)) == 0;
-            if (!afraid && !tired || tickCount % 2 == 1 && !sleepy) {
+            if (!afraid && !tired) {
                 return false;
             }
             log = BlockPos.findClosestMatch(blockPosition(), 12, 3, pos -> opening(level(), pos) != null && !taken(pos)).map(BlockPos::immutable).orElse(null);

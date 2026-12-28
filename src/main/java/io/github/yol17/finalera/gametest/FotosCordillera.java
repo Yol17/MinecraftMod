@@ -312,7 +312,7 @@ final class FotosCordillera {
         CAST.forEach(Mob::discard);
         CAST.clear();
         double deep = Math.min(io.github.yol17.finalera.entity.RiverFish.depth(player.serverLevel(), log), 4) * 0.5;
-        double away = shot == 3 ? 4.2 : 2.4;
+        double away = scene.endsWith("305") ? 1.8 : shot == 3 ? 2.6 : 1.8;
         if (scene.endsWith("305")) {
             fish(player, ModEntities.GNATHORHIZA.get(), away, 0.0, deep, 80.0F);
             if (shot > 1) {
@@ -324,10 +324,6 @@ final class FotosCordillera {
             }
         } else if (shot == 2) {
             fish(player, ModEntities.RHABDODERMA.get(), 1.9, 0.1, deep, 80.0F);
-            BlockPos bed = log.relative(front, 3).below((int) Math.ceil(deep));
-            for (BlockPos pos : new BlockPos[] {bed.relative(front.getClockWise()), bed.relative(front.getCounterClockWise()), bed.relative(front)}) {
-                player.serverLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
-            }
         } else {
             fish(player, ModEntities.MEGALICHTHYS.get(), away, 0.0, deep + 0.2, 70.0F);
             fish(player, ModEntities.ELONICHTHYS.get(), away - 1.4, -0.8, deep - 0.3, 100.0F);

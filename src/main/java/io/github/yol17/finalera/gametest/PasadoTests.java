@@ -153,7 +153,7 @@ public class PasadoTests {
             // Las grietas de partidas viejas siguen trayendo de vuelta.
             Era era = Era.of(species);
             BlockPos exit = RiftTravel.landing(past(helper, era), RiftTravel.home(past(helper, era), skeleton.riftPos(), era));
-            helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), species + " llega a " + past(helper, era).getBiome(exit).getRegisteredName());
+            helper.assertTrue(past(helper, era).getBiome(exit).is(era.biomes.getFirst()), species + " llega a " + past(helper, era).getBiome(exit).getRegisteredName());
             helper.assertTrue(past(helper, era).getFluidState(exit).isEmpty(), "Llega al agua");
             RiftLinks.get(level.getServer()).link(era, skeleton.riftPos(), exit);
 

@@ -24,13 +24,13 @@ public class Banco {
         int[] n = new int[3];
         helper.onEachTick(() -> {
             if (one[0] == null) {
-                if (n[0] == 3) {
+                if (n[0] == 150) {
                     System.out.println("BANCO solo FIN fallas " + n[2] + " de " + n[0]);
                     helper.succeed();
                     n[0]++;
                     return;
                 }
-                if (n[0] > 3) return;
+                if (n[0] > 150) return;
                 one[0] = helper.spawn(ModEntities.EOSCORPIUS.get(), new BlockPos(8, 1, 20));
                 n[1] = 0;
                 return;
@@ -111,13 +111,13 @@ public class Banco {
         StringBuilder diary = new StringBuilder();
         helper.onEachTick(() -> {
             if (one[0] == null) {
-                if (n[0] == 40) {
+                if (n[0] == 60) {
                     System.out.println("BANCO pholi FIN fallas " + n[2] + " de " + n[0]);
                     helper.succeed();
                     n[0]++;
                     return;
                 }
-                if (n[0] > 40) return;
+                if (n[0] > 60) return;
                 one[0] = helper.spawn(ModEntities.PHOLIDERPETON.get(), new BlockPos(8, 2, 16));
                 one[0].restless();
                 n[1] = 0;

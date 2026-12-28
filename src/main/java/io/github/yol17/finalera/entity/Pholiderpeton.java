@@ -52,6 +52,8 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
     /** Mientras sale, descansa en tierra y vuelve. */
     private boolean hauling;
     private int nextOuting;
+    /** Las veces seguidas que buscó por dónde salir y no encontró. */
+    private int failures;
     private AshoreGoal ashore;
     public String trace() {
         if (ashore == null || ashore.bed == null) return "";
@@ -127,6 +129,11 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
     /** Sin ganas de salir, para probar otra cosa. */
     public void settled() {
         nextOuting = Integer.MAX_VALUE;
+    }
+
+    /** Con ganas de salir no se instala a acechar: desde ahí no encuentra el camino. */
+    private boolean wantsOut() {
+        return tickCount + 60 >= nextOuting;
     }
 
     /** Si está afuera descansando. */
@@ -301,8 +308,14 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
                 Path path = land.createPath(pos.above(), 0);
                 if (path != null && path.canReach()) {
                     bed = pos.above();
+                    failures = 0;
                     return true;
                 }
+            }
+            if (++failures >= 10) {
+                // Acá no hay orilla: lo deja para otro día.
+                failures = 0;
+                nextOuting = tickCount + 2400;
             }
             return false;
         }
@@ -406,7 +419,7 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
 
         @Override
         public boolean canUse() {
-            if (getTarget() != null || !isInWater() || random.nextInt(reducedTickDelay(60)) != 0) {
+            if (getTarget() != null || !isInWater() || wantsOut() || random.nextInt(reducedTickDelay(60)) != 0) {
                 return false;
             }
             for (int i = 0; i < 40; i++) {

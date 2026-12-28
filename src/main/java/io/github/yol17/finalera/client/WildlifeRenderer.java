@@ -65,6 +65,10 @@ public class WildlifeRenderer<T extends Mob & Wildlife> extends GeoEntityRendere
             }
             float climb = animal.motion().climb(partial);
             body.setRotX(body.getRotX() + climb * 1.4F);
+            if (animal instanceof io.github.yol17.finalera.entity.Eoscorpius) {
+                // La caja de choque es más ancha que el cuerpo: sin esto quedaría flotando a un paso de la pared.
+                body.setPosZ(body.getPosZ() - climb * 20.0F);
+            }
             EntityModelData look = state.getData(DataTickets.ENTITY_MODEL_DATA);
             if (look == null || animal.isDeadOrDying()) {
                 return;

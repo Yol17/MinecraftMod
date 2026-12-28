@@ -315,6 +315,28 @@ public final class ModBlocks {
     public static final DeferredBlock<FormationBlock> NACRE_BED = BLOCKS.registerBlock("nacre_bed", properties -> new FormationBlock(properties, 14, 5, true),
             BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(0.6F).noOcclusion().sound(SoundType.CALCITE).pushReaction(PushReaction.DESTROY));
 
+    // Lo común de todas las cuevas.
+    public static final DeferredBlock<io.github.yol17.finalera.block.RubbleBlock> LOOSE_ROCKS = BLOCKS.registerBlock("loose_rocks", io.github.yol17.finalera.block.RubbleBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.3F).noCollission().noOcclusion().sound(SoundType.GRAVEL).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<io.github.yol17.finalera.block.SeepBlock> SEEP = BLOCKS.registerBlock("seep", io.github.yol17.finalera.block.SeepBlock::new, stain(MapColor.WATER));
+    public static final DeferredBlock<FormationBlock> RUST_STAIN = BLOCKS.registerBlock("rust_stain", properties -> new FormationBlock(properties, 16, 1, false), stain(MapColor.COLOR_ORANGE));
+    /** Fondo de río, con las ondas que dejó la corriente. */
+    public static final DeferredBlock<Block> RIPPLED_SANDSTONE = BLOCKS.registerSimpleBlock("rippled_sandstone", BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.SANDSTONE));
+    /** El suelo donde crecían los árboles del carbón, atravesado por sus raicillas. */
+    public static final DeferredBlock<Block> ROOTED_CLAY = BLOCKS.registerSimpleBlock("rooted_clay", BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.CLAY));
+    public static final DeferredBlock<Block> FERN_SHALE = BLOCKS.registerSimpleBlock("fern_shale",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.2F, 4.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE));
+    /** Un tronco relleno de arena que se volvió piedra. */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> CAST_LOG = BLOCKS.registerBlock("cast_log", net.minecraft.world.level.block.RotatedPillarBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(1.0F, 4.0F).requiresCorrectToolForDrops().sound(SoundType.STONE));
+    public static final DeferredBlock<Block> MILKY_QUARTZ = BLOCKS.registerSimpleBlock("milky_quartz",
+            BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.CALCITE));
+    public static final DeferredBlock<io.github.yol17.finalera.block.TrackBlock> FOOTPRINTS = BLOCKS.registerBlock("footprints", io.github.yol17.finalera.block.TrackBlock::new, stain(MapColor.COLOR_BLACK));
+
+    private static BlockBehaviour.Properties stain(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(0.2F).noCollission().noOcclusion().sound(SoundType.STONE).pushReaction(PushReaction.DESTROY);
+    }
+
     private static BlockBehaviour.Properties formation(MapColor color, SoundType sound) {
         return BlockBehaviour.Properties.of().mapColor(color).strength(0.4F).noOcclusion().sound(sound).pushReaction(PushReaction.DESTROY);
     }

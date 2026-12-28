@@ -25,6 +25,11 @@
     "finalera:stalactite",
     "finalera:stone_curtain",
     "finalera:fossil_nodule",
-    "finalera:nacre_bed"
+    "finalera:nacre_bed",
+    "finalera:rippled_sandstone",
+    "finalera:fern_shale",
+    "finalera:cast_log",
+    "finalera:milky_quartz",
+    "finalera:loose_rocks"
   ]
 }

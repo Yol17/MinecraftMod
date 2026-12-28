@@ -95,6 +95,12 @@ public class Eoscorpius extends WildAnimal {
         eager = true;
     }
 
+    /** Lo deja agarrado donde está, para las fotos. */
+    public void hang() {
+        perched = true;
+        setClinging(true);
+    }
+
     /** Quieto en una pared elegida. */
     public boolean isPerched() {
         return perched;

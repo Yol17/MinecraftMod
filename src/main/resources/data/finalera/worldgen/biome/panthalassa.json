@@ -98,7 +98,8 @@
       "minecraft:ore_copper"
     ],
     [
-      "finalera:cave_dressing"
+      "finalera:cave_dressing",
+      "finalera:cave_filling"
     ],
     [],
     [

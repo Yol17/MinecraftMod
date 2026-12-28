@@ -50,6 +50,9 @@ public enum Page {
     STIGMARIA(Era.PANTANO, ModBlocks.STIGMARIA_ROOT),
     FIREDAMP(Era.PANTANO, ModBlocks.BUBBLING_MUD, ModBlocks.SWAMP_GAS),
     NACRE_BED(Era.PANTANO, ModBlocks.NACRE_BED),
+    FERN_SHALE(Era.PANTANO, ModBlocks.FERN_SHALE),
+    CAST_LOG(Era.PANTANO, ModBlocks.CAST_LOG),
+    FOOTPRINTS(Era.PANTANO, ModBlocks.FOOTPRINTS),
     AMMONITE(Era.PANTANO, ModBlocks.AMMONITE_RIB, ModBlocks.AMMONITE_SHELL),
     MELANEDAPHODON(Era.PANTANO, ModEntities.MELANEDAPHODON::get, () -> ModItems.MELANEDAPHODON_SPAWN_EGG.toStack()),
     CARBONODRACO(Era.PANTANO, ModEntities.CARBONODRACO::get, () -> ModItems.CARBONODRACO_SPAWN_EGG.toStack()),
@@ -274,7 +277,7 @@ public enum Page {
         }
         // Las cuevas son las mismas en las dos paradas del Carbonífero, y sus páginas están en la primera.
         if (here == Era.QUEMADO) {
-            for (Page page : java.util.EnumSet.range(SIDERITE, NACRE_BED)) {
+            for (Page page : java.util.EnumSet.range(SIDERITE, FOOTPRINTS)) {
                 if (page.blocks.stream().anyMatch(block -> state.is(block.get()))) {
                     return page;
                 }

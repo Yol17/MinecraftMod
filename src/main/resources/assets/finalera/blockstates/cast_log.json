@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "finalera:block/cast_log"
+    },
+    "axis=z": {
+      "model": "finalera:block/cast_log",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "finalera:block/cast_log",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

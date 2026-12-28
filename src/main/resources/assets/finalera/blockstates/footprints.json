@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "finalera:block/footprints"
+    },
+    "facing=east": {
+      "model": "finalera:block/footprints",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "finalera:block/footprints",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "finalera:block/footprints",
+      "y": 270
+    }
+  }
+}

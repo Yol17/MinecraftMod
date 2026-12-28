@@ -1,6 +1,8 @@
 package io.github.yol17.finalera.gametest;
 
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.registry.ModBlocks;
+import io.github.yol17.finalera.registry.ModItems;
 import io.github.yol17.finalera.world.CaveSite;
 import io.github.yol17.finalera.world.CaveSites;
 import io.github.yol17.finalera.world.Era;
@@ -284,6 +286,118 @@ public class CavernasTests {
             helper.assertTrue(air > 9000 && filled * 6 < air, kind + " no quedó abierta: " + air + " y tapado " + filled);
             helper.assertTrue(kind == CaveSite.Kind.LAKE ? water > 3000 : water * 12 < air, kind + " tiene mal el agua: " + water);
         }
+        helper.succeed();
+    }
+
+    private static Map<net.minecraft.world.level.block.Block, Integer> count(ServerLevel past, CaveSite site) {
+        Map<net.minecraft.world.level.block.Block, Integer> count = new java.util.HashMap<>();
+        int reach = site.kind.reach;
+        for (BlockPos pos : BlockPos.betweenClosed(site.heart.offset(-reach, -19, -reach), site.heart.offset(reach, 18, reach))) {
+            count.merge(past.getChunk(pos).getBlockState(pos).getBlock(), 1, Integer::sum);
+        }
+        return count;
+    }
+
+    private static void least(GameTestHelper helper, CaveSite site, Map<net.minecraft.world.level.block.Block, Integer> count, int least, net.minecraft.world.level.block.Block... blocks) {
+        for (var block : blocks) {
+            int found = count.getOrDefault(block, 0);
+            System.out.println("BIOMA caverna " + site.kind + " " + block.builtInRegistryHolder().key().location().getPath() + "=" + found);
+            helper.assertTrue(found >= least, "En " + site + " hay " + found + " de " + block);
+        }
+    }
+
+    private static CaveSite near(GameTestHelper helper, ServerLevel past, CaveSite.Kind kind) {
+        CaveSite site = CaveSites.nearest(past, kind, BlockPos.ZERO, 3000);
+        helper.assertTrue(site != null, "No hay " + kind);
+        return site;
+    }
+
+    @GameTest(template = "prueba_vacia", batch = "cavernas_adentro", timeoutTicks = 24000)
+    public static void cadaUnaTieneLoSuyo(GameTestHelper helper) {
+        ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
+        CaveSite lake = near(helper, past, CaveSite.Kind.LAKE);
+        least(helper, lake, count(past, lake), 25, ModBlocks.NACRE_BED.get(), ModBlocks.SIDERITE_NODULE.get(), ModBlocks.STALACTITE.get());
+        CaveSite hall = near(helper, past, CaveSite.Kind.COLUMNS);
+        var inside = count(past, hall);
+        least(helper, hall, inside, 60, ModBlocks.CAVE_COLUMN.get(), ModBlocks.STONE_CURTAIN.get(), ModBlocks.STALACTITE.get());
+        least(helper, hall, inside, 8, ModBlocks.CAVE_PEARLS.get());
+        CaveSite open = near(helper, past, CaveSite.Kind.SKYLIGHT);
+        least(helper, open, count(past, open), 40, net.minecraft.world.level.block.Blocks.FERN, net.minecraft.world.level.block.Blocks.MOSS_BLOCK);
+        BlockPos middle = open.heart;
+        helper.assertTrue(past.getChunk(middle).getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, middle.getX(), middle.getZ()) < middle.getY(), "No se ve el cielo desde abajo: " + open);
+        helper.assertTrue(CuevasDificilesTests.walks(past, open, ModBlocks.CRACKED_ROCK.get()), "No se puede salir trepando: " + open);
+        helper.assertTrue(io.github.yol17.finalera.hazard.CavernEcho.around(past, lake.heart) != null, "El lago no suena");
+        helper.succeed();
+    }
+
+    @GameTest(template = "prueba_vacia", batch = "cavernas_fosiles", timeoutTicks = 24000)
+    public static void marPetrificado(GameTestHelper helper) {
+        ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
+        CaveSite sea = near(helper, past, CaveSite.Kind.PETRIFIED);
+        least(helper, sea, count(past, sea), 150, ModBlocks.PETRIFIED_SEABED.get(), ModBlocks.RED_MUDSTONE.get());
+        // Cada losa está entera y se le ve la cara.
+        io.github.yol17.finalera.world.CavernDecor.fossilsIn(sea).forEach((first, fossil) -> {
+            BlockState state = past.getBlockState(first);
+            helper.assertTrue(state.is(fossil), "Falta " + fossil + " en " + first.toShortString() + ": " + state);
+            var facing = state.getValue(io.github.yol17.finalera.block.AncientFossilBlock.FACING);
+            for (int part = 0; part < fossil.parts(); part++) {
+                BlockPos pos = fossil.cell(first, facing, part);
+                helper.assertTrue(past.getBlockState(pos).is(fossil) && past.getBlockState(pos).getValue(io.github.yol17.finalera.block.AncientFossilBlock.PART) == part, "Losa incompleta: " + pos.toShortString());
+                helper.assertFalse(past.getBlockState(pos.relative(facing)).blocksMotion(), "Losa tapada: " + pos.toShortString());
+            }
+        });
+        Map<String, Integer> total = new TreeMap<>();
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        int rare = 0;
+        for (int x = -3000; x <= 3000; x += 560) {
+            for (int z = -3000; z <= 3000; z += 560) {
+                CaveSite site = CaveSites.nearest(past, CaveSite.Kind.PETRIFIED, new BlockPos(x, 0, z), 560);
+                if (site != null && seen.add(site.heart)) {
+                    var fossils = io.github.yol17.finalera.world.CavernDecor.fossilsIn(site).values();
+                    fossils.forEach(fossil -> total.merge(fossil.builtInRegistryHolder().key().location().getPath(), 1, Integer::sum));
+                    rare += fossils.contains(ModBlocks.AMERICASPIS_FOSSIL.get()) ? 1 : 0;
+                    helper.assertTrue(fossils.size() >= 5, "Pocos fósiles en " + site + ": " + fossils.size());
+                }
+            }
+        }
+        System.out.println("BIOMA cavernas fósiles en " + seen.size() + " mares: " + total);
+        helper.assertTrue(total.size() == 5 && rare * 2 < seen.size(), "El más raro no es raro, o falta alguno: " + total);
+        helper.succeed();
+    }
+
+    @GameTest(template = "prueba_grande", batch = "losa", timeoutTicks = 200)
+    public static void laLosaSaleEnteraYSoloConCincel(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var player = CarboniferoTests.visitor(helper, 8.5, 2.0, 12.5);
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        var fossil = ModBlocks.DUNKLEOSTEUS_FOSSIL.get();
+        BlockPos first = helper.absolutePos(new BlockPos(8, 3, 8));
+        BlockState state = fossil.defaultBlockState().setValue(io.github.yol17.finalera.block.AncientFossilBlock.FACING, net.minecraft.core.Direction.SOUTH);
+        for (int part = 0; part < fossil.parts(); part++) {
+            level.setBlock(fossil.cell(first, net.minecraft.core.Direction.SOUTH, part), state.setValue(io.github.yol17.finalera.block.AncientFossilBlock.PART, part), 2);
+        }
+        BlockPos third = fossil.cell(first, net.minecraft.core.Direction.SOUTH, 3);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
+        float pick = level.getBlockState(third).getDestroyProgress(player, level, third);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ModItems.CHISEL.toStack());
+        float chisel = level.getBlockState(third).getDestroyProgress(player, level, third);
+        player.gameMode.destroyBlock(third);
+        int left = 0;
+        for (int part = 0; part < fossil.parts(); part++) {
+            left += level.getBlockState(fossil.cell(first, net.minecraft.core.Direction.SOUTH, part)).is(fossil) ? 1 : 0;
+        }
+        int dropped = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(first).inflate(6.0), item -> item.getItem().is(ModItems.DUNKLEOSTEUS_FOSSIL.get())).stream().mapToInt(item -> item.getItem().getCount()).sum();
+        // El laboratorio no lo acepta ni se lo queda.
+        BlockPos machine = helper.absolutePos(new BlockPos(4, 2, 4));
+        level.setBlock(machine, ModBlocks.DNA_EXTRACTOR.get().defaultBlockState(), 3);
+        var stack = ModItems.DUNKLEOSTEUS_FOSSIL.toStack();
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+        level.getBlockState(machine).useItemOn(stack, level, player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(machine), net.minecraft.core.Direction.UP, machine, false));
+        int kept = stack.getCount();
+        CarboniferoTests.leave(helper, player);
+        helper.assertTrue(pick == 0.0F && chisel > 0.0F, "Se saca con otra herramienta: " + pick + " y " + chisel);
+        helper.assertTrue(left == 0 && dropped == 1, "Quedaron " + left + " partes y cayeron " + dropped);
+        helper.assertTrue(kept == 1, "El laboratorio se quedó el fósil");
         helper.succeed();
     }
 }

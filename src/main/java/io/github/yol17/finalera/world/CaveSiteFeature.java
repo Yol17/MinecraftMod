@@ -68,6 +68,9 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
                     }
                 }
             }
+            if (site.kind == CaveSite.Kind.PETRIFIED && pass == Pass.DRESS) {
+                CavernDecor.fossils(level, site, startX, startZ);
+            }
             if (site.kind == CaveSite.Kind.ROOTS && pass != Pass.DRESS) {
                 stump(level, site, startX, startZ);
             }
@@ -78,7 +81,7 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
         return any;
     }
 
-    private static void set(WorldGenLevel level, BlockPos pos, BlockState state) {
+    static void set(WorldGenLevel level, BlockPos pos, BlockState state) {
         level.setBlock(pos, state, 2);
     }
 
@@ -93,6 +96,13 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
                 // Afuera, alrededor de la boca, no se tapa nada.
                 boolean outside = site.kind == CaveSite.Kind.LIMESTONE ? z < site.mouth.getZ() - 1 : site.kind == CaveSite.Kind.MINE ? isDownhill(site, x, z) : site.kind.isCavern() && site.kind != CaveSite.Kind.SKYLIGHT ? false : y >= site.mouth.getY();
                 if (outside) {
+                    continue;
+                }
+                if (site.kind.isCavern()) {
+                    BlockState rock = CavernDecor.wall(site, x, y, z, old);
+                    if (rock != null) {
+                        set(level, pos, rock);
+                    }
                     continue;
                 }
                 boolean leaks = !old.getFluidState().isEmpty() || old.getBlock() instanceof FallingBlock;
@@ -113,8 +123,8 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
                     double wet = Dunes.noise(x / 6.0 + site.shift, z / 6.0) + site.roll(x, 0, z, 12) * 0.4;
                     set(level, pos, (wet > 0.35 ? ModBlocks.PEAT.get() : wet > -0.25 ? Blocks.MUD : ModBlocks.BLACK_SHALE.get()).defaultBlockState());
                 } else if (leaks) {
-                    set(level, pos, (y > 57 ? Blocks.MUD : y < 0 ? Blocks.DEEPSLATE : ModBlocks.BLACK_SHALE.get()).defaultBlockState());
-                } else if (!site.kind.isCavern() && (old.is(BlockTags.BASE_STONE_OVERWORLD) || old.is(ModBlocks.BLACK_SHALE.get()) || old.is(Blocks.COAL_ORE))) {
+                    set(level, pos, (y > 57 ? Blocks.MUD : ModBlocks.BLACK_SHALE.get()).defaultBlockState());
+                } else if (old.is(BlockTags.BASE_STONE_OVERWORLD) || old.is(ModBlocks.BLACK_SHALE.get()) || old.is(Blocks.COAL_ORE)) {
                     wall(level, site, pos);
                 }
             }
@@ -290,11 +300,8 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static void dress(WorldGenLevel level, CaveSite site, int x, int z) {
-        if (site.kind.isCavern()) {
-            return;
-        }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        int most = site.kind == CaveSite.Kind.LIMESTONE || site.kind == CaveSite.Kind.MINE ? site.top() : site.mouth.getY() - 7;
+        int most = site.kind == CaveSite.Kind.LIMESTONE || site.kind == CaveSite.Kind.MINE || site.kind.isCavern() ? site.top() : site.mouth.getY() - 7;
         int roof = 0;
         boolean was = false;
         if (site.kind == CaveSite.Kind.EMBERS) {
@@ -309,7 +316,7 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
                 BlockPos floor = new BlockPos(x, y + 1, z);
                 was = false;
                 // Al pie de la entrada se ve el cielo: ahí no crece nada.
-                if (!CaveRoof.covers(level, ceiling)) {
+                if (site.kind != CaveSite.Kind.SKYLIGHT && !CaveRoof.covers(level, ceiling)) {
                     continue;
                 }
                 switch (site.kind) {
@@ -317,6 +324,7 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
                     case GAS -> gallery(level, site, ceiling, floor);
                     case LIMESTONE -> karst(level, site, ceiling, floor);
                     case EMBERS -> smolder(level, site, ceiling, floor);
+                    case LAKE, COLUMNS, SKYLIGHT, PETRIFIED -> CavernDecor.dress(level, site, ceiling, floor);
                     default -> { }
                 }
             }
@@ -324,7 +332,7 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    private static boolean isRock(WorldGenLevel level, BlockPos pos, Direction side) {
+    static boolean isRock(WorldGenLevel level, BlockPos pos, Direction side) {
         return level.getBlockState(pos).isFaceSturdy(level, pos, side);
     }
 
@@ -604,7 +612,7 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    private static boolean isBasinCell(CaveSite site, int x, int z) {
+    static boolean isBasinCell(CaveSite site, int x, int z) {
         return Dunes.noise(x / 4.5 + site.shift, z / 4.5 + 70.0) > 0.12;
     }
 
@@ -612,7 +620,7 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
 
     /** Lo que haya crecido adentro de la boca, afuera. */
     private static void clear(WorldGenLevel level, CaveSite site, int x, int z) {
-        int low = site.kind == CaveSite.Kind.LIMESTONE ? 60 : site.mouth.getY() - 14;
+        int low = site.kind == CaveSite.Kind.LIMESTONE ? 60 : site.kind == CaveSite.Kind.SKYLIGHT ? site.bottom() : site.mouth.getY() - 14;
         for (int y = site.top(); y >= low; y--) {
             BlockPos pos = new BlockPos(x, y, z);
             if (site.open(x, y, z)) {

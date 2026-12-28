@@ -15,6 +15,8 @@ public final class ModTags {
     public static final TagKey<Item> BUITRERAPTOR_FOOD = TagKey.create(Registries.ITEM, id("buitreraptor_food"));
     public static final TagKey<Item> PATAGOPELTA_FOOD = TagKey.create(Registries.ITEM, id("patagopelta_food"));
     /** Lo que saca enteras las formaciones de las cuevas. */
+    /** Fósiles anteriores al Carbonífero: el laboratorio todavía no los puede leer. */
+    public static final TagKey<Item> ANCIENT_FOSSILS = TagKey.create(Registries.ITEM, id("ancient_fossils"));
     public static final TagKey<Item> CHISELS = TagKey.create(Registries.ITEM, id("chisels"));
     /** Los picos que pueden con la antracita. */
     public static final TagKey<Item> MINES_ANTHRACITE = TagKey.create(Registries.ITEM, id("mines_anthracite"));

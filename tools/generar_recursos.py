@@ -2044,11 +2044,12 @@ for e in FAUNA: js(ASSETS / f"models/item/{e}_spawn_egg.json", {"parent": "minec
 # Sonidos: un evento por grupo de archivos (roar1, roar2 -> carnotaurus.roar), con su subtítulo.
 SUBTITULOS = {"roar": ("roars", "ruge"), "ambient": ("growls", "gruñe"), "hurt": ("hurts", "se queja de dolor"), "death": ("dies", "muere"),
               "stunned": ("is stunned", "queda aturdido"), "snort": ("snorts", "resopla"), "snap": ("bites", "muerde"), "baby": ("chick squeaks", "(cría) chilla")}
+CAVERNA = {"drip": ("Water drips", "Gotea agua"), "echo": ("Cavern echoes", "Eco en la caverna"), "rumble": ("Distant collapse", "Derrumbe a lo lejos")}
 sonidos = {}
 for f in sorted((ASSETS / "sounds").glob("*/*.ogg")):
     bicho, clase = f.parent.name, f.stem.rstrip("0123456789")
     sonidos.setdefault(f"{bicho}.{clase}", {"subtitle": f"subtitles.{MOD}.{bicho}.{clase}", "sounds": []})["sounds"].append(f"{MOD}:{bicho}/{f.stem}")
-    EN[f"subtitles.{MOD}.{bicho}.{clase}"], ES[f"subtitles.{MOD}.{bicho}.{clase}"] = (f"{bicho.capitalize()} {s}" for s in SUBTITULOS[clase])
+    EN[f"subtitles.{MOD}.{bicho}.{clase}"], ES[f"subtitles.{MOD}.{bicho}.{clase}"] = CAVERNA[clase] if bicho == "cavern" else (f"{bicho.capitalize()} {s}" for s in SUBTITULOS[clase])
 js(ASSETS / "sounds.json", sonidos)
 for l, t in (("en_us", EN), ("es_es", ES), ("es_ar", ES)):
     js(ASSETS / f"lang/{l}.json", t)

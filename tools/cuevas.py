@@ -80,6 +80,29 @@ TEXTOS = {
 "notebook.roasted_siderite": ("Roasted Siderite", "Siderita tostada"),
 "notebook.roasted_siderite.text": ("The heat drove off its carbon dioxide and left the iron. Ironworks did the same on purpose, in roasting kilns. It gives twice the iron.",
     "El calor le sacó el dióxido de carbono y le dejó el hierro. Las fundiciones hacían lo mismo a propósito, en hornos de tostar. Rinde el doble."),
+"block.dunkleosteus_fossil": ("Dunkleosteus Fossil", "Fósil de Dunkleosteus"), "block.bothriolepis_fossil": ("Bothriolepis Fossil", "Fósil de Bothriolepis"),
+"block.hynerpeton_fossil": ("Hynerpeton Fossil", "Fósil de Hynerpeton"), "block.eurypterus_fossil": ("Eurypterus Fossil", "Fósil de Eurypterus"), "block.americaspis_fossil": ("Americaspis Fossil", "Fósil de Americaspis"),
+"block.red_mudstone": ("Red Mudstone", "Fangolita roja"), "block.petrified_seabed": ("Petrified Seabed", "Fondo de mar petrificado"),
+"message.needs_chisel": ("It would break. You need a chisel to take it out whole", "Se rompería. Para sacarlo entero hace falta un cincel"),
+"message.too_old": ("It is from an era older than anything known", "Es de una época más antigua que todo lo conocido"),
+"notebook.petrified_sea": ("Petrified Sea", "Mar petrificado"),
+"notebook.petrified_sea.text": ("The deeper, the older. Black shale from the last Devonian sea; below it, red mud from its rivers; at the bottom, a Silurian sea.",
+    "Cuanto más hondo, más viejo. Lutita negra del último mar del Devónico; abajo, barro rojo de sus ríos; en el fondo, un mar del Silúrico."),
+"notebook.dunkleosteus": ("Dunkleosteus", "Dunkleosteus"),
+"notebook.dunkleosteus.text": ("360 million years ago. An armored fish over 4 meters long. It had no teeth: its jaws were blades of bone that sharpened each other.",
+    "Hace 360 millones de años. Un pez acorazado de más de 4 metros. No tenía dientes: sus mandíbulas eran cuchillas de hueso que se afilaban solas."),
+"notebook.bothriolepis": ("Bothriolepis", "Bothriolepis"),
+"notebook.bothriolepis.text": ("A small armored fish from rivers and coasts, found all over the world. Its fins were two jointed arms covered in bone.",
+    "Un pez acorazado chico, de ríos y costas, que vivió en todo el mundo. Sus aletas eran dos brazos con articulación, cubiertos de hueso."),
+"notebook.hynerpeton": ("Hynerpeton", "Hynerpeton"),
+"notebook.hynerpeton.text": ("365 million years ago. One of the first animals with four legs. It lived in the rivers of what is now Pennsylvania.",
+    "Hace 365 millones de años. Uno de los primeros animales con cuatro patas. Vivía en los ríos de lo que hoy es Pensilvania."),
+"notebook.eurypterus": ("Eurypterus", "Eurypterus"),
+"notebook.eurypterus.text": ("A sea scorpion that lived 420 million years ago. It swam with its two back legs, shaped like paddles.",
+    "Un escorpión de mar de hace 420 millones de años. Nadaba con las dos patas de atrás, que tenían forma de remo."),
+"notebook.americaspis": ("Americaspis", "Americaspis"),
+"notebook.americaspis.text": ("About 420 million years ago. A fish with no jaws and no fins at its sides, inside a shell of bone. The rarest of them all.",
+    "Hace unos 420 millones de años. Un pez sin mandíbula ni aletas a los costados, metido en un estuche de hueso. El más raro de todos."),
 "notebook.clinker": ("Baked Rock", "Roca cocida"),
 "notebook.clinker.text": ("A coal seam caught fire underground and baked the shale above it like a brick. Miners in the United States call it red dog.",
     "Una veta de carbón se prendió fuego bajo tierra y coció la lutita de arriba como un ladrillo. Los mineros de Estados Unidos la llaman «perro rojo»."),
@@ -434,6 +457,7 @@ def generar(prestado):
     cuantos = lambda a, b: {"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": a, "max": b}}
     fortuna = {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}
     cuevas_dificiles(SimpleNamespace(**{**locals(), "todas": todas}))
+    mar_petrificado(SimpleNamespace(**{**locals(), "todas": todas}))
     for n in FORMACIONES:
         if n == "vivianite":      # molida se usó de pigmento
             botin(n, (alguno(item(n, {"function": "minecraft:copy_state", "block": m(n), "properties": ["tone"]}, conditions=[con("chisels")]), item("minecraft:blue_dye")), []))
@@ -460,13 +484,13 @@ def generar(prestado):
     # Cuando exista el pico de quitina, se cambia acá.
     js(DATA / "tags/item/mines_anthracite.json", {"values": ["minecraft:iron_pickaxe", "minecraft:diamond_pickaxe", "minecraft:netherite_pickaxe"]})
     js(DATA / "tags/block/formations.json", {"values": [m(n) for n in FORMACIONES + ("iridescent_anthracite",)]})
-    sumar("data/minecraft/tags/block/mineable/pickaxe.json", MACIZOS + ("cave_column", "stalactite", "stone_curtain", "fossil_nodule", "nacre_bed", "rippled_sandstone", "fern_shale", "cast_log", "milky_quartz", "loose_rocks", "cracked_rock", "coal_embers", "roasted_siderite_nodule"))
+    sumar("data/minecraft/tags/block/mineable/pickaxe.json", MACIZOS + ("cave_column", "stalactite", "stone_curtain", "fossil_nodule", "nacre_bed", "rippled_sandstone", "fern_shale", "cast_log", "milky_quartz", "loose_rocks", "cracked_rock", "coal_embers", "roasted_siderite_nodule", "red_mudstone", "petrified_seabed", "dunkleosteus_fossil", "bothriolepis_fossil", "hynerpeton_fossil", "eurypterus_fossil", "americaspis_fossil"))
     js(RES / "data/minecraft/tags/block/needs_stone_tool.json", {"values": [m("siderite_nodule"), m("fossil_nodule"), m("roasted_siderite_nodule")]})
     sumar("data/minecraft/tags/item/enchantable/durability.json", ["chisel"])
     sumar("data/minecraft/tags/item/enchantable/mining.json", ["chisel"])
     js(DATA / "tags/block/crumbles.json", {"values": [m(n) for n in ("black_shale", "siderite_nodule", "fossil_nodule", "pyrite_ore", "clinker", "fusulinid_limestone", "peat", "rippled_sandstone", "rooted_clay", "fern_shale", "cast_log", "milky_quartz")]
         + ["#minecraft:base_stone_overworld", "#minecraft:coal_ores", "minecraft:sandstone", "minecraft:clay", "minecraft:mud", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:gravel"]})
-    js(DATA / "tags/block/natural_ground.json", {"values": [f"#{MOD}:crumbles", f"#{MOD}:past_ground", "#c:ores", m("anthracite_ore"), m("iridescent_anthracite"), m("smoldering_peat"), m("cracked_rock"), m("roasted_siderite_nodule"), m("scorched_ground")]})
+    js(DATA / "tags/block/natural_ground.json", {"values": [f"#{MOD}:crumbles", f"#{MOD}:past_ground", "#c:ores", m("anthracite_ore"), m("iridescent_anthracite"), m("smoldering_peat"), m("cracked_rock"), m("roasted_siderite_nodule"), m("scorched_ground"), m("red_mudstone"), m("petrified_seabed")]})
     sumar("data/minecraft/tags/block/climbable.json", ["stigmaria_root"]); sumar("data/minecraft/tags/block/mineable/shovel.json", ["bubbling_mud", "rooted_clay", "scorched_ground"]); sumar("data/minecraft/tags/block/mineable/axe.json", ["stigmaria_root"])
     p = RES / "data/neoforge/data_maps/item/furnace_fuels.json"; t = json.loads(p.read_text())
     t["values"][m("gas_bottle")] = {"burn_time": 800}
@@ -783,3 +807,123 @@ def cuevas_dificiles(v):
         js(DATA / f"recipe/iron_from_roasted_siderite_{forma}.json", {"type": f"minecraft:{forma}", "category": "misc", "cookingtime": ticks, "experience": 1.0,
             "ingredient": [{"item": m("roasted_siderite")}, {"item": m("roasted_siderite_nodule")}], "result": {"id": "minecraft:iron_ingot", "count": 2}})
     js(DATA / "tags/block/pit_props.json", {"values": ["#minecraft:logs", "#minecraft:fences"]})
+
+
+def mar_petrificado(v):
+    """La roca del Devónico y del Silúrico, y los cinco animales enteros en su losa."""
+    js, save, m, pon, lienzo = v.js, v.save, v.m, v.pon, v.lienzo; ASSETS, DATA = v.ASSETS, v.DATA
+    from PIL import ImageDraw
+    fondo = lambda n, x, y, q: {"red": (112, 52, 42), "black": (43, 44, 50), "lime": (108, 107, 98)}[n]
+    def roca(n, w, h, semilla):
+        """Barro o caliza en capas finas."""
+        q = random.Random(semilla); im = Image.new("RGBA", (w, h)); capa = [q.uniform(.88, 1.1) for _ in range(h // 2 + 2)]
+        for y in range(h):
+            for x in range(w):
+                k = capa[int(y + 1.2 * math.sin(x * math.pi / 8 + 1)) // 2 % len(capa)] * q.uniform(.94, 1.06); c = fondo(n, x, y, q)
+                im.putpixel((x, y), tuple(min(255, int(a * k)) for a in c) + (255,))
+        return im
+    def cubo(n): js(ASSETS / f"models/block/{n}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": m(f"block/{n}")}}); js(ASSETS / f"models/item/{n}.json", {"parent": m(f"block/{n}")})
+    im = roca("red", 16, 16, 5)
+    for x, y in ((3, 4), (10, 9), (6, 13), (13, 2)): im.putpixel((x, y), (146, 124, 100, 255)); im.putpixel((x + 1, y), (132, 106, 86, 255))      # nódulos claros de suelo seco
+    save(im, "block/red_mudstone"); cubo("red_mudstone"); js(ASSETS / "blockstates/red_mudstone.json", {"variants": {"": {"model": m("block/red_mudstone")}}})
+    # Fondo de mar: valvas de braquiópodo, tallos de crinoideo en rodajas, un trilobites y coral cuerno.
+    for i in range(3):
+        q = random.Random(70 + i); im = roca("lime", 16, 16, 40 + i); d = ImageDraw.Draw(im); claro, osc = (176, 172, 156, 255), (66, 64, 58, 255)
+        # Abanicos con costillas, coral cuerno y rodajas de tallo, en distintas poses.
+        SELLOS = (("..a.a..", ".aababa", "abababa", ".ababa.", "..aba..", "...a..."), ("..aa", ".aba", "abba", "aba.", ".a.."), (".aa.", "abba", "a.ba", ".aa."), ("a....", "aa...", ".aba.", "..aba", "...aa"))
+        for k_, (sx, sy) in enumerate(((1 + i, 1), (10 - i, 2 + i), (2, 10 - i), (9, 9 + i % 2))):
+            sello = SELLOS[(k_ + i) % 4]
+            for fy, fila in enumerate(sello if (k_ + i) % 3 else sello[::-1]):
+                for fx, c in enumerate(fila):
+                    if c != "." and sx + fx < 16 and sy + fy < 16: im.putpixel((sx + fx, sy + fy), claro if c == "a" else (128, 122, 106, 255))
+        save(im, f"block/petrified_seabed_{i}"); js(ASSETS / f"models/block/petrified_seabed_{i}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": m(f"block/petrified_seabed_{i}")}})
+    js(ASSETS / "blockstates/petrified_seabed.json", {"variants": {"": [{"model": m(f"block/petrified_seabed_{i}"), **({"y": y} if y else {})} for i in range(3) for y in (0, 90, 180, 270)]}}); js(ASSETS / "models/item/petrified_seabed.json", {"parent": m("block/petrified_seabed_0")})
+
+    # ---- Los animales. Se dibujan al cuádruple y se achican, así las curvas quedan limpias; el relieve sale de comparar con el vecino.
+    E = 4
+    class Losa:
+        def __init__(s, w, h): s.w, s.h = w, h; s.im = Image.new("L", (w * E, h * E), 0); s.d = ImageDraw.Draw(s.im)
+        def p(s, pts, a): s.d.polygon([(x * E, y * E) for x, y in pts], fill=a)
+        def o(s, x, y, rx, ry, a): s.d.ellipse(((x - rx) * E, (y - ry) * E, (x + rx) * E, (y + ry) * E), fill=a)
+        def l(s, pts, g, a): s.d.line([(x * E, y * E) for x, y in pts], fill=a, width=max(1, int(g * E)), joint="curve"); [s.o(x, y, g / 2, g / 2, a) for x, y in pts]
+        def color(s, hueso, semilla):
+            a = s.im.resize((s.w, s.h), Image.BOX); q = random.Random(semilla); sale = Image.new("RGBA", (s.w, s.h)); A = lambda x, y: a.getpixel((x, y)) if 0 <= x < s.w and 0 <= y < s.h else 0
+            for y in range(s.h):
+                for x in range(s.w):
+                    n = A(x, y)
+                    if n > 70:
+                        k = .42 + .58 * n / 230 + (A(x, y) - A(x - 1, y - 1)) / 420 - (A(x, y) - A(x + 1, y + 1)) / 520; sale.putpixel((x, y), tuple(max(0, min(255, int(c * k * q.uniform(.95, 1.05)))) for c in hueso) + (255,))
+                    elif max(A(x - 1, y - 1), A(x - 1, y), A(x, y - 1)) > 110: sale.putpixel((x, y), (0, 0, 0, 120))      # sombra: el hueso sobresale
+            return sale
+    def dunkleosteus():
+        s = Losa(48, 32)
+        s.p([(24, 6), (31, 3.5), (40, 4), (46.5, 8), (47, 22), (42, 27), (33, 28), (27, 25), (25, 17)], 190)      # coraza del tronco
+        s.l([(29, 5), (30.5, 14), (28.5, 25)], .9, 90); s.l([(38, 4), (39, 14), (36, 27)], .9, 95); s.l([(30, 14.5), (47, 15.5)], .9, 100)
+        s.p([(2, 13), (5, 8), (11, 4.5), (18, 3.5), (23.5, 6), (24.4, 13), (23, 19), (17, 20), (12, 17.5), (6, 18), (2.5, 17)], 225)      # techo del cráneo
+        s.l([(12, 5), (14, 11), (22, 13)], .8, 120); s.l([(14, 11), (12, 17)], .8, 120)
+        s.o(8.6, 11.2, 3.3, 3.2, 40); s.o(8.6, 11.2, 2.4, 2.3, 200); s.o(8.6, 11.2, 1.2, 1.2, 25)      # ojo con su anillo de hueso
+        s.p([(2.2, 16.5), (6.5, 17.5), (6.2, 20.5), (4.4, 24), (3.2, 20)], 250); s.p([(6.6, 17.6), (13, 17.8), (12, 20.4), (7.4, 20)], 235)      # colmillo y cuchilla de arriba
+        s.p([(5.6, 20.8), (7.2, 25), (12, 23.2), (20, 22), (24, 21), (25, 24), (18, 28), (9, 29.6), (5, 27.5)], 240)      # mandíbula, con su punta
+        return s
+    def bothriolepis():
+        s = Losa(32, 16)
+        s.p([(27.5, 7), (31.5, 5.5), (31, 8), (31.5, 10.5), (27.5, 9.4)], 120); s.p([(20, 5.6), (28, 7), (28, 9.2), (20, 10.6)], 130)      # cola, con escamas flojas
+        for x in (22, 24, 26): s.l([(x, 6), (x, 10)], .5, 80)
+        s.p([(9, 3.4), (13, 2.6), (19, 3.6), (22, 6), (22, 10.2), (19, 12.6), (13, 13.5), (9, 12.7)], 215); s.l([(9.5, 8), (21.5, 8)], .7, 130); s.l([(14.5, 3), (15.5, 8), (14.5, 13)], .7, 120)
+        s.p([(1.2, 6), (3, 3.6), (8.4, 3), (8.4, 13), (3, 12.4), (1.2, 10)], 235); s.o(4.9, 8, 1.3, 2.2, 45); s.o(4.9, 7, .6, .6, 200); s.o(4.9, 9, .6, .6, 200)      # los dos ojos juntos, arriba
+        for a in (-1, 1):
+            q = 8 + a * 5; s.l([(10, q), (13.4, q + a * 1.9)], 1.7, 245); s.l([(14.2, q + a * 2), (20.5, q + a * .9)], 1.2, 225)      # brazo con codo
+        return s
+    def hynerpeton():
+        s = Losa(48, 32)
+        eje = lambda t: (12 + t * 34, 16 + 3.2 * math.sin(t * 4.4))
+        for i in range(7):      # costillas cortas
+            x, y = eje(.13 + i * .058); g = 5.2 * math.sin(math.pi * (i + 2) / 10)
+            for a in (-1, 1): s.l([(x, y), (x + .9, y + a * g)], .8, 200)
+        for i in range(7):      # aleta de la cola
+            t = .64 + i * .055; x, y = eje(t); g = 5 * math.sin(math.pi * min(1, (i + 2) / 8.5)); s.l([(x, y), (x + 1.2, y - g)], .7, 165); s.l([(x, y), (x + 1.2, y + g * .75)], .7, 165)
+        for i in range(40): x, y = eje(i / 39); s.o(x, y, .55, .95 - i * .008, 245)
+        s.p([(1.5, 16), (2.6, 12.8), (6, 10.4), (10, 9.9), (12.2, 11.6), (12.2, 20.6), (10, 22.2), (6, 21.6), (2.6, 19.2)], 230)      # cráneo chato
+        s.o(6.6, 13.9, 1.2, 1.2, 25); s.o(6.6, 18.1, 1.2, 1.2, 25); s.l([(3.4, 16), (11.4, 16)], .5, 140)
+        for x0, a, dx in ((14.5, -1, -1.6), (14.5, 1, -1.6), (31.5, -1, 1.8), (31.5, 1, 1.8)):
+            y0 = 16 + (0 if x0 < 20 else 1.6); s.l([(x0, y0 + a * 1.4), (x0 + dx, y0 + a * 6)], 1.5, 240); s.l([(x0 + dx, y0 + a * 6.4), (x0 + dx * .1, y0 + a * 9.8)], 1.1, 225)
+            for k in range(4): s.l([(x0 + dx * .1, y0 + a * 9.8), (x0 - 3.4 + k * 2.1, y0 + a * (12 + .8 * math.sin(k * 1.05)))], .65, 225)
+        s.o(14.6, 16.2, 1.5, 4.2, 200); s.o(31.6, 17.6, 1.3, 2.6, 195)      # cinturas
+        for i in range(40): x, y = eje(i / 39); s.o(x, y, .4, .55, 250)
+        return s
+    def eurypterus():
+        s = Losa(32, 32)
+        for a in (-1, 1):
+            X = lambda d: 16 + a * d
+            for k, (y, g) in enumerate(((5.6, 5), (7, 6.6), (8.6, 8))): s.l([(X(4.5), y), (X(g + 1), y - 1.6 + k * .7), (X(g + 2.4), y + .6 + k)], .75, 165)
+            s.l([(X(4.6), 10), (X(8.4), 12), (X(11), 15.4)], 1.5, 200); s.p([(X(10.2), 14.4), (X(13.6), 16), (X(14.2), 19.6), (X(12), 21), (X(10), 18.6)], 225)      # el remo
+        ancho = [5.4, 6, 6, 5.6, 4.8, 3.6, 2.9, 2.4]      # ocho anillos: los doce de verdad no entran en esta escala
+        for i, w in enumerate(ancho):
+            y = 11 + i * 2; s.p([(16 - w, y + 1), (16 + w, y + 1), (16 + w * .9, y + 2), (16 - w * .9, y + 2)], 105); s.p([(16 - w, y), (16 + w, y), (16 + w * .96, y + 1.25), (16 - w * .96, y + 1.25)], 235)
+        s.p([(14.9, 26.8), (17.1, 26.8), (16, 32)], 240)      # el aguijón, que en este animal no pica
+        s.p([(10.8, 10.9), (10.8, 5), (12.4, 2.6), (16, 1.8), (19.6, 2.6), (21.2, 5), (21.2, 10.9)], 220)
+        for a in (-1, 1): s.o(16 + a * 2.6, 5.8, 1, 1.5, 40); s.o(16 + a * 2.7, 5.8, .5, .9, 180)
+        return s
+    def americaspis():
+        s = Losa(16, 16); s.p([(7, 12), (9, 12), (9.4, 14.4), (10.6, 15.8), (5.6, 15.8), (6.7, 14.4)], 140)
+        s.o(8, 7, 4.4, 6.4, 225)
+        for d in (-3, -1.5, 0, 1.5, 3): s.l([(8 + d * .55, 1.8 + abs(d) * .5), (8 + d, 7), (8 + d * .6, 12.4 - abs(d) * .4)], .7, 90)      # estrías a lo largo
+        for a in (-1, 1): s.o(8 + a * 3.3, 4.2, .9, .9, 5)
+        return s
+    HUESO = {"black": (226, 206, 168), "red": (232, 220, 196), "lime": (122, 88, 64)}
+    ESPECIES = {"dunkleosteus": (3, 2, "black", dunkleosteus), "bothriolepis": (2, 1, "red", bothriolepis), "hynerpeton": (3, 2, "red", hynerpeton), "eurypterus": (2, 2, "lime", eurypterus), "americaspis": (1, 1, "lime", americaspis)}
+    for i, (n, (w, h, donde, hacer)) in enumerate(ESPECIES.items()):
+        animal = hacer().color(HUESO[donde], 900 + i); losa = roca(donde, w * 16, h * 16, 300 + i); losa.alpha_composite(animal); save(roca(donde, 16, 16, 500 + i), f"block/{n}_fossil_side")
+        variantes = {}
+        for parte in range(6):
+            a, b = parte % w, parte // w
+            if parte < w * h:
+                save(losa.crop((a * 16, (h - 1 - b) * 16, a * 16 + 16, (h - b) * 16)), f"block/{n}_fossil_{parte}")
+                js(ASSETS / f"models/block/{n}_fossil_{parte}.json", {"parent": "minecraft:block/orientable", "textures": {"front": m(f"block/{n}_fossil_{parte}"), "side": m(f"block/{n}_fossil_side"), "top": m(f"block/{n}_fossil_side")}})
+            for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)): variantes[f"facing={f},part={parte}"] = {"model": m(f"block/{n}_fossil_{parte if parte < w * h else 0}"), **({"y": y} if y else {})}
+        js(ASSETS / f"blockstates/{n}_fossil.json", {"variants": variantes})
+        lado = max(w, h) * 16; icono = Image.new("RGBA", (lado, lado)); icono.paste(losa, ((lado - w * 16) // 2, (lado - h * 16) // 2)); save(icono, f"item/{n}_fossil")
+        js(ASSETS / f"models/item/{n}_fossil.json", {"parent": "minecraft:item/generated", "textures": {"layer0": m(f"item/{n}_fossil")}})
+        v.botin(f"{n}_fossil", (v.item(f"{n}_fossil"), [v.con("chisels")]))
+    js(DATA / "tags/item/ancient_fossils.json", {"values": [m(f"{n}_fossil") for n in ESPECIES]})
+    for n in ("red_mudstone", "petrified_seabed"): js(DATA / f"loot_table/blocks/{n}.json", {"type": "minecraft:block", "pools": [v.g.entrega(m(n), v.g.sobrevive)]})

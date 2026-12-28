@@ -54,6 +54,12 @@ public enum Page {
     CAST_LOG(Era.PANTANO, ModBlocks.CAST_LOG),
     FOOTPRINTS(Era.PANTANO, ModBlocks.FOOTPRINTS),
     CRACKED_ROCK(Era.PANTANO, ModBlocks.CRACKED_ROCK),
+    PETRIFIED_SEA(Era.PANTANO, ModBlocks.PETRIFIED_SEABED, ModBlocks.RED_MUDSTONE),
+    DUNKLEOSTEUS(Era.PANTANO, ModBlocks.DUNKLEOSTEUS_FOSSIL),
+    BOTHRIOLEPIS(Era.PANTANO, ModBlocks.BOTHRIOLEPIS_FOSSIL),
+    HYNERPETON(Era.PANTANO, ModBlocks.HYNERPETON_FOSSIL),
+    EURYPTERUS(Era.PANTANO, ModBlocks.EURYPTERUS_FOSSIL),
+    AMERICASPIS(Era.PANTANO, ModBlocks.AMERICASPIS_FOSSIL),
     AMMONITE(Era.PANTANO, ModBlocks.AMMONITE_RIB, ModBlocks.AMMONITE_SHELL),
     MELANEDAPHODON(Era.PANTANO, ModEntities.MELANEDAPHODON::get, () -> ModItems.MELANEDAPHODON_SPAWN_EGG.toStack()),
     CARBONODRACO(Era.PANTANO, ModEntities.CARBONODRACO::get, () -> ModItems.CARBONODRACO_SPAWN_EGG.toStack()),
@@ -281,7 +287,7 @@ public enum Page {
         }
         // Las cuevas son las mismas en las dos paradas del Carbonífero, y sus páginas están en la primera.
         if (here == Era.QUEMADO) {
-            for (Page page : java.util.EnumSet.range(SIDERITE, CRACKED_ROCK)) {
+            for (Page page : java.util.EnumSet.range(SIDERITE, AMERICASPIS)) {
                 if (page.blocks.stream().anyMatch(block -> state.is(block.get()))) {
                     return page;
                 }

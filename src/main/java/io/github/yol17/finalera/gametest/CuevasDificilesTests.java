@@ -35,7 +35,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class CuevasDificilesTests {
     /** ¿Se camina de la boca al fondo, con escalones de un bloque y sin pisar eso? Vale también para volver. */
-    private static boolean walks(ServerLevel past, CaveSite site, Block avoid) {
+    static boolean walks(ServerLevel past, CaveSite site, Block avoid) {
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> next = new ArrayDeque<>();
         for (BlockPos pos : BlockPos.betweenClosed(site.mouth.offset(-4, -5, -4), site.mouth.offset(4, 5, 4))) {

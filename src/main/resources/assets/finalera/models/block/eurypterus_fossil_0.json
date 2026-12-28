@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "finalera:block/eurypterus_fossil_0",
+    "side": "finalera:block/eurypterus_fossil_side",
+    "top": "finalera:block/eurypterus_fossil_side"
+  }
+}

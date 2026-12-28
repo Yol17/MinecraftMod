@@ -1354,7 +1354,8 @@ public final class Fotografo {
         past.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
         past.setDayTime(5000);
         player.server.getWorldData().overworldData().setGameTime(13000L);
-        var kind = SCENE.equals("sitio_raices") ? io.github.yol17.finalera.world.CaveSite.Kind.ROOTS : SCENE.equals("sitio_mina") ? io.github.yol17.finalera.world.CaveSite.Kind.MINE : SCENE.equals("sitio_brasas") ? io.github.yol17.finalera.world.CaveSite.Kind.EMBERS : SCENE.equals("sitio_gas") ? io.github.yol17.finalera.world.CaveSite.Kind.GAS : io.github.yol17.finalera.world.CaveSite.Kind.LIMESTONE;
+        var kind = SCENE.equals("sitio_raices") ? io.github.yol17.finalera.world.CaveSite.Kind.ROOTS : SCENE.equals("sitio_mina") ? io.github.yol17.finalera.world.CaveSite.Kind.MINE : SCENE.equals("sitio_lago") ? io.github.yol17.finalera.world.CaveSite.Kind.LAKE : SCENE.equals("sitio_columnas") ? io.github.yol17.finalera.world.CaveSite.Kind.COLUMNS
+                : SCENE.equals("sitio_techo") ? io.github.yol17.finalera.world.CaveSite.Kind.SKYLIGHT : SCENE.equals("sitio_mar") ? io.github.yol17.finalera.world.CaveSite.Kind.PETRIFIED : SCENE.equals("sitio_brasas") ? io.github.yol17.finalera.world.CaveSite.Kind.EMBERS : SCENE.equals("sitio_gas") ? io.github.yol17.finalera.world.CaveSite.Kind.GAS : io.github.yol17.finalera.world.CaveSite.Kind.LIMESTONE;
         var site = io.github.yol17.finalera.world.CaveSites.nearest(past, kind, BlockPos.ZERO, 4500);
         System.out.println("FOTO " + site);
         for (int x = -80; x <= 80; x += 16) {
@@ -1412,6 +1413,40 @@ public final class Fotografo {
                 frame(past, loose, 6.0, 10.0, -7, -3, "derrumbe");
                 frame(past, site.heart, 8.0, 14.0, -2, 2, "sala_honda");
                 frame(past, closest(past, site.heart, 14, ModBlocks.IRIDESCENT_ANTHRACITE.get()), 2.5, 5.0, -1, 2, "tornasolada");
+            }
+            case LAKE -> {
+                for (BlockPos island : site.nodes) {
+                    lanterns(past, site, island.above(2), 4, 2);
+                }
+                lanterns(past, site, site.heart.below(2), 26, 14);
+                frame(past, site.heart.atY(10), 16.0, 27.0, 2, 6, "lago");
+                frame(past, site.nodes.get(1).above(1), 8.0, 15.0, 1, 4, "isla");
+                frame(past, closest(past, site.heart.atY(7), 20, ModBlocks.NACRE_BED.get()), 4.0, 8.0, 3, 6, "nacar");
+            }
+            case COLUMNS -> {
+                lanterns(past, site, site.heart.below(9), 24, 22);
+                frame(past, site.heart.below(4), 14.0, 26.0, -4, 4, "salon");
+                frame(past, site.heart.below(8), 12.0, 24.0, 6, 14, "desde_arriba");
+                frame(past, closest(past, site.heart, 20, ModBlocks.STONE_CURTAIN.get()), 5.0, 10.0, -7, -2, "cortina");
+                frame(past, closest(past, site.heart.below(9), 20, ModBlocks.CAVE_PEARLS.get()), 3.0, 6.0, 2, 4, "perlas");
+            }
+            case SKYLIGHT -> {
+                frame(past, site.heart.atY(site.mouth.getY()), 14.0, 24.0, 8, 16, "agujero");
+                frame(past, site.heart.below(6), 12.0, 21.0, -5, 6, "jardin");
+                frame(past, site.heart.atY(site.mouth.getY() - 1), 6.0, 17.0, -26, -18, "desde_abajo");
+            }
+            case PETRIFIED -> {
+                lanterns(past, site, site.heart.below(7), 24, 18);
+                frame(past, site.heart.below(5), 14.0, 26.0, 0, 7, "mar");
+                java.util.Set<net.minecraft.world.level.block.Block> shown = new java.util.HashSet<>();
+                io.github.yol17.finalera.world.CavernDecor.fossilsIn(site).forEach((first, fossil) -> {
+                    if (shown.add(fossil)) {
+                        net.minecraft.core.Direction facing = past.getBlockState(first).getValue(io.github.yol17.finalera.block.AncientFossilBlock.FACING);
+                        Vec3 middle = Vec3.atCenterOf(first).add(Vec3.atLowerCornerOf(facing.getCounterClockWise().getNormal()).scale((fossil.width - 1) / 2.0)).add(0.0, (fossil.height - 1) / 2.0, 0.0);
+                        lanterns(past, site, first.relative(facing, 3), 3, 2);
+                        FRAMES.add(new Frame(middle.add(Vec3.atLowerCornerOf(facing.getNormal()).scale(fossil.width + 0.4)).add(0.0, 0.3, 0.0), middle, fossil.builtInRegistryHolder().key().location().getPath()));
+                    }
+                });
             }
             case EMBERS -> {
                 frame(past, site.mouth.above(2), 13.0, 20.0, 3, 8, "boca");

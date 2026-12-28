@@ -19,6 +19,9 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CARNOTAURUS_SNORT = sound("carnotaurus.snort");
     public static final DeferredHolder<SoundEvent, SoundEvent> CARNOTAURUS_SNAP = sound("carnotaurus.snap");
     public static final DeferredHolder<SoundEvent, SoundEvent> CARNOTAURUS_BABY = sound("carnotaurus.baby");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAVERN_DRIP = sound("cavern.drip");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAVERN_ECHO = sound("cavern.echo");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAVERN_RUMBLE = sound("cavern.rumble");
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, name)));

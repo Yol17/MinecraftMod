@@ -175,6 +175,13 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> COAL_EMBERS = ITEMS.registerSimpleBlockItem(ModBlocks.COAL_EMBERS);
     public static final DeferredItem<BlockItem> SCORCHED_GROUND = ITEMS.registerSimpleBlockItem(ModBlocks.SCORCHED_GROUND);
     public static final DeferredItem<BlockItem> ROASTED_SIDERITE_NODULE = ITEMS.registerSimpleBlockItem(ModBlocks.ROASTED_SIDERITE_NODULE);
+    public static final DeferredItem<BlockItem> DUNKLEOSTEUS_FOSSIL = ITEMS.registerSimpleBlockItem(ModBlocks.DUNKLEOSTEUS_FOSSIL);
+    public static final DeferredItem<BlockItem> BOTHRIOLEPIS_FOSSIL = ITEMS.registerSimpleBlockItem(ModBlocks.BOTHRIOLEPIS_FOSSIL);
+    public static final DeferredItem<BlockItem> HYNERPETON_FOSSIL = ITEMS.registerSimpleBlockItem(ModBlocks.HYNERPETON_FOSSIL);
+    public static final DeferredItem<BlockItem> EURYPTERUS_FOSSIL = ITEMS.registerSimpleBlockItem(ModBlocks.EURYPTERUS_FOSSIL);
+    public static final DeferredItem<BlockItem> AMERICASPIS_FOSSIL = ITEMS.registerSimpleBlockItem(ModBlocks.AMERICASPIS_FOSSIL);
+    public static final DeferredItem<BlockItem> RED_MUDSTONE = ITEMS.registerSimpleBlockItem(ModBlocks.RED_MUDSTONE);
+    public static final DeferredItem<BlockItem> PETRIFIED_SEABED = ITEMS.registerSimpleBlockItem(ModBlocks.PETRIFIED_SEABED);
     public static final DeferredItem<Item> ROASTED_SIDERITE = ITEMS.registerSimpleItem("roasted_siderite");
     public static final DeferredItem<BlockItem> STIGMARIA_ROOT = ITEMS.registerSimpleBlockItem(ModBlocks.STIGMARIA_ROOT);
     public static final DeferredItem<BlockItem> FOSSIL_NODULE = ITEMS.registerSimpleBlockItem(ModBlocks.FOSSIL_NODULE);

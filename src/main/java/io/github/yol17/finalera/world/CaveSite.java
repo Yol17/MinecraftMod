@@ -73,6 +73,9 @@ public final class CaveSite {
     /** Los rincones del gas y, en la cueva de raíces, las puntas de las raíces grandes. */
     public final List<BlockPos> nodes = new ArrayList<>();
 
+    /** Para dónde está tendida. */
+    double turn;
+
     CaveSite(Kind kind, BlockPos mouth, BlockPos heart, long seed) {
         this.kind = kind;
         this.mouth = mouth;
@@ -203,6 +206,12 @@ public final class CaveSite {
         if (isCrust(x, y, z)) {
             return false;
         }
+        if (kind == Kind.COLUMNS && isPillar(x, y, z)) {
+            return false;
+        }
+        if (kind == Kind.SKYLIGHT && isRubble(x, y, z)) {
+            return false;
+        }
         if (kind == Kind.LAKE && isIsland(x, y, z)) {
             return false;
         }
@@ -217,6 +226,35 @@ public final class CaveSite {
 
     /** Hasta dónde llega el agua del lago. */
     public static final int LAKE_LEVEL = 9;
+
+    /** Los pilares gruesos del salón: uno cada tanto, más anchos arriba y abajo. */
+    boolean isPillar(int x, int y, int z) {
+        int column = Math.floorDiv(x, 9);
+        int row = Math.floorDiv(z, 9);
+        for (int i = 0; i < 9; i++) {
+            int c = column + i % 3 - 1;
+            int r = row + i / 3 - 1;
+            double pick = roll(c, 0, r, 21);
+            if (pick > 0.42) {
+                continue;
+            }
+            double px = c * 9 + 1.5 + roll(c, 1, r, 21) * 6.0;
+            double pz = r * 9 + 1.5 + roll(c, 2, r, 21) * 6.0;
+            double wide = 0.7 + roll(c, 3, r, 21) * 1.5;
+            double end = Math.abs(y - heart.getY()) / 13.0;
+            double far = Math.hypot(x + 0.5 - px, z + 0.5 - pz) + Dunes.noise(x / 3.0 + shift, z / 3.0 + y / 5.0) * 0.35;
+            if (far < wide + end * end * end * 2.4) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Lo que cayó con el techo: una loma justo abajo del agujero. */
+    boolean isRubble(int x, int y, int z) {
+        double far = Math.hypot(x - heart.getX(), z - heart.getZ()) + Dunes.noise(x / 5.0 + shift, z / 5.0) * 1.8;
+        return y < heart.getY() - 5 - Math.max(0.0, far - 2.0) * 0.75;
+    }
 
     private boolean isIsland(int x, int y, int z) {
         if (y > LAKE_LEVEL + 3) {

@@ -53,5 +53,28 @@
     "sounds": [
       "finalera:carnotaurus/stunned1"
     ]
+  },
+  "cavern.drip": {
+    "subtitle": "subtitles.finalera.cavern.drip",
+    "sounds": [
+      "finalera:cavern/drip1",
+      "finalera:cavern/drip2",
+      "finalera:cavern/drip3",
+      "finalera:cavern/drip4"
+    ]
+  },
+  "cavern.echo": {
+    "subtitle": "subtitles.finalera.cavern.echo",
+    "sounds": [
+      "finalera:cavern/echo1",
+      "finalera:cavern/echo2"
+    ]
+  },
+  "cavern.rumble": {
+    "subtitle": "subtitles.finalera.cavern.rumble",
+    "sounds": [
+      "finalera:cavern/rumble1",
+      "finalera:cavern/rumble2"
+    ]
   }
 }

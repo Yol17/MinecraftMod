@@ -394,6 +394,7 @@ public final class CaveSites {
                 continue;
             }
             CaveSite site = new CaveSite(kind, new BlockPos(x, deep, z), new BlockPos(x, deep, z), seed);
+            site.turn = way;
             double side = random.nextBoolean() ? 1.0 : -1.0;
             switch (kind) {
                 case LAKE -> {

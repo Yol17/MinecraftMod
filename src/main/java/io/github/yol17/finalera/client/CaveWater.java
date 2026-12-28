@@ -22,6 +22,8 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 public final class CaveWater {
     /** Casi sin color y mucho más transparente que la común. */
     private static final int CLEAR = 0x66C4EDEA;
+    /** La del lago subterráneo, que nunca vio el sol. */
+    private static final int DARK = 0xCC16282C;
 
     /** Se llama también desde los hilos que arman los chunks: solo lee. */
     public static int tint(FluidState state, BlockAndTintGetter level, BlockPos pos, int usual) {
@@ -29,7 +31,7 @@ public final class CaveWater {
             return usual;
         }
         int sky = Math.max(level.getBrightness(LightLayer.SKY, pos), level.getBrightness(LightLayer.SKY, pos.above()));
-        return sky >= 12 ? usual : FastColor.ARGB32.lerp(sky / 12.0F, CLEAR, usual);
+        return sky >= 12 ? usual : FastColor.ARGB32.lerp(sky / 12.0F, pos.getY() <= io.github.yol17.finalera.world.CaveSite.LAKE_LEVEL && pos.getY() > -10 ? DARK : CLEAR, usual);
     }
 
     private static boolean covers(ClientLevel level) {

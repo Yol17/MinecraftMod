@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/petrified_seabed_0"
+      },
+      {
+        "model": "finalera:block/petrified_seabed_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/petrified_seabed_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/petrified_seabed_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/petrified_seabed_1"
+      },
+      {
+        "model": "finalera:block/petrified_seabed_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/petrified_seabed_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/petrified_seabed_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/petrified_seabed_2"
+      },
+      {
+        "model": "finalera:block/petrified_seabed_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/petrified_seabed_2",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/petrified_seabed_2",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -84,6 +84,13 @@ public class DnaExtractorBlock extends BaseEntityBlock {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(io.github.yol17.finalera.registry.ModTags.ANCIENT_FOSSILS)) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.finalera.too_old"), true);
+                level.playSound(null, pos, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 0.6F, 0.7F);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!DnaExtractorBlockEntity.accepts(stack)) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }

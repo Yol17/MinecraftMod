@@ -33,6 +33,13 @@
     "finalera:loose_rocks",
     "finalera:cracked_rock",
     "finalera:coal_embers",
-    "finalera:roasted_siderite_nodule"
+    "finalera:roasted_siderite_nodule",
+    "finalera:red_mudstone",
+    "finalera:petrified_seabed",
+    "finalera:dunkleosteus_fossil",
+    "finalera:bothriolepis_fossil",
+    "finalera:hynerpeton_fossil",
+    "finalera:eurypterus_fossil",
+    "finalera:americaspis_fossil"
   ]
 }

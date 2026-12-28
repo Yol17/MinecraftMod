@@ -37,6 +37,7 @@ import io.github.yol17.finalera.block.SedimentBlock;
 import io.github.yol17.finalera.block.GastrolithBlock;
 import io.github.yol17.finalera.block.SulfurBlock;
 import io.github.yol17.finalera.block.TarBlock;
+import io.github.yol17.finalera.block.AncientFossilBlock;
 import io.github.yol17.finalera.block.AshBlock;
 import io.github.yol17.finalera.block.SmolderingPeatBlock;
 import io.github.yol17.finalera.block.WildfireBlock;
@@ -328,6 +329,21 @@ public final class ModBlocks {
     /** Siderita que se tostó al lado del fuego: perdió el gas y le quedó el hierro. */
     public static final DeferredBlock<Block> ROASTED_SIDERITE_NODULE = BLOCKS.registerSimpleBlock("roasted_siderite_nodule",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(3.0F, 5.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE));
+
+    // El mar petrificado.
+    public static final DeferredBlock<AncientFossilBlock> DUNKLEOSTEUS_FOSSIL = BLOCKS.registerBlock("dunkleosteus_fossil", properties -> new AncientFossilBlock(properties, 3, 2), ancientFossil());
+    public static final DeferredBlock<AncientFossilBlock> BOTHRIOLEPIS_FOSSIL = BLOCKS.registerBlock("bothriolepis_fossil", properties -> new AncientFossilBlock(properties, 2, 1), ancientFossil());
+    public static final DeferredBlock<AncientFossilBlock> HYNERPETON_FOSSIL = BLOCKS.registerBlock("hynerpeton_fossil", properties -> new AncientFossilBlock(properties, 3, 2), ancientFossil());
+    public static final DeferredBlock<AncientFossilBlock> EURYPTERUS_FOSSIL = BLOCKS.registerBlock("eurypterus_fossil", properties -> new AncientFossilBlock(properties, 2, 2), ancientFossil());
+    public static final DeferredBlock<AncientFossilBlock> AMERICASPIS_FOSSIL = BLOCKS.registerBlock("americaspis_fossil", properties -> new AncientFossilBlock(properties, 1, 1), ancientFossil());
+    public static final DeferredBlock<Block> RED_MUDSTONE = BLOCKS.registerSimpleBlock("red_mudstone",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0F, 5.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE));
+    public static final DeferredBlock<Block> PETRIFIED_SEABED = BLOCKS.registerSimpleBlock("petrified_seabed",
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_LIGHT_GRAY).strength(2.0F, 5.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE));
+
+    private static BlockBehaviour.Properties ancientFossil() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(3.0F, 1200.0F).requiresCorrectToolForDrops().pushReaction(PushReaction.BLOCK).sound(SoundType.DEEPSLATE);
+    }
 
     // Lo común de todas las cuevas.
     public static final DeferredBlock<io.github.yol17.finalera.block.RubbleBlock> LOOSE_ROCKS = BLOCKS.registerBlock("loose_rocks", io.github.yol17.finalera.block.RubbleBlock::new,

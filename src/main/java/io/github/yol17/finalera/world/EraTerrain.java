@@ -75,9 +75,16 @@ public final class EraTerrain {
             ChunkMap chunks = level.getChunkSource().chunkMap;
             long seed = seed(level.getSeed(), era);
             NoiseGeneratorSettings settings = mapped ? PaleoMap.redraw(generator.generatorSettings().value(), era, seed) : generator.generatorSettings().value();
-            chunks.randomState = RandomState.create(PaleoMap.covers(era) ? PaleoMap.withoutIron(settings) : settings, level.registryAccess().lookupOrThrow(Registries.NOISE), seed);
+            chunks.randomState = RandomState.create(PaleoMap.covers(era) ? PaleoMap.calmCaverns(PaleoMap.withoutIron(settings), PaleoMap.CALM) : settings, level.registryAccess().lookupOrThrow(Registries.NOISE), seed);
             chunks.chunkGeneratorState = generator.createState(level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET), chunks.randomState, seed);
         }
+    }
+
+    /** El mismo relieve con otra cantidad de cavernas al azar, para comparar. */
+    public static RandomState withCaverns(ServerLevel level, Era era, double amount) {
+        long seed = seed(level.getSeed(), era);
+        NoiseGeneratorSettings base = ((NoiseBasedChunkGenerator) level.getChunkSource().getGenerator()).generatorSettings().value();
+        return RandomState.create(PaleoMap.calmCaverns(PaleoMap.withoutIron(PaleoMap.redraw(base, era, seed)), amount), level.registryAccess().lookupOrThrow(Registries.NOISE), seed);
     }
 
     private EraTerrain() {

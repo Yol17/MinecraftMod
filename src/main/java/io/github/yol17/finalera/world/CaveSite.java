@@ -20,7 +20,20 @@ public final class CaveSite {
         /** Una mina natural en la ladera de la cordillera: galerías que siguen la antracita, y un pozo. */
         MINE(230, 66),
         /** Bajo el Bosque muerto: la veta prendida fuego. Se la encuentra por el humo. */
-        EMBERS(220, 70);
+        EMBERS(220, 70),
+        // Las cavernas grandes.
+        /** Agua oscura y quieta, con islas de piedra. */
+        LAKE(520, 62),
+        /** Techo alto, para que crezcan columnas. */
+        COLUMNS(520, 56),
+        /** El techo se vino abajo: hay cielo, y una rampa para salir. */
+        SKYLIGHT(420, 40),
+        /** En la pizarra del fondo, donde la roca es más vieja que el Carbonífero. */
+        PETRIFIED(560, 66);
+
+        public boolean isCavern() {
+            return ordinal() >= LAKE.ordinal();
+        }
 
         /** Una por casilla de este lado, si el lugar da. */
         public final int cell;
@@ -74,6 +87,9 @@ public final class CaveSite {
 
     /** Hasta qué altura hay que cuidar: más arriba es cielo abierto. */
     int top() {
+        if (kind.isCavern() && kind != Kind.SKYLIGHT) {
+            return heart.getY() + 17;
+        }
         return kind == Kind.LIMESTONE ? 74 : mouth.getY() + (kind == Kind.MINE ? 9 : 5);
     }
 
@@ -84,6 +100,7 @@ public final class CaveSite {
             case LIMESTONE -> 44;
             case MINE -> heart.getY() - 8;
             case EMBERS -> 44;
+            case LAKE, COLUMNS, PETRIFIED, SKYLIGHT -> heart.getY() - 18;
         };
     }
 
@@ -93,6 +110,10 @@ public final class CaveSite {
         double most = -99.0;
         for (Blob blob : blobs) {
             most = Math.max(most, blob.inside(x, height, z));
+        }
+        // La rugosidad no llega a cambiar esto: no hace falta calcularla.
+        if (Math.abs(most) > 1.6) {
+            return most;
         }
         double rough = Dunes.noise(x / 6.0 + shift, z / 6.0 + y / 4.0) * 1.1 + Dunes.noise(x / 2.7, z / 2.7 + y / 2.5 + shift) * 0.35;
         return most + rough;
@@ -176,10 +197,13 @@ public final class CaveSite {
             return false;
         }
         int feet = trail.isEmpty() ? Integer.MIN_VALUE : trail(x, z);
-        if (feet != Integer.MIN_VALUE && y < feet + 3 && y > feet - 9) {
+        if (feet != Integer.MIN_VALUE && y < feet + 3 && y > feet - (kind == Kind.SKYLIGHT ? 60 : 9)) {
             return y >= feet;
         }
         if (isCrust(x, y, z)) {
+            return false;
+        }
+        if (kind == Kind.LAKE && isIsland(x, y, z)) {
             return false;
         }
         return isPit(x, y, z) || inside(x, y, z) > 0.0;
@@ -189,6 +213,22 @@ public final class CaveSite {
     private int beach(int z) {
         int along = z - mouth.getZ();
         return along >= 53 ? 62 : along > 44 ? 62 - (int) ((53 - along) * 1.3) : 0;
+    }
+
+    /** Hasta dónde llega el agua del lago. */
+    public static final int LAKE_LEVEL = 9;
+
+    private boolean isIsland(int x, int y, int z) {
+        if (y > LAKE_LEVEL + 3) {
+            return false;
+        }
+        for (BlockPos node : nodes) {
+            double far = Math.hypot(x - node.getX(), z - node.getZ()) + Dunes.noise(x / 4.0 + shift, z / 4.0) * 1.3;
+            if (y < node.getY() - Math.max(0.0, far - 2.5) * 0.8) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Piedra que da a la cueva. */
@@ -205,7 +245,7 @@ public final class CaveSite {
     }
 
     public boolean isFlooded(int y) {
-        return kind == Kind.LIMESTONE && y <= 62;
+        return kind == Kind.LIMESTONE && y <= 62 || kind == Kind.LAKE && y <= LAKE_LEVEL;
     }
 
     /** Un número fijo para cada lugar, de 0 a 1. {@code salt} separa una pregunta de otra. */

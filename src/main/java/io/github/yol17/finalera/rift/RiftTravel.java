@@ -173,7 +173,8 @@ public final class RiftTravel {
     /** Lleva a la boca de la cueva más cercana. Para mirarlas sin salir a buscarlas. */
     private static LiteralArgumentBuilder<CommandSourceStack> caveCommands() {
         LiteralArgumentBuilder<CommandSourceStack> caves = Commands.literal("cueva").requires(source -> source.hasPermission(2));
-        java.util.Map.of("raices", io.github.yol17.finalera.world.CaveSite.Kind.ROOTS, "gas", io.github.yol17.finalera.world.CaveSite.Kind.GAS, "caliza", io.github.yol17.finalera.world.CaveSite.Kind.LIMESTONE,
+        java.util.Map.of("lago", io.github.yol17.finalera.world.CaveSite.Kind.LAKE, "columnas", io.github.yol17.finalera.world.CaveSite.Kind.COLUMNS, "techo", io.github.yol17.finalera.world.CaveSite.Kind.SKYLIGHT,
+                        "mar", io.github.yol17.finalera.world.CaveSite.Kind.PETRIFIED, "raices", io.github.yol17.finalera.world.CaveSite.Kind.ROOTS, "gas", io.github.yol17.finalera.world.CaveSite.Kind.GAS, "caliza", io.github.yol17.finalera.world.CaveSite.Kind.LIMESTONE,
                         "mina", io.github.yol17.finalera.world.CaveSite.Kind.MINE, "brasas", io.github.yol17.finalera.world.CaveSite.Kind.EMBERS)
                 .forEach((name, kind) -> caves.then(Commands.literal(name).executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();
@@ -181,6 +182,16 @@ public final class RiftTravel {
                     if (site == null) {
                         context.getSource().sendFailure(Component.translatable("message.finalera.no_cave"));
                         return 0;
+                    }
+                    if (kind.isCavern() && kind != io.github.yol17.finalera.world.CaveSite.Kind.SKYLIGHT) {
+                        // Adentro mismo, parado en el piso o en la isla del medio.
+                        var island = kind == io.github.yol17.finalera.world.CaveSite.Kind.LAKE ? site.nodes.get(0) : site.heart;
+                        int y = site.heart.getY();
+                        while (y > site.heart.getY() - 18 && site.open(island.getX(), y - 1, island.getZ())) {
+                            y--;
+                        }
+                        player.teleportTo(player.serverLevel(), island.getX() + 0.5, y, island.getZ() + 0.5, 0.0F, 0.0F);
+                        return 1;
                     }
                     boolean shore = kind == io.github.yol17.finalera.world.CaveSite.Kind.LIMESTONE;
                     player.teleportTo(player.serverLevel(), site.mouth.getX() + 0.5, site.mouth.getY() + (shore ? 1.0 : 9.0), site.mouth.getZ() + (shore ? -14.0 : 0.5), 0.0F, shore ? 0.0F : 60.0F);

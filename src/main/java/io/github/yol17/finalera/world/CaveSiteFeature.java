@@ -91,7 +91,7 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
             } else if (site.isWall(x, y, z)) {
                 BlockState old = level.getBlockState(pos);
                 // Afuera, alrededor de la boca, no se tapa nada.
-                boolean outside = site.kind == CaveSite.Kind.LIMESTONE ? z < site.mouth.getZ() - 1 : site.kind == CaveSite.Kind.MINE ? isDownhill(site, x, z) : y >= site.mouth.getY();
+                boolean outside = site.kind == CaveSite.Kind.LIMESTONE ? z < site.mouth.getZ() - 1 : site.kind == CaveSite.Kind.MINE ? isDownhill(site, x, z) : site.kind.isCavern() && site.kind != CaveSite.Kind.SKYLIGHT ? false : y >= site.mouth.getY();
                 if (outside) {
                     continue;
                 }
@@ -113,8 +113,8 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
                     double wet = Dunes.noise(x / 6.0 + site.shift, z / 6.0) + site.roll(x, 0, z, 12) * 0.4;
                     set(level, pos, (wet > 0.35 ? ModBlocks.PEAT.get() : wet > -0.25 ? Blocks.MUD : ModBlocks.BLACK_SHALE.get()).defaultBlockState());
                 } else if (leaks) {
-                    set(level, pos, (y > 57 ? Blocks.MUD : ModBlocks.BLACK_SHALE.get()).defaultBlockState());
-                } else if (old.is(BlockTags.BASE_STONE_OVERWORLD) || old.is(ModBlocks.BLACK_SHALE.get()) || old.is(Blocks.COAL_ORE)) {
+                    set(level, pos, (y > 57 ? Blocks.MUD : y < 0 ? Blocks.DEEPSLATE : ModBlocks.BLACK_SHALE.get()).defaultBlockState());
+                } else if (!site.kind.isCavern() && (old.is(BlockTags.BASE_STONE_OVERWORLD) || old.is(ModBlocks.BLACK_SHALE.get()) || old.is(Blocks.COAL_ORE))) {
                     wall(level, site, pos);
                 }
             }
@@ -290,6 +290,9 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static void dress(WorldGenLevel level, CaveSite site, int x, int z) {
+        if (site.kind.isCavern()) {
+            return;
+        }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int most = site.kind == CaveSite.Kind.LIMESTONE || site.kind == CaveSite.Kind.MINE ? site.top() : site.mouth.getY() - 7;
         int roof = 0;
@@ -314,7 +317,7 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
                     case GAS -> gallery(level, site, ceiling, floor);
                     case LIMESTONE -> karst(level, site, ceiling, floor);
                     case EMBERS -> smolder(level, site, ceiling, floor);
-                    case MINE -> { }
+                    default -> { }
                 }
             }
             was = open;

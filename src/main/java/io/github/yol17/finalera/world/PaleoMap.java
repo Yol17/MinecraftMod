@@ -84,6 +84,37 @@ public final class PaleoMap {
                 old.spawnTarget(), old.seaLevel(), old.disableMobGeneration(), old.aquifersEnabled(), old.oreVeinsEnabled(), old.useLegacyRandomSource());
     }
 
+    /** Cuánto se achican las cavernas al azar del juego. Con uno no queda ninguna. */
+    public static final double CALM = 1.0;
+
+    /** Las cavernas gigantes salen de un solo ruido: subiéndolo quedan menos y más chicas. Los túneles son otros ruidos y no cambian. */
+    public static NoiseGeneratorSettings calmCaverns(NoiseGeneratorSettings old, double amount) {
+        return new NoiseGeneratorSettings(old.noiseSettings(), old.defaultBlock(), old.defaultFluid(), old.noiseRouter().mapAll(new Calmer(amount)), old.surfaceRule(),
+                old.spawnTarget(), old.seaLevel(), old.disableMobGeneration(), old.aquifersEnabled(), old.oreVeinsEnabled(), old.useLegacyRandomSource());
+    }
+
+    private static final class Calmer implements DensityFunction.Visitor {
+        private final double amount;
+        private boolean cavern;
+
+        Calmer(double amount) {
+            this.amount = amount;
+        }
+
+        @Override
+        public DensityFunction.NoiseHolder visitNoise(DensityFunction.NoiseHolder holder) {
+            cavern = Painter.is(holder, Noises.CAVE_CHEESE);
+            return holder;
+        }
+
+        @Override
+        public DensityFunction apply(DensityFunction function) {
+            boolean here = cavern;
+            cavern = false;
+            return here ? DensityFunctions.add(function, DensityFunctions.constant(amount)) : function;
+        }
+    }
+
     private enum Layer { CONTINENTS, EROSION, RIDGES }
 
     /** Recorre la receta del relieve. El juego avisa qué ruido va a usar justo antes de entregar la función que lo usa. */

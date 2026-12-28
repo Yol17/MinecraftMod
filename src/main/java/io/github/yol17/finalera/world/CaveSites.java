@@ -30,7 +30,7 @@ public final class CaveSites {
     private static final Map<Key, Optional<CaveSite>> KNOWN = new ConcurrentHashMap<>();
 
     /** Las que pueden tocar un chunk. */
-    static List<CaveSite> touching(ServerLevel level, int startX, int startZ) {
+    public static List<CaveSite> touching(ServerLevel level, int startX, int startZ) {
         List<CaveSite> found = new ArrayList<>();
         for (CaveSite.Kind kind : CaveSite.Kind.values()) {
             for (int column = Math.floorDiv(startX - kind.reach, kind.cell); column <= Math.floorDiv(startX + 15 + kind.reach, kind.cell); column++) {
@@ -94,6 +94,7 @@ public final class CaveSites {
             case LIMESTONE -> limestone(level, random, column * kind.cell, row * kind.cell, kind.cell, seed);
             case MINE -> mine(level, random, column * kind.cell, row * kind.cell, kind.cell, seed);
             case EMBERS -> embers(level, random, column * kind.cell, row * kind.cell, kind.cell, seed);
+            case LAKE, COLUMNS, SKYLIGHT, PETRIFIED -> cavern(level, kind, random, column, row, seed);
         };
     }
 
@@ -356,6 +357,115 @@ public final class CaveSites {
             return site;
         }
         return null;
+    }
+
+    /** Las cavernas grandes. Cada una tiene su franja de altura, así no se pisan entre ellas ni con las otras cuevas. */
+    private static CaveSite cavern(ServerLevel level, CaveSite.Kind kind, SingleThreadedRandomSource random, int column, int row, long seed) {
+        // El lago y el salón van a la misma altura: en cada casilla toca uno solo.
+        if (kind == CaveSite.Kind.LAKE && Math.floorMod(column + row, 2) == 1 || kind == CaveSite.Kind.COLUMNS && Math.floorMod(column + row, 2) == 0) {
+            return null;
+        }
+        // El margen aleja las de casillas vecinas.
+        int margin = kind == CaveSite.Kind.SKYLIGHT ? 0 : 60;
+        for (int i = 0; i < 16; i++) {
+            int x = column * kind.cell + margin + random.nextInt(kind.cell - margin * 2);
+            int z = row * kind.cell + margin + random.nextInt(kind.cell - margin * 2);
+            double way = random.nextDouble() * Math.PI * 2.0;
+            double dx = Math.cos(way);
+            double dz = Math.sin(way);
+            if (kind == CaveSite.Kind.SKYLIGHT) {
+                CaveSite site = skylight(level, x, z, way, seed);
+                if (site != null) {
+                    return site;
+                }
+                continue;
+            }
+            Holder<Biome> biome = biome(level, x, z);
+            if (!BasinRocks.isBasin(biome) && !ModBiomes.isRange(biome)) {
+                continue;
+            }
+            int deep = kind == CaveSite.Kind.LAKE ? 14 : kind == CaveSite.Kind.COLUMNS ? 15 : -30;
+            // Que quede techo de sobra, también abajo del mar.
+            boolean roofed = height(level, x, z) >= deep + 28;
+            for (int side = 0; side < 4 && roofed; side++) {
+                roofed = height(level, x + (side - 1) % 2 * 36, z + (side - 2) % 2 * 36) >= deep + 28;
+            }
+            if (!roofed) {
+                continue;
+            }
+            CaveSite site = new CaveSite(kind, new BlockPos(x, deep, z), new BlockPos(x, deep, z), seed);
+            double side = random.nextBoolean() ? 1.0 : -1.0;
+            switch (kind) {
+                case LAKE -> {
+                    site.add(x - dx * 13.0, deep, z - dz * 13.0, x + dx * 13.0, deep, z + dz * 13.0, 25.0, 0.48);
+                    site.add(x - dz * side * 24.0, deep - 1.0, z + dx * side * 24.0, x - dz * side * 30.0, deep - 1.0, z + dx * side * 30.0, 14.0, 0.6);
+                    for (int island = 0; island < 4; island++) {
+                        double turn = way + island * 1.57 + random.nextDouble();
+                        double far = island == 0 ? 3.0 : 11.0 + random.nextDouble() * 8.0;
+                        site.nodes.add(BlockPos.containing(x + Math.cos(turn) * far, CaveSite.LAKE_LEVEL + 2 + random.nextInt(2), z + Math.sin(turn) * far));
+                    }
+                }
+                case COLUMNS -> {
+                    site.add(x - dx * 9.0, deep, z - dz * 9.0, x + dx * 9.0, deep, z + dz * 9.0, 25.0, 0.52);
+                    for (int end = -1; end <= 1; end += 2) {
+                        site.add(x + dx * end * 30.0, deep - 2.0, z + dz * end * 30.0, x + dx * end * 34.0, deep - 2.0, z + dz * end * 34.0, 12.0, 0.7);
+                    }
+                }
+                default -> {
+                    site.add(x - dx * 12.0, deep, z - dz * 12.0, x + dx * 12.0, deep, z + dz * 12.0, 25.0, 0.5);
+                    for (int arm = 0; arm < 3; arm++) {
+                        double turn = way + 0.6 + arm * 2.09;
+                        double ax = x + Math.cos(turn) * 46.0;
+                        double az = z + Math.sin(turn) * 46.0;
+                        site.add(x + Math.cos(turn) * 16.0, deep - 4.0, z + Math.sin(turn) * 16.0, ax, deep - 5.0, az, 5.5, 0.9);
+                        site.add(ax, deep - 4.0, az, ax, deep - 4.0, az, 10.0, 0.7);
+                        site.nodes.add(BlockPos.containing(ax, deep - 5.0, az));
+                    }
+                }
+            }
+            return site;
+        }
+        return null;
+    }
+
+    private static CaveSite skylight(ServerLevel level, int x, int z, double way, long seed) {
+        Holder<Biome> biome = biome(level, x, z);
+        if (!biome.is(ModBiomes.COAL_SWAMP) && !isBurnt(biome) && !biome.is(ModBiomes.LAST_REFUGE)) {
+            return null;
+        }
+        int ground = firm(level, x, z, 66, 92);
+        if (ground == 0) {
+            return null;
+        }
+        for (int[] step : new int[][] {{20, 0}, {-20, 0}, {0, 20}, {0, -20}}) {
+            int side = height(level, x + step[0], z + step[1]);
+            if (side < Math.max(64, ground - 3) || side > ground + 9) {
+                return null;
+            }
+        }
+        // Lejos de las otras cuevas que llegan hasta arriba.
+        BlockPos center = new BlockPos(x, ground, z);
+        for (CaveSite.Kind other : List.of(CaveSite.Kind.ROOTS, CaveSite.Kind.GAS, CaveSite.Kind.EMBERS)) {
+            CaveSite near = nearest(level, other, center, other.cell);
+            if (near != null && Math.hypot(near.mouth.getX() - x, near.mouth.getZ() - z) < other.reach + 30) {
+                return null;
+            }
+        }
+        CaveSite site = new CaveSite(CaveSite.Kind.SKYLIGHT, BlockPos.containing(x + Math.cos(way) * 13.0, ground, z + Math.sin(way) * 13.0), new BlockPos(x, ground - 19, z), seed);
+        site.add(x, ground - 19, z, x, ground - 19, z, 24.0, 0.6);
+        site.add(x, ground - 9, z, x, ground + 4, z, 8.5, 1.0);
+        // La rampa da la vuelta por la pared, de arriba al fondo.
+        double[] last = null;
+        for (int i = 0; i <= 8; i++) {
+            double turn = way + i * 0.5;
+            double far = Math.min(17.0, 13.0 + i * 0.8);
+            double[] at = {x + Math.cos(turn) * far, ground - i * 3.9, z + Math.sin(turn) * far};
+            if (last != null) {
+                site.walk(last[0], last[1], last[2], at[0], at[1], at[2]);
+            }
+            last = at;
+        }
+        return site;
     }
 
     private static boolean isSea(Holder<Biome> biome) {

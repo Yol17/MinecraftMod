@@ -113,6 +113,13 @@ public class CuevasDificilesTests {
                 .filter(pos -> past.getBlockState(pos).equals(ModBlocks.SCORCHED_GROUND.get().defaultBlockState().setValue(io.github.yol17.finalera.block.ScorchedGroundBlock.VENT, true))).count();
         System.out.println("BIOMA brasas: " + black + " de suelo quemado y " + vents + " bocas de humo");
         helper.assertTrue(black >= 60 && vents >= 3, "No se ve de afuera: suelo " + black + ", humo " + vents);
+        // Adentro no queda nada que el fuego se habría llevado.
+        List<Block> burnable = List.of(ModBlocks.STIGMARIA_ROOT.get(), ModBlocks.VIVIANITE.get(), ModBlocks.EXUVIA.get(), Blocks.WATER);
+        for (BlockPos pos : BlockPos.betweenClosed(site.heart.offset(-30, -8, -30), site.heart.offset(30, 5, 30))) {
+            if (site.open(pos.getX(), pos.getY(), pos.getZ())) {
+                helper.assertFalse(burnable.contains(past.getBlockState(pos).getBlock()), "Quedó " + past.getBlockState(pos) + " entre las brasas, en " + pos.toShortString());
+            }
+        }
         helper.assertTrue(walks(past, site, ModBlocks.COAL_EMBERS.get()), "No se llega sin pisar brasas: " + site);
         helper.succeed();
     }

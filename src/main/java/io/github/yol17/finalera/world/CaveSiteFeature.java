@@ -182,30 +182,58 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
         if (deep && site.open(x, y + 1, z)) {
             // El piso: ceniza y tierra quemada, con manchones de brasas que se pueden rodear.
             double hot = Dunes.noise(x / 4.0 + site.shift, z / 4.0);
-            return hot > 0.38 && roll < 0.75 && site.trail(x, z) == Integer.MIN_VALUE ? ModBlocks.COAL_EMBERS.get().defaultBlockState() : roll < 0.45 ? ModBlocks.SCORCHED_GROUND.get().defaultBlockState() : clinker;
+            return hot > 0.38 && roll < 0.75 && site.trail(x, z) == Integer.MIN_VALUE ? ModBlocks.COAL_EMBERS.get().defaultBlockState() : Dunes.noise(x / 5.0 + 90.0, z / 5.0 + site.shift) + roll * 0.4 > 0.2 ? ModBlocks.SCORCHED_GROUND.get().defaultBlockState() : clinker;
         }
         if (deep && above > 1 && site.open(x, y - 1, z) && Dunes.noise(x / 3.5 + site.shift, z / 3.5 + 40.0) > 0.35 && roll < 0.85) {
             return ModBlocks.CRACKED_ROCK.get().defaultBlockState().setValue(RubbleBlock.ROCK, RubbleBlock.Rock.CLINKER);
         }
         if (deep && above >= -1 && above <= 1) {
-            return roll < 0.34 ? ModBlocks.COAL_EMBERS.get().defaultBlockState() : roll < 0.52 ? Blocks.COAL_ORE.defaultBlockState() : roll < 0.60 ? ModBlocks.ROASTED_SIDERITE_NODULE.get().defaultBlockState() : clinker;
+            // El fuego avanza por tramos: acá está al rojo, más allá queda carbón sin quemar y en el medio ya es piedra cocida.
+            double front = Dunes.noise(x / 6.0 + site.shift, z / 6.0 + 20.0);
+            if (front > 0.15) {
+                return (roll < 0.88 ? ModBlocks.COAL_EMBERS : ModBlocks.CLINKER).get().defaultBlockState();
+            }
+            return front < -0.45 && roll < 0.85 ? Blocks.COAL_ORE.defaultBlockState() : roll < 0.12 ? ModBlocks.ROASTED_SIDERITE_NODULE.get().defaultBlockState() : clinker;
         }
         return deep && above > 1 && roll < 0.085 ? ModBlocks.ROASTED_SIDERITE_NODULE.get().defaultBlockState() : clinker;
     }
 
     /** La señal: el suelo negro y las bocas de humo, alrededor del hundimiento y arriba de cada galería. */
     private static void scorch(WorldGenLevel level, CaveSite site, int x, int z) {
-        double far = Math.hypot(x - site.mouth.getX(), z - site.mouth.getZ()) / 11.0;
+        double far = Math.hypot(x - site.mouth.getX(), z - site.mouth.getZ()) / 16.0;
         for (BlockPos node : site.nodes) {
             far = Math.min(far, Math.hypot(x - node.getX(), z - node.getZ()) / 5.5);
         }
         double roll = site.roll(x, 0, z, 16);
-        if (far + Dunes.noise(x / 3.5, z / 3.5 + site.shift) * 0.45 > 0.8 || roll > 0.93) {
+        if (far + Dunes.noise(x / 3.5, z / 3.5 + site.shift) * 0.45 > 0.8 || far > 0.45 && roll > 0.93) {
             return;
         }
         BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1, z);
         if (level.getBlockState(top).is(ModTags.NATURAL_GROUND) && level.isEmptyBlock(top.above())) {
-            set(level, top, ModBlocks.SCORCHED_GROUND.get().defaultBlockState().setValue(ScorchedGroundBlock.VENT, roll < 0.045));
+            set(level, top, ModBlocks.SCORCHED_GROUND.get().defaultBlockState().setValue(ScorchedGroundBlock.VENT, roll < 0.06));
+        }
+    }
+
+    /** Lo que se sostiene al lado del fuego. Raíces, barro, charcos y vivianita, que tiene agua adentro, no. */
+    private static boolean endures(BlockState state) {
+        return state.isAir() || state.is(ModBlocks.LOOSE_ROCKS.get()) || state.is(ModBlocks.SULFUR_CRUST.get()) || state.is(ModBlocks.SAL_AMMONIAC.get()) || state.is(ModBlocks.RUST_STAIN.get());
+    }
+
+    /** Saca lo que pusieron los pasos de las cuevas comunes y no aguanta el calor. */
+    private static void bake(WorldGenLevel level, CaveSite site, int x, int z) {
+        for (int y = site.mouth.getY() - 7; y >= site.bottom(); y--) {
+            BlockPos pos = new BlockPos(x, y, z);
+            BlockState state = level.getBlockState(pos);
+            if (site.open(x, y, z)) {
+                if (!endures(state)) {
+                    set(level, pos, Blocks.AIR.defaultBlockState());
+                }
+            } else if (!state.isAir() && site.isWall(x, y, z)) {
+                BlockState rock = burning(site, x, y, z);
+                if (state != rock) {
+                    set(level, pos, rock);
+                }
+            }
         }
     }
 
@@ -266,6 +294,9 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
         int most = site.kind == CaveSite.Kind.LIMESTONE || site.kind == CaveSite.Kind.MINE ? site.top() : site.mouth.getY() - 7;
         int roof = 0;
         boolean was = false;
+        if (site.kind == CaveSite.Kind.EMBERS) {
+            bake(level, site, x, z);
+        }
         for (int y = most; y >= site.bottom() - 1; y--) {
             boolean open = site.open(x, y, z);
             if (open && !was) {

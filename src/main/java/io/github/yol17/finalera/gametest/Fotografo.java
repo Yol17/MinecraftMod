@@ -1272,7 +1272,7 @@ public final class Fotografo {
         if (frame.name.equals("aviso") && since == 190) {
             onServer(mc, player -> io.github.yol17.finalera.gas.GasPocket.warn(player.serverLevel(), BlockPos.containing(frame.target)));
         }
-        if (frame.name.equals("derrumbe") && since == 190) {
+        if (frame.name.equals("derrumbe") && since == 172) {
             onServer(mc, player -> io.github.yol17.finalera.block.CrackedRockBlock.shake(player.serverLevel(), BlockPos.containing(frame.target)));
         }
         if (since == (shot == 0 ? 690 : 225)) {
@@ -1393,8 +1393,9 @@ public final class Fotografo {
                 frame(past, site.heart.atY(site.mouth.getY() - 4).offset((site.mouth.getX() - site.heart.getX()) * 6 / 32, 0, (site.mouth.getZ() - site.heart.getZ()) * 6 / 32), 5.0, 11.0, 2, 6, "pozo");
                 lanterns(past, site, site.heart, 9, 5);
                 // El pedazo de techo flojo más grande de la sala honda.
-                BlockPos loose = BlockPos.betweenClosedStream(site.heart.offset(-11, 0, -11), site.heart.offset(11, 9, 11)).filter(pos -> past.getBlockState(pos).is(ModBlocks.CRACKED_ROCK.get()) && past.isEmptyBlock(pos.below(3)))
+                BlockPos loose = BlockPos.betweenClosedStream(site.heart.offset(-11, 0, -11), site.heart.offset(11, 9, 11)).filter(pos -> past.getBlockState(pos).is(ModBlocks.CRACKED_ROCK.get()) && past.isEmptyBlock(pos.below()) && past.isEmptyBlock(pos.below(3)))
                         .map(BlockPos::immutable).max(java.util.Comparator.comparingLong(pos -> BlockPos.betweenClosedStream(pos.offset(-2, 0, -2), pos.offset(2, 0, 2)).filter(near -> past.getBlockState(near).is(ModBlocks.CRACKED_ROCK.get())).count())).orElse(site.heart);
+                lanterns(past, site, loose.below(2), 5, 4);
                 frame(past, loose, 4.0, 8.0, -6, -2, "techo_flojo");
                 frame(past, loose, 6.0, 10.0, -7, -3, "derrumbe");
                 frame(past, site.heart, 8.0, 14.0, -2, 2, "sala_honda");
@@ -1402,7 +1403,6 @@ public final class Fotografo {
             }
             case EMBERS -> {
                 frame(past, site.mouth.above(2), 13.0, 20.0, 3, 8, "boca");
-                frame(past, site.heart, 5.0, 11.0, -1, 2, "sala");
                 frame(past, closest(past, site.heart, 14, ModBlocks.COAL_EMBERS.get()), 3.0, 6.0, 1, 3, "brasas");
                 lanterns(past, site, site.heart, 7, 3);
                 frame(past, closest(past, site.heart, 16, ModBlocks.ROASTED_SIDERITE_NODULE.get()), 2.5, 5.0, -2, 2, "tostada");

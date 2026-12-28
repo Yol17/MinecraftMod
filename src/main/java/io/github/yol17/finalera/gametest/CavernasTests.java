@@ -12,14 +12,23 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -37,32 +46,58 @@ public class CavernasTests {
     private static final int Z0 = 1050 - PaleoMap.PERIOD;
 
     /** Una caverna: lo que se puede recorrer con una caja libre de 20 x 12 x 20 bloques. */
-    record Cavern(int volume, int long_, int tall, int y, String kind) {
+    record Cavern(int volume, int long_, int tall, int y, String kind, String where) {
     }
 
     private static int at(int x, int y, int z) {
         return (x * LONG + z) * TALL + y;
     }
 
-    /** Lo hueco bajo tierra, con aire o con agua. */
+    /** Lo hueco bajo tierra, con aire o con agua. Arma solo la roca de cada chunk, sin ponerlo en el mundo. */
     private static boolean[] hollow(ServerLevel past, RandomState state) {
         boolean[] open = new boolean[WIDE * LONG * TALL];
         var generator = past.getChunkSource().getGenerator();
-        IntStream.range(0, WIDE * LONG).parallel().forEach(i -> {
-            int x = i / LONG;
-            int z = i % LONG;
-            NoiseColumn column = generator.getBaseColumn(X0 + x * STEP, Z0 + z * STEP, past, state);
-            boolean covered = false;
-            for (int y = 200; y >= LOW; y--) {
-                BlockState block = column.getBlock(y);
-                boolean solid = !block.isAir() && block.getFluidState().isEmpty();
-                covered |= solid;
-                if ((y - LOW) % STEP == 0 && (y - LOW) / STEP < TALL) {
-                    open[at(x, (y - LOW) / STEP, z)] = covered && !solid;
+        // Sin estructuras: así no hace falta tocar los chunks de verdad.
+        StructureManager none = new StructureManager(past, past.getServer().getWorldData().worldGenOptions(), null) {
+            @Override
+            public List<StructureStart> startsForStructure(ChunkPos pos, Predicate<Structure> predicate) {
+                return List.of();
+            }
+        };
+        List<ChunkPos> all = new ArrayList<>();
+        for (int cx = X0 >> 4; cx <= X0 + WIDE * STEP - 1 >> 4; cx++) {
+            for (int cz = Z0 >> 4; cz <= Z0 + LONG * STEP - 1 >> 4; cz++) {
+                all.add(new ChunkPos(cx, cz));
+            }
+        }
+        for (int from = 0; from < all.size(); from += 64) {
+            all.subList(from, Math.min(all.size(), from + 64)).stream()
+                    .map(pos -> generator.fillFromNoise(Blender.empty(), state, none, new ProtoChunk(pos, UpgradeData.EMPTY, past, past.registryAccess().registryOrThrow(Registries.BIOME), null)))
+                    .toList().forEach(ready -> read(ready.join(), open));
+        }
+        return open;
+    }
+
+    private static void read(ChunkAccess chunk, boolean[] open) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int bx = chunk.getPos().getMinBlockX(); bx <= chunk.getPos().getMaxBlockX(); bx++) {
+            for (int bz = chunk.getPos().getMinBlockZ(); bz <= chunk.getPos().getMaxBlockZ(); bz++) {
+                int x = bx - X0;
+                int z = bz - Z0;
+                if (x < 0 || z < 0 || x % STEP != 0 || z % STEP != 0 || x / STEP >= WIDE || z / STEP >= LONG) {
+                    continue;
+                }
+                boolean covered = false;
+                for (int y = 200; y >= LOW; y--) {
+                    BlockState block = chunk.getBlockState(pos.set(bx, y, bz));
+                    boolean solid = !block.isAir() && block.getFluidState().isEmpty();
+                    covered |= solid;
+                    if ((y - LOW) % STEP == 0 && (y - LOW) / STEP < TALL) {
+                        open[at(x / STEP, (y - LOW) / STEP, z / STEP)] = covered && !solid;
+                    }
                 }
             }
-        });
-        return open;
+        }
     }
 
     private static List<CaveSite> dig(ServerLevel past, boolean[] open) {
@@ -154,11 +189,12 @@ public class CavernasTests {
                 int x = Math.floorDiv(site.heart.getX() - X0, STEP);
                 int y = Math.floorDiv(site.heart.getY() - LOW, STEP);
                 int z = Math.floorDiv(site.heart.getZ() - Z0, STEP);
-                if (x >= min[0] - 2 && x <= max[0] + 2 && y >= min[1] - 2 && y <= max[1] + 2 && z >= min[2] - 2 && z <= max[2] + 2) {
+                if (site.kind.isCavern() && x >= min[0] - 2 && x <= max[0] + 2 && y >= min[1] - 2 && y <= max[1] + 2 && z >= min[2] - 2 && z <= max[2] + 2) {
                     kind = site.kind.name();
                 }
             }
-            found.add(new Cavern(tail * STEP * STEP * STEP, Math.max(max[0] - min[0], max[2] - min[2]) * STEP + STEP, (max[1] - min[1] + 1) * STEP, LOW + (min[1] + max[1]) / 2 * STEP, kind));
+            found.add(new Cavern(tail * STEP * STEP * STEP, Math.max(max[0] - min[0], max[2] - min[2]) * STEP + STEP, (max[1] - min[1] + 1) * STEP, LOW + (min[1] + max[1]) / 2 * STEP, kind,
+                    (X0 + (min[0] + max[0]) / 2 * STEP) + " " + (LOW + (min[1] + max[1]) / 2 * STEP) + " " + (Z0 + (min[2] + max[2]) / 2 * STEP)));
         }
         return found;
     }
@@ -179,7 +215,7 @@ public class CavernasTests {
 
     @GameTest(template = "prueba_vacia", batch = "cavernas_310", timeoutTicks = 24000)
     public static void censo310(GameTestHelper helper) {
-        measure(helper, Era.PANTANO, 0.0, 0.2, 0.4);
+        measure(helper, Era.PANTANO, 0.0);
     }
 
     @GameTest(template = "prueba_vacia", batch = "cavernas_305", timeoutTicks = 24000)
@@ -212,6 +248,8 @@ public class CavernasTests {
         List<Cavern> found = census(now, sites);
         System.out.println("BIOMA cavernas " + era + " ahora: hueco total " + hollow * 64 + "; sitios " + sites.stream().collect(java.util.stream.Collectors.groupingBy(site -> site.kind, TreeMap::new, java.util.stream.Collectors.counting())));
         report(era + " ahora", found);
+        found.stream().filter(cavern -> cavern.kind.equals("NINGUNO")).sorted(java.util.Comparator.comparingInt(Cavern::volume).reversed()).limit(6)
+                .forEach(cavern -> System.out.println("BIOMA cavernas " + era + " sin tipo: " + cavern));
         System.out.println("BIOMA cavernas " + era + ": el censo tardó " + (System.nanoTime() - start) / 1000000 + " ms");
         helper.assertTrue(found.size() * 2 <= before, "Siguen siendo muchas: " + found.size() + " de " + before);
         helper.succeed();

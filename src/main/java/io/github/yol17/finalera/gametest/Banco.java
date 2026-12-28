@@ -40,7 +40,7 @@ public class Banco {
             if (ok || n[1] >= 900) {
                 n[0]++;
                 if (!ok) n[2]++;
-                System.out.println("BANCO solo " + (ok ? "bien FALLA " + n[1] + diary : "FALLA en " + helper.relativePos(one[0].blockPosition()).toShortString() + " vivo " + one[0].isAlive() + one[0].trace));
+                System.out.println("BANCO solo " + (ok ? "bien FALLA " + n[1] : "FALLA en " + helper.relativePos(one[0].blockPosition()).toShortString() + " vivo " + one[0].isAlive() + one[0].trace));
                 one[0].discard();
                 one[0] = null;
             }

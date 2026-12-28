@@ -323,6 +323,9 @@ public class Eoscorpius extends WildAnimal {
         private double height;
         private int ticks;
         private int stay;
+        /** Cuánto hace que está agarrado sin poder subir. */
+        private int stuck;
+        private double last;
 
         WallGoal() {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
@@ -348,7 +351,7 @@ public class Eoscorpius extends WildAnimal {
             }
             // Mira todas las paredes de alrededor, no unas pocas al azar, y se queda con una a la que pueda llegar.
             List<Pair<BlockPos, Direction>> walls = new ArrayList<>();
-            for (BlockPos pos : BlockPos.betweenClosed(blockPosition().offset(-REACH, -1, -REACH), blockPosition().offset(REACH, 1, REACH))) {
+            for (BlockPos pos : BlockPos.betweenClosed(blockPosition().offset(-REACH, -REACH, -REACH), blockPosition().offset(REACH, 1, REACH))) {
                 if (!level().isEmptyBlock(pos) || !level().getBlockState(pos.below()).isFaceSturdy(level(), pos.below(), Direction.UP) || light(level(), pos) > DIM) {
                     continue;
                 }
@@ -361,7 +364,7 @@ public class Eoscorpius extends WildAnimal {
             for (int i = 0; i < 4 && !walls.isEmpty(); i++) {
                 Pair<BlockPos, Direction> choice = walls.remove(random.nextInt(walls.size()));
                 Path path = navigation.createPath(choice.getFirst(), 0);
-                if (path != null && path.canReach()) {
+                if (path != null && path.canReach() && !taken(choice.getFirst())) {
                     base = choice.getFirst();
                     side = choice.getSecond();
                     height = base.getY() + free(base, side) - 1.6;
@@ -371,9 +374,14 @@ public class Eoscorpius extends WildAnimal {
             return false;
         }
 
+        /** Dos en la misma columna se traban y ninguno sube. */
+        private boolean taken(BlockPos pos) {
+            return !level().getEntitiesOfClass(Eoscorpius.class, new net.minecraft.world.phys.AABB(pos).expandTowards(0.0, REACH, 0.0), other -> other != Eoscorpius.this).isEmpty();
+        }
+
         @Override
         public boolean canContinueToUse() {
-            if (ticks >= stay || getTarget() != null || hurtTime > 0 || lit(Eoscorpius.this, BRIGHT)) {
+            if (stuck > 60 || ticks >= stay || getTarget() != null || hurtTime > 0 || lit(Eoscorpius.this, BRIGHT)) {
                 return false;
             }
             // La pared que cuenta es la que eligió: al agarrarse todavía puede estar parado en el bloque de al lado.
@@ -404,6 +412,7 @@ public class Eoscorpius extends WildAnimal {
         @Override
         public void start() {
             ticks = 0;
+            stuck = 0;
             stay = 500 + random.nextInt(700);
             approach();
         }
@@ -422,6 +431,8 @@ public class Eoscorpius extends WildAnimal {
                 }
                 return;
             }
+            stuck = getY() < height - 0.3 && getY() < last + 0.01 ? stuck + 1 : 0;
+            last = getY();
             // Primero se arrima a la pared y después sube.
             double up = gap() < 0.05 ? Mth.clamp(height - getY(), -0.05, 0.05) : 0.0;
             setDeltaMovement(Mth.clamp(x() * 0.3, -0.1, 0.1), up, Mth.clamp(z() * 0.3, -0.1, 0.1));

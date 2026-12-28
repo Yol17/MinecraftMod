@@ -102,6 +102,35 @@ public class BosqueMuertoTests {
         });
     }
 
+    /** Al nacer en el mundo cada uno sale de su tamaño, y de vez en cuando aparece un Ophiacodon enorme. */
+    @GameTest(template = "prueba_grande", batch = "tamanos", timeoutTicks = 100)
+    public static void cadaAnimalTieneSuTamano(GameTestHelper helper) {
+        CarboniferoTests.floor(helper);
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(8, 1, 12));
+        java.util.Set<Double> sizes = new java.util.HashSet<>();
+        int huge = 0;
+        for (int i = 0; i < 400; i++) {
+            Ophiacodon one = ModEntities.OPHIACODON.get().create(level);
+            one.moveTo(pos, 0.0F, 0.0F);
+            one.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), net.minecraft.world.entity.MobSpawnType.NATURAL, null);
+            double size = one.getScale();
+            sizes.add(size);
+            if (size > 1.15) {
+                huge++;
+                helper.assertTrue(one.getMaxHealth() > 44.0F && one.getHealth() == one.getMaxHealth() && one.getBbWidth() > 1.15F, "El enorme no es más fuerte: " + one.getHealth() + ", ancho " + one.getBbWidth());
+            } else {
+                helper.assertTrue(size >= 0.88 && size <= 1.1 + 1.0E-6 && one.getMaxHealth() == 36.0F, "Tamaño raro: " + size);
+            }
+            // Al guardar y volver a cargar sigue igual.
+            Ophiacodon back = ModEntities.OPHIACODON.get().create(level);
+            back.load(one.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+            helper.assertTrue(Math.abs(back.getScale() - size) < 1.0E-5, "Cambió de tamaño al cargar: " + size + " y " + back.getScale());
+        }
+        helper.assertTrue(sizes.size() > 50 && huge > 20 && huge < 90, "Tamaños distintos " + sizes.size() + ", enormes " + huge);
+        helper.succeed();
+    }
+
     /** Se tapa en el fondo, y cuando le falta aire sale, sube, respira y sigue vivo. */
     @GameTest(template = "prueba_grande", batch = "enterrado", timeoutTicks = 1200)
     public static void elDiplocaulusSeEntierraYSubeARespirar(GameTestHelper helper) {

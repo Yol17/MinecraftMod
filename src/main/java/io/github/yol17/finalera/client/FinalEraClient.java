@@ -70,9 +70,9 @@ public class FinalEraClient {
         event.registerEntityRenderer(ModEntities.PHOLIDERPETON.get(), context -> new WildlifeRenderer<>(context, "pholiderpeton", 0.5F, 0.5F, 90.0F));
         event.registerEntityRenderer(ModEntities.STREPSODUS.get(), context -> new WildlifeRenderer<>(context, "strepsodus", 0.5F, 0.5F, 90.0F));
         event.registerEntityRenderer(ModEntities.HIBBERTOPTERUS.get(), context -> new WildlifeRenderer<>(context, "hibbertopterus", 0.42F, 0.6F, 180.0F));
-        event.registerEntityRenderer(ModEntities.OPHIACODON.get(), context -> new WildlifeRenderer<>(context, "ophiacodon", 0.46F, 0.6F, 90.0F));
-        event.registerEntityRenderer(ModEntities.LIMNOSCELIS.get(), context -> new WildlifeRenderer<>(context, "limnoscelis", 0.42F, 0.5F, 90.0F));
-        event.registerEntityRenderer(ModEntities.DESMATODON.get(), context -> new WildlifeRenderer<>(context, "desmatodon", 0.5F, 0.7F, 90.0F));
+        event.registerEntityRenderer(ModEntities.OPHIACODON.get(), context -> new WildlifeRenderer<>(context, "ophiacodon", 0.58F, 0.75F, 90.0F));
+        event.registerEntityRenderer(ModEntities.LIMNOSCELIS.get(), context -> new WildlifeRenderer<>(context, "limnoscelis", 0.48F, 0.6F, 90.0F));
+        event.registerEntityRenderer(ModEntities.DESMATODON.get(), context -> new WildlifeRenderer<>(context, "desmatodon", 0.65F, 0.9F, 90.0F));
         event.registerEntityRenderer(ModEntities.IANTHASAURUS.get(), context -> new WildlifeRenderer<>(context, "ianthasaurus", 0.26F, 0.18F, 90.0F));
         event.registerEntityRenderer(ModEntities.IANTHODON.get(), context -> new WildlifeRenderer<>(context, "ianthodon", 0.3F, 0.2F, 90.0F));
         event.registerEntityRenderer(ModEntities.PETROLACOSAURUS.get(), context -> new WildlifeRenderer<>(context, "petrolacosaurus", 0.2F, 0.1F, 90.0F));

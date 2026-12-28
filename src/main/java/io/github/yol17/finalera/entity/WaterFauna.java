@@ -2,6 +2,9 @@ package io.github.yol17.finalera.entity;
 
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -52,6 +55,12 @@ public abstract class WaterFauna extends WaterAnimal implements Wildlife {
         } else {
             super.travel(input);
         }
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, SpawnGroupData group) {
+        Build.pick(this, random, 0);
+        return super.finalizeSpawn(level, difficulty, reason, group);
     }
 
     @Override

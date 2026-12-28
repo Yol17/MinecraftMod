@@ -240,7 +240,7 @@ D["Limnoscelis"] = (dict(y=14.5, W=12, H=9, LA=12, LB=13, lomo=6, cuello=[(10, 8
          dib=lambda k, z, g, r, x: "osc" if abs(g - .5) < .05 + .05 * (1 - k) else "acento" if g > .66 and k < .6 else None,
          corona=lambda x, z, g: "osc" if abs(g - .5) < .07 else None, cabeza=lambda x, y, z, g: "osc" if abs(g - .5) < .05 and y < 2 else None),
     dict(marcha=(.2, .35, .05, .2), paso=18, alza=2.4, apoyo=.64, dura=11.0, cola=-.02, rapidez=.55, mordida=(.6, 2.6, .24, .95), come=.32,
-         quieto=dict(mira=((1.5, .4), (4, 0), (7.5, -.35), (9.8, 0)), alza=((1.5, -.08), (4, 0)), bosteza=(5.0,), aire=2, papada=.3, pestanea=(1.4, 4.9, 7.4, 10))), 0.17, 0.42, (256, 128))
+         quieto=dict(mira=((1.5, .4), (4, 0), (7.5, -.35), (9.8, 0)), alza=((1.5, -.08), (4, 0)), bosteza=(5.0,), aire=2, papada=.3, pestanea=(1.4, 4.9, 7.4, 10))), 0.17, 0.48, (256, 128))
 D["Desmatodon"] = (dict(y=10.8, W=16, H=15, LA=13, LB=15, lomo=6, cresta=1, cuello=[(11, 10, 4, 0), (9, 9, 3, .05)], cabeza=[(-5, -5, -7, 10, 8, 8), (-4, -2.8, -10, 8, 6, 4), (-5.6, -1, -5, 11, 4, 5), (-3, -5.6, -5, 6, 1, 5)],
     ojo=(4.8, -2.2, -5.5, 2), yb=3, boca=(8, 4, 9), arriba=[(-2.6 + 1.3 * i, 0, -10.4, 1, 2, 1) for i in range(4)] + filas(3.2, ((-6, 1), (-7.6, 1)), 0), abajo=[(-2 + 1.3 * i, -1, -8.9, 1, 2, 1) for i in range(3)],
     cola=[(10, 11, 6, -.16), (8, 9, 6, -.14), (6, 6, 7, .02), (4, 4, 6, .1), (2, 2, 6, .1)], brazo=(8, 7, (6, 5), (2, 3, 3, 3, 2), 4.6, .3), pierna=(8, 8, (7, 5), (2, 3, 3, 4, 2), 4.4, .35)),
@@ -248,7 +248,7 @@ D["Desmatodon"] = (dict(y=10.8, W=16, H=15, LA=13, LB=15, lomo=6, cresta=1, cuel
          dib=lambda k, z, g, r, x: "osc" if s(z * .55 + 3 * (g - .5)) > .35 + 1.1 * k ** 2 else "acento" if r > .72 and k < .5 else None, rostro=(150, 128, 78),
          cabeza=lambda x, y, z, g: "acento" if y > .5 and y < 3 and z > -1 else None),
     dict(marcha=(.09, .5, .07, .1), paso=20, alza=2.6, apoyo=.66, baja=.2, dura=10.0, desfase=.1, rapidez=.5, mordida=(.7, 1.5, .1, .5), come=.5, latigo=(6.5,),
-         quieto=dict(mira=((3.6, .3), (6, 0), (7.6, -.28), (9.2, 0)), alza=((3.4, -.1), (6, 0)), mastica=((.4, 3.2), (6.2, 8.6)), aire=2, papada=.2)), .16, .5, (256, 256))
+         quieto=dict(mira=((3.6, .3), (6, 0), (7.6, -.28), (9.2, 0)), alza=((3.4, -.1), (6, 0)), mastica=((.4, 3.2), (6.2, 8.6)), aire=2, papada=.2)), .16, .65, (256, 256))
 D["Ianthasaurus"] = (dict(y=13.8, W=6, H=7, LA=12, LB=13, lomo=2, cuello=[(4, 5, 4, -.22), (4, 4, 3, -.08)], cabeza=[(-2.5, -3, -5, 5, 5, 6), (-2, -2.3, -8, 4, 4, 4), (-1.5, -1.5, -10, 3, 3, 3), (-3, -.4, -3.5, 6, 2, 4)],
     ojo=(2.4, -1.5, -4.6, 2), yb=1.7, boca=(3, 1, 9), arriba=filas(1.6, ((-4.6, 1), (-6, 1), (-7.4, 2)), 0) + filas(1.1, ((-9.4, 1),), -.3), abajo=filas(1, ((-5.4, 1), (-7, 1), (-8.4, 1)), .3, True),
     cola=[(5, 5, 7, -.14), (4, 4, 7, -.05), (3, 3, 7, .03), (2, 3, 7, .05), (1, 2, 7, .05), (1, 1, 6, .03)], brazo=(7, 7, (3, 2), (2, 3, 4, 4, 2), 4.3, .3), pierna=(7, 8, (3, 2), (2, 3, 4, 5, 3), 4.3, .4), extra=vela(None, 12, 13, 7)),

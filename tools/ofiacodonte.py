@@ -5,7 +5,7 @@ from carbonifero import golpe
 from anatomia import mover, marcha, pata_completa, quieto, ruido
 
 s, c = math.sin, math.cos
-VELOCIDAD = 61.2          # px por segundo que avanza en el juego caminando (Motion.land(0.2) con escala 0.46)
+VELOCIDAD = 48.55         # px por segundo que avanza en el juego caminando (Motion.land(0.2) con escala 0.58)
 PATAS = {"arm": (-9.5, -10, .28, (-.75, -.1, .8)), "leg": (-9, 9.5, .38, (-.7, -.2, -.8))}
 
 
@@ -100,8 +100,8 @@ def animar(p):
             return r
         return f_
     diag = {"r_arm": 0, "l_leg": .06, "l_arm": .5, "r_leg": .56}
-    A = {"walk": marcha(p, PATAS, VELOCIDAD, .6, .55, 3.6, diag, cuerpo(.17, .4, .045, .3, .2)),
-         "run": marcha(p, PATAS, VELOCIDAD * 2, .46, .36, 5.2, diag, cuerpo(.24, .85, .05, 1.0, .24, .05, .16), .95)}
+    A = {"walk": marcha(p, PATAS, VELOCIDAD, .756, .55, 3.6, diag, cuerpo(.17, .4, .045, .3, .2)),
+         "run": marcha(p, PATAS, VELOCIDAD * 2, .58, .36, 5.2, diag, cuerpo(.24, .85, .05, 1.0, .24, .05, .16), .95)}
 
     # Quieto: respira, cambia el peso de lado, olfatea, mira y pestañea. Los pies no se mueven del lugar.
     d = 9.0
@@ -140,4 +140,4 @@ def animar(p):
     return A
 
 
-FORMA = dict(tam=(256, 256), escala=.46, partes=partes(), piel=piel, zonas={})
+FORMA = dict(tam=(256, 256), escala=.58, partes=partes(), piel=piel, zonas={})

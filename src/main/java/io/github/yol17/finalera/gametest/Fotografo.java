@@ -420,12 +420,17 @@ public final class Fotografo {
                 }
                 List<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> cast = turn < 2 ? types.subList(turn * 3, turn * 3 + 3) : turn < 4 ? types.subList(turn + 4, turn + 5)
                         : turn == 4 ? List.of(ModEntities.EOSCORPIUS.get(), ModEntities.MEGANEURA.get()) : List.of(ModEntities.ARTHROPLEURA.get(), ModEntities.EOSCORPIUS.get());
+                // El zombi mide lo mismo que un jugador: sirve de regla.
+                boolean lineup = turn == 2 || turn == 3;
+                if (lineup) {
+                    cast = turn == 2 ? List.of(ModEntities.OPHIACODON.get(), net.minecraft.world.entity.EntityType.ZOMBIE, ModEntities.OPHIACODON.get()) : List.of(ModEntities.DESMATODON.get(), net.minecraft.world.entity.EntityType.ZOMBIE, ModEntities.LIMNOSCELIS.get());
+                }
                 double gap = turn == 1 ? 1.7 : 1.2;
                 for (int i = 0; i < cast.size(); i++) {
                     net.minecraft.world.entity.Mob one = cast.get(i).create(level);
                     boolean trunk = turn == 4;
-                    double x = trunk ? 0.5 + (i == 0 ? 0.0 : 0.85) : turn == 5 ? i * 3.2 - 1.2 : turn == 2 || turn == 3 ? 0.0 : (i - 1) * gap;
-                    one.moveTo(x, trunk ? -58.5 : wet ? (i == 1 ? -59.6 : -58.4) : -60.0, trunk ? (i == 0 ? 1.3 : 0.5) : wet ? 1.8 : 0.0, trunk ? (i == 0 ? 180.0F : 90.0F) : turn == 5 ? 20.0F : 55.0F, 0.0F);
+                    double x = trunk ? 0.5 + (i == 0 ? 0.0 : 0.85) : turn == 5 ? i * 3.2 - 1.2 : lineup ? (i - 1) * 2.6 : (i - 1) * gap;
+                    one.moveTo(x, trunk ? -58.5 : wet ? (i == 1 ? -59.6 : -58.4) : -60.0, trunk ? (i == 0 ? 1.3 : 0.5) : wet ? 1.8 : 0.0, trunk ? (i == 0 ? 180.0F : 90.0F) : lineup ? (i == 1 ? 0.0F : 75.0F) : turn == 5 ? 20.0F : 55.0F, 0.0F);
                     one.yBodyRot = one.getYRot();
                     // La cabeza de costado: si algo se acumula cuadro a cuadro, se nota.
                     one.yHeadRot = one.getYRot() + (turn == 1 ? -35.0F : 0.0F);
@@ -435,6 +440,9 @@ public final class Fotografo {
                     one.setPersistenceRequired();
                     if (one instanceof io.github.yol17.finalera.entity.WildAnimal wild) {
                         wild.setClinging(trunk);
+                        if (turn == 2 && i == 2) {
+                            wild.makeHuge();
+                        }
                         if (trunk && wild instanceof io.github.yol17.finalera.entity.Eoscorpius scorpion) {
                             scorpion.hang();
                         }
@@ -447,7 +455,7 @@ public final class Fotografo {
                 player.onUpdateAbilities();
                 // Cada grupo a su distancia: el Patagotitan mide 24 metros.
                 double[] eye = turn == 0 ? new double[] {-0.9, -58.6, 3.2, 38.0} : turn == 1 ? new double[] {0.0, -60.0, 5.0, 10.0}
-                        : turn == 2 ? new double[] {-1.0, -60.0, 6.6, 3.0} : turn == 3 ? new double[] {-0.3, -61.0, 1.7, 22.0} : new double[] {2.0, -59.6, 3.6, 18.0};
+                        : lineup ? new double[] {0.0, -60.3, 5.6, 6.0} : new double[] {2.0, -59.6, 3.6, 18.0};
                 player.connection.teleport(eye[0], eye[1], eye[2], turn >= 4 ? 150.0F : 180.0F, (float) eye[3]);
             });
         }

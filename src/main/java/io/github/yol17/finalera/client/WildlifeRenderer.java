@@ -36,6 +36,11 @@ public class WildlifeRenderer<T extends Mob & Wildlife> extends GeoEntityRendere
     }
 
     @Override
+    protected float getShadowRadius(T animal) {
+        return super.getShadowRadius(animal) * animal.getScale();
+    }
+
+    @Override
     protected float getDeathMaxRotation(T animatable) {
         return roll;
     }

@@ -66,9 +66,7 @@ jobs:
       matrix:
         # También sirven: hueso, sitio_raices, sitio_gas, sitio_caliza, sitio_mina, sitio_brasas, azar_pantano, azar_cordillera, azar_305, incendio, retoques, minerales, cueva_310, cueva_cordillera, cueva_305, cueva (revisa la luz en movimiento), capas, coal_swamp, pangea_range, crinoid_sea, panthalassa, cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
         include:
-          - {n: 1, escena: sitio_mina}
-          - {n: 2, escena: sitio_brasas}
-          - {n: 3, escena: pangea_range}
+          - {n: 1, escena: fauna}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

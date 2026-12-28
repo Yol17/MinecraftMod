@@ -46,6 +46,11 @@ public class Ophiacodon extends WildAnimal {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, WildAnimal.class, 500, true, false, prey -> rest <= 0 && (prey instanceof Desmatodon || prey instanceof Petrolacosaurus || prey instanceof Ianthasaurus)));
     }
 
+    @Override
+    protected int hugeOnes() {
+        return 8;
+    }
+
     /** Si ese jugador lo tiene a la vista. */
     public boolean watchedBy(Player player) {
         Vec3 toward = position().subtract(player.position()).multiply(1.0, 0.0, 1.0).normalize();

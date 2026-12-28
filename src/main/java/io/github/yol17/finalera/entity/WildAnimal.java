@@ -1,6 +1,9 @@
 package io.github.yol17.finalera.entity;
 
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.level.ServerLevelAccessor;
 import io.github.yol17.finalera.registry.ModTags;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
@@ -76,6 +79,22 @@ public abstract class WildAnimal extends Animal implements Wildlife {
     }
 
     @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, SpawnGroupData group) {
+        Build.pick(this, random, hugeOnes());
+        return super.finalizeSpawn(level, difficulty, reason, group);
+    }
+
+    /** Uno de cada cuántos sale enorme; 0, ninguno. */
+    protected int hugeOnes() {
+        return 0;
+    }
+
+    /** Para las pruebas y las fotos. */
+    public void makeHuge() {
+        Build.huge(this);
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (level().isClientSide) {
@@ -127,7 +146,7 @@ public abstract class WildAnimal extends Animal implements Wildlife {
     /** El cuerpo es más largo que la caja de choque: sin esto desaparecería al borde de la pantalla. */
     @Override
     public AABB getBoundingBoxForCulling() {
-        return super.getBoundingBoxForCulling().inflate(1.2);
+        return super.getBoundingBoxForCulling().inflate(2.2);
     }
 
     @Override

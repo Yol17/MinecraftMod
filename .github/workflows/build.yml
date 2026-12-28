@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  banco:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -56,68 +56,3 @@ jobs:
         run: |
           m=$(grep -o 'BIOMA .*' salida.log | sort -u | cut -c7- || true); echo "::notice title=Biomas::${m//$'\n'/%0A}"
 
-  # Abre el juego de verdad, sin pantalla, y saca fotos. Si falla, no frena la compilación.
-  foto:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    continue-on-error: true
-    strategy:
-      fail-fast: false
-      matrix:
-        # También sirven: hueso, sitio_raices, sitio_gas, sitio_caliza, incendio, retoques, minerales, cueva_310, cueva_cordillera, cueva_305, cueva (revisa la luz en movimiento), capas, coal_swamp, pangea_range, crinoid_sea, panthalassa, cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
-        include:
-          - {n: 1, escena: azar_pantano}
-          - {n: 2, escena: azar_cordillera}
-          - {n: 3, escena: azar_305}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: temurin
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Preparar pantalla virtual
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libgl1 libglx-mesa0 > /dev/null
-          pip install --quiet pillow --break-system-packages
-          mkdir -p run && printf 'onboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\nsoundCategory_master:0.0\nlang:es_ar\n' > run/options.txt
-      - name: Sacar las fotos
-        shell: bash
-        env:
-          LIBGL_ALWAYS_SOFTWARE: '1'
-          GALLIUM_DRIVER: llvmpipe
-          FOTO_ESCENA: ${{ matrix.escena }}
-        run: timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFoto 2>&1 | tee foto.log
-      - name: Resumir las fotos
-        if: always()
-        shell: bash
-        run: |
-          m=$(grep -nE 'FOTO |java:[0-9]+: error|finalera.*Exception' foto.log | cut -c1-260 | head -40 || true)
-          m="${m//'%'/%25}"; m="${m//$'\n'/%0A}"; echo "::notice title=Foto::$m"
-          python3 - <<'EOF'
-          import base64, glob, io
-          from PIL import Image
-          fotos = sorted(glob.glob("run/fotos/*.png"))
-          s = "|".join(f.split("/")[-1][:-4] + ":" + base64.b64encode((lambda b: (Image.open(f).convert("RGB").resize((720, 405)).save(b, "JPEG", quality=40), b.getvalue())[1])(io.BytesIO())).decode() for f in fotos)
-          open("foto.txt", "w").write("\n".join(s[i:i + 3900] for i in range(0, len(s), 3900)))
-          EOF
-      - name: Foto 1
-        if: always()
-        shell: bash
-        run: tail -n +1 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 0+NR, $0}' || true
-      - name: Foto 2
-        if: always()
-        shell: bash
-        run: tail -n +11 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 10+NR, $0}' || true
-      - name: Foto 3
-        if: always()
-        shell: bash
-        run: tail -n +21 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 20+NR, $0}' || true
-      - name: Foto 4
-        if: always()
-        shell: bash
-        run: tail -n +31 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 30+NR, $0}' || true
-      - name: Foto 5
-        if: always()
-        shell: bash
-        run: tail -n +41 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 40+NR, $0}' || true

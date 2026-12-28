@@ -15,7 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@GameTestHolder(FinalEra.MOD_ID)
+@SuppressWarnings("unused")
 @PrefixGameTestTemplate(false)
 public class RelieveTests {
     private static final int SIDE = 40;

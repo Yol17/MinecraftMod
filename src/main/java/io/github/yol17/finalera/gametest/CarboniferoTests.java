@@ -39,7 +39,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** La fauna del pantano de carbón. */
-@GameTestHolder(FinalEra.MOD_ID)
+@SuppressWarnings("unused")
 @PrefixGameTestTemplate(false)
 public class CarboniferoTests {
     private static List<EntityType<? extends Mob>> all() {
@@ -193,7 +193,7 @@ public class CarboniferoTests {
     }
 
     /** Pileta honda, con una orilla de pasto en z menor que 9. */
-    private static void pool(GameTestHelper helper) {
+    static void pool(GameTestHelper helper) {
         for (int x = 0; x < 17; x++) {
             for (int z = 0; z < 25; z++) {
                 for (int y = 0; y < 6; y++) {

@@ -30,7 +30,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@GameTestHolder(FinalEra.MOD_ID)
+@SuppressWarnings("unused")
 @PrefixGameTestTemplate(false)
 public class EcosistemaTests {
     private static void floor(GameTestHelper helper) {

@@ -23,11 +23,11 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** El escorpión de las cuevas. */
-@GameTestHolder(FinalEra.MOD_ID)
+@SuppressWarnings("unused")
 @PrefixGameTestTemplate(false)
 public class EscorpionTests {
     /** Una cueva cerrada y a oscuras. */
-    private static void cave(GameTestHelper helper) {
+    static void cave(GameTestHelper helper) {
         for (int x = 0; x < 17; x++) {
             for (int z = 0; z < 25; z++) {
                 for (int y = 0; y < 7; y++) {

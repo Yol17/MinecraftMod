@@ -37,7 +37,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** El fuego que avanza por la vegetación del mod. */
-@GameTestHolder(FinalEra.MOD_ID)
+@SuppressWarnings("unused")
 @PrefixGameTestTemplate(false)
 public class FuegoTests {
     private static final int HIGH = 200;

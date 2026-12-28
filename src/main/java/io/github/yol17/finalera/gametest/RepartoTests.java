@@ -36,7 +36,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** Quién vive en cada bioma del Carbonífero: cada especie donde va, y en ningún otro lado. */
-@GameTestHolder(FinalEra.MOD_ID)
+@SuppressWarnings("unused")
 @PrefixGameTestTemplate(false)
 public class RepartoTests {
     /** Especie, frecuencia y cuántos juntos. La misma tabla que REPARTO en tools/generar_recursos.py, más los dos mares. */

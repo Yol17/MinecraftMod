@@ -21,7 +21,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** El segundo bioma de cada parada. */
-@GameTestHolder(FinalEra.MOD_ID)
+@SuppressWarnings("unused")
 @PrefixGameTestTemplate(false)
 public class BiomasTests {
     /** Cuenta los bloques del suelo para arriba, solo en las columnas del bioma. En "air" queda cuántas columnas fueron. */

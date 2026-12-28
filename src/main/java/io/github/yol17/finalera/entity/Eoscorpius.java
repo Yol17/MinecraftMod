@@ -47,6 +47,8 @@ public class Eoscorpius extends WildAnimal {
     /** Quieto en la pared, a la espera. */
     private boolean perched;
     private boolean eager;
+    public StringBuilder trace = new StringBuilder();
+    private void log(String s) { trace.append(" ").append(tickCount).append(s); }
 
     public Eoscorpius(EntityType<? extends Eoscorpius> type, Level level) {
         super(type, level, Motion.land(0.15), "attack");
@@ -361,9 +363,11 @@ public class Eoscorpius extends WildAnimal {
                     }
                 }
             }
+            log("busca" + walls.size() + "/luz" + light(level(), blockPosition()));
             for (int i = 0; i < 4 && !walls.isEmpty(); i++) {
                 Pair<BlockPos, Direction> choice = walls.remove(random.nextInt(walls.size()));
                 Path path = navigation.createPath(choice.getFirst(), 0);
+                log("camino" + (path == null ? "null" : path.canReach() + "") + (taken(choice.getFirst()) ? "ocupado" : ""));
                 if (path != null && path.canReach() && !taken(choice.getFirst())) {
                     base = choice.getFirst();
                     side = choice.getSecond();
@@ -424,6 +428,7 @@ public class Eoscorpius extends WildAnimal {
                 if (gap() < 0.8 && Math.abs(getY() - base.getY()) < 1.0) {
                     navigation.stop();
                     perched = true;
+                    log("agarra a" + String.format("%.2f", gap()));
                     eager = false;
                     setClinging(true);
                 } else if (navigation.isDone() && ticks % 20 == 0) {
@@ -443,6 +448,7 @@ public class Eoscorpius extends WildAnimal {
 
         @Override
         public void stop() {
+            log(String.format("suelta agarrado=%s gap=%.2f y=%.2f de %.2f stuck=%d ticks=%d pared=%s lit=%s hurt=%d obj=%s", perched, gap(), getY(), height, stuck, ticks, wall(new BlockPos(base.getX(), getBlockY(), base.getZ()), side), lit(Eoscorpius.this, BRIGHT), hurtTime, getTarget()));
             perched = false;
             setClinging(false);
             navigation.stop();

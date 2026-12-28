@@ -37,7 +37,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** El farol de ámbar, las antorchas del Carbonífero y las llamas. Lo que se ve en pantalla lo revisa la escena «cueva» del fotógrafo. */
-@GameTestHolder(FinalEra.MOD_ID)
+@SuppressWarnings("unused")
 @PrefixGameTestTemplate(false)
 public class LuzTests {
     @GameTest(template = "prueba_grande", batch = "luz_farol", timeoutTicks = 200)

@@ -48,7 +48,7 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
     private float beaten;
     private int rest;
     private final PathNavigation water;
-    private final ShoreNavigation land;
+    private final PathNavigation land;
     /** Mientras sale, descansa en tierra y vuelve. */
     private boolean hauling;
     private int nextOuting;
@@ -58,7 +58,8 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
     public Pholiderpeton(EntityType<? extends Pholiderpeton> type, Level level) {
         super(type, level, 0.8);
         water = navigation;
-        land = new ShoreNavigation(this, level);
+        land = new AmphibiousPathNavigation(this, level);
+        // En agua abierta hay camino para todos lados: con el alcance común se rinde antes de encontrar la orilla.
         land.setMaxVisitedNodesMultiplier(4.0F);
         moveControl = new ShoreControl(this);
         setPathfindingMalus(PathType.WALKABLE, 0.0F);
@@ -273,17 +274,6 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
         return 0.6F;
     }
 
-    /** El alcance común corta los caminos a los 16 bloques: desde lo hondo no llega a la orilla. */
-    private static class ShoreNavigation extends AmphibiousPathNavigation {
-        ShoreNavigation(Mob mob, Level level) {
-            super(mob, level);
-        }
-
-        Path far(BlockPos pos) {
-            return createPath(java.util.Set.of(pos), 8, false, 0, 40.0F);
-        }
-    }
-
     /** Sale a la orilla, se echa un rato y vuelve. */
     private class AshoreGoal extends Goal {
         private BlockPos bed;
@@ -301,7 +291,7 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
                 return false;
             }
             nextOuting = tickCount + 60;
-            for (int i = 0, paths = 0; i < 60 && paths < 8; i++) {
+            for (int i = 0, paths = 0; i < 60 && paths < 4; i++) {
                 BlockPos pos = blockPosition().offset(random.nextInt(31) - 15, 6, random.nextInt(31) - 15);
                 for (int down = 0; down < 14 && level().isEmptyBlock(pos); down++) {
                     pos = pos.below();
@@ -312,7 +302,7 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
                     continue;
                 }
                 paths++;
-                Path path = land.far(pos.above());
+                Path path = land.createPath(pos.above(), 0);
                 if (path != null && path.canReach()) {
                     bed = pos.above();
                     failures = 0;
@@ -339,7 +329,7 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
 
         /** Hasta el lugar justo: con el margen de siempre se quedaba clavado en el borde, a un paso de echarse. */
         private void walk() {
-            land.moveTo(land.far(bed), 1.0);
+            land.moveTo(land.createPath(bed, 0), 1.0);
         }
 
         @Override

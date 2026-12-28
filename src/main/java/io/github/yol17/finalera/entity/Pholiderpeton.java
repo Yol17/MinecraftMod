@@ -65,6 +65,8 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
         super(type, level, 0.8);
         water = navigation;
         land = new AmphibiousPathNavigation(this, level);
+        // En agua abierta hay camino para todos lados: con el alcance común se rinde antes de encontrar la orilla.
+        land.setMaxVisitedNodesMultiplier(4.0F);
         moveControl = new ShoreControl(this);
         setPathfindingMalus(PathType.WALKABLE, 0.0F);
         setPathfindingMalus(PathType.WATER_BORDER, 0.0F);
@@ -295,7 +297,7 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
                 return false;
             }
             nextOuting = tickCount + 60;
-            for (int i = 0; i < 40; i++) {
+            for (int i = 0, paths = 0; i < 60 && paths < 4; i++) {
                 BlockPos pos = blockPosition().offset(random.nextInt(31) - 15, 6, random.nextInt(31) - 15);
                 for (int down = 0; down < 14 && level().isEmptyBlock(pos); down++) {
                     pos = pos.below();
@@ -305,6 +307,7 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
                         || WildAnimal.water(level(), pos, 1) != null || WildAnimal.water(level(), pos, 5) == null) {
                     continue;
                 }
+                paths++;
                 Path path = land.createPath(pos.above(), 0);
                 if (path != null && path.canReach()) {
                     bed = pos.above();

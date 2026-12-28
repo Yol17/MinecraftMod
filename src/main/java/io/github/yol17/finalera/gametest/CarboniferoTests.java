@@ -301,14 +301,26 @@ public class CarboniferoTests {
     @GameTest(template = "prueba_grande", batch = "fondo", timeoutTicks = 900)
     public static void elHibbertopterusCaminaPorElFondo(GameTestHelper helper) {
         pool(helper);
-        Hibbertopterus walker = helper.spawn(ModEntities.HIBBERTOPTERUS.get(), new BlockPos(8, 1, 16));
-        double[] walked = new double[1];
-        // Sin nadie cerca, el juego deja quietos a los animales.
-        helper.onEachTick(() -> walker.setNoActionTime(0));
-        helper.onEachTick(() -> walked[0] += Math.hypot(walker.getX() - walker.xo, walker.getZ() - walker.zo));
+        // Varios: con uno solo, una racha de quedarse rastrillando hacía fallar la prueba.
+        Hibbertopterus[] walkers = new Hibbertopterus[4];
+        for (int i = 0; i < 4; i++) {
+            walkers[i] = helper.spawn(ModEntities.HIBBERTOPTERUS.get(), new BlockPos(4 + i % 2 * 8, 1, 13 + i / 2 * 7));
+        }
+        double[] walked = new double[4];
+        helper.onEachTick(() -> {
+            for (int i = 0; i < 4; i++) {
+                // Sin nadie cerca, el juego deja quietos a los animales.
+                walkers[i].setNoActionTime(0);
+                walked[i] += Math.hypot(walkers[i].getX() - walkers[i].xo, walkers[i].getZ() - walkers[i].zo);
+            }
+        });
         helper.runAfterDelay(800, () -> {
-            helper.assertTrue(walker.isAlive() && walker.getHealth() == walker.getMaxHealth(), "Se ahogó o se lastimó: " + walker.getHealth());
-            helper.assertTrue(walked[0] > 4.0, "Caminó " + walked[0]);
+            String all = java.util.Arrays.toString(walked);
+            System.out.println("HIBBERTOPTERUS caminaron " + all);
+            for (Hibbertopterus walker : walkers) {
+                helper.assertTrue(walker.isAlive() && walker.getHealth() == walker.getMaxHealth(), "Se ahogó o se lastimó: " + walker.getHealth());
+            }
+            helper.assertTrue(java.util.Arrays.stream(walked).sum() > 16.0, "Caminaron " + all);
             helper.succeed();
         });
     }

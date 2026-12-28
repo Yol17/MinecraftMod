@@ -48,8 +48,11 @@ public class EscorpionTests {
         Eoscorpius hunter = helper.spawn(ModEntities.EOSCORPIUS.get(), new BlockPos(8, 1, 16));
         Mob victim = helper.spawnWithNoFreeWill(ModEntities.MELANEDAPHODON.get(), new BlockPos(8, 1, 9));
         boolean[] warned = new boolean[1];
+        boolean[] told = new boolean[1];
         helper.onEachTick(() -> {
-            if (helper.getTick() == 20) {
+            // La luz de la cueva recién hecha tarda en calcularse, y a una presa iluminada la suelta.
+            if (!told[0] && helper.getTick() >= 20 && light(helper, victim) <= 7) {
+                told[0] = true;
                 hunter.setTarget(victim);
             }
             warned[0] |= hunter.isWarning();

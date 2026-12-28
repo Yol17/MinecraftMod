@@ -44,7 +44,11 @@ public class Hibbertopterus extends WildAnimal {
         goalSelector.addGoal(8, new RandomStrollGoal(this, 1.0, 60) {
             @Override
             protected Vec3 getPosition() {
-                return net.minecraft.world.entity.ai.util.DefaultRandomPos.getPos(mob, 10, 2);
+                Vec3 spot = null;
+                for (int i = 0; i < 4 && spot == null; i++) {
+                    spot = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPos(mob, 10, 2);
+                }
+                return spot;
             }
         });
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
@@ -99,7 +103,7 @@ public class Hibbertopterus extends WildAnimal {
 
         @Override
         public boolean canUse() {
-            return getTarget() == null && onGround() && random.nextInt(reducedTickDelay(200)) == 0;
+            return getTarget() == null && onGround() && navigation.isDone() && random.nextInt(reducedTickDelay(200)) == 0;
         }
 
         @Override

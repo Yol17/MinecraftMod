@@ -160,6 +160,12 @@ public class Eoscorpius extends WildAnimal {
         return false;
     }
 
+    /** Como no se lastima al caer, se deja caer desde donde haga falta: si no, queda varado arriba de una columna. */
+    @Override
+    public int getMaxFallDistance() {
+        return 16;
+    }
+
     /** Cuanto más oscuro, mejor. */
     @Override
     public float getWalkTargetValue(BlockPos pos, LevelReader level) {

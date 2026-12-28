@@ -52,6 +52,12 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
     /** Mientras sale, descansa en tierra y vuelve. */
     private boolean hauling;
     private int nextOuting;
+    private AshoreGoal ashore;
+    public String trace() {
+        if (ashore == null || ashore.bed == null) return "";
+        var p = land.getPath();
+        return String.format(" cama(%.1f,%.1f,%.1f) llego=%s camino=%s choca=%s quiere=%s", ashore.bed.getX() + 0.5 - getX(), ashore.bed.getY() - getY(), ashore.bed.getZ() + 0.5 - getZ(), ashore.arrived, p == null ? "-" : p.getNextNodeIndex() + "de" + p.getNodeCount() + (land.isDone() ? "fin" : ""), horizontalCollision, String.format("%.1f,%.1f,%.1f", moveControl.getWantedX() - getX(), moveControl.getWantedY() - getY(), moveControl.getWantedZ() - getZ()));
+    }
 
     public Pholiderpeton(EntityType<? extends Pholiderpeton> type, Level level) {
         super(type, level, 0.8);
@@ -134,7 +140,7 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
         goalSelector.addGoal(1, new LungeGoal());
         goalSelector.addGoal(1, new BreatheGoal<>(this));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.7, true));
-        goalSelector.addGoal(3, new AshoreGoal());
+        goalSelector.addGoal(3, ashore = new AshoreGoal());
         goalSelector.addGoal(4, new LurkGoal());
         goalSelector.addGoal(6, new RandomSwimmingGoal(this, 1.0, 40));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));

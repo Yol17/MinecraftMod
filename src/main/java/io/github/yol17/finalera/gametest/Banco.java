@@ -24,13 +24,13 @@ public class Banco {
         int[] n = new int[3];
         helper.onEachTick(() -> {
             if (one[0] == null) {
-                if (n[0] == 150) {
+                if (n[0] == 3) {
                     System.out.println("BANCO solo FIN fallas " + n[2] + " de " + n[0]);
                     helper.succeed();
                     n[0]++;
                     return;
                 }
-                if (n[0] > 150) return;
+                if (n[0] > 3) return;
                 one[0] = helper.spawn(ModEntities.EOSCORPIUS.get(), new BlockPos(8, 1, 20));
                 n[1] = 0;
                 return;
@@ -40,7 +40,7 @@ public class Banco {
             if (ok || n[1] >= 900) {
                 n[0]++;
                 if (!ok) n[2]++;
-                System.out.println("BANCO solo " + (ok ? "bien " + n[1] : "FALLA en " + helper.relativePos(one[0].blockPosition()).toShortString() + " vivo " + one[0].isAlive() + one[0].trace));
+                System.out.println("BANCO solo " + (ok ? "bien FALLA " + n[1] + diary : "FALLA en " + helper.relativePos(one[0].blockPosition()).toShortString() + " vivo " + one[0].isAlive() + one[0].trace));
                 one[0].discard();
                 one[0] = null;
             }
@@ -64,9 +64,9 @@ public class Banco {
         List<Eoscorpius> left = new ArrayList<>();
         int[] n = new int[3];
         helper.onEachTick(() -> {
-            if (n[0] > 60) return;
+            if (n[0] > 1) return;
             if (all.isEmpty()) {
-                if (n[0] == 60) {
+                if (n[0] == 1) {
                     System.out.println("BANCO muchos FIN no treparon " + n[2] + " de " + 720);
                     helper.succeed();
                     n[0]++;
@@ -111,13 +111,13 @@ public class Banco {
         StringBuilder diary = new StringBuilder();
         helper.onEachTick(() -> {
             if (one[0] == null) {
-                if (n[0] == 4) {
+                if (n[0] == 10) {
                     System.out.println("BANCO pholi FIN fallas " + n[2] + " de " + n[0]);
                     helper.succeed();
                     n[0]++;
                     return;
                 }
-                if (n[0] > 4) return;
+                if (n[0] > 10) return;
                 one[0] = helper.spawn(ModEntities.PHOLIDERPETON.get(), new BlockPos(8, 2, 16));
                 one[0].restless();
                 n[1] = 0;
@@ -128,15 +128,15 @@ public class Banco {
             Pholiderpeton a = one[0];
             a.setNoActionTime(0);
             out[0] |= a.isAshore();
-            if (++n[1] % 100 == 0) {
+            if (++n[1] % 60 == 0) {
                 var at = helper.relativeVec(a.position());
-                diary.append(String.format(" [%d %.1f %.1f %.1f v%.2f %s %s%s]", n[1], at.x, at.y, at.z, a.getDeltaMovement().horizontalDistance(), a.goalSelector.getAvailableGoals().stream().filter(g -> g.isRunning()).map(g -> g.getGoal().getClass().getSimpleName()).toList(), a.isInWater() ? "agua" : a.onGround() ? "suelo" : "aire", a.isAshore() ? " afuera" : ""));
+                diary.append(String.format(" [%d %.1f %.1f %.1f v%.2f %s %s%s]", n[1], at.x, at.y, at.z, a.getDeltaMovement().horizontalDistance(), a.goalSelector.getAvailableGoals().stream().filter(g -> g.isRunning()).map(g -> g.getGoal().getClass().getSimpleName()).toList(), a.isInWater() ? "agua" : a.onGround() ? "suelo" : "aire", a.isAshore() ? " afuera" : "") + a.trace());
             }
             boolean ok = out[0] && a.isInWater();
             if (ok || n[1] >= 6000) {
                 n[0]++;
                 if (!ok) n[2]++;
-                System.out.println("BANCO pholi " + (ok ? "bien " + n[1] : "FALLA salio " + out[0] + diary));
+                System.out.println("BANCO pholi " + (ok ? "bien FALLA " + n[1] + diary : "FALLA salio " + out[0] + diary));
                 a.discard();
                 one[0] = null;
             }

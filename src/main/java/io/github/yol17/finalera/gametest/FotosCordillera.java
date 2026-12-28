@@ -137,19 +137,19 @@ final class FotosCordillera {
         CAST.clear();
         if (shot == 1) {
             // Uno raspando el tronco y otro de costado.
-            put(player, ModEntities.ACANTHERPESTES.get(), 1.05, -0.7, 20.0F).triggerAnim("action", "eat");
-            put(player, ModEntities.ACANTHERPESTES.get(), 1.35, 0.5, 75.0F);
-            camera(player, 2.7, 1.0, 26.0F);
+            put(player, ModEntities.ACANTHERPESTES.get(), 0.98, -0.45, 35.0F).triggerAnim("action", "eat");
+            put(player, ModEntities.ACANTHERPESTES.get(), 1.3, 0.45, 70.0F);
+            camera(player, 2.15, 0.8, 27.0F);
         } else if (shot == 2) {
             // Enroscado, con el Carbonodraco que lo quiere morder.
-            put(player, ModEntities.ACANTHERPESTES.get(), 1.4, 0.35, 90.0F).setLow(true);
-            put(player, ModEntities.CARBONODRACO.get(), 1.4, -0.55, 90.0F);
-            camera(player, 2.5, 1.1, 34.0F);
+            put(player, ModEntities.ACANTHERPESTES.get(), 1.35, 0.35, 90.0F).curlUp();
+            put(player, ModEntities.CARBONODRACO.get(), 1.35, -0.55, -70.0F);
+            camera(player, 2.2, 0.95, 37.0F);
         } else {
             // De escala, algo del alto de un jugador que no se queme al sol.
             put(player, EntityType.HUSK, 1.2, -1.0, 180.0F);
             put(player, ModEntities.ACANTHERPESTES.get(), 1.5, 0.4, 90.0F);
-            camera(player, 4.2, 1.5, 12.0F);
+            camera(player, 3.6, 1.3, 12.0F);
         }
     }
 }

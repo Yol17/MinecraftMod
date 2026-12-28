@@ -49,11 +49,11 @@ def anillo(i, g, r):
     return "claro" if r > .74 else None
 def pua(i, g, r):
     n = i["hueso"].split("_"); L = round((5 if n[1] == "lat" else 6) * ANCHO[n[2]] / 8); x = abs(i["local"][0])
-    return NOCHE if i["caja"] % 3 == 1 else HUESO if i["caja"] % 3 == 2 or x > L - .8 else BRASA
+    return NOCHE if i["caja"] % 3 == 1 else HUESO if x > L - .2 and not i["caja"] % 3 else BRASA
 FORMAS["Acantherpestes"] = dict(tam=(256, 128), escala=ESCALA, partes=p, zonas={}, piel=piel({
     "anillo": dict(c=CORTEZA, osc=NOCHE, claro=(116, 58, 46), borde=BRASA, panza=(150, 104, 84), dib=anillo), "pua": dict(c=BRASA, dib=pua),
     "cabeza": dict(c=(108, 50, 42), osc=NOCHE, panza=(150, 104, 84), dib=lambda i, g, r: "osc" if i["cara"] == "up" and abs(i["local"][0]) < .7 else None, grano=.2),
-    "antena": dict(c=BRASA, anillo=NOCHE), "pata": dict(c=(214, 150, 92), osc=(150, 92, 60), dib=lambda i, g, r: "osc" if r > .7 else None), "tarso": dict(c=(228, 176, 112)), "ojo": ojo((16, 12, 18))}))
+    "antena": dict(c=BRASA, anillo=NOCHE), "pata": dict(c=(158, 92, 58), osc=(112, 62, 46), dib=lambda i, g, r: "osc" if r > .7 else None), "tarso": dict(c=(190, 122, 74)), "ojo": ojo((16, 12, 18))}))
 
 ENROSCA = .62       # cuánto se dobla cada tramo hacia la panza
 

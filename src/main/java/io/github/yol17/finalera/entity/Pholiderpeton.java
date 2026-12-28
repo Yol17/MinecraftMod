@@ -298,7 +298,7 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
                         || WildAnimal.water(level(), pos, 1) != null || WildAnimal.water(level(), pos, 5) == null) {
                     continue;
                 }
-                Path path = land.createPath(pos.above(), 1);
+                Path path = land.createPath(pos.above(), 0);
                 if (path != null && path.canReach()) {
                     bed = pos.above();
                     return true;
@@ -317,6 +317,11 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
             return true;
         }
 
+        /** Hasta el lugar justo: con el margen de siempre se quedaba clavado en el borde, a un paso de echarse. */
+        private void walk() {
+            land.moveTo(land.createPath(bed, 0), 1.0);
+        }
+
         @Override
         public void start() {
             hauling = true;
@@ -324,7 +329,7 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
             ticks = 0;
             left = 700 + random.nextInt(900);
             navigation = land;
-            land.moveTo(bed.getX() + 0.5, bed.getY(), bed.getZ() + 0.5, 1.0);
+            walk();
         }
 
         @Override
@@ -340,7 +345,7 @@ public class Pholiderpeton extends WaterFauna implements AirBreather {
                 arrived = true;
                 land.stop();
             } else if (land.isDone() && ticks % 20 == 0) {
-                land.moveTo(bed.getX() + 0.5, bed.getY(), bed.getZ() + 0.5, 1.0);
+                walk();
             }
         }
 

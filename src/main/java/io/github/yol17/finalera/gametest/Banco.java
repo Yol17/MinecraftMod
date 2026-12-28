@@ -111,13 +111,13 @@ public class Banco {
         StringBuilder diary = new StringBuilder();
         helper.onEachTick(() -> {
             if (one[0] == null) {
-                if (n[0] == 10) {
+                if (n[0] == 40) {
                     System.out.println("BANCO pholi FIN fallas " + n[2] + " de " + n[0]);
                     helper.succeed();
                     n[0]++;
                     return;
                 }
-                if (n[0] > 10) return;
+                if (n[0] > 40) return;
                 one[0] = helper.spawn(ModEntities.PHOLIDERPETON.get(), new BlockPos(8, 2, 16));
                 one[0].restless();
                 n[1] = 0;

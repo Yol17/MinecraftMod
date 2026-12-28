@@ -29,7 +29,39 @@ final class FotosCordillera {
     }
 
     /** step: ticks desde que cargó el paisaje. */
-    static void tick(Minecraft mc, int step) throws Exception {
+    static void tick(Minecraft mc, String scene, int step) throws Exception {
+        if (!scene.equals("cordillera")) {
+            if (step == 0) {
+                Fotografo.onServer(mc, player -> {
+                    player.serverLevel().getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
+                    if (scene.startsWith("cordillera_rio")) {
+                        stream(player);
+                    } else {
+                        place(player);
+                    }
+                });
+            }
+            for (int shot = 1; shot <= 3; shot++) {
+                int now = shot;
+                if (step == shot * 100) {
+                    Fotografo.onServer(mc, player -> {
+                        if (scene.startsWith("cordillera_rio")) {
+                            swim(player, scene, now);
+                        } else {
+                            den(player, now);
+                        }
+                    });
+                }
+                if (step == shot * 100 + 60) {
+                    Fotografo.shoot(mc, scene.substring(11) + "_" + shot);
+                }
+            }
+            if (step == 370) {
+                System.out.println("FOTO listo");
+                mc.stop();
+            }
+            return;
+        }
         if (step == 0) {
             Fotografo.onServer(mc, player -> {
                 player.serverLevel().getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
@@ -89,7 +121,7 @@ final class FotosCordillera {
                 level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
                 level.setBlockAndUpdate(new BlockPos(pos.getX(), log.getY() - 1, pos.getZ()), Blocks.GRASS_BLOCK.defaultBlockState());
             }
-            BlockState trunk = ModBlocks.CORDAITES_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+            BlockState trunk = (level.getBiome(center).is(io.github.yol17.finalera.world.ModBiomes.PANGEA_RANGE_305) ? ModBlocks.HOLLOW_LOG : ModBlocks.CORDAITES_LOG).get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
             for (int i = -2; i <= 2; i++) {
                 level.setBlockAndUpdate(log.offset(i, 0, 0), trunk);
             }
@@ -151,5 +183,142 @@ final class FotosCordillera {
             put(player, ModEntities.ACANTHERPESTES.get(), 1.5, 0.4, 90.0F);
             camera(player, 3.6, 1.3, 12.0F);
         }
+    }
+
+    // ---------- Archaeothyris y su tronco ----------
+
+    private static void den(ServerPlayer player, int shot) {
+        CAST.forEach(Mob::discard);
+        CAST.clear();
+        ServerLevel level = player.serverLevel();
+        Direction side = front.getClockWise();
+        // La punta del tronco más cercana, y un lugar parejo adelante de ella.
+        BlockPos tip = log;
+        while (level.getBlockState(tip.relative(side)).is(ModBlocks.HOLLOW_LOG.get())) {
+            tip = tip.relative(side);
+        }
+        if (shot == 1) {
+            for (int along = 1; along <= 3; along++) {
+                for (int away = -1; away <= 2; away++) {
+                    BlockPos pos = tip.relative(side, along).relative(front, away);
+                    level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+                    level.setBlockAndUpdate(pos.above(), Blocks.AIR.defaultBlockState());
+                    if (!level.getBlockState(pos.below()).isSolid()) {
+                        level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+                    }
+                }
+            }
+            System.out.println("FOTO entrada en " + tip + ", hueco " + level.getBlockState(tip) + ", abre a " + io.github.yol17.finalera.entity.Archaeothyris.opening(level, tip));
+        }
+        double x = tip.getX() + 0.5;
+        double z = tip.getZ() + 0.5;
+        if (shot < 3) {
+            var animal = ModEntities.ARCHAEOTHYRIS.get().create(level);
+            // Asomado, o recién salido.
+            double from = shot == 1 ? 0.42 : 1.35;
+            animal.moveTo(x + side.getStepX() * from, tip.getY() + (shot == 1 ? 0.19 : 0.0), z + side.getStepZ() * from, side.toYRot() + (shot == 1 ? 0.0F : -25.0F), 0.0F);
+            animal.yBodyRot = animal.yHeadRot = animal.getYRot();
+            animal.setNoAi(true);
+            animal.setNoGravity(shot == 1);
+            animal.noPhysics = true;
+            level.addFreshEntity(animal);
+            CAST.add(animal);
+            look(player, x + side.getStepX() * 2.3 + front.getStepX() * 1.4, tip.getY() + 1.0, z + side.getStepZ() * 2.3 + front.getStepZ() * 1.4, x + side.getStepX() * 0.8, tip.getY() + 0.3, z + side.getStepZ() * 0.8);
+        } else {
+            put(player, EntityType.HUSK, 1.2, -1.0, 180.0F);
+            put(player, ModEntities.ARCHAEOTHYRIS.get(), 1.5, 0.5, 90.0F);
+            camera(player, 3.8, 1.3, 12.0F);
+        }
+    }
+
+    private static void look(ServerPlayer player, double x, double y, double z, double atX, double atY, double atZ) {
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        double dx = atX - x;
+        double dz = atZ - z;
+        float yaw = (float) (Math.atan2(dz, dx) * 180.0 / Math.PI) - 90.0F;
+        float pitch = (float) (-Math.atan2(atY - y, Math.sqrt(dx * dx + dz * dz)) * 180.0 / Math.PI);
+        player.connection.teleport(x, y - 1.62, z, yaw, pitch);
+    }
+
+    // ---------- el río ----------
+
+    /** El lugar más hondo de un río angosto, y para qué lado sigue el agua. */
+    private static void stream(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        BlockPos center = player.blockPosition();
+        double best = -1.0E9;
+        for (int dx = -112; dx <= 112; dx += 2) {
+            for (int dz = -112; dz <= 112; dz += 2) {
+                BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.offset(dx, 0, dz)).below();
+                if (!level.getFluidState(top).isSource()) {
+                    continue;
+                }
+                int depth = io.github.yol17.finalera.entity.RiverFish.depth(level, top);
+                for (Direction way : Direction.Plane.HORIZONTAL) {
+                    int run = 0;
+                    while (run < 9 && level.getFluidState(top.relative(way, run)).isSource() && io.github.yol17.finalera.entity.RiverFish.depth(level, top.relative(way, run)) >= Math.min(depth, 3)) {
+                        run++;
+                    }
+                    int across = 0;
+                    for (int i = -9; i <= 9; i++) {
+                        across += level.getFluidState(top.relative(way.getClockWise(), i)).isSource() ? 1 : 0;
+                    }
+                    double score = Math.min(depth, 4) * 4.0 + run * 2.0 - Math.max(0, across - 8) * 0.8 - Math.sqrt(dx * dx + dz * dz) * 0.02;
+                    if (run >= 5 && score > best) {
+                        best = score;
+                        log = top;
+                        front = way;
+                    }
+                }
+            }
+        }
+        if (log == null) {
+            System.out.println("FOTO sin río cerca de " + center);
+            log = center;
+            front = Direction.SOUTH;
+            return;
+        }
+        System.out.println("FOTO río en " + log + " hacia " + front + ", hondura " + io.github.yol17.finalera.entity.RiverFish.depth(level, log) + ", " + level.getBiome(log).unwrapKey().orElseThrow().location());
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 9999));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, io.github.yol17.finalera.registry.ModItems.DIVER_HELMET.toStack());
+    }
+
+    private static <T extends Mob> T fish(ServerPlayer player, EntityType<T> type, double away, double along, double down, float turn) {
+        Direction side = front.getClockWise();
+        ServerLevel level = player.serverLevel();
+        T one = type.create(level);
+        one.moveTo(log.getX() + 0.5 + front.getStepX() * away + side.getStepX() * along, log.getY() + 0.9 - down, log.getZ() + 0.5 + front.getStepZ() * away + side.getStepZ() * along, front.toYRot() + turn, 0.0F);
+        one.yBodyRot = one.yHeadRot = one.getYRot();
+        one.goalSelector.removeAllGoals(goal -> true);
+        one.targetSelector.removeAllGoals(goal -> true);
+        one.setNoGravity(true);
+        one.setPersistenceRequired();
+        level.addFreshEntity(one);
+        CAST.add(one);
+        return one;
+    }
+
+    private static void swim(ServerPlayer player, String scene, int shot) {
+        CAST.forEach(Mob::discard);
+        CAST.clear();
+        double deep = Math.min(io.github.yol17.finalera.entity.RiverFish.depth(player.serverLevel(), log), 4) * 0.5;
+        double away = shot == 3 ? 4.2 : 2.4;
+        if (scene.endsWith("305")) {
+            fish(player, ModEntities.GNATHORHIZA.get(), away, 0.0, deep, 80.0F);
+            if (shot > 1) {
+                fish(player, ModEntities.GNATHORHIZA.get(), away + 0.8, 0.7, deep - 0.4, -60.0F);
+            }
+        } else if (shot == 1) {
+            for (int i = 0; i < 6; i++) {
+                fish(player, ModEntities.ELONICHTHYS.get(), away + i % 3 * 0.5, (i % 2 - 0.5) * 0.9 + i * 0.05, deep - 0.4 + i % 3 * 0.35, 75.0F);
+            }
+        } else if (shot == 2) {
+            fish(player, ModEntities.RHABDODERMA.get(), 1.9, 0.1, deep, 80.0F);
+        } else {
+            fish(player, ModEntities.MEGALICHTHYS.get(), away, 0.0, deep + 0.2, 70.0F);
+            fish(player, ModEntities.ELONICHTHYS.get(), away - 1.4, -0.8, deep - 0.3, 100.0F);
+        }
+        look(player, log.getX() + 0.5, log.getY() + 0.9 - deep + 0.25, log.getZ() + 0.5, log.getX() + 0.5 + front.getStepX() * away, log.getY() + 0.9 - deep, log.getZ() + 0.5 + front.getStepZ() * away);
     }
 }

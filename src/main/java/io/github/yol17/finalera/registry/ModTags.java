@@ -13,6 +13,7 @@ public final class ModTags {
     public static final TagKey<Item> CARNOTAURUS_FOOD = TagKey.create(Registries.ITEM, id("carnotaurus_food"));
     public static final TagKey<Item> PATAGOTITAN_FOOD = TagKey.create(Registries.ITEM, id("patagotitan_food"));
     public static final TagKey<Item> BUITRERAPTOR_FOOD = TagKey.create(Registries.ITEM, id("buitreraptor_food"));
+    public static final TagKey<Item> ARCHAEOTHYRIS_FOOD = TagKey.create(Registries.ITEM, id("archaeothyris_food"));
     public static final TagKey<Item> PATAGOPELTA_FOOD = TagKey.create(Registries.ITEM, id("patagopelta_food"));
     /** Lo que saca enteras las formaciones de las cuevas. */
     public static final TagKey<Item> CHISELS = TagKey.create(Registries.ITEM, id("chisels"));

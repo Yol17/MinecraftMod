@@ -231,7 +231,7 @@ dbbwdwbdd.......
 ..........dd....
 ................""",
 }
-ESPECIES = ["gasparinisaura", "amargasaurus", "carnotaurus", "patagotitan", "buitreraptor", "patagopelta"]
+ESPECIES = ["gasparinisaura", "amargasaurus", "carnotaurus", "patagotitan", "buitreraptor", "patagopelta", "archaeothyris"]
 ITEMS["amargasaurus_skull"] = """
 ................
 ..........dd....
@@ -318,8 +318,25 @@ dbkwwwwwwbbbbd..
 ..dbbbbbbbd.....
 ...ddddddd......
 ................"""
-TONOS = {"patagotitan": (.95, .95, .9), "buitreraptor": (1.03, .97, .88), "patagopelta": (.92, .95, .88), "amargasaurus": (.86, .94, 1.0), "carnotaurus": (1.0, .84, .72)}
-VERDES = {"patagotitan": {"g": (125, 114, 98, 255), "G": (206, 190, 156, 255)}, "buitreraptor": {"g": (58, 62, 78, 255), "G": (196, 122, 72, 255)}, "patagopelta": {"g": (94, 106, 72, 255), "G": (206, 190, 148, 255)}, "amargasaurus": {"g": (92, 120, 140, 255), "G": (214, 112, 60, 255)}, "carnotaurus": {"g": (150, 72, 48, 255), "G": (230, 140, 90, 255)}}
+ITEMS["archaeothyris_skull"] = """
+................
+................
+................
+.........dddd...
+.......ddwwwwd..
+.....ddwwwwwwbd.
+...ddwwwwkkwwbd.
+..dwwwwwwkkwkwbd
+.dwwkwwwwwwwkwbd
+.dwwwwwwwwwwwbbd
+.dbbbbbbbwwbbbd.
+..kdkdkdkddmmd..
+..dbbbbbbbbbmd..
+...dddddddddd...
+................
+................"""
+TONOS = {"archaeothyris": (.72, .7, .72), "patagotitan": (.95, .95, .9), "buitreraptor": (1.03, .97, .88), "patagopelta": (.92, .95, .88), "amargasaurus": (.86, .94, 1.0), "carnotaurus": (1.0, .84, .72)}
+VERDES = {"archaeothyris": {"g": (120, 82, 58, 255), "G": (92, 140, 128, 255)}, "patagotitan": {"g": (125, 114, 98, 255), "G": (206, 190, 156, 255)}, "buitreraptor": {"g": (58, 62, 78, 255), "G": (196, 122, 72, 255)}, "patagopelta": {"g": (94, 106, 72, 255), "G": (206, 190, 148, 255)}, "amargasaurus": {"g": (92, 120, 140, 255), "G": (214, 112, 60, 255)}, "carnotaurus": {"g": (150, 72, 48, 255), "G": (230, 140, 90, 255)}}
 PALETAS = {}
 for e, tono in TONOS.items():
     pal = {k: (*(int(v * t) for v, t in zip(q[:3], tono)), q[3]) if k in "mbw" else q for k, q in PAL.items()} | VERDES[e]
@@ -494,6 +511,11 @@ ESQUELETOS["buitreraptor"] = {**PIEZAS,
     "leg": vertebras(0, 16) + espejo([caja((4, 3, 5), (9, 5, 6.5)), caja((5, 2, 2), (6.4, 4, 5)), caja((5.5, 1.2, 1.4), (12, 2.4, 2.6)),
                                      caja((11.5, 1, 1), (13, 2.6, 2)), caja((12, 1, 1.5), (15, 1.7, 2.3))]),
     "tail": [caja((x, 2, 8 - w), (x + 2.6, 2 + h, 8 + w)) for x, w, h in ((0, .9, 1.9), (3, .7, 1.6), (6, .6, 1.3), (9, .5, 1.1), (12, .4, .9))]}
+ESQUELETOS["archaeothyris"] = {**PIEZAS,
+    "skull": [caja((8, 2, 5.6), (12.5, 7, 10.4)), caja((3, 2, 6.4), (8, 6, 9.6)), caja((1, 2, 6.8), (3, 4.8, 9.2)), caja((1.5, 1, 6.6), (10, 2, 9.4)),
+              caja((8.6, 4.2, 5.5), (10.2, 5.8, 10.5), "oscuro"), caja((11, 3.6, 5.5), (12, 5, 10.5), "oscuro")] + vertebras(13, 16),
+    "leg": vertebras(0, 16) + espejo([caja((6, 2, 2.4), (8, 3.6, 6)), caja((3, 1.2, 1.6), (7, 2.4, 2.8)), caja((1, 1, .8), (3.4, 1.6, 3.6))]),
+    "tail": [caja((x, 2, 8 - w), (x + 2.6, 2 + h, 8 + w)) for x, w, h in ((0, 1, 2), (3, .8, 1.7), (6, .6, 1.4), (9, .5, 1.1), (12, .4, .9))]}
 placas = lambda xs: espejo([q for x in xs for q in (caja((x, 5.5, 5), (x + 2.4, 7.2, 7)), caja((x, 4, 2.2), (x + 2.4, 5.6, 4.4)))])
 ESQUELETOS["patagopelta"] = {
     "skull": [caja((4, 2, 4.8), (12, 6.6, 11.2)), caja((2, 1.5, 6), (4, 4.4, 10)), caja((3.5, 1, 5.6), (11, 2, 10.4)),
@@ -505,7 +527,7 @@ ESQUELETOS["patagopelta"] = {
             + espejo([caja((x, 2.4, 4.6 + x * .15), (x + 1.4, 3.4, 7.2)) for x in (1, 5, 9)])}
 ESCOMBRO = [caja((3, 1.5, 4), (6, 3.5, 6)), caja((8, 1.5, 3), (10, 3, 6)), caja((10, 1.5, 9), (13, 3.5, 11)),
             caja((5, 1.5, 9), (7, 3, 13)), caja((7, 1.5, 7), (9, 4, 8.5)), caja((2, 1.5, 11), (3.5, 2.8, 12.5))]
-PASO = {"gasparinisaura": 1, "amargasaurus": 2, "carnotaurus": 2, "patagotitan": 3, "buitreraptor": 1, "patagopelta": 1}
+PASO = {"gasparinisaura": 1, "amargasaurus": 2, "carnotaurus": 2, "patagotitan": 3, "buitreraptor": 1, "patagopelta": 1, "archaeothyris": 1}
 
 
 def agrandar(cajas, k=2):
@@ -726,7 +748,7 @@ for e in ESPECIES:
        {"type": "minecraft:crafting_shapeless", "category": "misc",
         "ingredients": [{"item": f"{MOD}:{e}_dna"}, {"item": "minecraft:egg"}],
         "result": {"id": f"{MOD}:{e}_egg", "count": 1}})
-COMIDA = {"patagotitan": ["hay_block", "wheat", "melon_slice", "apple", "#leaves"], "buitreraptor": ["#meat", "#fishes", "egg"],
+COMIDA = {"archaeothyris": ["#meat", "#fishes", "spider_eye"], "patagotitan": ["hay_block", "wheat", "melon_slice", "apple", "#leaves"], "buitreraptor": ["#meat", "#fishes", "egg"],
           "patagopelta": ["sweet_berries", "beetroot", "carrot", "potato", "brown_mushroom", "red_mushroom", "melon_slice"],
           "gasparinisaura": ["sweet_berries", "glow_berries", "apple", "carrot", "wheat", "fern", "melon_slice"],
           "amargasaurus": ["hay_block", "wheat", "melon_slice", "apple", "carrot", "fern", "large_fern", "#leaves"],
@@ -819,6 +841,8 @@ BIOMAS = {
     "amargasaurus": (28, 12, 412087731, ["#is_savanna", "plains", "sunflower_plains", "meadow", "sparse_jungle", "forest"]),
     "patagotitan": (34, 16, 530117289, ["#is_badlands", "#is_savanna", "plains", "sunflower_plains", "savanna_plateau"]),
     "buitreraptor": (22, 9, 275390164, ["desert", "#is_badlands", "windswept_savanna", "windswept_gravelly_hills", "windswept_hills"]),
+    # Nueva Escocia: los bosques húmedos y los pantanos del norte.
+    "archaeothyris": (24, 10, 305306777, ["swamp", "taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga", "dark_forest", "birch_forest"]),
     "patagopelta": (22, 9, 641908357, ["beach", "swamp", "mangrove_swamp", "forest", "flower_forest", "birch_forest", "plains"]),
     "carnotaurus": (28, 12, 918264507, ["#is_badlands", "desert", "windswept_hills", "windswept_gravelly_hills", "windswept_savanna",
                                         "stony_shore"]),
@@ -874,7 +898,7 @@ ES |= {"message.finalera.charge_hint": "Tocá %s para embestir", "item.finalera.
        "block.finalera.loose_sediment": "Sedimento suelto", "tooltip.finalera.genome": "ADN vivo: %s%%", "message.finalera.stay": "Se queda acá", "message.finalera.come": "Vuelve a seguirte",
        "message.finalera.thrown": "¡Te tiró! · Confianza: %s, acepta jinete con %s",
        "message.finalera.cannot_carry": "Para cargar un cofre tiene que ser adulto, con 60%% de ADN vivo · Confianza: %s de %s"}
-GUSTOS = {"patagotitan": ("hay, leaves, wheat or melon", "heno, hojas, trigo o sandía"), "buitreraptor": ("meat, fish or eggs", "carne, pescado o huevos"),
+GUSTOS = {"archaeothyris": ("meat, fish or spider eyes", "carne, pescado u ojos de araña"), "patagotitan": ("hay, leaves, wheat or melon", "heno, hojas, trigo o sandía"), "buitreraptor": ("meat, fish or eggs", "carne, pescado o huevos"),
           "patagopelta": ("berries, roots or mushrooms", "bayas, raíces u hongos"), "gasparinisaura": ("berries, apples, carrots or wheat", "bayas, manzanas, zanahorias o trigo"),
           "amargasaurus": ("hay, leaves, wheat or melon", "heno, hojas, trigo o sandía"), "carnotaurus": ("any meat", "cualquier carne")}
 for e in ESPECIES:
@@ -1596,7 +1620,7 @@ for i in range(30):
     x, y = rs.randrange(16), rs.randrange(16); dx, dy = rs.choice([(1, 0), (1, 1), (0, 1), (1, -1)]); c = rs.choice([(158, 134, 82), (136, 118, 66), (92, 104, 54), (84, 64, 42)])
     for q in range(rs.randint(3, 6)): paja.putpixel(((x + dx * q) % 16, (y + dy * q) % 16), c + (255,))
 save(paja, "block/nest")
-HUEVOS = {"patagotitan": ((222, 214, 198), (168, 154, 130)), "buitreraptor": ((150, 186, 178), (84, 108, 104)), "patagopelta": ((200, 204, 170), (120, 118, 78)), "gasparinisaura": ((214, 204, 166), (146, 132, 92)), "amargasaurus": ((206, 196, 184), (150, 120, 98)), "carnotaurus": ((216, 186, 150), (142, 88, 62))}
+HUEVOS = {"archaeothyris": ((224, 212, 186), (170, 140, 104)), "patagotitan": ((222, 214, 198), (168, 154, 130)), "buitreraptor": ((150, 186, 178), (84, 108, 104)), "patagopelta": ((200, 204, 170), (120, 118, 78)), "gasparinisaura": ((214, 204, 166), (146, 132, 92)), "amargasaurus": ((206, 196, 184), (150, 120, 98)), "carnotaurus": ((216, 186, 150), (142, 88, 62))}
 for e, (claro, mota) in HUEVOS.items():
     im = Image.new("RGBA", (16, 16)); rs = random.Random(e)
     for y in range(16):
@@ -1639,6 +1663,19 @@ assert set(PLANTAS) <= set(VARIANTES)
 for b in PLANTAS: js(ASSETS / f"models/item/{b}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:block/{b}"}})
 for b in [f"{n}_{q}" for n in MADERAS for q in ("log", "planks")] + [*PLANTAS]:
     js(DATA / f"loot_table/blocks/{b}.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:{b}", sobrevive)]})
+# Tronco hueco: cuatro paredes de corteza y un agujero negro de lado a lado.
+fondo = Image.open(ASSETS / "textures/block/cordaites_log.png").convert("RGBA").crop((0, 0, 16, 16)); hueco = Image.new("RGBA", (16, 16)); rh = random.Random(306)
+for y in range(16):
+    for x in range(16): hueco.putpixel((x, y), tuple(int(v * .42 * rh.uniform(.85, 1.1)) for v in fondo.getpixel((x, y))[:3]) + (255,))
+save(hueco, "block/hollow_log_inside")
+def pared(a, b, adentro):
+    lados = {"north": (a[0], b[0], a[1], b[1]), "south": (a[0], b[0], a[1], b[1]), "west": (a[2], b[2], a[1], b[1]), "east": (a[2], b[2], a[1], b[1]), "up": (a[0], b[0], a[2], b[2]), "down": (a[0], b[0], a[2], b[2])}
+    return {"from": a, "to": b, "faces": {f: {"texture": "#i" if f == adentro else "#t" if f in ("up", "down") else "#c", "uv": [q[0], q[2] if f in ("up", "down") else 16 - q[3], q[1], q[3] if f in ("up", "down") else 16 - q[2]], **({} if f == adentro else {"cullface": f})} for f, q in lados.items()}}
+js(ASSETS / "models/block/hollow_log.json", {"parent": "minecraft:block/block", "textures": {"c": f"{MOD}:block/cordaites_log", "t": f"{MOD}:block/cordaites_log_top", "i": f"{MOD}:block/hollow_log_inside", "particle": f"{MOD}:block/cordaites_log"},
+    "elements": [pared([0, 0, 0], [16, 16, 2], "south"), pared([0, 0, 14], [16, 16, 16], "north"), pared([0, 0, 2], [2, 16, 14], "east"), pared([14, 0, 2], [16, 16, 14], "west")]})
+js(ASSETS / "blockstates/hollow_log.json", {"variants": {"axis=y": {"model": f"{MOD}:block/hollow_log"}, "axis=z": {"model": f"{MOD}:block/hollow_log", "x": 90}, "axis=x": {"model": f"{MOD}:block/hollow_log", "x": 90, "y": 90}}})
+js(ASSETS / "models/item/hollow_log.json", {"parent": f"{MOD}:block/hollow_log"})
+js(DATA / "loot_table/blocks/hollow_log.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:hollow_log", sobrevive)]})
 tijera = {"condition": "minecraft:match_tool", "predicate": {"items": "minecraft:shears"}}
 js(DATA / "loot_table/blocks/resin_log.json", {"type": "minecraft:block", "pools": [
     entrega(f"{MOD}:araucaria_log", sobrevive), entrega(f"{MOD}:amber", sobrevive)]})
@@ -1652,12 +1689,12 @@ for n in MADERAS:
        "ingredients": [[{"item": f"{MOD}:{n}_log"}] + ([{"item": f"{MOD}:{n}_wood"}] if n in CORTEZAS else [])], "result": {"id": f"{MOD}:{n}_planks", "count": 4}})
 for tipo in ("block", "item"):
     for etiqueta, b in (("logs_that_burn", "log"), ("logs", "log"), ("planks", "planks"), ("leaves", "leaves")):
-        js(RES / f"data/minecraft/tags/{tipo}/{etiqueta}.json", {"values": [f"{MOD}:{n}_{b}" for n in MADERAS] + ([f"{MOD}:resin_log", f"{MOD}:palm_trunk", f"{MOD}:psaronius_trunk", f"{MOD}:charred_log"] if b == "log" and tipo == "block" else [])
+        js(RES / f"data/minecraft/tags/{tipo}/{etiqueta}.json", {"values": [f"{MOD}:{n}_{b}" for n in MADERAS] + ([f"{MOD}:resin_log", f"{MOD}:palm_trunk", f"{MOD}:psaronius_trunk", f"{MOD}:charred_log", f"{MOD}:hollow_log"] if b == "log" and tipo == "block" else [])
            + ([f"{MOD}:{n}_wood" for n in CORTEZAS] if b == "log" else [])})
 js(RES / "data/minecraft/tags/block/mineable/axe.json",
-   {"values": [f"{MOD}:preparation_table", f"{MOD}:resin_log", f"{MOD}:palm_trunk", f"{MOD}:psaronius_trunk", f"{MOD}:charred_log", f"{MOD}:calamites"] + [f"{MOD}:{n}_{q}" for n in MADERAS for q in ("log", "planks")] + [f"{MOD}:{n}_wood" for n in CORTEZAS]})
+   {"values": [f"{MOD}:preparation_table", f"{MOD}:resin_log", f"{MOD}:palm_trunk", f"{MOD}:psaronius_trunk", f"{MOD}:charred_log", f"{MOD}:hollow_log", f"{MOD}:calamites"] + [f"{MOD}:{n}_{q}" for n in MADERAS for q in ("log", "planks")] + [f"{MOD}:{n}_wood" for n in CORTEZAS]})
 js(RES / "data/minecraft/tags/block/mineable/hoe.json", {"values": [f"{MOD}:{n}_leaves" for n in MADERAS]})
-js(RES / "data/minecraft/tags/entity_type/can_breathe_under_water.json", {"values": [f"{MOD}:{b}" for b in ("yaminuechelys", "megarachne", "dracopristis", "listracanthus", "edestus", "iniopteryx", "amphicentrum", "strepsodus", "hibbertopterus", "orthacanthus", "tullimonstrum", "bandringa")]})
+js(RES / "data/minecraft/tags/entity_type/can_breathe_under_water.json", {"values": [f"{MOD}:{b}" for b in ("yaminuechelys", "megarachne", "dracopristis", "listracanthus", "edestus", "iniopteryx", "amphicentrum", "strepsodus", "hibbertopterus", "orthacanthus", "tullimonstrum", "bandringa", "elonichthys", "rhabdoderma", "megalichthys", "gnathorhiza")]})
 js(DATA / "tags/block/past_ground.json", {"values": ["#minecraft:dirt", "#minecraft:sand", "#minecraft:terracotta", "minecraft:gravel",
                                                       "minecraft:clay", "minecraft:stone", "minecraft:andesite", "minecraft:tuff", "minecraft:sandstone", f"{MOD}:coquina"]})
 for e in ("gasparinisaura", "amargasaurus", "patagotitan", "patagopelta"):
@@ -1838,13 +1875,14 @@ REPARTO = {
     "calamites_marsh": [("amphibamus", 14, 3, 5), ("phlegethontia", 12, 1, 2), ("hibbertopterus", 10, 1, 2), ("pholiderpeton", 10, 1, 1), ("mazothairos", 6, 1, 2),
                         ("amphicentrum", 5, 2, 4), ("tullimonstrum", 4, 1, 3)],
     "coal_lagoon": [("orthacanthus", 10, 1, 1), ("strepsodus", 8, 1, 1), ("tullimonstrum", 10, 2, 5), ("amphicentrum", 9, 3, 6), ("bandringa", 8, 1, 3)],
-    "pangea_range": [("carbonodraco", 10, 1, 2), ("acantherpestes", 10, 1, 2), ("arthrolycosa", 10, 1, 2)],
+    "pangea_range": [("carbonodraco", 10, 1, 2), ("acantherpestes", 10, 1, 2), ("arthrolycosa", 10, 1, 2),
+                     ("elonichthys", 12, 4, 8), ("rhabdoderma", 5, 1, 1), ("megalichthys", 8, 1, 1)],
     # 305 millones de años
     "burnt_upland": [("ianthasaurus", 10, 1, 3), ("ianthodon", 8, 1, 2), ("desmatodon", 8, 2, 3), ("ophiacodon", 4, 1, 1), ("meganeura", 8, 1, 2), ("stenodictya", 4, 1, 2)],
     "last_refuge": [("petrolacosaurus", 12, 2, 3), ("megarachne", 10, 1, 2), ("limnoscelis", 7, 1, 1), ("arthropleura", 7, 1, 1), ("ophiacodon", 4, 1, 1), ("stenodictya", 14, 1, 3),
                     ("actiobates", 8, 1, 2), ("diplocaulus", 10, 1, 2)],
     # La misma cordillera, cinco millones de años después: es otro bioma solo para poder llevar otros animales.
-    "pangea_range_305": [("desmatodon", 8, 1, 2), ("petrolacosaurus", 8, 1, 2)]}
+    "pangea_range_305": [("desmatodon", 8, 1, 2), ("petrolacosaurus", 8, 1, 2), ("archaeothyris", 8, 1, 1), ("gnathorhiza", 10, 1, 2)]}
 TIPOS = dict(re.findall(r'wild\("(\w+)",.*?MobCategory\.(\w+)', (RES.parent / "java/io/github/yol17/finalera/registry/ModEntities.java").read_text(encoding="utf8")))
 for b, grupo in REPARTO.items():
     assert {e for e, *_ in grupo} <= set(TIPOS), f"{b}: no existe {({e for e, *_ in grupo} - set(TIPOS))}"
@@ -1898,14 +1936,15 @@ botin("megarachne", (f"{MOD}:chitin", 1, 2, 1)); botin("dracopristis", (CARNE, 2
 botin("edestus", (CARNE, 6, 10, 1), (HUESO, 3, 6, 1)); botin("iniopteryx", (CARNE, 1, 1, .7)); botin("amphicentrum", (CARNE, 1, 1, .7))
 botin("diplocaulus", (CARNE, 1, 2, 1), (HUESO, 0, 1, 1)); botin("actiobates", (CARNE, 1, 1, .7))
 botin("eoscorpius", (f"{MOD}:chitin", 1, 1, .6), ("minecraft:spider_eye", 1, 1, .35))
+botin("archaeothyris", (CARNE, 1, 1, .8)); botin("elonichthys", (CARNE, 1, 1, .5)); botin("rhabdoderma", (CARNE, 1, 1, 1)); botin("gnathorhiza", (CARNE, 1, 1, 1)); botin("megalichthys", (CARNE, 2, 4, 1), (f"{MOD}:hard_scale", 2, 4, 1))
 botin("acantherpestes", (f"{MOD}:millipede_spine", 1, 3, 1))
 botin("arthrolycosa", ("minecraft:string", 1, 2, .8), (f"{MOD}:chitin", 1, 1, .15)); botin("orthacanthus", (CARNE, 2, 4, 1), ("minecraft:bone", 0, 1, 1)); botin("tullimonstrum", (CARNE, 1, 1, .5)); botin("bandringa", (CARNE, 1, 1, 1))
 for tipo, ticks in (("smelting", 200), ("smoking", 100), ("campfire_cooking", 600)):
     js(DATA / f"recipe/cooked_meat_{tipo}.json", {"type": f"minecraft:{tipo}", "category": "food", "cookingtime": ticks, "experience": .35, "ingredient": {"item": CARNE}, "result": {"id": f"{MOD}:cooked_meat"}})
 js(RES / "data/minecraft/tags/item/meat.json", {"values": [CARNE, f"{MOD}:cooked_meat"]})
 js(RES / "data/minecraft/tags/entity_type/arthropod.json", {"values": [f"{MOD}:{b}" for b in ("arthropleura", "mazothairos", "arthrolycosa", "eophrynus", "hibbertopterus", "meganeura", "stenodictya", "megarachne", "eoscorpius", "acantherpestes")]})
-js(RES / "data/minecraft/tags/entity_type/aquatic.json", {"values": [f"{MOD}:{b}" for b in ("orthacanthus", "tullimonstrum", "bandringa", "strepsodus", "pholiderpeton", "dracopristis", "listracanthus", "edestus", "iniopteryx", "amphicentrum", "diplocaulus")]})
-for e in ("carnotaurus", "buitreraptor"):
+js(RES / "data/minecraft/tags/entity_type/aquatic.json", {"values": [f"{MOD}:{b}" for b in ("orthacanthus", "tullimonstrum", "bandringa", "strepsodus", "pholiderpeton", "dracopristis", "listracanthus", "edestus", "iniopteryx", "amphicentrum", "diplocaulus", "elonichthys", "rhabdoderma", "megalichthys", "gnathorhiza")]})
+for e in ("carnotaurus", "buitreraptor", "archaeothyris"):
     p = DATA / f"tags/item/{e}_food.json"; t = json.loads(p.read_text())
     t["values"] += [i for i in (CARNE, f"{MOD}:cooked_meat") if i not in t["values"]]; js(p, t)
 for nombre, tono, grasa, tostado in (("raw_meat", (176, 62, 58), (232, 190, 172), 0), ("cooked_meat", (138, 82, 46), (196, 142, 84), 1)):
@@ -1927,6 +1966,16 @@ for i in range(12):
     for q, k in ((0, 1.08), (1, .72)) if i < 9 else ((0, 1),): im.putpixel((2 + i + q, 13 - i), tuple(min(255, int(v * k * rr.uniform(.95, 1.05))) for v in base) + (255,))
 for x, y in ((9, 8), (10, 8), (11, 8), (12, 7)): im.putpixel((x, y), (232, 200, 136, 255) if y == 8 else (246, 226, 170, 255))
 save(im, "item/millipede_spine"); js(ASSETS / "models/item/millipede_spine.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/millipede_spine"}})
+# Escama del Megalichthys: un rombo grueso, con el esmalte brillante y poritos.
+im = Image.new("RGBA", (16, 16)); rr = random.Random(81)
+for y in range(16):
+    for x in range(16):
+        d = abs(x - 7.5) + abs(y - 7.5) * .92
+        if d < 7:
+            k = (1.35 if x + y < 11 else .72 if x + y > 19 else 1) * rr.uniform(.94, 1.06); c_ = (34, 42, 42) if d > 5.7 else (74, 88, 70) if (x + y) % 3 or d > 4.6 else (120, 134, 100)
+            im.putpixel((x, y), tuple(min(255, int(v * k)) for v in c_) + (255,))
+for x, y in ((6, 4), (5, 5), (7, 4)): im.putpixel((x, y), (214, 224, 190, 255))
+save(im, "item/hard_scale"); js(ASSETS / "models/item/hard_scale.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/hard_scale"}})
 MAMIFERO, TORTUGA, TORTUGA_DE_AGUA = ("vincelestes", 7, 1, 3), ("patagoniaemys", 5, 1, 2), ("yaminuechelys", 7, 1, 3)
 # Cada bioma lleva las plantas de su momento: las que tienen flor (haya austral, palmera, nalca, loto) recién están en la última época.
 bioma("coal_swamp", "9db8a4", "a9b894", "4c5a34", "5f7f3a", [],
@@ -1999,7 +2048,7 @@ ES |= {"block.finalera.araucaria_log": "Tronco de araucaria", "block.finalera.ar
        "message.finalera.skeleton_missing": "Falta: %s. Usá esos huesos sobre el esqueleto para completarlo",
        "message.finalera.rift_open": "El esqueleto completo abrió una grieta. Un ámbar podría atraparla", 
        "message.finalera.not_in_past": "Ya estás en el presente"}
-FAUNA = ("vincelestes", "patagoniaemys", "yaminuechelys", *(n.lower() for n in CARBONIFERO), "diplocaulus", "actiobates", "eoscorpius", "acantherpestes")
+FAUNA = ("vincelestes", "patagoniaemys", "yaminuechelys", *(n.lower() for n in CARBONIFERO), "diplocaulus", "actiobates", "eoscorpius", "acantherpestes", "elonichthys", "rhabdoderma", "megalichthys", "gnathorhiza")
 TEXTOS = {
 "item.raw_meat": ("Raw Meat", "Carne cruda"), "item.cooked_meat": ("Cooked Meat", "Carne asada"),
 "block.resin_log": ("Araucaria Log with Resin", "Tronco de araucaria con resina"), "block.dry_fern": ("Dry Fern", "Helecho seco"),

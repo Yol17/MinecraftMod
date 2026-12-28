@@ -27,6 +27,10 @@ public class FallenLogFeature extends Feature<NoneFeatureConfiguration> {
                 : level.getBiome(context.origin()).is(ModBiomes.BURNT_UPLAND) ? ModBlocks.CHARRED_LOG.get()
                 : level.getBiome(context.origin()).is(ModBiomes.POLAR_FOREST) ? ModBlocks.PODOCARP_LOG.get()
                 : level.getBiome(context.origin()).is(ModBiomes.FERN_SAVANNA) ? ModBlocks.SEQUOIA_LOG.get() : ModBlocks.ARAUCARIA_LOG.get();
+        // En la cordillera de hace 305 millones de años, dos de cada tres están huecos: ahí vive el Archaeothyris.
+        if (level.getBiome(context.origin()).is(ModBiomes.PANGEA_RANGE_305) && random.nextInt(3) > 0) {
+            log = ModBlocks.HOLLOW_LOG.get();
+        }
         int length = 4 + random.nextInt(4);
         for (int i = 0; i < length; i++) {
             BlockPos pos = context.origin().relative(side, i);

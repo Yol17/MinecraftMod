@@ -385,7 +385,8 @@ public class PasadoTests {
             }
         }
         for (Species species : Species.values()) {
-            helper.assertTrue(seen.containsKey(species), "No apareció " + species + ": " + seen);
+            // El Archaeothyris no es del Cretácico: su prueba está en RepartoTests.
+            helper.assertTrue(species == Species.ARCHAEOTHYRIS || seen.containsKey(species), "No apareció " + species + ": " + seen);
         }
         helper.succeed();
     }

@@ -41,6 +41,11 @@ import io.github.yol17.finalera.entity.Melanedaphodon;
 import io.github.yol17.finalera.entity.ThrownBolas;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Acantherpestes;
+import io.github.yol17.finalera.entity.Archaeothyris;
+import io.github.yol17.finalera.entity.Elonichthys;
+import io.github.yol17.finalera.entity.Rhabdoderma;
+import io.github.yol17.finalera.entity.Megalichthys;
+import io.github.yol17.finalera.entity.Gnathorhiza;
 import io.github.yol17.finalera.entity.Amargasaurus;
 import io.github.yol17.finalera.entity.AncientAnimal;
 import io.github.yol17.finalera.entity.Buitreraptor;
@@ -111,6 +116,11 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Arthropleura>> ARTHROPLEURA = wild("arthropleura", Arthropleura::new, MobCategory.CREATURE, 1.1F, 0.45F, 0.3F);
     public static final DeferredHolder<EntityType<?>, EntityType<Mazothairos>> MAZOTHAIROS = wild("mazothairos", Mazothairos::new, MobCategory.AMBIENT, 0.7F, 0.42F, 0.25F);
     public static final DeferredHolder<EntityType<?>, EntityType<Acantherpestes>> ACANTHERPESTES = wild("acantherpestes", Acantherpestes::new, MobCategory.CREATURE, 0.5F, 0.27F, 0.17F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Archaeothyris>> ARCHAEOTHYRIS = wild("archaeothyris", Archaeothyris::new, MobCategory.CREATURE, 0.4F, 0.32F, 0.24F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Elonichthys>> ELONICHTHYS = wild("elonichthys", Elonichthys::new, MobCategory.WATER_AMBIENT, 0.32F, 0.28F, 0.17F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Rhabdoderma>> RHABDODERMA = wild("rhabdoderma", Rhabdoderma::new, MobCategory.WATER_AMBIENT, 0.38F, 0.32F, 0.2F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Megalichthys>> MEGALICHTHYS = wild("megalichthys", Megalichthys::new, MobCategory.WATER_CREATURE, 0.95F, 0.6F, 0.38F);
+    public static final DeferredHolder<EntityType<?>, EntityType<Gnathorhiza>> GNATHORHIZA = wild("gnathorhiza", Gnathorhiza::new, MobCategory.WATER_CREATURE, 0.42F, 0.25F, 0.16F);
     public static final DeferredHolder<EntityType<?>, EntityType<Eoscorpius>> EOSCORPIUS = wild("eoscorpius", Eoscorpius::new, MobCategory.MONSTER, 0.55F, 0.3F, 0.2F);
     public static final DeferredHolder<EntityType<?>, EntityType<Arthrolycosa>> ARTHROLYCOSA = wild("arthrolycosa", Arthrolycosa::new, MobCategory.AMBIENT, 0.7F, 0.42F, 0.29F);
     public static final DeferredHolder<EntityType<?>, EntityType<Eophrynus>> EOPHRYNUS = wild("eophrynus", Eophrynus::new, MobCategory.AMBIENT, 0.55F, 0.33F, 0.2F);
@@ -163,6 +173,11 @@ public final class ModEntities {
         event.put(ARTHROPLEURA.get(), Arthropleura.createAttributes().build());
         event.put(MAZOTHAIROS.get(), Mazothairos.createAttributes().build());
         event.put(ACANTHERPESTES.get(), Acantherpestes.createAttributes().build());
+        event.put(ARCHAEOTHYRIS.get(), Archaeothyris.createAttributes().build());
+        event.put(ELONICHTHYS.get(), Elonichthys.createAttributes().build());
+        event.put(RHABDODERMA.get(), Rhabdoderma.createAttributes().build());
+        event.put(MEGALICHTHYS.get(), Megalichthys.createAttributes().build());
+        event.put(GNATHORHIZA.get(), Gnathorhiza.createAttributes().build());
         event.put(EOSCORPIUS.get(), Eoscorpius.createAttributes().build());
         event.put(ARTHROLYCOSA.get(), Arthrolycosa.createAttributes().build());
         event.put(EOPHRYNUS.get(), Eophrynus.createAttributes().build());
@@ -227,6 +242,16 @@ public final class ModEntities {
                 WildAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ACANTHERPESTES.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 WildAnimal::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ARCHAEOTHYRIS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                io.github.yol17.finalera.entity.Dinosaur::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ELONICHTHYS.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                io.github.yol17.finalera.entity.RiverFish::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(RHABDODERMA.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                io.github.yol17.finalera.entity.RiverFish::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(MEGALICHTHYS.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                io.github.yol17.finalera.entity.RiverFish::canSpawnInPool, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(GNATHORHIZA.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                io.github.yol17.finalera.entity.RiverFish::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(EOSCORPIUS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Eoscorpius::canSpawnInCave, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ARTHROLYCOSA.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

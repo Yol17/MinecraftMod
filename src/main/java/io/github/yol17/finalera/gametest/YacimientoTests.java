@@ -157,6 +157,11 @@ public class YacimientoTests {
         siteGenerates(helper, Species.PATAGOPELTA, 544);
     }
 
+    @GameTest(template = "prueba_vacia", batch = "yacimiento7", timeoutTicks = 400)
+    public static void elYacimientoDeArchaeothyrisApareceEntero(GameTestHelper helper) {
+        siteGenerates(helper, Species.ARCHAEOTHYRIS, 640);
+    }
+
     private static void siteGenerates(GameTestHelper helper, Species species, int distance) {
         ServerLevel level = helper.getLevel();
         BlockPos center = helper.absolutePos(POS).offset(distance, 0, distance);

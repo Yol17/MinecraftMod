@@ -421,7 +421,7 @@ public class Eoscorpius extends WildAnimal {
         public void tick() {
             ticks++;
             if (!perched) {
-                if (gap() < 0.8 && Math.abs(getY() - base.getY()) < 0.3) {
+                if (gap() < 0.8 && getY() > base.getY() - 0.02 && getY() < base.getY() + 0.5) {
                     navigation.stop();
                     perched = true;
                     eager = false;

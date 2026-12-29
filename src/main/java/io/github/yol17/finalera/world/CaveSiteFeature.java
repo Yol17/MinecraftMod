@@ -690,6 +690,14 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
     /** Lo que haya crecido adentro de la boca, afuera. */
     private static void clear(WorldGenLevel level, CaveSite site, int x, int z) {
         int low = site.kind == CaveSite.Kind.LIMESTONE ? 60 : site.kind == CaveSite.Kind.SKYLIGHT ? site.bottom() : site.mouth.getY() - 14;
+        // Ni rocas ni estalagmitas en la senda: tiene que quedar libre para subir y bajar.
+        int feet = site.trail(x, z);
+        for (int y = feet; feet != Integer.MIN_VALUE && y < feet + 3 && y < site.mouth.getY(); y++) {
+            BlockPos step = new BlockPos(x, y, z);
+            if (level.getBlockState(step).blocksMotion()) {
+                set(level, step, Blocks.AIR.defaultBlockState());
+            }
+        }
         for (int y = site.top(); y >= low; y--) {
             BlockPos pos = new BlockPos(x, y, z);
             if (site.open(x, y, z)) {

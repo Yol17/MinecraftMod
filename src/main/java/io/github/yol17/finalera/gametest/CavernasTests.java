@@ -491,7 +491,7 @@ public class CavernasTests {
         for (CaveSite.Kind kind : List.of(CaveSite.Kind.MINE, CaveSite.Kind.EMBERS, CaveSite.Kind.GAS, CaveSite.Kind.SKYLIGHT)) {
             ServerLevel past = PasadoTests.past(helper, kind == CaveSite.Kind.EMBERS ? Era.QUEMADO : Era.PANTANO);
             java.util.Set<BlockPos> seen = new java.util.HashSet<>();
-            for (int i = 0; i < 24 && seen.size() < 4; i++) {
+            for (int i = 0; i < 24 && seen.size() < 6; i++) {
                 CaveSite site = CaveSites.nearest(past, kind, new BlockPos(i % 6 * 420 - 1050, 64, i / 6 * 420 - 600), 700);
                 if (site == null || !seen.add(site.mouth)) {
                     continue;

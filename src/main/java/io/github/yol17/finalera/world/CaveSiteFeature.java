@@ -152,6 +152,16 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
                 set(level, pos, (site.isFlooded(y) ? Blocks.WATER : Blocks.AIR).defaultBlockState());
             } else if (site.isWall(x, y, z)) {
                 BlockState old = level.getBlockState(pos);
+                // La senda siempre tiene piso, aunque cruce otra cueva o un pozo del terreno.
+                int feet = site.trail(x, z);
+                if (feet != Integer.MIN_VALUE && y < feet && y >= feet - 2 && y <= site.mouth.getY() && (!old.blocksMotion() || !old.getFluidState().isEmpty())) {
+                    set(level, pos, switch (site.kind) {
+                        case MINE -> BasinRocks.folded(x, y, z);
+                        case EMBERS -> ModBlocks.CLINKER.get().defaultBlockState();
+                        default -> (y > 57 ? Blocks.MUD : ModBlocks.BLACK_SHALE.get()).defaultBlockState();
+                    });
+                    continue;
+                }
                 // Afuera, alrededor de la boca, no se tapa nada.
                 boolean outside = site.kind == CaveSite.Kind.LIMESTONE ? z < site.mouth.getZ() - 1 : site.kind == CaveSite.Kind.MINE ? isDownhill(site, x, z) : site.kind.isCavern() && site.kind != CaveSite.Kind.SKYLIGHT ? false : y >= site.mouth.getY();
                 if (outside) {

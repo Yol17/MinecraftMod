@@ -483,4 +483,34 @@ public class CavernasTests {
         }
         helper.succeed();
     }
+
+    /** Varias de cada una, no solo la primera: en todas se baja caminando sin pisar lo peligroso. */
+    @GameTest(template = "prueba_vacia", batch = "cavernas_caminables", timeoutTicks = 24000)
+    public static void enTodasSePuedeBajar(GameTestHelper helper) {
+        StringBuilder wrong = new StringBuilder();
+        for (CaveSite.Kind kind : List.of(CaveSite.Kind.MINE, CaveSite.Kind.EMBERS, CaveSite.Kind.GAS, CaveSite.Kind.SKYLIGHT)) {
+            ServerLevel past = PasadoTests.past(helper, kind == CaveSite.Kind.EMBERS ? Era.QUEMADO : Era.PANTANO);
+            java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+            for (int i = 0; i < 24 && seen.size() < 4; i++) {
+                CaveSite site = CaveSites.nearest(past, kind, new BlockPos(i % 6 * 420 - 1050, 64, i / 6 * 420 - 600), 700);
+                if (site == null || !seen.add(site.mouth)) {
+                    continue;
+                }
+                var avoid = kind == CaveSite.Kind.EMBERS ? ModBlocks.COAL_EMBERS.get() : ModBlocks.CRACKED_ROCK.get();
+                // La senda pasa por chunks que tienen que estar terminados.
+                for (int x = -kind.reach; x <= kind.reach; x += 16) {
+                    for (int z = -kind.reach; z <= kind.reach; z += 16) {
+                        past.getChunk(site.mouth.offset(x, 0, z));
+                    }
+                }
+                boolean walks = CuevasDificilesTests.walks(past, site, avoid);
+                System.out.println("BIOMA caminable " + site + ": " + walks + ", hasta " + CuevasDificilesTests.stop);
+                if (!walks) {
+                    wrong.append(' ').append(site).append(" hasta ").append(CuevasDificilesTests.stop).append(';');
+                }
+            }
+        }
+        helper.assertTrue(wrong.isEmpty(), "No se puede bajar:" + wrong);
+        helper.succeed();
+    }
 }

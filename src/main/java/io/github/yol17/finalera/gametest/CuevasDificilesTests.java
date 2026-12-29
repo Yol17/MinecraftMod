@@ -34,8 +34,12 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class CuevasDificilesTests {
+    /** Lo más hondo que se llegó la última vez. */
+    static BlockPos stop;
+
     /** ¿Se camina de la boca al fondo, con escalones de un bloque y sin pisar eso? Vale también para volver. */
     static boolean walks(ServerLevel past, CaveSite site, Block avoid) {
+        stop = null;
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> next = new ArrayDeque<>();
         for (BlockPos pos : BlockPos.betweenClosed(site.mouth.offset(-4, -5, -4), site.mouth.offset(4, 5, 4))) {
@@ -45,6 +49,9 @@ public class CuevasDificilesTests {
         }
         while (!next.isEmpty() && seen.size() < 40000) {
             BlockPos pos = next.poll();
+            if (stop == null || pos.getY() < stop.getY()) {
+                stop = pos;
+            }
             if (Math.hypot(pos.getX() - site.heart.getX(), pos.getZ() - site.heart.getZ()) < 4.0 && Math.abs(pos.getY() - site.heart.getY()) < 10) {
                 return true;
             }

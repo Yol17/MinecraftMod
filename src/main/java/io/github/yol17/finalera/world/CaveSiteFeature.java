@@ -81,7 +81,38 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
                 settle(level, site, startX, startZ, pass == Pass.DIG);
             }
         }
+        if (pass == Pass.SIGN) {
+            tidy(level, startX, startZ);
+        }
         return any;
+    }
+
+    /** Lo chico que va apoyado o pegado. Las plantas de afuera se cuidan solas. */
+    private static boolean isAttached(BlockState state) {
+        return state.is(ModTags.FORMATIONS) || state.getBlock() instanceof FormationBlock || state.is(ModBlocks.LOOSE_ROCKS.get()) || state.is(ModBlocks.EXUVIA.get()) || state.is(ModBlocks.FOOTPRINTS.get()) || state.is(ModBlocks.STIGMARIA_ROOT.get());
+    }
+
+    /** Repaso final de las cuevas del chunk, comunes o no. Solo mira las secciones que tienen algo de esto. */
+    private static void tidy(WorldGenLevel level, int startX, int startZ) {
+        var chunk = level.getChunk(startX >> 4, startZ >> 4);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int sections = chunk.getSectionsCount();
+        for (int turn = 0; turn < sections * 2; turn++) {
+            boolean down = turn < sections;
+            int index = down ? sections - 1 - turn : turn - sections;
+            var section = chunk.getSection(index);
+            if (section.hasOnlyAir() || !section.maybeHas(CaveSiteFeature::isAttached)) {
+                continue;
+            }
+            int bottom = chunk.getSectionYFromSectionIndex(index) << 4;
+            for (int i = 0; i < 4096; i++) {
+                int y = down ? 15 - (i >> 8) : i >> 8;
+                BlockState state = section.getBlockState(i & 15, y, i >> 4 & 15);
+                if (isAttached(state) && !state.canSurvive(level, pos.set(startX + (i & 15), bottom + y, startZ + (i >> 4 & 15)))) {
+                    set(level, pos, state.getFluidState().createLegacyBlock());
+                }
+            }
+        }
     }
 
     /**

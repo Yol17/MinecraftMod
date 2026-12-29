@@ -127,7 +127,7 @@ public final class CavernDecor {
         BlockPos bed = floor.below();
         boolean solid = CaveSiteFeature.isRock(level, ceiling.above(), Direction.DOWN) && CaveSiteFeature.isRock(level, bed, Direction.UP);
         // Columnas finas, de punta a punta.
-        if (solid && room > 3 && roll < 0.012) {
+        if (solid && room > 3 && roll < site.slender) {
             for (int y = 0; y < room; y++) {
                 CaveSiteFeature.set(level, floor.above(y), ModBlocks.CAVE_COLUMN.get().defaultBlockState().setValue(ColumnBlock.TOP, y == room - 1).setValue(ColumnBlock.BOTTOM, y == 0));
             }
@@ -226,9 +226,11 @@ public final class CavernDecor {
         int y = low + (int) (site.roll(number, attempt, 1, 41) * spread);
         Direction way = Direction.from2DDataValue((int) (site.roll(number, attempt, 2, 41) * 4.0));
         // El más raro, siempre en la punta de una galería.
-        int place = (int) (site.roll(number, attempt, 3, 41) * (number < 1 && fossil.parts() == 1 ? site.nodes.size() : site.nodes.size() + 5));
-        boolean arm = place < site.nodes.size();
-        BlockPos from = arm ? site.nodes.get(place) : site.heart;
+        int tips = site.nodes.size();
+        int halls = site.halls.size();
+        int place = (int) (site.roll(number, attempt, 3, 41) * (fossil.parts() == 1 ? tips : tips + halls * 2 + 5));
+        boolean arm = place < tips;
+        BlockPos from = arm ? site.nodes.get(place) : place < tips + halls * 2 ? site.halls.get((place - tips) / 2) : site.heart;
         int side = (int) ((site.roll(number, attempt, 4, 41) - 0.5) * (arm ? 8.0 : 38.0));
         BlockPos start = from.atY(y).relative(way.getClockWise(), side);
         Direction facing = way.getOpposite();

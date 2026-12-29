@@ -125,26 +125,7 @@ public final class CaveSites {
                 continue;
             }
             double way = random.nextDouble() * Math.PI * 2.0;
-            int deep = Math.max(42, ground - 19);
-            // El tocón cae sobre un costado de la sala, así se la ve entera al bajar.
-            double cx = x + Math.cos(way) * 7.0;
-            double cz = z + Math.sin(way) * 7.0;
-            CaveSite site = new CaveSite(CaveSite.Kind.ROOTS, new BlockPos(x, ground, z), BlockPos.containing(cx, deep, cz), seed);
-            site.add(cx, deep, cz, cx, deep, cz, 13.0, 0.46);
-            for (int side = -1; side <= 1; side += 2) {
-                double turn = way + side * (0.7 + random.nextDouble() * 0.5);
-                double sx = cx + Math.cos(turn) * 10.0;
-                double sz = cz + Math.sin(turn) * 10.0;
-                site.add(sx, deep - 1.0, sz, sx, deep - 1.0, sz, 7.0 + random.nextDouble() * 2.0, 0.55);
-            }
-            site.add(x, ground + 4.0, z, x, deep, z, 2.4, 1.0);
-            // Hacia dónde se abren las raíces grandes, por el techo.
-            for (int root = 0; root < 6; root++) {
-                double turn = root * Math.PI / 3.0 + random.nextDouble() * 0.6;
-                double far = 9.0 + random.nextDouble() * 9.0;
-                site.nodes.add(BlockPos.containing(x + Math.cos(turn) * far, deep - 4.0, z + Math.sin(turn) * far));
-            }
-            return site;
+            return CaveShapes.roots(x, ground, z, way, random, (px, pz, top) -> height(level, (int) px, (int) pz) >= top + 3.0, seed);
         }
         return null;
     }
@@ -168,37 +149,10 @@ public final class CaveSites {
             if (!isSwamp(biome(level, (int) hx, (int) hz)) || !isSwamp(biome(level, (int) (hx + Math.cos(way) * 20.0), (int) (hz + Math.sin(way) * 20.0)))) {
                 continue;
             }
-            CaveSite site = new CaveSite(CaveSite.Kind.GAS, new BlockPos(x, ground, z), BlockPos.containing(hx, 39, hz), seed);
-            site.add(hx, 39, hz, hx, 39, hz, 6.0, 0.55);
-            // La bajada: una rampa que se camina.
-            double foot = drop + 2.0;
-            double fx = x + Math.cos(way) * foot;
-            double fz = z + Math.sin(way) * foot;
-            site.add(x - Math.cos(way) * 1.5, ground + 1.5, z - Math.sin(way) * 1.5, fx, 39.5, fz, 2.3, 1.0);
-            // Arriba, un hundimiento: el suelo se vino abajo y se ve de lejos.
-            site.add(x, ground + 1.0, z, x, ground + 1.0, z, 5.0, 0.8);
-            site.add(x, ground, z, x + Math.cos(way) * 9.0, ground - 9.0, z + Math.sin(way) * 9.0, 3.4, 1.0);
-            site.add(fx, 39, fz, hx, 39, hz, 2.5, 0.8);
-            double lastX = 0.0;
-            double lastZ = 0.0;
-            int arms = 5;
-            for (int arm = 0; arm < arms; arm++) {
-                // En abanico, del lado contrario a la bajada.
-                double turn = way + (arm - (arms - 1) / 2.0) * 1.05 + (random.nextDouble() - 0.5) * 0.4;
-                double far = 13.0 + random.nextDouble() * 8.0;
-                double ax = hx + Math.cos(turn) * far;
-                double az = hz + Math.sin(turn) * far;
-                site.add(hx, 38.7, hz, ax, 38.7, az, 2.4, 0.8);
-                if (arm > 0 && random.nextInt(3) > 0) {
-                    site.add(lastX, 38.7, lastZ, ax, 38.7, az, 2.1, 0.85);
-                }
-                // Al final de cada una, el techo se levanta: ahí se junta el gas, que pesa menos que el aire.
-                site.add(ax, 40.0, az, ax, 40.0, az, 4.2, 0.85);
-                site.nodes.add(BlockPos.containing(ax, 40, az));
-                lastX = ax;
-                lastZ = az;
+            CaveSite site = CaveShapes.gas(x, ground, z, way, random, (px, pz, top) -> height(level, (int) px, (int) pz) >= top + 3.0, seed);
+            if (site != null) {
+                return site;
             }
-            return site;
         }
         return null;
     }
@@ -221,18 +175,7 @@ public final class CaveSites {
                 while (shore > z - 9 && height(level, x, shore - 1) >= 62) {
                     shore--;
                 }
-                CaveSite site = new CaveSite(CaveSite.Kind.LIMESTONE, new BlockPos(x, 62, shore), new BlockPos(x + 2, 62, shore + 52), seed);
-                double bend = random.nextBoolean() ? 1.0 : -1.0;
-                // La boca: un arco ancho, con la mitad de abajo tapada por el agua.
-                site.add(x, 62.2, shore - 7, x, 62.0, shore + 2, 4.6, 1.0);
-                site.add(x, 61.5, shore + 1, x, 61.5, shore + 9, 3.3, 1.0);
-                site.add(x, 60.0, shore + 15, x, 60.0, shore + 16, 9.0, 0.72);
-                // El sifón: el único paso va por abajo del agua.
-                site.add(x + bend * 3.0, 56.0, shore + 20, x + bend * 6.0, 50.5, shore + 29, 2.7, 1.0);
-                site.add(x + bend * 6.0, 50.5, shore + 29, x + bend * 4.0, 52.5, shore + 40, 2.6, 1.0);
-                site.add(x + bend * 4.0, 52.5, shore + 40, x + 2, 58.0, shore + 46, 3.0, 1.0);
-                site.add(x + 2, 61.5, shore + 51, x + 2, 61.5, shore + 55, 10.5, 0.74);
-                return site;
+                return CaveShapes.limestone(x, shore, random, seed);
             }
         }
         return null;
@@ -270,41 +213,10 @@ public final class CaveSites {
             if (best == 0.0) {
                 continue;
             }
-            double dx = Math.cos(way);
-            double dz = Math.sin(way);
-            double side = random.nextBoolean() ? 1.0 : -1.0;
-            double sx = -dz * side;
-            double sz = dx * side;
-            CaveSite site = new CaveSite(CaveSite.Kind.MINE, new BlockPos(x, ground, z), BlockPos.containing(x + dx * 32.0, ground - 14, z + dz * 32.0), seed);
-            // La galería de entrada, casi derecha.
-            site.add(x - dx * 6.0, ground + 1.8, z - dz * 6.0, x + dx * 14.0, ground + 0.6, z + dz * 14.0, 3.0, 1.0);
-            // La primera sala, con el pozo de un lado.
-            site.add(x + dx * 22.0, ground + 1.0, z + dz * 22.0, x + dx * 24.0, ground + 1.0, z + dz * 24.0, 10.5, 0.48);
-            site.pit = BlockPos.containing(x + dx * 25.0 + sx * 3.5, ground - 4, z + dz * 25.0 + sz * 3.5);
-            // La bajada segura: sale del otro lado de la sala y da la vuelta.
-            double rx = x + dx * 27.0 - sx * 13.0;
-            double rz = z + dz * 27.0 - sz * 13.0;
-            site.add(x + dx * 21.0 - sx * 7.0, ground - 1.5, z + dz * 21.0 - sz * 7.0, rx, ground - 6.0, rz, 2.5, 1.0);
-            site.add(rx, ground - 6.0, rz, rx + dx * 13.0, ground - 10.0, rz + dz * 13.0, 2.5, 1.0);
-            site.add(rx + dx * 13.0, ground - 10.0, rz + dz * 13.0, x + dx * 36.0, ground - 14.5, z + dz * 36.0, 2.6, 1.0);
-            // La sala honda, la de la antracita, con tres galerías cortas.
-            site.add(x + dx * 30.0, ground - 14.0, z + dz * 30.0, x + dx * 33.0, ground - 14.0, z + dz * 33.0, 11.0, 0.52);
-            // Por la senda se llega hasta el fondo sin pisar el piso flojo.
-            double[][] path = {{-3.0, 0.0, -1.0}, {14.0, 0.0, -2.0}, {20.0, -6.5, -4.0}, {27.0, -13.0, -8.0}, {40.0, -13.0, -13.0}, {34.0, -3.0, -19.0}};
-            for (int j = 1; j < path.length; j++) {
-                double[] a = path[j - 1];
-                double[] b = path[j];
-                site.walk(x + dx * a[0] + sx * a[1], ground + a[2], z + dz * a[0] + sz * a[1], x + dx * b[0] + sx * b[1], ground + b[2], z + dz * b[0] + sz * b[1]);
+            CaveSite site = CaveShapes.mine(x, ground, z, way, random, (px, pz, top) -> height(level, (int) px, (int) pz) >= top + 3.0, seed);
+            if (site != null) {
+                return site;
             }
-            for (int arm = -1; arm <= 1; arm++) {
-                double turn = way + arm * 1.1 + (random.nextDouble() - 0.5) * 0.4;
-                double ax = x + dx * 32.0 + Math.cos(turn) * 21.0;
-                double az = z + dz * 32.0 + Math.sin(turn) * 21.0;
-                site.add(x + dx * 32.0, ground - 15.5, z + dz * 32.0, ax, ground - 14.5, az, 2.4, 0.9);
-                site.add(ax, ground - 14.0, az, ax, ground - 14.0, az, 4.4, 0.8);
-                site.nodes.add(BlockPos.containing(ax, ground - 14.5, az));
-            }
-            return site;
         }
         return null;
     }
@@ -332,29 +244,10 @@ public final class CaveSites {
                     || height(level, (int) hx, (int) hz) < 67 || height(level, (int) (hx + Math.cos(way) * 18.0), (int) (hz + Math.sin(way) * 18.0)) < 67) {
                 continue;
             }
-            CaveSite site = new CaveSite(CaveSite.Kind.EMBERS, new BlockPos(x, ground, z), BlockPos.containing(hx, deep, hz), seed);
-            site.add(hx, deep, hz, hx, deep, hz, 7.5, 0.52);
-            double fx = x + Math.cos(way) * (drop + 2.0);
-            double fz = z + Math.sin(way) * (drop + 2.0);
-            site.add(x - Math.cos(way) * 1.5, ground + 1.5, z - Math.sin(way) * 1.5, fx, deep + 0.5, fz, 2.5, 1.0);
-            // Arriba, el suelo hundido: abajo el carbón se hizo ceniza y ya no sostiene nada.
-            site.add(x, ground + 1.0, z, x, ground + 1.0, z, 5.0, 0.8);
-            site.add(x, ground, z, x + Math.cos(way) * 7.0, ground - 7.0, z + Math.sin(way) * 7.0, 3.4, 1.0);
-            site.add(fx, deep, fz, hx, deep, hz, 2.6, 0.85);
-            double foot = Math.max(deep - 2.0 - BasinRocks.sway((int) fx, (int) fz), ground - (drop + 6.0) * 0.95);
-            site.walk(x - Math.cos(way) * 5.0, ground, z - Math.sin(way) * 5.0, fx, foot, fz);
-            site.walk(fx, foot, fz, hx, deep - 3.0 - BasinRocks.sway((int) hx, (int) hz), hz);
-            int arms = 4;
-            for (int arm = 0; arm < arms; arm++) {
-                double turn = way + (arm - (arms - 1) / 2.0) * 1.25 + (random.nextDouble() - 0.5) * 0.4;
-                double far = 14.0 + random.nextDouble() * 7.0;
-                double ax = hx + Math.cos(turn) * far;
-                double az = hz + Math.sin(turn) * far;
-                site.add(hx, deep - 0.3, hz, ax, deep - 0.3, az, 2.5, 0.8);
-                site.add(ax, deep + 0.6, az, ax, deep + 0.6, az, 5.2, 0.66);
-                site.nodes.add(BlockPos.containing(ax, deep, az));
+            CaveSite site = CaveShapes.embers(x, ground, z, way, random, (px, pz, top) -> height(level, (int) px, (int) pz) >= top + 3.0, seed);
+            if (site != null) {
+                return site;
             }
-            return site;
         }
         return null;
     }
@@ -385,10 +278,8 @@ public final class CaveSites {
             int x = column * kind.cell + margin + random.nextInt(kind.cell - margin * 2);
             int z = row * kind.cell + margin + random.nextInt(kind.cell - margin * 2);
             double way = random.nextDouble() * Math.PI * 2.0;
-            double dx = Math.cos(way);
-            double dz = Math.sin(way);
             if (kind == CaveSite.Kind.SKYLIGHT) {
-                CaveSite site = skylight(level, x, z, way, seed);
+                CaveSite site = skylight(level, random, x, z, way, seed);
                 if (site != null) {
                     return site;
                 }
@@ -407,43 +298,16 @@ public final class CaveSites {
             if (!roofed) {
                 continue;
             }
-            CaveSite site = new CaveSite(kind, new BlockPos(x, deep, z), new BlockPos(x, deep, z), seed);
-            site.turn = way;
-            double side = random.nextBoolean() ? 1.0 : -1.0;
-            switch (kind) {
-                case LAKE -> {
-                    site.add(x - dx * 13.0, deep, z - dz * 13.0, x + dx * 13.0, deep, z + dz * 13.0, 25.0, 0.48);
-                    site.add(x - dz * side * 24.0, deep - 1.0, z + dx * side * 24.0, x - dz * side * 30.0, deep - 1.0, z + dx * side * 30.0, 14.0, 0.6);
-                    for (int island = 0; island < 4; island++) {
-                        double turn = way + island * 1.57 + random.nextDouble();
-                        double far = island == 0 ? 3.0 : 11.0 + random.nextDouble() * 8.0;
-                        site.nodes.add(BlockPos.containing(x + Math.cos(turn) * far, CaveSite.LAKE_LEVEL + 2 + random.nextInt(2), z + Math.sin(turn) * far));
-                    }
-                }
-                case COLUMNS -> {
-                    site.add(x - dx * 9.0, deep, z - dz * 9.0, x + dx * 9.0, deep, z + dz * 9.0, 25.0, 0.52);
-                    for (int end = -1; end <= 1; end += 2) {
-                        site.add(x + dx * end * 30.0, deep - 2.0, z + dz * end * 30.0, x + dx * end * 34.0, deep - 2.0, z + dz * end * 34.0, 12.0, 0.7);
-                    }
-                }
-                default -> {
-                    site.add(x - dx * 12.0, deep, z - dz * 12.0, x + dx * 12.0, deep, z + dz * 12.0, 25.0, 0.5);
-                    for (int arm = 0; arm < 3; arm++) {
-                        double turn = way + 0.6 + arm * 2.09;
-                        double ax = x + Math.cos(turn) * 46.0;
-                        double az = z + Math.sin(turn) * 46.0;
-                        site.add(x + Math.cos(turn) * 16.0, deep - 4.0, z + Math.sin(turn) * 16.0, ax, deep - 5.0, az, 5.5, 0.9);
-                        site.add(ax, deep - 4.0, az, ax, deep - 4.0, az, 10.0, 0.7);
-                        site.nodes.add(BlockPos.containing(ax, deep - 5.0, az));
-                    }
-                }
+            CaveShapes.Roof roof = (px, pz, top) -> height(level, (int) px, (int) pz) >= top + 14.0;
+            CaveSite site = kind == CaveSite.Kind.LAKE ? CaveShapes.lake(x, z, way, random, roof, seed) : kind == CaveSite.Kind.COLUMNS ? CaveShapes.columns(x, z, way, random, roof, seed) : CaveShapes.petrified(x, z, way, random, roof, seed);
+            if (site != null) {
+                return site;
             }
-            return site;
         }
         return null;
     }
 
-    private static CaveSite skylight(ServerLevel level, int x, int z, double way, long seed) {
+    private static CaveSite skylight(ServerLevel level, SingleThreadedRandomSource random, int x, int z, double way, long seed) {
         Holder<Biome> biome = biome(level, x, z);
         if (!biome.is(ModBiomes.COAL_SWAMP) && !isBurnt(biome) && !biome.is(ModBiomes.LAST_REFUGE)) {
             return null;
@@ -466,21 +330,7 @@ public final class CaveSites {
                 return null;
             }
         }
-        CaveSite site = new CaveSite(CaveSite.Kind.SKYLIGHT, BlockPos.containing(x + Math.cos(way) * 13.0, ground, z + Math.sin(way) * 13.0), new BlockPos(x, ground - 19, z), seed);
-        site.add(x, ground - 19, z, x, ground - 19, z, 24.0, 0.6);
-        site.add(x, ground - 9, z, x, ground + 4, z, 8.5, 1.0);
-        // La rampa da la vuelta por la pared, de arriba al fondo.
-        double[] last = null;
-        for (int i = 0; i <= 8; i++) {
-            double turn = way + i * 0.5;
-            double far = Math.min(17.0, 13.0 + i * 0.8);
-            double[] at = {x + Math.cos(turn) * far, ground - i * 3.9, z + Math.sin(turn) * far};
-            if (last != null) {
-                site.walk(last[0], last[1], last[2], at[0], at[1], at[2]);
-            }
-            last = at;
-        }
-        return site;
+        return CaveShapes.skylight(x, ground, z, way, random, (px, pz, top) -> height(level, (int) px, (int) pz) >= top + 3.0, seed);
     }
 
     private static boolean isSea(Holder<Biome> biome) {

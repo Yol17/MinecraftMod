@@ -455,4 +455,32 @@ public class CavernasTests {
         helper.assertTrue(total == 0, "Hay " + total + " cosas flotando:" + where);
         helper.succeed();
     }
+
+    /** No hay dos cuevas del mismo tipo con el mismo plano. */
+    @GameTest(template = "prueba_vacia", batch = "cavernas_distintas", timeoutTicks = 24000)
+    public static void nuncaDosIguales(GameTestHelper helper) {
+        ServerLevel swamp = PasadoTests.past(helper, Era.PANTANO);
+        ServerLevel burnt = PasadoTests.past(helper, Era.QUEMADO);
+        for (CaveSite.Kind kind : CaveSite.Kind.values()) {
+            ServerLevel past = kind == CaveSite.Kind.EMBERS ? burnt : swamp;
+            Map<BlockPos, Integer> sizes = new java.util.LinkedHashMap<>();
+            for (int i = 0; i < 40 && sizes.size() < 6; i++) {
+                CaveSite site = CaveSites.nearest(past, kind, new BlockPos(i % 8 * 700 - 2400, 64, i / 8 * 700 - 1700), 900);
+                if (site == null || sizes.containsKey(site.mouth)) {
+                    continue;
+                }
+                int open = 0;
+                int low = Math.min(site.mouth.getY(), site.heart.getY()) - 20;
+                for (BlockPos pos : BlockPos.betweenClosed(site.mouth.getX() - kind.reach, low, site.mouth.getZ() - kind.reach, site.mouth.getX() + kind.reach, Math.max(site.mouth.getY(), site.heart.getY() + 17), site.mouth.getZ() + kind.reach)) {
+                    open += site.open(pos.getX(), pos.getY(), pos.getZ()) ? 1 : 0;
+                }
+                sizes.put(site.mouth, open);
+            }
+            int least = sizes.values().stream().mapToInt(Integer::intValue).min().orElse(0);
+            int most = sizes.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+            System.out.println("BIOMA variedad " + kind + ": " + sizes.values());
+            helper.assertTrue(sizes.size() >= 3 && new java.util.HashSet<>(sizes.values()).size() == sizes.size() && most > least * 1.1, kind + " sale siempre igual: " + sizes);
+        }
+        helper.succeed();
+    }
 }

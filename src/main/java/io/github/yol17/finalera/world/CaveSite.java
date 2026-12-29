@@ -27,9 +27,9 @@ public final class CaveSite {
         /** Techo alto, para que crezcan columnas. */
         COLUMNS(520, 56),
         /** El techo se vino abajo: hay cielo, y una rampa para salir. */
-        SKYLIGHT(420, 40),
+        SKYLIGHT(420, 56),
         /** En la pizarra del fondo, donde la roca es más vieja que el Carbonífero. */
-        PETRIFIED(560, 66);
+        PETRIFIED(560, 70);
 
         public boolean isCavern() {
             return ordinal() >= LAKE.ordinal();
@@ -72,9 +72,10 @@ public final class CaveSite {
     final List<Blob> blobs = new ArrayList<>();
     /** Los rincones del gas y, en la cueva de raíces, las puntas de las raíces grandes. */
     public final List<BlockPos> nodes = new ArrayList<>();
-
-    /** Para dónde está tendida. */
-    double turn;
+    /** El ancho de cada isla del lago. */
+    final List<Double> sizes = new ArrayList<>();
+    /** Las otras salas del mar petrificado. */
+    final List<BlockPos> halls = new ArrayList<>();
 
     CaveSite(Kind kind, BlockPos mouth, BlockPos heart, long seed) {
         this.kind = kind;
@@ -166,9 +167,9 @@ public final class CaveSite {
     // ---- El pozo de la mina
 
     /** El eje del pozo, o nulo si esta cueva no tiene. */
-    BlockPos pit;
-    static final double PIT_HOLE = 2.6;
-    static final double PIT_WIDE = 6.4;
+    public BlockPos pit;
+    double pitHole = 2.6;
+    double pitWide = 6.4;
 
     /** El piso de la primera sala que quedó sin nada abajo: una cáscara de un bloque alrededor del pozo. */
     boolean isCrust(int x, int y, int z) {
@@ -176,7 +177,7 @@ public final class CaveSite {
             return false;
         }
         double far = Math.hypot(x - pit.getX(), z - pit.getZ()) + Dunes.noise(x / 3.0 + shift, z / 3.0) * 0.9;
-        return far > PIT_HOLE && far < PIT_WIDE;
+        return far > pitHole && far < pitWide;
     }
 
     /** Lo hueco del pozo y lo que hay justo arriba. */
@@ -184,7 +185,7 @@ public final class CaveSite {
         if (pit == null || y > pit.getY() + 3 || y < heart.getY() - 4) {
             return false;
         }
-        return Math.hypot(x - pit.getX(), z - pit.getZ()) + Dunes.noise(x / 3.0 + shift, z / 3.0) * 0.9 < (y < pit.getY() ? PIT_WIDE : PIT_WIDE + 0.6);
+        return Math.hypot(x - pit.getX(), z - pit.getZ()) + Dunes.noise(x / 3.0 + shift, z / 3.0) * 0.9 < (y < pit.getY() ? pitWide : pitWide + 0.6);
     }
 
     /** La altura de la veta de carbón en ese lugar. Es la misma cuenta que las capas de la cuenca. */
@@ -227,6 +228,19 @@ public final class CaveSite {
     /** Hasta dónde llega el agua del lago. */
     public static final int LAKE_LEVEL = 9;
 
+    private double pillarShare = 0.42;
+    private double pillarThin = 0.7;
+    private double pillarMore = 1.5;
+    /** Cuántas columnas finas, de punta a punta, por bloque de piso. */
+    double slender = 0.012;
+
+    void pillars(double share, double thin, double more, double slender) {
+        pillarShare = share;
+        pillarThin = thin;
+        pillarMore = more;
+        this.slender = slender;
+    }
+
     /** Los pilares gruesos del salón: uno cada tanto, más anchos arriba y abajo. */
     boolean isPillar(int x, int y, int z) {
         int column = Math.floorDiv(x, 9);
@@ -235,12 +249,16 @@ public final class CaveSite {
             int c = column + i % 3 - 1;
             int r = row + i / 3 - 1;
             double pick = roll(c, 0, r, 21);
-            if (pick > 0.42) {
+            if (pick > pillarShare) {
                 continue;
             }
             double px = c * 9 + 1.5 + roll(c, 1, r, 21) * 6.0;
             double pz = r * 9 + 1.5 + roll(c, 2, r, 21) * 6.0;
-            double wide = 0.7 + roll(c, 3, r, 21) * 1.5;
+            // El medio queda libre.
+            if (Math.hypot(px - heart.getX(), pz - heart.getZ()) < 8.0) {
+                continue;
+            }
+            double wide = pillarThin + roll(c, 3, r, 21) * pillarMore;
             double end = Math.abs(y - heart.getY()) / 13.0;
             double far = Math.hypot(x + 0.5 - px, z + 0.5 - pz) + Dunes.noise(x / 3.0 + shift, z / 3.0 + y / 5.0) * 0.35;
             if (far < wide + end * end * end * 2.4) {
@@ -257,12 +275,13 @@ public final class CaveSite {
     }
 
     private boolean isIsland(int x, int y, int z) {
-        if (y > LAKE_LEVEL + 3) {
+        if (y > LAKE_LEVEL + 5) {
             return false;
         }
-        for (BlockPos node : nodes) {
+        for (int i = 0; i < nodes.size(); i++) {
+            BlockPos node = nodes.get(i);
             double far = Math.hypot(x - node.getX(), z - node.getZ()) + Dunes.noise(x / 4.0 + shift, z / 4.0) * 1.3;
-            if (y < node.getY() - Math.max(0.0, far - 2.5) * 0.8) {
+            if (y < node.getY() - Math.max(0.0, far - sizes.get(i)) * 0.8) {
                 return true;
             }
         }

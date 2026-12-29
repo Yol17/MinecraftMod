@@ -1349,11 +1349,42 @@ public final class Fotografo {
         }
     }
 
+    /** Cuatro salones y cuatro lagos distintos, para ver que no salen de un molde. */
+    private static void variety(ServerLevel past, ServerPlayer player) {
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        for (var kind : List.of(io.github.yol17.finalera.world.CaveSite.Kind.COLUMNS, io.github.yol17.finalera.world.CaveSite.Kind.LAKE)) {
+            java.util.Set<BlockPos> shown = new java.util.HashSet<>();
+            for (int i = 0; i < 12 && shown.size() < 4; i++) {
+                var site = io.github.yol17.finalera.world.CaveSites.nearest(past, kind, new BlockPos(i % 4 * 1040 - 1560, 0, i / 4 * 1040 - 900), 1100);
+                if (site == null || !shown.add(site.heart)) {
+                    continue;
+                }
+                System.out.println("FOTO " + site);
+                for (int x = -80; x <= 80; x += 16) {
+                    for (int z = -80; z <= 80; z += 16) {
+                        past.getChunk(site.mouth.offset(x, 0, z));
+                    }
+                }
+                lanterns(past, site, site.heart.below(2), 26, 22);
+                lanterns(past, site, site.heart.below(6), 42, 14);
+                frame(past, site.heart.below(4), 16.0, 34.0, -3, 6, kind.name().toLowerCase(java.util.Locale.ROOT) + shown.size());
+                if (FRAMES.size() == 1) {
+                    player.teleportTo(past, site.heart.getX(), site.heart.getY() + 60.0, site.heart.getZ(), 0.0F, 30.0F);
+                }
+            }
+        }
+    }
+
     private static void tour(ServerPlayer player) {
         ServerLevel past = player.server.getLevel((SCENE.equals("sitio_brasas") ? Era.QUEMADO : Era.PANTANO).dimension);
         past.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
         past.setDayTime(5000);
         player.server.getWorldData().overworldData().setGameTime(13000L);
+        if (SCENE.equals("sitio_variedad")) {
+            variety(past, player);
+            return;
+        }
         var kind = SCENE.equals("sitio_raices") ? io.github.yol17.finalera.world.CaveSite.Kind.ROOTS : SCENE.equals("sitio_mina") ? io.github.yol17.finalera.world.CaveSite.Kind.MINE : SCENE.equals("sitio_lago") ? io.github.yol17.finalera.world.CaveSite.Kind.LAKE : SCENE.equals("sitio_columnas") ? io.github.yol17.finalera.world.CaveSite.Kind.COLUMNS
                 : SCENE.equals("sitio_techo") ? io.github.yol17.finalera.world.CaveSite.Kind.SKYLIGHT : SCENE.equals("sitio_mar") ? io.github.yol17.finalera.world.CaveSite.Kind.PETRIFIED : SCENE.equals("sitio_brasas") ? io.github.yol17.finalera.world.CaveSite.Kind.EMBERS : SCENE.equals("sitio_gas") ? io.github.yol17.finalera.world.CaveSite.Kind.GAS : io.github.yol17.finalera.world.CaveSite.Kind.LIMESTONE;
         var site = io.github.yol17.finalera.world.CaveSites.nearest(past, kind, BlockPos.ZERO, 4500);
@@ -1401,9 +1432,9 @@ public final class Fotografo {
                         break;
                     }
                 }
-                BlockPos toward = site.mouth.offset((site.heart.getX() - site.mouth.getX()) * 23 / 32, 1, (site.heart.getZ() - site.mouth.getZ()) * 23 / 32);
+                BlockPos toward = site.pit.above(4);
                 lanterns(past, site, toward, 8, 4);
-                frame(past, site.heart.atY(site.mouth.getY() - 4).offset((site.mouth.getX() - site.heart.getX()) * 6 / 32, 0, (site.mouth.getZ() - site.heart.getZ()) * 6 / 32), 5.0, 11.0, 2, 6, "pozo");
+                frame(past, site.pit.above(1), 5.0, 11.0, 2, 6, "pozo");
                 lanterns(past, site, site.heart, 9, 5);
                 // El pedazo de techo flojo más grande de la sala honda.
                 BlockPos loose = BlockPos.betweenClosedStream(site.heart.offset(-11, 0, -11), site.heart.offset(11, 9, 11)).filter(pos -> past.getBlockState(pos).is(ModBlocks.CRACKED_ROCK.get()) && past.isEmptyBlock(pos.below()) && past.isEmptyBlock(pos.below(3)))

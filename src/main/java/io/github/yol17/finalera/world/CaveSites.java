@@ -262,6 +262,15 @@ public final class CaveSites {
             if (site.kind == CaveSite.Kind.SKYLIGHT && Math.hypot(pos.getX() - site.heart.getX(), pos.getZ() - site.heart.getZ()) < 17.0) {
                 return true;
             }
+            // Tampoco arriba de una bajada: taparía la entrada.
+            for (int dx = -2; dx <= 2; dx += 2) {
+                for (int dz = -2; dz <= 2; dz += 2) {
+                    int feet = site.trail(pos.getX() + dx, pos.getZ() + dz);
+                    if (feet != Integer.MIN_VALUE && Math.abs(feet - pos.getY()) < 8) {
+                        return true;
+                    }
+                }
+            }
         }
         return false;
     }

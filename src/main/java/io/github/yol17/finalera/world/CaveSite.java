@@ -148,7 +148,7 @@ public final class CaveSite {
     }
 
     /** La altura de los pies en esa columna de la senda, o {@link Integer#MIN_VALUE} si no pasa por ahí. */
-    int trail(int x, int z) {
+    public int trail(int x, int z) {
         double nearest = TRAIL_WIDE;
         int feet = Integer.MIN_VALUE;
         for (Step step : trail) {

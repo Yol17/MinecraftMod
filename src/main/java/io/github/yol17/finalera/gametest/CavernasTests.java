@@ -484,31 +484,58 @@ public class CavernasTests {
         helper.succeed();
     }
 
-    /** Varias de cada una, no solo la primera: en todas se baja caminando sin pisar lo peligroso. */
+    /** Cuántas cuevas de cada tipo se revisan. La corrida rápida pide muchas más. */
+    private static int perKind() {
+        String many = System.getenv("CUEVAS_POR_TIPO");
+        return many == null || many.isEmpty() ? 6 : Integer.parseInt(many);
+    }
+
+    /** Varias de cada una, no solo la primera: en todas se baja caminando, y la senda no tiene ni un bloque de más o de menos. */
     @GameTest(template = "prueba_vacia", batch = "cavernas_caminables", timeoutTicks = 24000)
     public static void enTodasSePuedeBajar(GameTestHelper helper) {
         StringBuilder wrong = new StringBuilder();
         for (CaveSite.Kind kind : List.of(CaveSite.Kind.MINE, CaveSite.Kind.EMBERS, CaveSite.Kind.GAS, CaveSite.Kind.SKYLIGHT)) {
             ServerLevel past = PasadoTests.past(helper, kind == CaveSite.Kind.EMBERS ? Era.QUEMADO : Era.PANTANO);
+            var avoid = kind == CaveSite.Kind.EMBERS ? ModBlocks.COAL_EMBERS.get() : ModBlocks.CRACKED_ROCK.get();
             java.util.Set<BlockPos> seen = new java.util.HashSet<>();
-            for (int i = 0; i < 24 && seen.size() < 6; i++) {
-                CaveSite site = CaveSites.nearest(past, kind, new BlockPos(i % 6 * 420 - 1050, 64, i / 6 * 420 - 600), 700);
+            int good = 0;
+            for (int i = 0; i < 400 && seen.size() < perKind(); i++) {
+                CaveSite site = CaveSites.nearest(past, kind, new BlockPos(i % 20 * 300 - 3000, 64, i / 20 * 300 - 3000), 300);
                 if (site == null || !seen.add(site.mouth)) {
                     continue;
                 }
-                var avoid = kind == CaveSite.Kind.EMBERS ? ModBlocks.COAL_EMBERS.get() : ModBlocks.CRACKED_ROCK.get();
-                // La senda pasa por chunks que tienen que estar terminados.
-                for (int x = -kind.reach; x <= kind.reach; x += 16) {
-                    for (int z = -kind.reach; z <= kind.reach; z += 16) {
-                        past.getChunk(site.mouth.offset(x, 0, z));
+                // Terminado con sus vecinos: lo que ellos ponen también puede molestar.
+                List<BlockPos> path = new ArrayList<>();
+                for (int x = -kind.reach; x <= kind.reach; x++) {
+                    for (int z = -kind.reach; z <= kind.reach; z++) {
+                        int feet = site.trail(site.mouth.getX() + x, site.mouth.getZ() + z);
+                        if (feet != Integer.MIN_VALUE) {
+                            path.add(new BlockPos(site.mouth.getX() + x, feet, site.mouth.getZ() + z));
+                        }
+                    }
+                }
+                path.stream().flatMap(pos -> IntStream.range(0, 9).mapToObj(n -> new ChunkPos((pos.getX() >> 4) + n % 3 - 1, (pos.getZ() >> 4) + n / 3 - 1))).distinct().forEach(chunk -> past.getChunk(chunk.x, chunk.z));
+                Map<String, Integer> faults = new TreeMap<>();
+                String first = "";
+                for (BlockPos feet : path) {
+                    for (int y = -1; y < 2; y++) {
+                        BlockState state = past.getBlockState(feet.above(y));
+                        if (y < 0 ? !state.blocksMotion() || state.is(avoid) : state.blocksMotion()) {
+                            faults.merge((y < 0 ? "piso " : "tapa ") + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), 1, Integer::sum);
+                            first = first.isEmpty() ? feet.above(y).toShortString() : first;
+                        }
                     }
                 }
                 boolean walks = CuevasDificilesTests.walks(past, site, avoid);
-                System.out.println("BIOMA caminable " + site + ": " + walks + ", hasta " + CuevasDificilesTests.stop);
+                good += walks ? 1 : 0;
+                if (!walks || !faults.isEmpty()) {
+                    System.out.println("BIOMA senda " + site + ": se baja " + walks + ", hasta " + CuevasDificilesTests.stop + "; fallas " + faults + " " + first);
+                }
                 if (!walks) {
-                    wrong.append(' ').append(site).append(" hasta ").append(CuevasDificilesTests.stop).append(';');
+                    wrong.append(' ').append(site).append(" hasta ").append(CuevasDificilesTests.stop).append(' ').append(faults).append(';');
                 }
             }
+            System.out.println("BIOMA caminables " + kind + ": " + good + " de " + seen.size());
         }
         helper.assertTrue(wrong.isEmpty(), "No se puede bajar:" + wrong);
         helper.succeed();

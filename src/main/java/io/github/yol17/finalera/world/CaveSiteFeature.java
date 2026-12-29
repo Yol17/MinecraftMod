@@ -155,11 +155,7 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
                 // La senda siempre tiene piso, aunque cruce otra cueva o un pozo del terreno.
                 int feet = site.trail(x, z);
                 if (feet != Integer.MIN_VALUE && y < feet && y >= feet - 2 && y <= site.mouth.getY() && (!old.blocksMotion() || !old.getFluidState().isEmpty())) {
-                    set(level, pos, switch (site.kind) {
-                        case MINE -> BasinRocks.folded(x, y, z);
-                        case EMBERS -> ModBlocks.CLINKER.get().defaultBlockState();
-                        default -> (y > 57 ? Blocks.MUD : ModBlocks.BLACK_SHALE.get()).defaultBlockState();
-                    });
+                    set(level, pos, paving(site, x, y, z));
                     continue;
                 }
                 // Afuera, alrededor de la boca, no se tapa nada.
@@ -688,14 +684,31 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
     // ---- Al final
 
     /** Lo que haya crecido adentro de la boca, afuera. */
+    /** De qué se rellena el piso de la senda donde falta. */
+    private static BlockState paving(CaveSite site, int x, int y, int z) {
+        return switch (site.kind) {
+            case MINE -> BasinRocks.folded(x, y, z);
+            case EMBERS -> ModBlocks.CLINKER.get().defaultBlockState();
+            default -> (y > 57 ? Blocks.MUD : ModBlocks.BLACK_SHALE.get()).defaultBlockState();
+        };
+    }
+
     private static void clear(WorldGenLevel level, CaveSite site, int x, int z) {
         int low = site.kind == CaveSite.Kind.LIMESTONE ? 60 : site.kind == CaveSite.Kind.SKYLIGHT ? site.bottom() : site.mouth.getY() - 14;
         // Ni rocas ni estalagmitas en la senda: tiene que quedar libre para subir y bajar.
         int feet = site.trail(x, z);
-        for (int y = feet; feet != Integer.MIN_VALUE && y < feet + 3 && y < site.mouth.getY(); y++) {
+        for (int y = feet; feet != Integer.MIN_VALUE && y < feet + 3; y++) {
             BlockPos step = new BlockPos(x, y, z);
             if (level.getBlockState(step).blocksMotion()) {
                 set(level, step, Blocks.AIR.defaultBlockState());
+            }
+        }
+        // Si otra cueva que se cruza con esta se llevó el piso, o le puso brasas o roca floja, se repone.
+        if (feet != Integer.MIN_VALUE) {
+            BlockPos under = new BlockPos(x, feet - 1, z);
+            BlockState floor = level.getBlockState(under);
+            if (!floor.blocksMotion() || floor.is(ModBlocks.COAL_EMBERS.get()) || floor.is(ModBlocks.CRACKED_ROCK.get())) {
+                set(level, under, paving(site, x, feet - 1, z));
             }
         }
         for (int y = site.top(); y >= low; y--) {

@@ -1494,7 +1494,7 @@ public final class Fotografo {
     }
 
     private static void tour(ServerPlayer player) {
-        ServerLevel past = player.server.getLevel((SCENE.equals("sitio_brasas") ? Era.QUEMADO : Era.PANTANO).dimension);
+        ServerLevel past = player.server.getLevel((SCENE.equals("sitio_brasas") || SCENE.startsWith("sitio_arbol") ? Era.QUEMADO : Era.PANTANO).dimension);
         past.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
         past.setDayTime(5000);
         player.server.getWorldData().overworldData().setGameTime(13000L);

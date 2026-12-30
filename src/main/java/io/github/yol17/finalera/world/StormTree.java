@@ -345,7 +345,7 @@ public final class StormTree extends TitanField {
         // Uno mira al medio del árbol y el otro para afuera: se ven desde abajo y desde enfrente.
         Vec3 in = new Vec3(center.getX() - middle.getX(), 0.0, center.getZ() - middle.getZ()).normalize();
         for (int side = -1; side <= 1; side += 2) {
-            BlockPos foot = middle.offset((int) Math.round(in.x * side * (wide - 0.4)), 0, (int) Math.round(in.z * side * (wide - 0.4)));
+            BlockPos foot = middle.offset((int) Math.round(in.x * side * (wide + 0.25)), 0, (int) Math.round(in.z * side * (wide + 0.25)));
             for (int up = -1; up <= 3; up++) {
                 put(foot.above(up), ModBlocks.CHARRED_LOG.get().defaultBlockState());
             }
@@ -359,7 +359,7 @@ public final class StormTree extends TitanField {
     private void crown() {
         BlockPos middle = middleOf(-1, SHORT);
         floor(middle, 4.8, true);
-        Vec3 base = core(-1, SHORT - 4).add(at(0.0, -4.9, 0.0).subtract(at(0.0, 0.0, 0.0)));
+        Vec3 base = core(-1, SHORT - 4).add(at(0.0, -5.7, 0.0).subtract(at(0.0, 0.0, 0.0)));
         limb(base, base.add(at(0.0, -2.0, 0.0).subtract(at(0.0, 0.0, 0.0))).add(0.0, 13.0, 0.0), 1.4, 0.6);
         tips.add(top(pos(base.add(at(0.0, -2.0, 0.0).subtract(at(0.0, 0.0, 0.0))).add(0.0, 13.0, 0.0))));
     }

@@ -23,6 +23,7 @@ import io.github.yol17.finalera.ship.Shell;
 import io.github.yol17.finalera.ship.Supply;
 import io.github.yol17.finalera.ship.Voyage;
 import io.github.yol17.finalera.world.Ending;
+import io.github.yol17.finalera.titan.TitanRifts;
 import io.github.yol17.finalera.world.Era;
 import java.util.ArrayList;
 import java.util.List;
@@ -295,6 +296,10 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     /** Empieza el viaje, si se puede. En creativo no hace falta cargarla. */
     public boolean start(Player player, Era era) {
         if (!isLit() || isBusy() || !reaches(era) || !player.isCreative() && (isForward(era) && !isSupplied() || isShip() && !affords(era))) {
+            return false;
+        }
+        if (level instanceof ServerLevel server && !player.isCreative() && isForward(era) && era != null && !TitanRifts.allows(server.getServer(), era)) {
+            player.displayClientMessage(Component.translatable("message.finalera.titan_rifts_missing", TitanRifts.get(server.getServer()).count(Era.PANTANO)), true);
             return false;
         }
         forward = isForward(era);

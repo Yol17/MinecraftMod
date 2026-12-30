@@ -22,6 +22,7 @@ public class TitanArenas extends SavedData {
         private TitanArena arena;
         private UUID guard;
         private boolean beaten;
+        private boolean test;
         /** Ticks que hace que no se encuentra al titán, con el lugar ya cargado. */
         int missing;
 
@@ -40,6 +41,11 @@ public class TitanArenas extends SavedData {
 
         public boolean isBeaten() {
             return beaten;
+        }
+
+        /** Lo armó el comando de prueba. */
+        public boolean isTest() {
+            return test;
         }
     }
 
@@ -94,6 +100,11 @@ public class TitanArenas extends SavedData {
         setDirty();
     }
 
+    void setTest(Site site) {
+        site.test = true;
+        setDirty();
+    }
+
     void remove(Site site) {
         sites.remove(site);
         setDirty();
@@ -106,6 +117,7 @@ public class TitanArenas extends SavedData {
             TitanArena.CODEC.parse(NbtOps.INSTANCE, saved.get("Arena")).resultOrPartial(FinalEra.LOGGER::error).ifPresent(arena -> {
                 Site site = new Site(arena);
                 site.beaten = saved.getBoolean("Beaten");
+                site.test = saved.getBoolean("Test");
                 site.guard = saved.hasUUID("Guard") ? saved.getUUID("Guard") : null;
                 all.sites.add(site);
             });
@@ -120,6 +132,7 @@ public class TitanArenas extends SavedData {
             CompoundTag saved = new CompoundTag();
             TitanArena.CODEC.encodeStart(NbtOps.INSTANCE, site.arena).resultOrPartial(FinalEra.LOGGER::error).ifPresent(arena -> saved.put("Arena", arena));
             saved.putBoolean("Beaten", site.beaten);
+            saved.putBoolean("Test", site.test);
             if (site.guard != null) {
                 saved.putUUID("Guard", site.guard);
             }

@@ -46,6 +46,8 @@ import io.github.yol17.finalera.block.BurningWallTorchBlock;
 import io.github.yol17.finalera.block.BurntTorchBlock;
 import io.github.yol17.finalera.block.BurntWallTorchBlock;
 import io.github.yol17.finalera.block.TimeMachineBlock;
+import io.github.yol17.finalera.block.TitanFireBlock;
+import io.github.yol17.finalera.block.TitanRiftBlock;
 import io.github.yol17.finalera.entity.Species;
 import java.util.EnumMap;
 import java.util.Map;
@@ -285,6 +287,14 @@ public final class ModBlocks {
     public static final DeferredBlock<RiftBlock> RIFT = BLOCKS.registerBlock("rift", RiftBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1.0F, 3600000.0F).noCollission().noLootTable()
                     .lightLevel(state -> 12).sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK));
+
+    /** Lo que deja prendido un titán, y la grieta que deja al morir. */
+    public static final DeferredBlock<TitanFireBlock> TITAN_FIRE = BLOCKS.registerBlock("titan_fire", TitanFireBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.FIRE).noCollission().replaceable().instabreak().noLootTable().lightLevel(state -> state.getValue(TitanFireBlock.TALL) ? 13 : 7)
+                    .sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<TitanRiftBlock> TITAN_RIFT = BLOCKS.registerBlock("titan_rift", TitanRiftBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1.0F, 3600000.0F).noCollission().noLootTable()
+                    .lightLevel(state -> 14).sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK));
 
     // Lo propio de cada sala.
     public static final DeferredBlock<StationBlock> RIFT_FORGE = BLOCKS.registerBlock("rift_forge", properties -> new StationBlock(properties, Room.WORKSHOP),

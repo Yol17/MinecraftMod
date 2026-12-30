@@ -40,6 +40,8 @@ import io.github.yol17.finalera.entity.Carbonodraco;
 import io.github.yol17.finalera.entity.Melanedaphodon;
 import io.github.yol17.finalera.entity.ThrownBolas;
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.titan.Titan;
+import io.github.yol17.finalera.titan.TitanArthropleura;
 import io.github.yol17.finalera.entity.Acantherpestes;
 import io.github.yol17.finalera.entity.Amargasaurus;
 import io.github.yol17.finalera.entity.AncientAnimal;
@@ -141,6 +143,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Orthocone>> ORTHOCONE = wild("orthocone", Orthocone::new, MobCategory.WATER_CREATURE, 0.9F, 0.6F, 0.3F);
     public static final DeferredHolder<EntityType<?>, EntityType<Stethacanthus>> STETHACANTHUS = wild("stethacanthus", Stethacanthus::new, MobCategory.WATER_CREATURE, 1.2F, 0.8F, 0.45F);
 
+    // Los titanes. La caja es la del medio del cuerpo: se les pega en los pedazos, ver TitanPart.
+    public static final DeferredHolder<EntityType<?>, EntityType<TitanArthropleura>> TITAN_ARTHROPLEURA = ENTITIES.register("titan_arthropleura",
+            () -> EntityType.Builder.of(TitanArthropleura::new, MobCategory.MISC).sized(3.4F, 2.4F).eyeHeight(1.8F).fireImmune().clientTrackingRange(12).updateInterval(1).build(FinalEra.MOD_ID + ":titan_arthropleura"));
+
     private static <T extends net.minecraft.world.entity.Entity> DeferredHolder<EntityType<?>, EntityType<T>> wild(String name, EntityType.EntityFactory<T> factory, MobCategory category, float width, float height, float eye) {
         return ENTITIES.register(name, () -> EntityType.Builder.of(factory, category).sized(width, height).eyeHeight(eye).clientTrackingRange(8).build(FinalEra.MOD_ID + ":" + name));
     }
@@ -160,6 +166,7 @@ public final class ModEntities {
         event.put(ANTHRACODROMEUS.get(), Anthracodromeus.createAttributes().build());
         event.put(AMPHIBAMUS.get(), Amphibamus.createAttributes().build());
         event.put(PHLEGETHONTIA.get(), Phlegethontia.createAttributes().build());
+        event.put(TITAN_ARTHROPLEURA.get(), Titan.createAttributes().build());
         event.put(ARTHROPLEURA.get(), Arthropleura.createAttributes().build());
         event.put(MAZOTHAIROS.get(), Mazothairos.createAttributes().build());
         event.put(ACANTHERPESTES.get(), Acantherpestes.createAttributes().build());

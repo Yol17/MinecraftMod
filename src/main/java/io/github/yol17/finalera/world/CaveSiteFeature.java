@@ -83,6 +83,7 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
         }
         if (pass == Pass.SIGN) {
             tidy(level, startX, startZ);
+            weed(level, startX, startZ);
         }
         return any;
     }
@@ -90,6 +91,25 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
     /** Lo chico que va apoyado o pegado. Las plantas de afuera se cuidan solas. */
     private static boolean isAttached(BlockState state) {
         return state.is(ModTags.FORMATIONS) || state.getBlock() instanceof FormationBlock || state.is(ModBlocks.LOOSE_ROCKS.get()) || state.is(ModBlocks.EXUVIA.get()) || state.is(ModBlocks.FOOTPRINTS.get()) || state.is(ModBlocks.STIGMARIA_ROOT.get());
+    }
+
+    /**
+     * Las plantas del suelo que se quedaron sin tierra, haya cueva abajo o no. Un chunk siembra también en el borde del vecino, y
+     * cuando el vecino arma su suelo le cambia la tierra por roca. El margen es por lo que este chunk le hizo a los de al lado.
+     */
+    private static void weed(WorldGenLevel level, int startX, int startZ) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = startX - 3; x < startX + 19; x++) {
+            for (int z = startZ - 3; z < startZ + 19; z++) {
+                int low = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 4;
+                for (int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y >= low; y--) {
+                    BlockState state = level.getBlockState(pos.set(x, y, z));
+                    if (!state.isAir() && !state.blocksMotion() && !state.canSurvive(level, pos)) {
+                        set(level, pos, state.getFluidState().createLegacyBlock());
+                    }
+                }
+            }
+        }
     }
 
     /** Repaso final de las cuevas del chunk, comunes o no. Solo mira las secciones que tienen algo de esto. */

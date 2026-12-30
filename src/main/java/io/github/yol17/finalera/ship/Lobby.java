@@ -38,7 +38,7 @@ public final class Lobby {
     private static final double ARRIVE = 205.0;
     private static final double LEAVE = 155.0;
     private static final double END = 60.0;
-    private static final int[] COLUMNS = {72, 114, 157, 203, 244, 288};
+    private static final int[] COLUMNS = {80, 114, 157, 203, 244, 288};
     /** Frente al puente, detrás del núcleo, y una a cada lado de la ventana. */
     private static final int[][] RIFTS = {{2, 5}, {2, -5}, {-5, 0}};
 

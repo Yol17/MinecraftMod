@@ -108,9 +108,13 @@ public final class DepotPayloads {
                 depot.entries().stream().map(entry -> new Line(entry.id, entry.kind(), entry.count())).toList(), note));
     }
 
-    /** Los jugadores de mentira de las pruebas no escuchan. */
+    /** Los jugadores de mentira, como los de otros mods, no tienen a dónde mandarles. */
+    public static boolean listens(ServerPlayer player) {
+        return player.connection != null && player.connection.getConnection().channel() != null && player.connection.hasChannel(Contents.TYPE);
+    }
+
     public static void send(ServerPlayer player, CustomPacketPayload payload) {
-        if (player.connection != null && player.connection.hasChannel(payload.type())) {
+        if (listens(player)) {
             PacketDistributor.sendToPlayer(player, payload);
         }
     }

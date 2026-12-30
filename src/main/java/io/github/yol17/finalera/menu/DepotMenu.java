@@ -197,7 +197,7 @@ public class DepotMenu extends AbstractContainerMenu {
     @Override
     public void broadcastChanges() {
         super.broadcastChanges();
-        if (depot == null || !(player instanceof ServerPlayer listener) || listener.connection == null || !listener.connection.hasChannel(DepotPayloads.Contents.TYPE)) {
+        if (depot == null || !(player instanceof ServerPlayer listener) || !DepotPayloads.listens(listener)) {
             return;
         }
         if (sent != depot.version()) {

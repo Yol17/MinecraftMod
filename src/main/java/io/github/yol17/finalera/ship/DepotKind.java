@@ -24,7 +24,7 @@ public enum DepotKind {
     FOSSILS("fossils", ModBlocks.FOSSIL_NODULE),
     FOOD("food", Items.BREAD),
     /** Y lo que no entra en ninguna otra: palos, hilo, quitina. */
-    GEAR("gear", ModItems.CHITIN_SPEAR);
+    GEAR("gear", Items.IRON_PICKAXE);
 
     private static final Pattern FOSSIL = Pattern.compile(".*(fossil|bone|dna|gastrolith|petrified|_egg|serum|amber|exuvia).*");
     private static final Pattern MINERAL = Pattern.compile(".*(siderite|pyrite|anthracite|vivianite|sulfur|gypsum|quartz|sal_ammoniac|cave_pearls|_ore|clinker|peat)");

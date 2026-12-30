@@ -40,7 +40,11 @@ public final class DepotWall {
         return z;
     }
 
+    /** Angosto abajo, donde se juntan las estrías, y con las puntas de arriba redondeadas. */
     private static int tier(int x, int y) {
+        if (Math.abs(x - HINGE) > Math.min(3, y == HIGH ? 2 : y + 1)) {
+            return 0;
+        }
         double far = Math.hypot(x - HINGE, y);
         for (int level = 1; level < REACH.length; level++) {
             if (far < REACH[level]) {

@@ -18,8 +18,8 @@ final class FotosLobby {
     }
 
     private static final View[] VIEWS = {
-            new View("1_pared", 1.5, 2.2, 6.5, 5.2, 2.6, 15.0), new View("2_cajones", 4.6, 1.9, 10.6, 5.2, 2.2, 15.0), new View("3_todo", 5.4, 1.9, 12.0, 5.0, 1.5, 15.0),
-            new View("4_minerales", 5.4, 1.9, 12.0, 5.0, 1.5, 15.0), new View("5_fabricar", 5.4, 1.9, 12.0, 5.0, 1.5, 15.0), new View("6_boca", -0.4, 1.7, 13.2, -1.6, 1.3, 18.6), new View("7_cofre", 6.4, 1.9, -18.6, 2.4, 1.0, -20.4)};
+            new View("1_pared", 5.2, 2.4, 7.0, 5.0, 2.7, 15.0), new View("2_cajones", 4.6, 1.9, 10.6, 5.2, 2.2, 15.0), new View("3_todo", 5.4, 1.9, 12.0, 5.0, 1.5, 15.0),
+            new View("4_fabricar", 5.4, 1.9, 12.0, 5.0, 1.5, 15.0), new View("5_boca", -0.4, 1.7, 13.2, -1.6, 1.3, 18.6), new View("6_cofre", 6.4, 1.9, -18.6, 2.4, 1.0, -20.4)};
     private static BlockPos center;
     private static int since;
     private static int view = -1;
@@ -51,7 +51,7 @@ final class FotosLobby {
                 int n = 0;
                 for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
                     boolean ours = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("finalera");
-                    if (item != net.minecraft.world.item.Items.AIR && (ours ? n % 3 != 0 : n % 11 == 0)) {
+                    if (item != net.minecraft.world.item.Items.AIR && depot.used() < 340 && (ours ? n % 3 != 0 : n % 11 == 0)) {
                         for (int i = 0; i < 1 + n % 7; i++) {
                             depot.insert(new net.minecraft.world.item.ItemStack(item, Math.min(new net.minecraft.world.item.ItemStack(item).getMaxStackSize(), 1 + n * 7 % 64)));
                         }
@@ -80,7 +80,7 @@ final class FotosLobby {
         }
         view++;
         since = 0;
-        if (view < VIEWS.length && VIEWS[view].name.equals("6_boca")) {
+        if (view < VIEWS.length && VIEWS[view].name.equals("5_boca")) {
             mc.player.closeContainer();
         }
         if (view == VIEWS.length) {
@@ -94,13 +94,13 @@ final class FotosLobby {
             player.connection.teleport(eye.x, eye.y - player.getEyeHeight(), eye.z, (float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
             player.getAbilities().flying = true;
             player.onUpdateAbilities();
-            if (view >= 2 && view <= 4) {
+            if (view >= 2 && view <= 3) {
                 BlockPos mouth = io.github.yol17.finalera.ship.DepotWall.mouth(center);
                 player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, any) -> new io.github.yol17.finalera.menu.DepotMenu(id, inventory,
                         io.github.yol17.finalera.ship.Depot.at(player), mouth), net.minecraft.network.chat.Component.literal("")));
             }
         });
-        io.github.yol17.finalera.client.screen.DepotScreen.show(view == 3 ? 2 : view == 4 ? 6 : 0);
+        io.github.yol17.finalera.client.screen.DepotScreen.show(view == 3 ? 6 : 0);
     }
 
     private FotosLobby() {

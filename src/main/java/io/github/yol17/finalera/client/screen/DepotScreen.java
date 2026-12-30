@@ -81,10 +81,10 @@ public class DepotScreen extends AbstractContainerScreen<DepotMenu> {
             order = (order + 1) % 3;
             seen = -1;
             name();
-        }).bounds(leftPos + 8, topPos + 113, 66, 15).build());
-        addRenderableWidget(Button.builder(Component.translatable("screen.finalera.depot_stash"), button -> send(DepotMenu.STASH, 0, 0)).bounds(leftPos + 76, topPos + 113, 72, 15)
+        }).bounds(leftPos + 8, topPos + 113, 70, 15).build());
+        addRenderableWidget(Button.builder(Component.translatable("screen.finalera.depot_stash"), button -> send(DepotMenu.STASH, 0, 0)).bounds(leftPos + 80, topPos + 113, 58, 15)
                 .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.finalera.depot_stash.about"))).build());
-        addRenderableWidget(Button.builder(Component.translatable("screen.finalera.depot_sweep"), button -> send(DepotMenu.SWEEP, 0, 0)).bounds(leftPos + 150, topPos + 113, 68, 15)
+        addRenderableWidget(Button.builder(Component.translatable("screen.finalera.depot_sweep"), button -> send(DepotMenu.SWEEP, 0, 0)).bounds(leftPos + 140, topPos + 113, 78, 15)
                 .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("screen.finalera.depot_sweep.about"))).build());
         name();
         send(DepotMenu.WATCH, 0, tab == KINDS ? 1 : 0);

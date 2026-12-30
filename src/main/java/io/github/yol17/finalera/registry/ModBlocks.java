@@ -184,6 +184,8 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> SIGILLARIA_PLANKS = BLOCKS.registerSimpleBlock("sigillaria_planks", wood(MapColor.TERRACOTTA_GREEN));
     public static final DeferredBlock<LeavesBlock> SIGILLARIA_LEAVES = BLOCKS.registerBlock("sigillaria_leaves", LeavesBlock::new, leaves());
     public static final DeferredBlock<RotatedPillarBlock> SIGILLARIA_WOOD = BLOCKS.registerBlock("sigillaria_wood", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_GREEN));
+    /** Tronco de cordaites podrido por dentro: el agujero se ve de punta a punta, y ahí vive el Archaeothyris. */
+    public static final DeferredBlock<RotatedPillarBlock> HOLLOW_LOG = BLOCKS.registerBlock("hollow_log", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_BROWN).noOcclusion());
     public static final DeferredBlock<RotatedPillarBlock> CORDAITES_LOG = BLOCKS.registerBlock("cordaites_log", RotatedPillarBlock::new, wood(MapColor.TERRACOTTA_BROWN));
     public static final DeferredBlock<Block> CORDAITES_PLANKS = BLOCKS.registerSimpleBlock("cordaites_planks", wood(MapColor.TERRACOTTA_BROWN));
     public static final DeferredBlock<LeavesBlock> CORDAITES_LEAVES = BLOCKS.registerBlock("cordaites_leaves", LeavesBlock::new, leaves());

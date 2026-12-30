@@ -46,10 +46,10 @@ public class RepartoTests {
             ModBiomes.CALAMITES_MARSH, Set.of("amphibamus 14 3-5", "phlegethontia 12 1-2", "hibbertopterus 10 1-2", "pholiderpeton 10 1-1", "mazothairos 6 1-2", "amphicentrum 5 2-4",
                     "tullimonstrum 4 1-3"),
             ModBiomes.COAL_LAGOON, Set.of("orthacanthus 10 1-1", "strepsodus 8 1-1", "tullimonstrum 10 2-5", "amphicentrum 9 3-6", "bandringa 8 1-3"),
-            ModBiomes.PANGEA_RANGE, Set.of("carbonodraco 10 1-2", "acantherpestes 10 1-2", "arthrolycosa 10 1-2"),
+            ModBiomes.PANGEA_RANGE, Set.of("carbonodraco 10 1-2", "acantherpestes 10 1-2", "arthrolycosa 10 1-2", "elonichthys 12 4-8", "rhabdoderma 5 1-1", "megalichthys 8 1-1"),
             ModBiomes.BURNT_UPLAND, Set.of("ianthasaurus 10 1-3", "ianthodon 8 1-2", "desmatodon 8 2-3", "ophiacodon 4 1-1", "meganeura 8 1-2", "stenodictya 4 1-2"),
             ModBiomes.LAST_REFUGE, Set.of("petrolacosaurus 12 2-3", "megarachne 10 1-2", "limnoscelis 7 1-1", "arthropleura 7 1-1", "ophiacodon 4 1-1", "stenodictya 14 1-3", "actiobates 8 1-2", "diplocaulus 10 1-2"),
-            ModBiomes.PANGEA_RANGE_305, Set.of("desmatodon 8 1-2", "petrolacosaurus 8 1-2"),
+            ModBiomes.PANGEA_RANGE_305, Set.of("desmatodon 8 1-2", "petrolacosaurus 8 1-2", "archaeothyris 8 1-1", "gnathorhiza 10 1-2"),
             ModBiomes.CRINOID_SEA, Set.of("iniopteryx 10 3-6", "goniatite 10 3-6", "trilobite 14 2-5", "dracopristis 10 1-1", "listracanthus 6 1-1", "edestus 3 1-1", "orthocone 9 1-2"),
             ModBiomes.PANTHALASSA, Set.of("goniatite 14 4-8", "iniopteryx 6 2-4", "stethacanthus 10 1-2", "orthocone 6 1-2", "edestus 4 1-1", "listracanthus 3 1-1"));
 

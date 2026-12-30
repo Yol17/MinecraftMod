@@ -819,8 +819,8 @@ public final class Fotografo {
             endings(mc);
             return;
         }
-        if (SCENE.equals("cordillera") && ticks >= WAIT) {
-            FotosCordillera.tick(mc, ticks - WAIT);
+        if (SCENE.startsWith("cordillera") && ticks >= WAIT) {
+            FotosCordillera.tick(mc, SCENE, ticks - WAIT);
             return;
         }
         if (SCENE.equals("incendio") && ticks >= WAIT) {
@@ -969,7 +969,7 @@ public final class Fotografo {
 
     /** Vuela al bioma pedido, un poco adentro del borde. */
     private static void visit(MinecraftServer server) {
-        ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, SCENE.startsWith("final") ? "kawas_coast" : SCENE.equals("incendio") ? "burnt_upland" : SCENE.equals("cordillera") ? "pangea_range" : SCENE));
+        ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, SCENE.startsWith("final") ? "kawas_coast" : SCENE.equals("incendio") ? "burnt_upland" : SCENE.startsWith("cordillera") ? SCENE.endsWith("305") ? "pangea_range_305" : "pangea_range" : SCENE));
         ServerLevel past = server.getLevel((SCENE.equals("capas") ? Era.QUEMADO : Era.with(key)).dimension);
         ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
         past.setDayTime(3500);

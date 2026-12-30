@@ -45,7 +45,7 @@ public class CarboniferoTests {
     private static List<EntityType<? extends Mob>> all() {
         return List.of(ModEntities.MELANEDAPHODON.get(), ModEntities.CARBONODRACO.get(), ModEntities.ANTHRACODROMEUS.get(), ModEntities.AMPHIBAMUS.get(),
                 ModEntities.PHLEGETHONTIA.get(), ModEntities.ARTHROPLEURA.get(), ModEntities.MAZOTHAIROS.get(), ModEntities.ARTHROLYCOSA.get(),
-                ModEntities.EOPHRYNUS.get(), ModEntities.EOSCORPIUS.get(), ModEntities.ACANTHERPESTES.get(), ModEntities.ORTHACANTHUS.get(), ModEntities.TULLIMONSTRUM.get(), ModEntities.BANDRINGA.get(),
+                ModEntities.EOPHRYNUS.get(), ModEntities.EOSCORPIUS.get(), ModEntities.ACANTHERPESTES.get(), ModEntities.ELONICHTHYS.get(), ModEntities.RHABDODERMA.get(), ModEntities.MEGALICHTHYS.get(), ModEntities.GNATHORHIZA.get(), ModEntities.ORTHACANTHUS.get(), ModEntities.TULLIMONSTRUM.get(), ModEntities.BANDRINGA.get(),
                 ModEntities.AMPHICENTRUM.get(), ModEntities.PHOLIDERPETON.get(), ModEntities.HIBBERTOPTERUS.get(), ModEntities.STREPSODUS.get());
     }
 

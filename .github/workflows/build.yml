@@ -81,7 +81,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # También sirven: sitio_variedad, hueso, sitio_raices, sitio_gas, sitio_caliza, sitio_mina, sitio_brasas, sitio_lago, sitio_columnas, sitio_techo, sitio_mar, sitio_variedad, azar_pantano, azar_cordillera, azar_305, incendio, retoques, minerales, cueva_310, cueva_cordillera, cueva_305, cueva (revisa la luz en movimiento), capas, coal_swamp, pangea_range, crinoid_sea, panthalassa, cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
+        # También sirven: ruina_a, ruina_b, ruina_c, hueso, sitio_raices, sitio_gas, sitio_caliza, sitio_mina, sitio_brasas, sitio_lago, sitio_columnas, sitio_techo, sitio_mar, sitio_variedad, azar_pantano, azar_cordillera, azar_305, incendio, retoques, minerales, cueva_310, cueva_cordillera, cueva_305, cueva (revisa la luz en movimiento), capas, coal_swamp, pangea_range, crinoid_sea, panthalassa, cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
         include:
           - {n: 1, escena: ruina_a}
           - {n: 2, escena: ruina_b}

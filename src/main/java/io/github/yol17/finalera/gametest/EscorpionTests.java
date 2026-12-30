@@ -129,17 +129,18 @@ public class EscorpionTests {
     }
 
     /** Aparece bajo techo y a oscuras, y en ningún otro lado. */
-    @GameTest(template = "prueba_grande", batch = "escorpionlugar", timeoutTicks = 200)
+    @GameTest(template = "prueba_grande", batch = "escorpionlugar", timeoutTicks = 400)
     public static void elEscorpionSoloApareceEnCuevas(GameTestHelper helper) {
         cave(helper);
         helper.setBlock(new BlockPos(8, 3, 21), Blocks.GLOWSTONE);
-        helper.runAfterDelay(40, () -> {
+        // La luz se calcula aparte y, con el servidor cargado, a veces tarda más de dos segundos en asentarse.
+        helper.succeedWhen(() -> {
+            helper.assertTrue(helper.getTick() >= 40, "Todavía no se asentó la luz");
             var level = helper.getLevel();
             java.util.function.Predicate<BlockPos> fits = pos -> SpawnPlacements.checkSpawnRules(ModEntities.EOSCORPIUS.get(), level, MobSpawnType.NATURAL, helper.absolutePos(pos), level.random);
             helper.assertTrue(fits.test(new BlockPos(8, 1, 3)), "No aparece a oscuras");
             helper.assertTrue(!fits.test(new BlockPos(8, 1, 21)), "Aparece a la luz");
             helper.assertTrue(!fits.test(new BlockPos(8, 7, 12)), "Aparece a cielo abierto");
-            helper.succeed();
         });
     }
 }

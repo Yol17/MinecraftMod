@@ -153,7 +153,7 @@ public class PasadoTests {
             // Las grietas de partidas viejas siguen trayendo de vuelta.
             Era era = Era.of(species);
             BlockPos exit = RiftTravel.landing(past(helper, era), RiftTravel.home(past(helper, era), skeleton.riftPos(), era));
-            helper.assertTrue(past(helper, era).getBiome(exit).is(ModBiomes.home(species)), species + " llega a " + past(helper, era).getBiome(exit).getRegisteredName());
+            helper.assertTrue(past(helper, era).getBiome(exit).is(era.biomes.getFirst()), species + " llega a " + past(helper, era).getBiome(exit).getRegisteredName());
             helper.assertTrue(past(helper, era).getFluidState(exit).isEmpty(), "Llega al agua");
             RiftLinks.get(level.getServer()).link(era, skeleton.riftPos(), exit);
 
@@ -385,7 +385,8 @@ public class PasadoTests {
             }
         }
         for (Species species : Species.values()) {
-            helper.assertTrue(seen.containsKey(species), "No apareció " + species + ": " + seen);
+            // El Archaeothyris no es del Cretácico: su prueba está en RepartoTests.
+            helper.assertTrue(species == Species.ARCHAEOTHYRIS || seen.containsKey(species), "No apareció " + species + ": " + seen);
         }
         helper.succeed();
     }

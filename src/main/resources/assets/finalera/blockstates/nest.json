@@ -71,6 +71,18 @@
     },
     "eggs=3,species=patagopelta": {
       "model": "finalera:block/patagopelta_nest_3"
+    },
+    "eggs=0,species=archaeothyris": {
+      "model": "finalera:block/archaeothyris_nest_0"
+    },
+    "eggs=1,species=archaeothyris": {
+      "model": "finalera:block/archaeothyris_nest_1"
+    },
+    "eggs=2,species=archaeothyris": {
+      "model": "finalera:block/archaeothyris_nest_2"
+    },
+    "eggs=3,species=archaeothyris": {
+      "model": "finalera:block/archaeothyris_nest_3"
     }
   }
 }

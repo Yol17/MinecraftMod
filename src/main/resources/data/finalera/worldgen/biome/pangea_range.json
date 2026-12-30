@@ -29,8 +29,28 @@
         "maxCount": 2
       }
     ],
-    "water_creature": [],
-    "water_ambient": [],
+    "water_creature": [
+      {
+        "type": "finalera:megalichthys",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "water_ambient": [
+      {
+        "type": "finalera:elonichthys",
+        "weight": 12,
+        "minCount": 4,
+        "maxCount": 8
+      },
+      {
+        "type": "finalera:rhabdoderma",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
     "creature": [
       {
         "type": "finalera:carbonodraco",

@@ -1380,6 +1380,40 @@ public final class Fotografo {
         }
     }
 
+    /** El cráter de turba: de lejos, o desde adentro. */
+    private static void crater(ServerLevel past, ServerPlayer player, boolean far) {
+        var crater = io.github.yol17.finalera.world.TitanSites.get(past).find(past, BlockPos.ZERO);
+        System.out.println("FOTO crater " + crater.center.toShortString() + " " + io.github.yol17.finalera.world.TitanSites.get(past).report());
+        for (int x = -144; x <= 144; x += 16) {
+            for (int z = -144; z <= 144; z += 16) {
+                past.getChunk(crater.center.offset(x, 0, z));
+            }
+        }
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        Vec3 middle = Vec3.atBottomCenterOf(crater.center);
+        player.teleportTo(past, middle.x, middle.y + 60.0, middle.z, 0.0F, 30.0F);
+        if (far) {
+            // Por el surco, a la altura de los ojos; después, desde arriba de los árboles.
+            for (double along : new double[] {118.0, 84.0, 58.0}) {
+                Vec3 eye = Vec3.atBottomCenterOf(crater.onTrail(0, along));
+                int top = past.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(eye.x), (int) Math.floor(eye.z));
+                FRAMES.add(new Frame(new Vec3(eye.x, top + 2.2, eye.z), middle.add(0.0, along > 60.0 ? 16.0 : 4.0, 0.0), "surco" + (int) along));
+            }
+            double way = crater.ways[0] + 0.7;
+            FRAMES.add(new Frame(middle.add(Math.cos(way) * 100.0, 52.0, Math.sin(way) * 100.0), middle.add(0.0, 12.0, 0.0), "copas"));
+            FRAMES.add(new Frame(middle.add(Math.cos(way) * 62.0, 58.0, Math.sin(way) * 62.0), middle, "arriba"));
+            return;
+        }
+        Vec3 out = new Vec3(Math.cos(crater.ways[1]), 0.0, Math.sin(crater.ways[1]));
+        FRAMES.add(new Frame(middle.add(out.scale(44.0)).add(0.0, 8.0, 0.0), middle, "borde"));
+        FRAMES.add(new Frame(middle.add(out.scale(30.0)).add(0.0, 1.8, 0.0), middle.add(0.0, 4.0, 0.0), "adentro"));
+        Vec3 trunk = Vec3.atBottomCenterOf(crater.trunks.get(5).base());
+        FRAMES.add(new Frame(middle.add(trunk.subtract(middle).scale(0.55)).add(0.0, 1.8, 0.0), trunk.add(0.0, 11.0, 0.0), "tronco"));
+        FRAMES.add(new Frame(middle.add(out.scale(-12.0)).add(0.0, 1.8, 0.0), middle.add(out.scale(-46.0)).add(0.0, 6.0, 0.0), "medio"));
+        FRAMES.add(new Frame(middle.add(out.scale(-20.0)).add(0.0, 26.0, 0.0), middle.add(out.scale(6.0)), "pisadas"));
+    }
+
     private static void tour(ServerPlayer player) {
         ServerLevel past = player.server.getLevel((SCENE.equals("sitio_brasas") ? Era.QUEMADO : Era.PANTANO).dimension);
         past.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
@@ -1387,6 +1421,10 @@ public final class Fotografo {
         player.server.getWorldData().overworldData().setGameTime(13000L);
         if (SCENE.equals("sitio_variedad")) {
             variety(past, player);
+            return;
+        }
+        if (SCENE.startsWith("sitio_turba")) {
+            crater(past, player, SCENE.endsWith("lejos"));
             return;
         }
         var kind = SCENE.equals("sitio_raices") ? io.github.yol17.finalera.world.CaveSite.Kind.ROOTS : SCENE.equals("sitio_mina") ? io.github.yol17.finalera.world.CaveSite.Kind.MINE : SCENE.equals("sitio_lago") ? io.github.yol17.finalera.world.CaveSite.Kind.LAKE : SCENE.equals("sitio_columnas") ? io.github.yol17.finalera.world.CaveSite.Kind.COLUMNS

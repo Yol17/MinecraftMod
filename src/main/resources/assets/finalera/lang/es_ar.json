@@ -450,6 +450,7 @@
   "item.finalera.gas_bottle": "Frasco de gas",
   "message.finalera.gas_warning": "La llama se puso azul: ¡hay gas! Apagala o corré.",
   "message.finalera.no_cave": "No hay ninguna de esas cuevas cerca en esta época",
+  "message.finalera.no_arena": "No quedó lugar para ese campo cerca de acá",
   "notebook.finalera.stigmaria": "Raíces de árbol escama",
   "notebook.finalera.stigmaria.text": "Se llaman Stigmaria. Se abrían en dos una y otra vez, con miles de raicillas, más parecidas a hojas. Que cuelguen en una cueva es invento.",
   "notebook.finalera.firedamp": "Gas de la veta",

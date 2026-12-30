@@ -48,6 +48,7 @@ TEXTOS = {
 "item.gas_bottle": ("Bottle of Firedamp", "Frasco de gas"),
 "message.gas_warning": ("The flame turned blue: gas! Put it out or run.", "La llama se puso azul: ¡hay gas! Apagala o corré."),
 "message.no_cave": ("There is no such cave nearby in this era", "No hay ninguna de esas cuevas cerca en esta época"),
+"message.no_arena": ("There is no room left for it near here", "No quedó lugar para ese campo cerca de acá"),
 "notebook.stigmaria": ("Scale-tree Roots", "Raíces de árbol escama"),
 "notebook.stigmaria.text": ("Called Stigmaria. They forked again and again and grew thousands of rootlets, more like leaves than roots. Hanging in a cave is our invention.",
     "Se llaman Stigmaria. Se abrían en dos una y otra vez, con miles de raicillas, más parecidas a hojas. Que cuelguen en una cueva es invento."),

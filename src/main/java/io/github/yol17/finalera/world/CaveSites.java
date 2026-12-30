@@ -258,6 +258,9 @@ public final class CaveSites {
         if (era == null || !PaleoMap.covers(era)) {
             return false;
         }
+        if (TitanSites.isCleared(level.getLevel(), pos)) {
+            return true;
+        }
         for (CaveSite site : touching(level.getLevel(), pos.getX() & ~15, pos.getZ() & ~15)) {
             if (site.kind == CaveSite.Kind.SKYLIGHT && Math.hypot(pos.getX() - site.heart.getX(), pos.getZ() - site.heart.getZ()) < 17.0) {
                 return true;

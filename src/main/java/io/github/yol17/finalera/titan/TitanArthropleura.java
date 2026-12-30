@@ -65,6 +65,8 @@ public class TitanArthropleura extends Titan {
     private int seen = 1;
     private double run;
     private int gasRest;
+    /** Para qué lado está rodeando un tronco. */
+    private int flank;
     // Solo para el dibujo
     private float curl;
     private float curlBefore;
@@ -260,7 +262,12 @@ public class TitanArthropleura extends Titan {
         if (stateTicks < 110 && distance < 32.0 && hides(distance)) {
             Vec3 way = heading(getYRot());
             Vec3 side = new Vec3(-way.z, 0.0, way.x);
-            Vec3 next = position().add(side.scale(side.dot(Vec3.atBottomCenterOf(home()).subtract(position())) > 0.0 ? 0.24 : -0.24));
+            if (flank == 0) {
+                // Para el lado del centro; si ya está en el medio, para cualquiera.
+                double inward = side.dot(Vec3.atBottomCenterOf(home()).subtract(position()));
+                flank = Math.abs(inward) < 3.0 ? random.nextBoolean() ? 1 : -1 : inward > 0.0 ? 1 : -1;
+            }
+            Vec3 next = position().add(side.scale(flank * 0.24));
             halt();
             setPos(next.x, ground(next.x, next.z, getY()), next.z);
             return;
@@ -274,6 +281,7 @@ public class TitanArthropleura extends Titan {
         if (off < 6.0F && stateTicks > 14 && (distance < 32.0 || stateTicks > 110)) {
             struck.clear();
             run = 0.0;
+            flank = 0;
             act(Act.WINDUP);
         }
     }

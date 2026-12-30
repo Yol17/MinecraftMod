@@ -256,6 +256,11 @@ public class TitanTests {
         Stage stage = stage(helper, 7);
         TitanArthropleura titan = stage.titan;
         // Un tronco solo, justo en el medio de los dos.
+        for (BlockPos tree : TitanGround.trees(stage.center)) {
+            for (BlockPos log : BlockPos.betweenClosed(tree, tree.offset(2, 9, 2))) {
+                stage.level.setBlockAndUpdate(log, Blocks.AIR.defaultBlockState());
+            }
+        }
         for (BlockPos log : BlockPos.betweenClosed(stage.center.offset(-1, 0, 15), stage.center.offset(1, 9, 17))) {
             stage.level.setBlockAndUpdate(log, ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState());
         }

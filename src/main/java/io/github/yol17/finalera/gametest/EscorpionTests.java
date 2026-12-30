@@ -247,7 +247,8 @@ public class EscorpionTests {
             System.out.println("BIOMA " + name + " " + report);
             helper.assertTrue(sums[0] > all.size() * 5000, "No se movió el tiempo en la cueva: " + sums[0]);
             helper.assertTrue(sums[4] <= 5, "Flotan: " + report);
-            helper.assertTrue(climbed.size() >= all.size() * 0.6, "Casi no trepan: " + report);
+            // La Arthrolycosa pasa la mayor parte del tiempo al acecho: trepan menos.
+            helper.assertTrue(climbed.size() >= all.size() * (type == ModEntities.ARTHROLYCOSA.get() ? 0.4 : 0.6), "Casi no trepan: " + report);
             helper.assertTrue(down.size() >= climbed.size() * 0.6, "Casi ninguno baja caminando: " + report);
             helper.succeed();
         });

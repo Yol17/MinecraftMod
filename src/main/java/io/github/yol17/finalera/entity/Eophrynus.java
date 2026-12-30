@@ -13,7 +13,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.level.Level;
 
 /** Pariente de las arañas con el lomo acorazado. Come restos entre las hojas y, si lo tocan, se aplasta y aguanta. */
-public class Eophrynus extends WildAnimal {
+public class Eophrynus extends WallCrawler {
     private int shelter;
 
     public Eophrynus(EntityType<? extends Eophrynus> type, Level level) {
@@ -27,8 +27,14 @@ public class Eophrynus extends WildAnimal {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(5, new WallGoal(900));
         goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 1.0));
         goalSelector.addGoal(10, new RandomLookAroundGoal(this));
+    }
+
+    @Override
+    public float press() {
+        return 9.2F;
     }
 
     @Override

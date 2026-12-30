@@ -1,6 +1,6 @@
 package io.github.yol17.finalera.gametest;
 
-import io.github.yol17.finalera.entity.Eoscorpius;
+import io.github.yol17.finalera.entity.WallCrawler;
 import io.github.yol17.finalera.registry.ModEntities;
 import io.github.yol17.finalera.world.Era;
 import io.github.yol17.finalera.world.ModBiomes;
@@ -26,11 +26,11 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
-/** Escorpiones sueltos en una cueva de verdad: congela el juego si alguno flota, y después filma a uno trepando. */
+/** Escorpiones o arañas sueltos en una cueva de verdad: congela el juego si alguno flota, y después filma a uno trepando. */
 final class FotosEscorpion {
-    private static final List<Eoscorpius> ALL = new ArrayList<>();
-    private static final Map<Eoscorpius, Integer> FLOATING = new HashMap<>();
-    private static final Set<Eoscorpius> SHOWN = new HashSet<>();
+    private static final List<WallCrawler> ALL = new ArrayList<>();
+    private static final Map<WallCrawler, Integer> FLOATING = new HashMap<>();
+    private static final Set<WallCrawler> SHOWN = new HashSet<>();
     /** Cuánto se espera a que alguno flote antes de pasar a filmar. */
     private static final int WATCH = 2000;
     private static volatile boolean here;
@@ -38,14 +38,16 @@ final class FotosEscorpion {
     private static volatile boolean filming;
     private static volatile boolean over;
     private static volatile String state = "piso";
+    private static String scene;
     private static int since;
     private static int frames;
-    private static Eoscorpius star;
+    private static WallCrawler star;
     private static Goal act;
     private static int quiet;
     private static int after;
 
-    static void tick(Minecraft mc, int ticks) throws Exception {
+    static void tick(Minecraft mc, String name, int ticks) throws Exception {
+        scene = name;
         if (ticks == 40) {
             Fotografo.onServer(mc, FotosEscorpion::arrive);
         }
@@ -110,7 +112,7 @@ final class FotosEscorpion {
     }
 
     private static void release(ServerPlayer player) {
-        ALL.addAll(EscorpionTests.scatter(player.serverLevel(), player.blockPosition(), 16));
+        ALL.addAll(EscorpionTests.scatter(player.serverLevel(), player.blockPosition(), 16, scene.endsWith("eophrynus") ? ModEntities.EOPHRYNUS.get() : scene.endsWith("arthrolycosa") ? ModEntities.ARTHROLYCOSA.get() : ModEntities.EOSCORPIUS.get()));
         System.out.println("FOTO soltó " + ALL.size());
     }
 
@@ -118,7 +120,7 @@ final class FotosEscorpion {
         if (frozen > 0 || ALL.isEmpty() || over) {
             return;
         }
-        for (Eoscorpius one : ALL) {
+        for (WallCrawler one : ALL) {
             one.setNoActionTime(0);
             if (!filming && !one.isPerched() && one.onGround()) {
                 one.climbSoon();
@@ -153,7 +155,7 @@ final class FotosEscorpion {
             return;
         }
         if (star == null) {
-            for (Eoscorpius one : ALL) {
+            for (WallCrawler one : ALL) {
                 for (var wrapped : one.goalSelector.getAvailableGoals()) {
                     if (!wrapped.isRunning() || !wrapped.getGoal().getClass().getSimpleName().equals("WallGoal") || one.isPerched()) {
                         continue;

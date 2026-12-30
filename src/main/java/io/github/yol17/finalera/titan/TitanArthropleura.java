@@ -256,6 +256,15 @@ public class TitanArthropleura extends Titan {
             march(-0.2);
             return;
         }
+        // No es tonto: al que se esconde atrás de un tronco lo rodea, en vez de darse la cabeza solo.
+        if (stateTicks < 110 && distance < 32.0 && hides(distance)) {
+            Vec3 way = heading(getYRot());
+            Vec3 side = new Vec3(-way.z, 0.0, way.x);
+            Vec3 next = position().add(side.scale(side.dot(Vec3.atBottomCenterOf(home()).subtract(position())) > 0.0 ? 0.24 : -0.24));
+            halt();
+            setPos(next.x, ground(next.x, next.z, getY()), next.z);
+            return;
+        }
         if (distance > 26.0) {
             march(0.18);
         } else {
@@ -659,6 +668,11 @@ public class TitanArthropleura extends Titan {
         double dx = spot.x - home().getX() - 0.5;
         double dz = spot.z - home().getZ() - 0.5;
         return dx * dx + dz * dz <= (radius() + extra) * (radius() + extra);
+    }
+
+    /** Si hay un tronco entre su cabeza y la presa. */
+    private boolean hides(double distance) {
+        return distance > SNOUT + 3.0 && bigTrunk(SNOUT, distance - 1.5) != null;
     }
 
     /** Un tronco grande adelante, entre esas dos distancias, o nulo. */

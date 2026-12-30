@@ -250,6 +250,29 @@ public class TitanTests {
         });
     }
 
+    /** Quedarse quieto atrás de un tronco no sirve para sacarle las costras gratis: lo rodea. */
+    @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 700)
+    public static void alQueSeEscondeLoRodea(GameTestHelper helper) {
+        Stage stage = stage(helper, 7);
+        TitanArthropleura titan = stage.titan;
+        // Un tronco solo, justo en el medio de los dos.
+        for (BlockPos log : BlockPos.betweenClosed(stage.center.offset(-1, 0, 15), stage.center.offset(1, 9, 17))) {
+            stage.level.setBlockAndUpdate(log, ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState());
+        }
+        stage.bot.setInvulnerable(true);
+        stage.bot.setPos(Vec3.atBottomCenterOf(stage.center.offset(0, 0, 22)));
+        helper.runAfterDelay(20, () -> titan.act(Act.AIM));
+        boolean[] charged = {false};
+        helper.onEachTick(() -> {
+            if (titan.act() == Act.CHARGE) {
+                charged[0] = true;
+            } else if (charged[0]) {
+                helper.assertTrue(titan.crusts() == 12, "Se dio contra el tronco que tenía a la vista");
+                done(helper, stage);
+            }
+        });
+    }
+
     /** Si se van, vuelve a su lugar, entero y dormido. */
     @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 600)
     public static void siSeVanSeCura(GameTestHelper helper) {

@@ -76,6 +76,8 @@ public final class GliderClient {
             // El modelo del jugador está cabeza abajo.
             pose.mulPose(Axis.ZP.rotationDegrees(180.0F));
             pose.translate(0.0F, 0.7F, 0.0F);
+            // Un poco de punta, así de atrás se ven las alas.
+            pose.mulPose(Axis.XP.rotationDegrees(-22.0F));
             pose.scale(1.4F, 1.4F, 1.4F);
             Minecraft.getInstance().getItemRenderer().renderStatic(player, player.getItemInHand(hand), ItemDisplayContext.NONE, false, pose, buffers, player.level(), light, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();

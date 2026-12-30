@@ -171,7 +171,7 @@ def generar(g):
     arma = [madera([7.4, 14.2, -2], [8.6, 15.2, 17]), madera([4, 6, 7.4], [4.8, 14.6, 8.2]), madera([11.2, 6, 7.4], [12, 14.6, 8.2]), madera([3, 5.4, 7.2], [13, 6.4, 8.4])]
     fuera = lambda rot, tr, esc: {"rotation": rot, "translation": tr, "scale": [esc] * 3}
     js(g.ASSETS / "models/item/glider_open.json", {"render_type": "minecraft:translucent", "ambientocclusion": False, "textures": {"a": m("item/glider_wings"), "particle": m("item/glider_wings")}, "elements": alas + arma,
-        "display": {"thirdperson_righthand": fuera([0, 0, 0], [0, 0, 0], .001), "thirdperson_lefthand": fuera([0, 0, 0], [0, 0, 0], .001), "firstperson_righthand": fuera([0, 0, 0], [-9, 5, -8], 1.3), "firstperson_lefthand": fuera([0, 0, 0], [-9, 5, -8], 1.3)}})
+        "display": {"gui": fuera([80, 0, 0], [0, 0, 0], .34), "thirdperson_righthand": fuera([0, 0, 0], [0, 0, 0], .001), "thirdperson_lefthand": fuera([0, 0, 0], [0, 0, 0], .001), "firstperson_righthand": fuera([0, 0, 0], [-9, 5, -8], 1.3), "firstperson_lefthand": fuera([0, 0, 0], [-9, 5, -8], 1.3)}})
     js(g.ASSETS / "models/item/glider.json", {"parent": "minecraft:item/generated", "textures": {"layer0": m("item/glider")}, "overrides": [{"predicate": {m("gliding"): 1}, "model": m("item/glider_open")}]})
     # Botas de barro: cuero moteado, escudos de hueso en la punta y dedos anchos, como la pata del bicho.
     def cuero(x, y, hueso=False):

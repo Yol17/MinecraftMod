@@ -20,7 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /** Araña que caza al acecho: se aplasta contra el suelo y salta si pasa algo cerca. Agachado no te nota. */
-public class Arthrolycosa extends WildAnimal {
+public class Arthrolycosa extends WallCrawler {
     public Arthrolycosa(EntityType<? extends Arthrolycosa> type, Level level) {
         super(type, level, Motion.land(0.22), "attack");
     }
@@ -34,10 +34,17 @@ public class Arthrolycosa extends WildAnimal {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new LeapAtTargetGoal(this, 0.35F));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.3, false));
+        // Entre acecho y acecho pasa poco tiempo: ahí se decide si trepa.
+        goalSelector.addGoal(3, new WallGoal(150));
         goalSelector.addGoal(4, new AmbushGoal());
         goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 0.8));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 5, true, false, player -> isLow() && scary(player) && distanceToSqr(player) < 12.0));
+    }
+
+    @Override
+    public float press() {
+        return 10.7F;
     }
 
     @Override

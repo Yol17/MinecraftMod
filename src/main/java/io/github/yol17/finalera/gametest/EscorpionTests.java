@@ -2,6 +2,7 @@ package io.github.yol17.finalera.gametest;
 
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Eoscorpius;
+import io.github.yol17.finalera.entity.WallCrawler;
 import io.github.yol17.finalera.registry.ModEntities;
 import io.github.yol17.finalera.light.HeldLight;
 import io.github.yol17.finalera.registry.ModItems;
@@ -9,12 +10,17 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import io.github.yol17.finalera.world.Era;
+import io.github.yol17.finalera.world.ModBiomes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -112,6 +118,140 @@ public class EscorpionTests {
         helper.onEachTick(() -> all.stream().filter(animal -> animal.isPerched() && animal.getY() > floor + 1.0).forEach(climbed::add));
         helper.succeedWhen(() -> helper.assertTrue(climbed.size() >= 11, "Treparon " + climbed.size() + " de 12; faltan "
                 + all.stream().filter(animal -> !climbed.contains(animal)).map(animal -> helper.relativePos(animal.blockPosition()).toShortString()).toList()));
+    }
+
+    /** Pisos de cueva alrededor de un lugar, donde entra un escorpión. */
+    static List<BlockPos> floors(ServerLevel level, BlockPos center) {
+        List<BlockPos> found = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-11, -5, -11), center.offset(11, 5, 11))) {
+            if (level.isEmptyBlock(pos) && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP) && level.getMaxLocalRawBrightness(pos) == 0) {
+                found.add(pos.immutable());
+            }
+        }
+        return found;
+    }
+
+    static List<WallCrawler> scatter(ServerLevel level, BlockPos center, int count, EntityType<? extends WallCrawler> type) {
+        List<BlockPos> floors = floors(level, center);
+        java.util.Collections.shuffle(floors, new java.util.Random(11));
+        List<WallCrawler> all = new ArrayList<>();
+        for (BlockPos pos : floors.subList(0, Math.min(count, floors.size()))) {
+            WallCrawler one = type.create(level);
+            one.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
+            one.setPersistenceRequired();
+            level.addFreshEntity(one);
+            all.add(one);
+        }
+        return all;
+    }
+
+    /** A cuánto tiene la pared que mira. */
+    static double wall(WallCrawler one) {
+        Direction way = Direction.fromYRot(one.getYRot());
+        for (double far = 0.0; far < 1.5; far += 0.02) {
+            if (one.level().getBlockCollisions(one, one.getBoundingBox().move(way.getStepX() * far, 0.0, way.getStepZ() * far)).iterator().hasNext()) {
+                return far;
+            }
+        }
+        return 9.0;
+    }
+
+    /** Tiene algo sólido pegado al cuerpo, y es lo que está mirando. */
+    static boolean leaning(WallCrawler one) {
+        return wall(one) <= 0.1 && Math.abs(net.minecraft.util.Mth.wrapDegrees(one.getYRot() - Direction.fromYRot(one.getYRot()).toYRot())) < 10.0F;
+    }
+
+    /** Cinco minutos en cuevas de verdad: ninguno se queda en el aire sin gravedad, y trepan igual. */
+    @GameTest(template = "prueba_vacia", batch = "escorpionesflotan", timeoutTicks = 7000)
+    public static void ningunEscorpionFlota(GameTestHelper helper) {
+        crawl(helper, ModEntities.EOSCORPIUS.get(), "escorpiones");
+    }
+
+    @GameTest(template = "prueba_vacia", batch = "aranasflotan", timeoutTicks = 7000)
+    public static void lasAranasTrepanYBajan(GameTestHelper helper) {
+        crawl(helper, ModEntities.ARTHROLYCOSA.get(), "arthrolycosa");
+    }
+
+    @GameTest(template = "prueba_vacia", batch = "eophrynusflotan", timeoutTicks = 7000)
+    public static void losEophrynusTrepanYBajan(GameTestHelper helper) {
+        crawl(helper, ModEntities.EOPHRYNUS.get(), "eophrynus");
+    }
+
+    private static void crawl(GameTestHelper helper, EntityType<? extends WallCrawler> type, String name) {
+        ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
+        BlockPos home = PasadoTests.find(helper, past, ModBiomes.COAL_SWAMP);
+        List<BlockPos> caves = new ArrayList<>();
+        for (BlockPos spot : CuevasComunesTests.spots(past, home, ModBiomes.COAL_SWAMP, -20, 45, 60, 5L)) {
+            if (caves.size() < 4 && caves.stream().allMatch(other -> !other.closerThan(spot, 26.0)) && floors(past, spot).size() > 60) {
+                caves.add(spot);
+            }
+        }
+        helper.assertTrue(caves.size() >= 2, "Pocas cuevas: " + caves);
+        List<WallCrawler> all = new ArrayList<>();
+        List<net.minecraft.world.level.ChunkPos> forced = new ArrayList<>();
+        for (BlockPos cave : caves) {
+            for (int x = -2; x <= 2; x++) {
+                for (int z = -2; z <= 2; z++) {
+                    var chunk = new net.minecraft.world.level.ChunkPos((cave.getX() >> 4) + x, (cave.getZ() >> 4) + z);
+                    past.setChunkForced(chunk.x, chunk.z, true);
+                    forced.add(chunk);
+                }
+            }
+            all.addAll(scatter(past, cave, 10, type));
+        }
+        int[] row = new int[all.size()];
+        double[] ground = new double[all.size()];
+        int[] sums = new int[5];
+        Set<WallCrawler> climbed = new HashSet<>();
+        Set<WallCrawler> down = new HashSet<>();
+        double[] before = new double[all.size()];
+        String[] worst = {"ninguno"};
+        helper.onEachTick(() -> {
+            for (int i = 0; i < all.size(); i++) {
+                WallCrawler one = all.get(i);
+                one.setNoActionTime(0);
+                sums[0] += one.tickCount > 0 ? 1 : 0;
+                boolean lower = one.getY() < before[i] - 0.02 && one.getY() > before[i] - 0.07;
+                before[i] = one.getY();
+                if (one.isPerched() && lower) {
+                    down.add(one);
+                }
+                if (one.onGround()) {
+                    ground[i] = one.getY();
+                }
+                if (!one.isAlive() || !one.isNoGravity()) {
+                    row[i] = 0;
+                    continue;
+                }
+                sums[1]++;
+                if (one.isPerched() && one.getY() > ground[i] + 1.0) {
+                    climbed.add(one);
+                }
+                row[i] = leaning(one) ? 0 : row[i] + 1;
+                if (row[i] > 0) {
+                    sums[2]++;
+                }
+                if (row[i] == 6) {
+                    sums[3]++;
+                }
+                if (row[i] > sums[4]) {
+                    sums[4] = row[i];
+                    worst[0] = one.position() + " mirando a " + one.getYRot() + ", pared a " + String.format(java.util.Locale.ROOT, "%.2f", wall(one)) + ", quieto en pared elegida: " + one.isPerched();
+                }
+            }
+        });
+        helper.runAfterDelay(6000, () -> {
+            forced.forEach(chunk -> past.setChunkForced(chunk.x, chunk.z, false));
+            all.forEach(net.minecraft.world.entity.Entity::discard);
+            String report = all.size() + " en " + caves.size() + " cuevas; agarrados " + sums[1] + " ticks, de esos " + sums[2] + " sin pared; más de 5 seguidos " + sums[3] + " veces; peor racha " + sums[4] + " (" + worst[0] + "); treparon " + climbed.size() + ", bajaron caminando " + down.size();
+            System.out.println("BIOMA " + name + " " + report);
+            helper.assertTrue(sums[0] > all.size() * 5000, "No se movió el tiempo en la cueva: " + sums[0]);
+            helper.assertTrue(sums[4] <= 5, "Flotan: " + report);
+            // La Arthrolycosa pasa la mayor parte del tiempo al acecho: trepan menos.
+            helper.assertTrue(climbed.size() >= all.size() * (type == ModEntities.ARTHROLYCOSA.get() ? 0.4 : 0.6), "Casi no trepan: " + report);
+            helper.assertTrue(down.size() >= climbed.size() * 0.6, "Casi ninguno baja caminando: " + report);
+            helper.succeed();
+        });
     }
 
     /** El farol en la mano no pone luz en el mundo, pero igual lo espanta. */

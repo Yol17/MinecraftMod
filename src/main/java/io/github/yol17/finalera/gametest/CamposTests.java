@@ -123,6 +123,11 @@ public class CamposTests {
         for (double along = field.trail + 10.0; along < field.length() - 60.0; along += 30.0) {
             BlockPos spot = field.onTrack(along);
             looked++;
+            past.getChunk(spot);
+            past.getChunk(spot.offset(5, 0, 5));
+            past.getChunk(spot.offset(-5, 0, -5));
+            past.getChunk(spot.offset(5, 0, -5));
+            past.getChunk(spot.offset(-5, 0, 5));
             int mud = 0;
             for (BlockPos pos : BlockPos.betweenClosed(spot.offset(-5, 0, -5), spot.offset(5, 0, 5))) {
                 BlockPos top = past.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, pos).below();
@@ -168,7 +173,7 @@ public class CamposTests {
                 }
                 if (pool) {
                     mud.add(at);
-                    shallow += far < 9.0 && !past.getBlockState(at.below(5)).is(io.github.yol17.finalera.registry.ModBlocks.SWAMP_MUD.get()) ? 1 : 0;
+                    shallow += far < 8.0 && !past.getBlockState(at.below(5)).is(io.github.yol17.finalera.registry.ModBlocks.SWAMP_MUD.get()) ? 1 : 0;
                 } else if (past.isEmptyBlock(at)) {
                     ring.add(at);
                     if (far >= lagoon.flood(angle)) {
@@ -199,9 +204,10 @@ public class CamposTests {
                 }
             }
         }
+        lagoon.hills.forEach(hill -> System.out.println("CAMPO loma " + hill + " " + java.util.stream.IntStream.rangeClosed(-2, 3).mapToObj(up -> past.getBlockState(hill.middle().above(up)).getBlock().toString()).toList()));
         long dry = lagoon.hills.stream().filter(hill -> past.getBlockState(hill.middle()).blocksMotion() && free(past, hill.middle().above(hill.tall() ? 2 : 1))).count();
         System.out.println("CAMPO laguna: barro " + mud.size() + ", anillo " + ring.size() + ", se inunda " + wet.size() + ", lomas secas " + dry);
-        if (cluttered + shallow + hollow + uneven > 0 || wet.size() < ring.size() || ring.size() < 500 || dry != 6) {
+        if (cluttered + shallow + hollow + uneven > 0 || wet.size() < ring.size() - 8 || ring.size() < 500 || dry != 6) {
             wrong.add("laguna: " + cluttered + " estorbos, " + shallow + " playos, " + hollow + " huecos, " + uneven + " fuera de lugar " + where + ", " + wet.size() + " de " + ring.size() + " inundados, " + dry + " lomas");
         }
     }

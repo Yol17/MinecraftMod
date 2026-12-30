@@ -75,6 +75,13 @@ public final class ArenaMood {
         left--;
         RandomSource random = mc.level.random;
         for (BlockPos smoke : here.smokes()) {
+            if (isLagoon()) {
+                // Vapor finito y ancho: se ve de lejos y no tapa la pelea.
+                if (random.nextInt(5) == 0) {
+                    mc.level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, smoke.getX() + random.nextDouble() * 9.0 - 4.0, smoke.getY() + 5.0 + random.nextDouble() * 8.0, smoke.getZ() + random.nextDouble() * 9.0 - 4.0, 0.0, 0.06, 0.0);
+                }
+                continue;
+            }
             mc.level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, smoke.getX() - 1.0 + random.nextDouble() * 3.0, smoke.getY() + random.nextDouble() * 2.0, smoke.getZ() - 1.0 + random.nextDouble() * 3.0, 0.0, 0.08, 0.0);
         }
         // La turba humea en todo el cráter; de la laguna sale un vapor bajo.

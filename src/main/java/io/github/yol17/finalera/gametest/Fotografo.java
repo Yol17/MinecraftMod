@@ -1406,10 +1406,10 @@ public final class Fotografo {
                 Vec3 eye = Vec3.atBottomCenterOf(lagoon.onTrail(0, along));
                 FRAMES.add(new Frame(new Vec3(eye.x, top(past, eye) + 2.2, eye.z), middle.add(0.0, along > 50.0 ? 10.0 : 2.0, 0.0), "camino" + (int) along));
             }
-            Vec3 step = Vec3.atBottomCenterOf(lagoon.onTrack(lagoon.trail + 40.0));
+            Vec3 step = Vec3.atBottomCenterOf(lagoon.onTrack(lagoon.trail + 45.0));
             past.getChunk(BlockPos.containing(step));
-            Vec3 next = Vec3.atBottomCenterOf(lagoon.onTrack(lagoon.trail + 27.0));
-            FRAMES.add(new Frame(new Vec3(step.x, top(past, step) + 7.0, step.z), new Vec3(next.x, top(past, next), next.z), "huellas"));
+            Vec3 next = Vec3.atBottomCenterOf(lagoon.onTrack(lagoon.trail + 34.0));
+            FRAMES.add(new Frame(new Vec3(step.x, top(past, step) + 5.0, step.z), new Vec3(next.x, top(past, next), next.z), "huellas"));
             double way = lagoon.ways[0] + 0.5;
             FRAMES.add(new Frame(middle.add(Math.cos(way) * 52.0, 44.0, Math.sin(way) * 52.0), middle, "arriba"));
             return;

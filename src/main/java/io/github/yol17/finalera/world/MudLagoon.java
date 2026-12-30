@@ -164,7 +164,7 @@ public final class MudLagoon extends TitanField {
         if (lane < 1.7) {
             return Blocks.MUD.defaultBlockState();
         }
-        if (far < FIRM && bones(x, z)) {
+        if (far < FIRM && roll > 0.22 && bones(x, z)) {
             return Blocks.BONE_BLOCK.defaultBlockState();
         }
         return (noise > 0.42 ? Blocks.MOSS_BLOCK : noise < -0.35 ? ModBlocks.PEAT.get() : roll < 0.14 ? Blocks.COARSE_DIRT : Blocks.MUD).defaultBlockState();

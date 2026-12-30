@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.world;
 
+import io.github.yol17.finalera.block.CrushedReedsBlock;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModTags;
 import io.github.yol17.finalera.titan.TitanKind;
@@ -8,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -188,14 +190,27 @@ public abstract class TitanField {
                     continue;
                 }
                 int feet = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+                // Las cañas que pisó no están más.
+                while (level.getBlockState(pos.set(x, feet - 1, z)).is(ModBlocks.CALAMITES.get())) {
+                    set(level, pos, (feet - 1 < level.getSeaLevel() ? Blocks.WATER : Blocks.AIR).defaultBlockState());
+                    feet--;
+                }
                 for (int y = feet + 3; y >= feet; y--) {
                     BlockState state = level.getBlockState(pos.set(x, y, z));
-                    if (!state.isAir() && !state.blocksMotion() && state.getFluidState().isEmpty()) {
+                    if (!state.isAir() && !state.blocksMotion() && state.getFluidState().isEmpty() && !state.is(ModBlocks.CRUSHED_REEDS.get())) {
                         set(level, pos, Blocks.AIR.defaultBlockState());
                     }
                 }
                 boolean own = x >= startX && x < startX + 16 && z >= startZ && z < startZ + 16;
                 BlockState ground = level.getBlockState(pos.set(x, feet - 1, z));
+                // Donde hay un solo bloque de agua, el barro que empujó asoma, con cañas aplastadas encima.
+                if (own && feet == level.getSeaLevel() - 1 && Math.abs(side) < 2.6 && ground.blocksMotion() && level.getBlockState(pos.above()).is(Blocks.WATER) && level.isEmptyBlock(pos.above(2))) {
+                    set(level, pos.setY(feet), Blocks.MUD.defaultBlockState());
+                    if (Math.abs(side) > 1.0 && roll(x, 0, z, 8) < 0.55) {
+                        set(level, pos.setY(feet + 1), ModBlocks.CRUSHED_REEDS.get().defaultBlockState().setValue(CrushedReedsBlock.AXIS, Math.abs(Math.cos(ways[0])) > 0.7 ? Direction.Axis.X : Direction.Axis.Z));
+                    }
+                    continue;
+                }
                 if (own && ground.is(ModTags.PAST_GROUND) && level.getFluidState(pos.above()).isEmpty()) {
                     set(level, pos, (isPrint(along(x, z), side) ? Blocks.MUD : roll(x, 0, z, 9) < 0.25 ? Blocks.COARSE_DIRT : ModBlocks.PEAT.get()).defaultBlockState());
                 }

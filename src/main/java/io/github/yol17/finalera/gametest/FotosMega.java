@@ -113,7 +113,7 @@ final class FotosMega {
             case "h_en_el_lomo" -> 40;
             default -> 34;
         };
-        mc.options.hideGui = !(now.equals("c_posada") || now.equals("h_en_el_lomo"));
+        mc.options.hideGui = !(now.equals("c_posada") || now.equals("h_en_el_lomo") || now.equals("j_planeador_yo"));
         if (since == 1) {
             Fotografo.onServer(mc, player -> stage(player, now));
         }

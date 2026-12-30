@@ -161,10 +161,11 @@ final class FotosEscorpion {
                     BlockPos base = (BlockPos) read(wrapped.getGoal(), "base");
                     Direction side = (Direction) read(wrapped.getGoal(), "side");
                     double far = one.position().distanceTo(Vec3.atBottomCenterOf(base));
-                    if ((double) read(wrapped.getGoal(), "height") - base.getY() < 1.9 || far < 1.0 || far > 3.5) {
+                    double tall = (double) read(wrapped.getGoal(), "height") - base.getY();
+                    if (tall < 1.3 || tall > 2.5 || far < 1.0 || far > 3.5) {
                         continue;
                     }
-                    if (look(player, Vec3.atBottomCenterOf(base).add(side.getStepX() * 0.3, 1.0, side.getStepZ() * 0.3), side.toYRot(), 3.6) && seen(player, base, side, (double) read(wrapped.getGoal(), "height"))) {
+                    if (look(player, Vec3.atBottomCenterOf(base).add(side.getStepX() * 0.3, 1.25, side.getStepZ() * 0.3), side.toYRot(), 3.9) && seen(player, base, side, (double) read(wrapped.getGoal(), "height"))) {
                         star = one;
                         act = wrapped.getGoal();
                         filming = true;

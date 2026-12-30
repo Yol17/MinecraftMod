@@ -155,6 +155,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> VIVIANITE = ITEMS.registerSimpleBlockItem(ModBlocks.VIVIANITE);
     public static final DeferredItem<BlockItem> PYRITE_SUN = ITEMS.registerSimpleBlockItem(ModBlocks.PYRITE_SUN);
     public static final DeferredItem<BlockItem> CAVE_PEARLS = ITEMS.registerSimpleBlockItem(ModBlocks.CAVE_PEARLS);
+    public static final DeferredItem<BlockItem> CRUSHED_REEDS = ITEMS.registerSimpleBlockItem(ModBlocks.CRUSHED_REEDS);
     public static final DeferredItem<BlockItem> SULFUR_CRUST = ITEMS.registerSimpleBlockItem(ModBlocks.SULFUR_CRUST);
     public static final DeferredItem<BlockItem> SAL_AMMONIAC = ITEMS.registerSimpleBlockItem(ModBlocks.SAL_AMMONIAC);
     public static final DeferredItem<BlockItem> VEIN_QUARTZ = ITEMS.registerSimpleBlockItem(ModBlocks.VEIN_QUARTZ);

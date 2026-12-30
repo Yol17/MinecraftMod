@@ -7,6 +7,7 @@ import io.github.yol17.finalera.network.ArenaMoodPayload;
 import io.github.yol17.finalera.titan.TitanArenas;
 import io.github.yol17.finalera.titan.TitanKind;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -39,24 +40,27 @@ public final class TitanSites extends SavedData {
     /** Lo más cerca que puede quedar de donde se llega. */
     public static final int NEAREST = 460;
     private static final int FARTHEST = 7000;
-    /** Todo lo que toca un campo, con sus surcos, entra en este radio. */
-    public static final int REACH = 136;
+    /** Entre un campo y otro. */
+    private static final int APART = 380;
+    /** Los campos que ya están hechos, en el orden en que se buscan. */
+    public static final List<TitanKind> READY = List.of(TitanKind.ARTHROPLEURA, TitanKind.PHOLIDERPETON);
     private static final Factory<TitanSites> FACTORY = new Factory<>(TitanSites::new, TitanSites::load);
     /** Para preguntar desde los hilos que generan el terreno. */
     private static final Map<ServerLevel, TitanSites> LIVE = java.util.Collections.synchronizedMap(new WeakHashMap<>());
 
-    /** Un lugar elegido. "center" es el lugar vacío justo arriba del piso; "way", hacia dónde queda la llegada. */
-    public record Spot(TitanKind titan, BlockPos center, double way, long seed) {
+    /** Un lugar elegido. "center" es el lugar vacío justo arriba del piso; "way", hacia dónde queda la llegada, y "length", a cuánto. */
+    public record Spot(TitanKind titan, BlockPos center, double way, long seed, double length) {
         static final Codec<Spot> CODEC = RecordCodecBuilder.create(all -> all.group(TitanKind.CODEC.fieldOf("titan").forGetter(Spot::titan),
-                BlockPos.CODEC.fieldOf("center").forGetter(Spot::center), Codec.DOUBLE.fieldOf("way").forGetter(Spot::way), Codec.LONG.fieldOf("seed").forGetter(Spot::seed)).apply(all, Spot::new));
+                BlockPos.CODEC.fieldOf("center").forGetter(Spot::center), Codec.DOUBLE.fieldOf("way").forGetter(Spot::way), Codec.LONG.fieldOf("seed").forGetter(Spot::seed),
+                Codec.DOUBLE.optionalFieldOf("length", 0.0).forGetter(Spot::length)).apply(all, Spot::new));
     }
 
-    private volatile List<Crater> craters = List.of();
-    private int tried;
+    private volatile List<TitanField> fields = List.of();
+    private final int[] tried = new int[TitanKind.values().length];
     /** Cuántos relieves se dan por ya medidos: con muchos, acepta los difíciles. Para las pruebas. */
     private final int before;
     /** Por qué se descartó cada candidato: bioma, relieve, cuevas, camino, ya generado. */
-    private final int[] rejected = new int[5];
+    private final int[][] rejected = new int[TitanKind.values().length][5];
 
     public TitanSites() {
         this(0);
@@ -77,72 +81,91 @@ public final class TitanSites extends SavedData {
         return sites;
     }
 
-    /** El cráter de ese mundo, o nulo si todavía no se eligió. Sirve desde cualquier hilo. */
-    public static Crater crater(ServerLevel level) {
+    /** Los campos ya elegidos de ese mundo. Sirve desde cualquier hilo. */
+    public static List<TitanField> fields(ServerLevel level) {
         TitanSites sites = LIVE.get(level);
-        List<Crater> all = sites == null ? List.of() : sites.craters;
-        return all.isEmpty() ? null : all.getFirst();
+        return sites == null ? List.of() : sites.fields;
     }
 
     /** Donde no crece ningún árbol ni se abre ninguna laguna. */
     static boolean isCleared(ServerLevel level, BlockPos pos) {
-        Crater crater = crater(level);
-        return crater != null && crater.isCleared(pos.getX(), pos.getZ());
+        for (TitanField field : fields(level)) {
+            if (field.isCleared(pos.getX(), pos.getZ())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private TitanField field(TitanKind titan) {
+        return fields.stream().filter(field -> field.titan() == titan).findFirst().orElse(null);
     }
 
     /** Lo busca hasta encontrarlo. Para el comando y las pruebas: en el juego se busca de a poco. */
-    public Crater find(ServerLevel level, BlockPos from) {
-        while (craters.isEmpty() && advance(level, from, 64)) {
+    public TitanField find(ServerLevel level, BlockPos from, TitanKind titan) {
+        while (field(titan) == null && advance(level, from, titan, 64)) {
         }
-        return craters.isEmpty() ? null : craters.getFirst();
+        return field(titan);
     }
 
-    public String report() {
-        return tried + " lugares, descartados " + Arrays.toString(rejected);
+    public String report(TitanKind titan) {
+        return tried[titan.ordinal()] + " lugares, descartados " + Arrays.toString(rejected[titan.ordinal()]);
     }
 
     /** Prueba algunos lugares más, de cerca a lejos. Devuelve si vale la pena seguir. */
-    private boolean advance(ServerLevel level, BlockPos from, int amount) {
+    private boolean advance(ServerLevel level, BlockPos from, TitanKind titan, int amount) {
         double turn = Math.floorMod(level.getSeed(), 6283L) / 1000.0;
+        int[] no = rejected[titan.ordinal()];
         // Mirar el bioma no cuesta nada; medir el relieve, sí: eso es lo que se cuenta.
-        int cheap = rejected[0];
-        for (int i = 0; i - (rejected[0] - cheap) < amount && i < amount * 40 && craters.isEmpty(); i++) {
-            double far = Math.sqrt((double) NEAREST * NEAREST + tried * 1800.0) + 12.0;
+        int cheap = no[0];
+        for (int i = 0; i - (no[0] - cheap) < amount && i < amount * 40; i++) {
+            int step = tried[titan.ordinal()];
+            double far = Math.sqrt((double) NEAREST * NEAREST + step * 1800.0) + 12.0;
             if (far > FARTHEST) {
                 return false;
             }
-            double angle = turn + tried * 2.399963;
-            tried++;
-            Spot spot = judge(level, from, from.getX() + (int) (Math.cos(angle) * far), from.getZ() + (int) (Math.sin(angle) * far));
+            double angle = turn + step * 2.399963;
+            tried[titan.ordinal()]++;
+            Spot spot = judge(level, from, titan, from.getX() + (int) (Math.cos(angle) * far), from.getZ() + (int) (Math.sin(angle) * far));
             if (spot != null) {
-                craters = List.of(new Crater(spot));
+                fields = Stream.concat(fields.stream(), Stream.of(TitanField.of(spot))).toList();
                 setDirty();
-                FinalEra.LOGGER.info("Cráter de turba en {}: {}", spot.center.toShortString(), report());
+                FinalEra.LOGGER.info("Campo de {} en {}: {}", titan.getSerializedName(), spot.center.toShortString(), report(titan));
+                return false;
             }
         }
-        return craters.isEmpty();
+        return true;
     }
 
     private static int height(ServerLevel level, double x, double z) {
         return level.getChunkSource().getGenerator().getBaseHeight(Mth.floor(x), Mth.floor(z), Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState());
     }
 
-    private Spot judge(ServerLevel level, BlockPos from, int x, int z) {
-        for (int ring = 0; ring <= 72; ring += 36) {
+    private Spot judge(ServerLevel level, BlockPos from, TitanKind titan, int x, int z) {
+        int[] no = rejected[titan.ordinal()];
+        boolean marsh = titan == TitanKind.PHOLIDERPETON;
+        for (TitanField other : fields) {
+            if (other.far(x, z) < APART) {
+                no[0]++;
+                return null;
+            }
+        }
+        for (int ring = 0; ring <= 2; ring++) {
             for (int i = 0; i < (ring == 0 ? 1 : 8); i++) {
                 double angle = i * Math.PI / 4.0;
-                if (!level.getUncachedNoiseBiome(x + (int) (Math.cos(angle) * ring) >> 2, 17, z + (int) (Math.sin(angle) * ring) >> 2).is(ModBiomes.COAL_SWAMP)) {
-                    rejected[0]++;
+                double far = ring * (marsh ? 24 : 36);
+                if (!level.getUncachedNoiseBiome(x + (int) (Math.cos(angle) * far) >> 2, 17, z + (int) (Math.sin(angle) * far) >> 2).is(marsh ? ModBiomes.CALAMITES_MARSH : ModBiomes.COAL_SWAMP)) {
+                    no[0]++;
                     return null;
                 }
             }
         }
-        int measured = before + tried - rejected[0];
+        int measured = before + tried[titan.ordinal()] - no[0];
         int least = 999;
         int most = 0;
         int sum = 0;
         int count = 0;
-        for (int ring = 0; ring <= 64; ring += 16) {
+        for (int ring = 0; ring <= (marsh ? 48 : 64); ring += 16) {
             for (int i = 0; i < (ring == 0 ? 1 : 8); i++) {
                 double angle = i * Math.PI / 4.0 + ring * 0.02;
                 int here = height(level, x + Math.cos(angle) * ring, z + Math.sin(angle) * ring);
@@ -150,59 +173,61 @@ public final class TitanSites extends SavedData {
                 most = Math.max(most, here);
                 sum += here;
                 count++;
-                // Cuanto más lejos hay que ir a buscar, menos exigente. Los bajos inundados se rellenan.
-                if (least < (measured < 150 ? 58 : 55) || most > 90 || most - least > (measured < 150 ? 12 : measured < 450 ? 16 : 21)) {
-                    rejected[1]++;
+                // Cuanto más lejos hay que ir a buscar, menos exigente. Los bajos inundados se rellenan. Más de 70, el cañaveral ya no se inunda.
+                if (marsh ? least < (measured < 150 ? 58 : 54) || most > (measured < 150 ? 70 : 73)
+                        : least < (measured < 150 ? 58 : 55) || most > 90 || most - least > (measured < 150 ? 12 : measured < 450 ? 16 : 21)) {
+                    no[1]++;
                     return null;
                 }
             }
         }
-        int floor = Math.max(66, Math.round(sum / (float) count)) + Crater.RAISED - Crater.DEEP;
+        int floor = marsh ? MudLagoon.LEVEL : Math.max(66, Math.round(sum / (float) count)) + Crater.RAISED - Crater.DEEP;
         double way = Math.atan2(from.getZ() - z, from.getX() - x);
-        Spot spot = new Spot(TitanKind.ARTHROPLEURA, new BlockPos(x, floor, z), way, Mth.getSeed(x, floor, z) ^ level.getSeed());
-        Crater crater = new Crater(spot);
+        double far = Math.hypot(from.getX() - x, from.getZ() - z);
+        Spot spot = new Spot(titan, new BlockPos(x, floor, z), way, Mth.getSeed(x, floor, z) ^ level.getSeed(), far);
+        TitanField field = TitanField.of(spot);
         for (CaveSite.Kind kind : CaveSite.Kind.values()) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
-                    CaveSite site = CaveSites.nearest(level, kind, new BlockPos(x + dx * REACH, 0, z + dz * REACH), 0);
-                    if (site != null && site.top() > floor - 14 && crater.meets(site)) {
-                        rejected[2]++;
+                    CaveSite site = CaveSites.nearest(level, kind, new BlockPos(x + dx * field.reach(), 0, z + dz * field.reach()), 0);
+                    if (site != null && site.top() > floor - field.depth() && field.meets(site)) {
+                        no[2]++;
                         return null;
                     }
                 }
             }
         }
         // Que se llegue caminando desde donde aparece la máquina, sin cruzar un mar.
-        double far = Math.hypot(from.getX() - x, from.getZ() - z);
         int sea = 0;
         for (double step = 64.0; step < far; step += 32.0) {
             sea = height(level, x + Math.cos(way) * step, z + Math.sin(way) * step) < 54 ? sea + 1 : 0;
             if (sea > 2) {
-                rejected[3]++;
+                no[3]++;
                 return null;
             }
         }
-        // Y que los surcos no terminen adentro del agua.
+        // Y que los caminos no terminen adentro del agua.
         for (int trail = 0; trail < 3; trail++) {
-            for (double along = 74.0; along < 120.0; along += 9.0) {
-                BlockPos here = crater.onTrail(trail, along);
-                if (height(level, here.getX(), here.getZ()) < 56) {
-                    rejected[3]++;
+            for (double along = 74.0; along < field.trail - 6.0; along += 9.0) {
+                BlockPos here = field.onTrail(trail, along);
+                int ground = height(level, here.getX(), here.getZ());
+                if (ground < (marsh ? 54 : 56) || marsh && ground > 73) {
+                    no[3]++;
                     return null;
                 }
             }
         }
-        if (isTouched(level, x, z)) {
-            rejected[4]++;
+        if (isTouched(level, x, z, field.reach())) {
+            no[4]++;
             return null;
         }
         return spot;
     }
 
     /** Si algún chunk del lugar ya tiene plantas, o se está haciendo. */
-    private static boolean isTouched(ServerLevel level, int x, int z) {
-        for (int chunkX = x - REACH >> 4; chunkX <= x + REACH >> 4; chunkX++) {
-            for (int chunkZ = z - REACH >> 4; chunkZ <= z + REACH >> 4; chunkZ++) {
+    private static boolean isTouched(ServerLevel level, int x, int z, int reach) {
+        for (int chunkX = x - reach >> 4; chunkX <= x + reach >> 4; chunkX++) {
+            for (int chunkZ = z - reach >> 4; chunkZ <= z + reach >> 4; chunkZ++) {
                 if (level.getChunkSource().chunkMap.getVisibleChunkIfPresent(ChunkPos.asLong(chunkX, chunkZ)) != null) {
                     return true;
                 }
@@ -228,49 +253,49 @@ public final class TitanSites extends SavedData {
             return;
         }
         TitanSites sites = get(level);
-        if (sites.craters.isEmpty()) {
-            sites.advance(level, level.players().getFirst().blockPosition(), 1);
+        for (TitanKind titan : READY) {
+            if (titan.era == Era.PANTANO && sites.field(titan) == null && sites.advance(level, level.players().getFirst().blockPosition(), titan, 1)) {
+                break;
+            }
+        }
+        if (level.getGameTime() % 40 != 0) {
             return;
         }
-        Crater crater = sites.craters.getFirst();
-        if (level.getGameTime() % 40 == 0 && !isBeaten(level, crater)) {
-            for (ServerPlayer player : level.players()) {
-                if (Math.hypot(player.getX() - crater.center.getX(), player.getZ() - crater.center.getZ()) < ArenaMoodPayload.RANGE && player.connection.hasChannel(ArenaMoodPayload.TYPE)) {
-                    PacketDistributor.sendToPlayer(player, new ArenaMoodPayload(crater.center, crater.smokes()));
-                }
+        for (ServerPlayer player : level.players()) {
+            // Solo el más cercano: dos ambientes a la vez se pisarían.
+            TitanField near = sites.fields.stream().filter(field -> !isBeaten(level, field)).min(Comparator.comparingDouble(field -> field.far(player.getX(), player.getZ()))).orElse(null);
+            if (near != null && near.far(player.getX(), player.getZ()) < ArenaMoodPayload.RANGE && player.connection.hasChannel(ArenaMoodPayload.TYPE)) {
+                PacketDistributor.sendToPlayer(player, new ArenaMoodPayload(near.titan().ordinal(), near.center, near.smokes()));
             }
         }
     }
 
-    private static boolean isBeaten(ServerLevel level, Crater crater) {
-        TitanArenas.Site site = TitanArenas.get(level).find(TitanKind.ARTHROPLEURA, crater.center);
+    private static boolean isBeaten(ServerLevel level, TitanField field) {
+        TitanArenas.Site site = TitanArenas.get(level).find(field.titan(), field.center);
         return site != null && site.isBeaten();
     }
 
     /** Cerca del titán casi no hay animales, y en su campo, ninguno. */
     @SubscribeEvent
     public static void onSpawn(MobSpawnEvent.SpawnPlacementCheck event) {
-        ServerLevel level = event.getLevel().getLevel();
-        Crater crater = level.dimension() == Era.PANTANO.dimension ? crater(level) : null;
-        if (crater == null) {
-            return;
-        }
-        double far = Math.hypot(event.getPos().getX() - crater.center.getX(), event.getPos().getZ() - crater.center.getZ());
-        if (far < 64.0 || far < 130.0 && event.getRandom().nextInt(5) != 0) {
-            event.setResult(MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
+        for (TitanField field : fields(event.getLevel().getLevel())) {
+            double far = field.far(event.getPos().getX(), event.getPos().getZ());
+            if (far < 64.0 || far < 130.0 && event.getRandom().nextInt(5) != 0) {
+                event.setResult(MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
+            }
         }
     }
 
     private static TitanSites load(CompoundTag tag, HolderLookup.Provider registries) {
         TitanSites sites = new TitanSites();
         Spot.CODEC.listOf().parse(NbtOps.INSTANCE, tag.get("Spots")).resultOrPartial(FinalEra.LOGGER::error)
-                .ifPresent(spots -> sites.craters = spots.stream().filter(spot -> spot.titan == TitanKind.ARTHROPLEURA).limit(1).map(Crater::new).toList());
+                .ifPresent(spots -> sites.fields = spots.stream().filter(spot -> READY.contains(spot.titan)).map(TitanField::of).toList());
         return sites;
     }
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        Stream<Spot> spots = craters.stream().map(crater -> crater.spot);
+        Stream<Spot> spots = fields.stream().map(field -> field.spot);
         Spot.CODEC.listOf().encodeStart(NbtOps.INSTANCE, spots.toList()).resultOrPartial(FinalEra.LOGGER::error).ifPresent(list -> tag.put("Spots", list));
         return tag;
     }

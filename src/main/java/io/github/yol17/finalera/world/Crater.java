@@ -5,9 +5,7 @@ import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.titan.TitanArena;
 import io.github.yol17.finalera.titan.TitanKind;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -16,13 +14,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.SingleThreadedRandomSource;
 
 /**
  * El cráter de turba, donde vive el Arthropleura: una hondonada ancha y pareja, con troncos quemados enormes para que choque, y tres surcos
  * que salen por los costados y guían desde lejos. Está descrito con cuentas: cada chunk hace solo su pedazo.
  */
-public final class Crater {
+public final class Crater extends TitanField {
     /** Hasta dónde se pelea. */
     public static final int RADIUS = 36;
     /** Hasta dónde el piso es parejo. */
@@ -36,7 +33,6 @@ public final class Crater {
     static final int RAISED = 2;
     /** Hasta dónde llegan los surcos, desde el centro. */
     private static final double TRAIL = 130.0;
-    private static final int NONE = Integer.MIN_VALUE;
 
     /** Un tronco gigante: su base, cuánto mide y para dónde se inclina. */
     public record Trunk(BlockPos base, int height, double leanX, double leanZ, double crack) {
@@ -46,26 +42,12 @@ public final class Crater {
     private record Snag(int x, int z, int size, boolean fallen, boolean alongX) {
     }
 
-    final TitanSites.Spot spot;
-    public final BlockPos center;
-    /** Hacia dónde sale cada surco. El primero apunta a la llegada. */
-    public final double[] ways = new double[3];
     public final List<Trunk> trunks = new ArrayList<>();
     private final List<Snag> snags = new ArrayList<>();
-    private final double shift;
     private final double spin;
-    /** Los bloques de los troncos, por chunk. */
-    private final Map<Long, Map<BlockPos, BlockState>> wood = new HashMap<>();
 
     Crater(TitanSites.Spot spot) {
-        this.spot = spot;
-        this.center = spot.center();
-        SingleThreadedRandomSource random = new SingleThreadedRandomSource(spot.seed());
-        random.nextLong();
-        shift = random.nextInt(4000);
-        for (int i = 0; i < 3; i++) {
-            ways[i] = spot.way() + i * Math.PI * 2.0 / 3.0 + (i == 0 ? 0.0 : (random.nextDouble() - 0.5) * 0.5);
-        }
+        super(spot, 28.0, TRAIL);
         // Los troncos quedan corridos de las entradas: por ahí se entra derecho.
         spin = spot.way() + Math.toRadians(30.0);
         for (int i = 0; i < 9; i++) {
@@ -99,60 +81,21 @@ public final class Crater {
 
     // --- las cuentas ---
 
-    public double far(double x, double z) {
-        return Math.hypot(x - center.getX(), z - center.getZ());
+    @Override
+    double end() {
+        return END;
     }
 
-    private double sway(double way, double along) {
-        return Math.sin(along / 19.0 + shift + way * 3.0) * 6.0 * Mth.clamp((along - 44.0) / 30.0, 0.0, 1.0);
+    @Override
+    int depth() {
+        return 14;
     }
 
-    /** A cuántos bloques está del medio del surco más cercano. */
-    public double trail(double x, double z) {
-        double best = 999.0;
-        for (double way : ways) {
-            double dx = x - center.getX();
-            double dz = z - center.getZ();
-            double along = dx * Math.cos(way) + dz * Math.sin(way);
-            double side = dz * Math.cos(way) - dx * Math.sin(way);
-            if (along > 28.0 && along < TRAIL) {
-                best = Math.min(best, Math.abs(side - sway(way, along)));
-            }
-        }
-        return best;
-    }
-
-    /** Un lugar de ese surco, a esa distancia del centro. */
-    public BlockPos onTrail(int trail, double along) {
-        double side = sway(ways[trail], along);
-        return BlockPos.containing(center.getX() + 0.5 + Math.cos(ways[trail]) * along - Math.sin(ways[trail]) * side, center.getY(), center.getZ() + 0.5 + Math.sin(ways[trail]) * along + Math.cos(ways[trail]) * side);
-    }
-
-    boolean touches(int startX, int startZ) {
-        return startX + 15 >= center.getX() - TitanSites.REACH && startX <= center.getX() + TitanSites.REACH && startZ + 15 >= center.getZ() - TitanSites.REACH && startZ <= center.getZ() + TitanSites.REACH;
-    }
-
-    boolean isCleared(int x, int z) {
-        double far = far(x, z);
-        return far < 63.0 || far < TRAIL + 4.0 && trail(x, z) < 7.0;
-    }
-
-    /** Si una cueva queda abajo, o su boca cae en un surco. */
-    boolean meets(CaveSite site) {
-        List<BlockPos> all = new ArrayList<>(site.nodes);
-        all.add(site.mouth);
-        all.add(site.heart);
-        for (BlockPos pos : all) {
-            if (far(pos.getX(), pos.getZ()) < END + 26.0 || trail(pos.getX(), pos.getZ()) < 22.0) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static double smooth(double from, double to, double value) {
-        double t = Mth.clamp((value - from) / (to - from), 0.0, 1.0);
-        return t * t * (3.0 - 2.0 * t);
+    /** Dos hileras de pisadas y, en el medio, el barro alisado por la panza. */
+    @Override
+    boolean isPrint(double along, double side) {
+        double wide = Math.abs(side);
+        return wide < 1.6 || wide > 2.6 && wide < 4.2 && Mth.positiveModulo(along, 3.0) < 1.5;
     }
 
     /** El primer lugar libre de esa columna, sabiendo a qué altura estaba. O NONE, si no la toca. */
@@ -193,10 +136,6 @@ public final class Crater {
         return far > 40.0 && feet < 63 ? natural < 63 && far > 56.0 && trail > 3.2 ? natural : 63 : feet;
     }
 
-    private double roll(int x, int y, int z, int salt) {
-        return (Mth.getSeed(x, y * 31 + salt, z) * 0x9E3779B97F4A7C15L + spot.seed() * 31L >>> 40) / (double) (1 << 24);
-    }
-
     /** El suelo: turba, y encima el dibujo de las huellas, que da vueltas alrededor del medio. */
     private BlockState skin(int x, int z) {
         double far = far(x, z);
@@ -227,10 +166,6 @@ public final class Crater {
     }
 
     // --- los troncos ---
-
-    private void put(BlockPos pos, BlockState state) {
-        wood.computeIfAbsent(net.minecraft.world.level.ChunkPos.asLong(pos), key -> new HashMap<>()).put(pos.immutable(), state);
-    }
 
     private void grow(Trunk trunk) {
         BlockState bark = ModBlocks.CHARRED_LOG.get().defaultBlockState();
@@ -287,18 +222,14 @@ public final class Crater {
         }
     }
 
-    /** De dónde sale el humo que se ve de lejos. */
+    @Override
     public List<BlockPos> smokes() {
         return List.of(3, 5, 7).stream().map(i -> trunks.get(i)).map(trunk -> trunk.base.offset((int) Math.round(trunk.leanX * trunk.height), trunk.height - 2, (int) Math.round(trunk.leanZ * trunk.height))).toList();
     }
 
     // --- lo que hace cada chunk ---
 
-    private static void set(WorldGenLevel level, BlockPos pos, BlockState state) {
-        level.setBlock(pos, state, 2);
-    }
-
-    /** Antes que nada: excava, apisona el piso y tapa las cuevas de abajo. */
+    @Override
     void dig(WorldGenLevel level, int startX, int startZ) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = startX; x < startX + 16; x++) {
@@ -339,7 +270,7 @@ public final class Crater {
         }
     }
 
-    /** Al final, cuando ya crecieron las plantas: despeja, planta los troncos y anota el campo. */
+    @Override
     void finish(WorldGenLevel level, int startX, int startZ) {
         clear(level, startX, startZ);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -373,7 +304,7 @@ public final class Crater {
                 shore.add(new BlockPos(x, feet(x, z, level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z)), z));
             }
         }
-        wood.getOrDefault(net.minecraft.world.level.ChunkPos.asLong(startX >> 4, startZ >> 4), Map.of()).forEach((spot, state) -> set(level, spot, state));
+        build(level, startX, startZ);
         for (Snag snag : snags) {
             if (snag.x >> 4 == startX >> 4 && snag.z >> 4 == startZ >> 4) {
                 snag(level, snag);

@@ -1,0 +1,53 @@
+{
+  "variants": {
+    "axis=x": [
+      {
+        "model": "finalera:block/crushed_reeds_0"
+      },
+      {
+        "model": "finalera:block/crushed_reeds_0",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/crushed_reeds_1"
+      },
+      {
+        "model": "finalera:block/crushed_reeds_1",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/crushed_reeds_2"
+      },
+      {
+        "model": "finalera:block/crushed_reeds_2",
+        "y": 180
+      }
+    ],
+    "axis=z": [
+      {
+        "model": "finalera:block/crushed_reeds_0",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/crushed_reeds_0",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/crushed_reeds_1",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/crushed_reeds_1",
+        "y": 270
+      },
+      {
+        "model": "finalera:block/crushed_reeds_2",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/crushed_reeds_2",
+        "y": 270
+      }
+    ]
+  }
+}

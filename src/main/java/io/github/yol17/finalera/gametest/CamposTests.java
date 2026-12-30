@@ -2,6 +2,7 @@ package io.github.yol17.finalera.gametest;
 
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.rift.RiftTravel;
+import io.github.yol17.finalera.titan.Titan;
 import io.github.yol17.finalera.titan.TitanArena;
 import io.github.yol17.finalera.titan.TitanArenas;
 import io.github.yol17.finalera.titan.TitanArthropleura;
@@ -9,6 +10,8 @@ import io.github.yol17.finalera.titan.TitanKind;
 import io.github.yol17.finalera.world.Crater;
 import io.github.yol17.finalera.world.Era;
 import io.github.yol17.finalera.world.ModBiomes;
+import io.github.yol17.finalera.world.MudLagoon;
+import io.github.yol17.finalera.world.TitanField;
 import io.github.yol17.finalera.world.TitanSites;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -46,53 +49,161 @@ public class CamposTests {
     @GameTest(template = "prueba_grande", batch = "campos", timeoutTicks = 6000)
     public static void elCraterDeTurbaEstaBienHecho(GameTestHelper helper) {
         ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
-        BlockPos from = RiftTravel.home(past, BlockPos.ZERO, Era.PANTANO);
-        round(helper, past, from, 0, new ArrayList<>(), new ArrayList<>());
+        round(helper, past, TitanKind.ARTHROPLEURA, RiftTravel.home(past, BlockPos.ZERO, Era.PANTANO), 0, new ArrayList<>(), new ArrayList<>());
     }
 
-    /** El de verdad y, después, otros tres en lugares cada vez más difíciles, como si ese mundo ya estuviera explorado. */
-    private static void round(GameTestHelper helper, ServerLevel past, BlockPos from, int round, List<BlockPos> done, List<String> all) {
+    @GameTest(template = "prueba_grande", batch = "campos_laguna", timeoutTicks = 6000)
+    public static void laLagunaDeBarroEstaBienHecha(GameTestHelper helper) {
+        ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
+        round(helper, past, TitanKind.PHOLIDERPETON, RiftTravel.home(past, BlockPos.ZERO, Era.PANTANO), 0, new ArrayList<>(), new ArrayList<>());
+    }
+
+    private static final int ROUNDS = 3;
+
+    /** El de verdad y, después, otros en lugares cada vez más difíciles, como si ese mundo ya estuviera explorado. */
+    private static void round(GameTestHelper helper, ServerLevel past, TitanKind titan, BlockPos from, int round, List<BlockPos> done, List<String> all) {
         long start = System.nanoTime();
         TitanSites sites = round == 0 ? TitanSites.get(past) : new TitanSites(round * 200);
-        Crater crater = sites.find(past, from);
-        helper.assertTrue(crater != null, "No encontró lugar: " + sites.report());
+        TitanField field = sites.find(past, from, titan);
+        helper.assertTrue(field != null, "No encontró lugar: " + sites.report(titan));
         sites.use(past);
-        System.out.println("CAMPO turba en " + crater.center.toShortString() + ", llegada " + from.toShortString() + ", " + sites.report() + ", " + (System.nanoTime() - start) / 1000000 + " ms");
+        String name = titan.getSerializedName() + " " + field.center.toShortString();
+        System.out.println("CAMPO " + name + ", llegada " + from.toShortString() + ", " + sites.report(titan) + ", " + (System.nanoTime() - start) / 1000000 + " ms");
         List<String> wrong = new ArrayList<>();
-        if (Math.hypot(from.getX() - crater.center.getX(), from.getZ() - crater.center.getZ()) < 400.0) {
+        if (field.far(from.getX(), from.getZ()) < 400.0) {
             wrong.add("Quedó pegado a la llegada");
         }
-        if (!past.getUncachedNoiseBiome(crater.center.getX() >> 2, 17, crater.center.getZ() >> 2).is(ModBiomes.COAL_SWAMP)) {
-            wrong.add("No está en la selva");
+        if (!past.getUncachedNoiseBiome(field.center.getX() >> 2, 17, field.center.getZ() >> 2).is(titan == TitanKind.PHOLIDERPETON ? ModBiomes.CALAMITES_MARSH : ModBiomes.COAL_SWAMP)) {
+            wrong.add("No está en su bioma");
         }
-        if (done.stream().anyMatch(old -> crater.far(old.getX(), old.getZ()) < TitanSites.REACH)) {
+        if (done.stream().anyMatch(old -> field.far(old.getX(), old.getZ()) < field.reach())) {
             wrong.add("Eligió una zona ya generada");
         }
-        done.add(crater.center);
-        for (int x = -TitanSites.REACH - 16; x <= TitanSites.REACH + 16; x += 16) {
-            for (int z = -TitanSites.REACH - 16; z <= TitanSites.REACH + 16; z += 16) {
-                past.getChunk(crater.center.offset(x, 0, z));
+        done.add(field.center);
+        int reach = field.reach() + 16;
+        for (int x = -reach; x <= reach; x += 16) {
+            for (int z = -reach; z <= reach; z += 16) {
+                past.getChunk(field.center.offset(x, 0, z));
             }
         }
         // Los puntos se anotan en el hilo del juego: hay que darle un respiro.
         helper.runAfterDelay(20, () -> {
-            floor(past, crater, wrong);
-            points(past, crater, wrong);
-            walk(past, crater, wrong);
-            int animals = past.getEntitiesOfClass(Mob.class, new AABB(crater.center).inflate(50.0, 40.0, 50.0), mob -> !(mob instanceof TitanArthropleura)).size();
+            if (field instanceof Crater crater) {
+                floor(past, crater, wrong);
+                points(past, crater, wrong);
+                walk(past, crater, crater.center, 90.0, wrong);
+            } else if (field instanceof MudLagoon lagoon) {
+                pool(past, lagoon, wrong);
+                BlockPos shore = lagoon.onTrail(0, 32.0);
+                walk(past, lagoon, shore, 90.0, wrong);
+            }
+            if (round == 0) {
+                tracks(past, field, wrong);
+            }
+            int animals = past.getEntitiesOfClass(Mob.class, new AABB(field.center).inflate(50.0, 40.0, 50.0), mob -> !(mob instanceof Titan)).size();
             if (animals > 0) {
                 wrong.add(animals + " animales en el campo");
             }
-            wrong.forEach(one -> System.out.println("CAMPO ERROR " + crater.center.toShortString() + " " + one));
+            wrong.forEach(one -> System.out.println("CAMPO ERROR " + name + " " + one));
             all.addAll(wrong);
-            if (round < 3) {
-                round(helper, past, from, round + 1, done, all);
+            if (round < ROUNDS) {
+                round(helper, past, titan, from, round + 1, done, all);
                 return;
             }
             TitanSites.get(past);
             helper.assertTrue(all.isEmpty(), all.toString());
             helper.succeed();
         });
+    }
+
+    /** Que el rastro se vea en varios lugares del camino desde la llegada. */
+    private static void tracks(ServerLevel past, TitanField field, List<String> wrong) {
+        int seen = 0;
+        int looked = 0;
+        for (double along = field.trail + 10.0; along < field.length() - 60.0; along += 30.0) {
+            BlockPos spot = field.onTrack(along);
+            looked++;
+            int mud = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(spot.offset(-5, 0, -5), spot.offset(5, 0, 5))) {
+                BlockPos top = past.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, pos).below();
+                mud += past.getBlockState(top).is(net.minecraft.world.level.block.Blocks.MUD) || past.getBlockState(top).is(io.github.yol17.finalera.registry.ModBlocks.PEAT.get()) ? 1 : 0;
+            }
+            seen += mud > 40 ? 1 : 0;
+        }
+        System.out.println("CAMPO huellas en " + seen + " de " + looked + " tramos, largo " + field.length());
+        if (seen < looked / 2) {
+            wrong.add("Las huellas se ven solo en " + seen + " de " + looked);
+        }
+    }
+
+    /** El barro no se escapa, el anillo se llena entero y nada más que el anillo, y las lomas quedan secas. */
+    private static void pool(ServerLevel past, MudLagoon lagoon, List<String> wrong) {
+        TitanArenas.Site site = TitanArenas.get(past).find(TitanKind.PHOLIDERPETON, lagoon.center);
+        if (site == null) {
+            wrong.add("No se anotó el campo");
+            return;
+        }
+        if (site.arena().points(TitanArena.SHORE).size() != 24 || site.arena().points(TitanArena.FLOOD).size() != 24) {
+            wrong.add("orillas " + site.arena().points(TitanArena.SHORE).size() + ", desbordes " + site.arena().points(TitanArena.FLOOD).size());
+        }
+        Set<BlockPos> mud = new HashSet<>();
+        Set<BlockPos> ring = new HashSet<>();
+        int cluttered = 0;
+        int shallow = 0;
+        int hollow = 0;
+        int uneven = 0;
+        String where = "";
+        for (int dx = -38; dx <= 38; dx++) {
+            for (int dz = -38; dz <= 38; dz++) {
+                double far = Math.hypot(dx, dz);
+                if (far > 38.0) {
+                    continue;
+                }
+                BlockPos at = lagoon.center.offset(dx, -1, dz);
+                double angle = Math.atan2(dz, dx);
+                boolean pool = past.getBlockState(at).is(io.github.yol17.finalera.registry.ModBlocks.SWAMP_MUD.get());
+                if (pool != far < lagoon.pool(angle)) {
+                    uneven++;
+                    where = at.toShortString();
+                }
+                if (pool) {
+                    mud.add(at);
+                    shallow += far < 9.0 && !past.getBlockState(at.below(5)).is(io.github.yol17.finalera.registry.ModBlocks.SWAMP_MUD.get()) ? 1 : 0;
+                } else if (past.isEmptyBlock(at)) {
+                    ring.add(at);
+                    if (far >= lagoon.flood(angle)) {
+                        uneven++;
+                        where = at.toShortString();
+                    }
+                }
+                for (int down = pool ? 7 : 2; down <= 10; down++) {
+                    hollow += past.getBlockState(lagoon.center.offset(dx, -down, dz)).blocksMotion() ? 0 : 1;
+                }
+                for (int up = 3; up <= 9; up++) {
+                    cluttered += past.isEmptyBlock(at.above(up)) ? 0 : 1;
+                }
+            }
+        }
+        // La crecida: de vecino en vecino, solo por lugares vacíos.
+        ArrayDeque<BlockPos> next = new ArrayDeque<>(mud);
+        Set<BlockPos> wet = new HashSet<>();
+        while (!next.isEmpty()) {
+            BlockPos at = next.poll();
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos to = at.relative(side);
+                if (ring.contains(to) && wet.add(to)) {
+                    next.add(to);
+                } else if (past.isEmptyBlock(to) && !ring.contains(to)) {
+                    uneven++;
+                    where = "se escapa por " + to.toShortString();
+                }
+            }
+        }
+        long dry = lagoon.hills.stream().filter(hill -> past.getBlockState(hill.middle()).blocksMotion() && free(past, hill.middle().above(hill.tall() ? 2 : 1))).count();
+        System.out.println("CAMPO laguna: barro " + mud.size() + ", anillo " + ring.size() + ", se inunda " + wet.size() + ", lomas secas " + dry);
+        if (cluttered + shallow + hollow + uneven > 0 || wet.size() < ring.size() || ring.size() < 500 || dry != 6) {
+            wrong.add("laguna: " + cluttered + " estorbos, " + shallow + " playos, " + hollow + " huecos, " + uneven + " fuera de lugar " + where + ", " + wet.size() + " de " + ring.size() + " inundados, " + dry + " lomas");
+        }
     }
 
     /** Parejo, sin agua ni pozos, macizo abajo y despejado arriba. */
@@ -161,9 +272,9 @@ public class CamposTests {
     }
 
     /** Desde el centro se sale caminando por los tres surcos, y no hay ningún lugar del que no se pueda volver. */
-    private static void walk(ServerLevel past, Crater crater, List<String> wrong) {
-        Set<BlockPos> seen = new HashSet<>(Set.of(crater.center));
-        Map<Long, Integer> heights = new HashMap<>(Map.of(BlockPos.asLong(crater.center.getX(), 0, crater.center.getZ()), crater.center.getY()));
+    private static void walk(ServerLevel past, TitanField crater, BlockPos start, double least, List<String> wrong) {
+        Set<BlockPos> seen = new HashSet<>(Set.of(start));
+        Map<Long, Integer> heights = new HashMap<>(Map.of(BlockPos.asLong(start.getX(), 0, start.getZ()), start.getY()));
         ArrayDeque<BlockPos> next = new ArrayDeque<>(seen);
         while (!next.isEmpty()) {
             BlockPos at = next.poll();
@@ -183,7 +294,7 @@ public class CamposTests {
         }
         for (int trail = 0; trail < 3; trail++) {
             double reached = 0.0;
-            for (double along = 20.0; along < 126.0; along += 2.0) {
+            for (double along = 26.0; along < crater.trail - 4.0; along += 2.0) {
                 BlockPos spot = crater.onTrail(trail, along);
                 boolean here = false;
                 for (int dx = -2; dx <= 2; dx++) {
@@ -197,7 +308,7 @@ public class CamposTests {
                 reached = along;
             }
             System.out.println("CAMPO surco " + trail + " hasta " + reached);
-            if (reached < 90.0) {
+            if (reached < least) {
                 wrong.add("El surco " + trail + " se corta a " + reached);
             }
         }
@@ -206,7 +317,7 @@ public class CamposTests {
         for (int dx = -46; dx <= 46; dx++) {
             for (int dz = -46; dz <= 46; dz++) {
                 BlockPos column = crater.center.offset(dx, 0, dz);
-                if (dx * dx + dz * dz > 46 * 46 || heights.containsKey(BlockPos.asLong(column.getX(), 0, column.getZ()))) {
+                if (dx * dx + dz * dz > (crater instanceof Crater ? 46 * 46 : 38 * 38) || heights.containsKey(BlockPos.asLong(column.getX(), 0, column.getZ()))) {
                     continue;
                 }
                 for (int y = 12; y >= -2; y--) {

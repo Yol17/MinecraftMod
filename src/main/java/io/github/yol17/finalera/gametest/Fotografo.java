@@ -1384,10 +1384,50 @@ public final class Fotografo {
         }
     }
 
+    private static double top(ServerLevel past, Vec3 at) {
+        return past.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(at.x), (int) Math.floor(at.z));
+    }
+
+    /** La laguna de barro: de lejos, o desde adentro. */
+    private static void lagoon(ServerLevel past, ServerPlayer player, boolean far) {
+        var lagoon = (io.github.yol17.finalera.world.MudLagoon) io.github.yol17.finalera.world.TitanSites.get(past).find(past, BlockPos.ZERO, io.github.yol17.finalera.titan.TitanKind.PHOLIDERPETON);
+        System.out.println("FOTO laguna " + lagoon.center.toShortString());
+        for (int x = -128; x <= 128; x += 16) {
+            for (int z = -128; z <= 128; z += 16) {
+                past.getChunk(lagoon.center.offset(x, 0, z));
+            }
+        }
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        Vec3 middle = Vec3.atBottomCenterOf(lagoon.center);
+        player.teleportTo(past, middle.x, middle.y + 50.0, middle.z, 0.0F, 30.0F);
+        if (far) {
+            for (double along : new double[] {94.0, 66.0, 46.0}) {
+                Vec3 eye = Vec3.atBottomCenterOf(lagoon.onTrail(0, along));
+                FRAMES.add(new Frame(new Vec3(eye.x, top(past, eye) + 2.2, eye.z), middle.add(0.0, along > 50.0 ? 10.0 : 2.0, 0.0), "camino" + (int) along));
+            }
+            Vec3 step = Vec3.atBottomCenterOf(lagoon.onTrack(lagoon.trail + 40.0));
+            past.getChunk(BlockPos.containing(step));
+            Vec3 next = Vec3.atBottomCenterOf(lagoon.onTrack(lagoon.trail + 27.0));
+            FRAMES.add(new Frame(new Vec3(step.x, top(past, step) + 7.0, step.z), new Vec3(next.x, top(past, next), next.z), "huellas"));
+            double way = lagoon.ways[0] + 0.5;
+            FRAMES.add(new Frame(middle.add(Math.cos(way) * 52.0, 44.0, Math.sin(way) * 52.0), middle, "arriba"));
+            return;
+        }
+        Vec3 out = new Vec3(Math.cos(lagoon.ways[1]), 0.0, Math.sin(lagoon.ways[1]));
+        FRAMES.add(new Frame(middle.add(out.scale(37.0)).add(0.0, 3.0, 0.0), middle.add(0.0, 1.0, 0.0), "orilla"));
+        FRAMES.add(new Frame(middle.add(out.scale(20.0)).add(0.0, 1.4, 0.0), middle.add(out.scale(-20.0)).add(0.0, 2.0, 0.0), "anillo"));
+        Vec3 bones = Vec3.atBottomCenterOf(lagoon.carcasses.get(0));
+        FRAMES.add(new Frame(middle.add(bones.subtract(middle).scale(0.62)).add(0.0, 2.4, 0.0), bones.add(0.0, 3.0, 0.0), "huesos"));
+        Vec3 hill = Vec3.atBottomCenterOf(lagoon.hills.get(2).middle());
+        FRAMES.add(new Frame(hill.add(0.0, 3.8, 0.0), middle.add(middle.subtract(hill).scale(0.6)), "loma"));
+        FRAMES.add(new Frame(middle.add(out.scale(-30.0)).add(0.0, 24.0, 0.0), middle.add(out.scale(4.0)), "entera"));
+    }
+
     /** El cráter de turba: de lejos, o desde adentro. */
     private static void crater(ServerLevel past, ServerPlayer player, boolean far) {
-        var crater = io.github.yol17.finalera.world.TitanSites.get(past).find(past, BlockPos.ZERO);
-        System.out.println("FOTO crater " + crater.center.toShortString() + " " + io.github.yol17.finalera.world.TitanSites.get(past).report());
+        var crater = (io.github.yol17.finalera.world.Crater) io.github.yol17.finalera.world.TitanSites.get(past).find(past, BlockPos.ZERO, io.github.yol17.finalera.titan.TitanKind.ARTHROPLEURA);
+        System.out.println("FOTO crater " + crater.center.toShortString());
         for (int x = -144; x <= 144; x += 16) {
             for (int z = -144; z <= 144; z += 16) {
                 past.getChunk(crater.center.offset(x, 0, z));
@@ -1425,6 +1465,10 @@ public final class Fotografo {
         player.server.getWorldData().overworldData().setGameTime(13000L);
         if (SCENE.equals("sitio_variedad")) {
             variety(past, player);
+            return;
+        }
+        if (SCENE.startsWith("sitio_laguna")) {
+            lagoon(past, player, SCENE.endsWith("lejos"));
             return;
         }
         if (SCENE.startsWith("sitio_turba")) {

@@ -42,12 +42,16 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
         int startX = context.origin().getX() & ~15;
         int startZ = context.origin().getZ() & ~15;
         boolean any = false;
-        Crater crater = TitanSites.crater(level.getLevel());
-        if (crater != null && crater.touches(startX, startZ)) {
-            if (pass == Pass.DIG) {
-                crater.dig(level, startX, startZ);
-            } else if (pass == Pass.SIGN) {
-                crater.finish(level, startX, startZ);
+        for (TitanField field : TitanSites.fields(level.getLevel())) {
+            if (pass == Pass.SIGN) {
+                field.tracks(level, startX, startZ);
+            }
+            if (field.touches(startX, startZ)) {
+                if (pass == Pass.DIG) {
+                    field.dig(level, startX, startZ);
+                } else if (pass == Pass.SIGN) {
+                    field.finish(level, startX, startZ);
+                }
             }
         }
         for (CaveSite site : CaveSites.touching(level.getLevel(), startX, startZ)) {

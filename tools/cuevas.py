@@ -48,6 +48,7 @@ TEXTOS = {
 "item.gas_bottle": ("Bottle of Firedamp", "Frasco de gas"),
 "message.gas_warning": ("The flame turned blue: gas! Put it out or run.", "La llama se puso azul: ¡hay gas! Apagala o corré."),
 "message.no_cave": ("There is no such cave nearby in this era", "No hay ninguna de esas cuevas cerca en esta época"),
+"block.crushed_reeds": ("Crushed Giant Horsetails", "Cañas gigantes aplastadas"),
 "message.no_arena": ("There is no room left for it near here", "No quedó lugar para ese campo cerca de acá"),
 "notebook.stigmaria": ("Scale-tree Roots", "Raíces de árbol escama"),
 "notebook.stigmaria.text": ("Called Stigmaria. They forked again and again and grew thousands of rootlets, more like leaves than roots. Hanging in a cave is our invention.",
@@ -766,6 +767,16 @@ def cuevas_dificiles(v):
         tira.paste(im, (0, cuadro * 16))
     save(tira, "block/coal_embers"); js(ASSETS / "textures/block/coal_embers.png.mcmeta", {"animation": {"interpolate": True, "frametime": 14}}); simple("coal_embers")
     js(ASSETS / "models/block/coal_smoke.json", {"textures": {"particle": m("block/scorched_ground")}}); js(ASSETS / "blockstates/coal_smoke.json", {"variants": {"": {"model": m("block/coal_smoke")}}})
+    # Cañas aplastadas: tubos acostados, unos arriba de otros, con los anillos de hojas del Calamites.
+    def tubo(z, y, g, x0, x1, giro=0):
+        cara = {"texture": "#t", "uv": [5, x0, 5 + g, x1], "rotation": 90}
+        return {"from": [x0, y, z], "to": [x1, y + g, z + g], **({"rotation": {"origin": [8, y, 8], "axis": "y", "angle": giro}} if giro else {}),
+                "faces": {**{f: cara for f in ("north", "south", "up", "down")}, **{f: {"texture": "#t", "uv": [5, 5, 5 + g, 5 + g]} for f in ("east", "west")}}}
+    for i, tubos in enumerate(([(1, 0, 3, 0, 16), (6, 0, 3, 0, 16, 22.5), (11, .3, 3, 0, 14, -22.5)], [(2, 0, 3, 2, 16, -22.5), (8, 0, 3, 0, 16), (11, 1.5, 3, 1, 15, 22.5)], [(0, 0, 3, 0, 16, 22.5), (5, .6, 3, 0, 12), (12, 0, 3, 0, 16)])):
+        js(ASSETS / f"models/block/crushed_reeds_{i}.json", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "textures": {"t": m("block/calamites"), "particle": m("block/calamites")}, "elements": [tubo(*t) for t in tubos]})
+    js(ASSETS / "blockstates/crushed_reeds.json", {"variants": {f"axis={e}": [{"model": m(f"block/crushed_reeds_{i}"), **({"y": y} if y else {})} for i in range(3) for y in giros] for e, giros in (("x", (0, 180)), ("z", (90, 270)))}})
+    js(ASSETS / "models/item/crushed_reeds.json", {"parent": m("block/crushed_reeds_0")})
+    js(DATA / "loot_table/blocks/crushed_reeds.json", {"type": "minecraft:block", "pools": [v.g.entrega(m("crushed_reeds"), v.g.sobrevive)]})
     # Suelo quemado: negro, con ceniza clara y algo de tierra roja. La boca de humo tiene una grieta que se ve caliente en el fondo.
     im = lienzo()
     for y in range(16):

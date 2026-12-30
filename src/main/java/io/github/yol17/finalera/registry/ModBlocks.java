@@ -282,6 +282,8 @@ public final class ModBlocks {
     public static final DeferredBlock<EraChestBlock> BONE_CHEST = BLOCKS.registerBlock("bone_chest", properties -> new EraChestBlock(properties, 108, false), chest(MapColor.SAND, SoundType.BONE_BLOCK));
     public static final DeferredBlock<EraChestBlock> SEQUOIA_CHEST = BLOCKS.registerBlock("sequoia_chest", properties -> new EraChestBlock(properties, 108, true), chest(MapColor.TERRACOTTA_ORANGE, SoundType.WOOD));
     /** La muda de una Arthropleura: el caparazón que dejó al crecer. */
+    public static final DeferredBlock<io.github.yol17.finalera.block.CrushedReedsBlock> CRUSHED_REEDS = BLOCKS.registerBlock("crushed_reeds", io.github.yol17.finalera.block.CrushedReedsBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().strength(0.3F).sound(SoundType.BAMBOO).noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<PrehistoricPlantBlock> EXUVIA = BLOCKS.registerBlock("exuvia", PrehistoricPlantBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).noCollission().instabreak().sound(SoundType.NETHER_WART).pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<RiftCellBlock> RIFT_CELL = BLOCKS.registerBlock("rift_cell", RiftCellBlock::new,

@@ -26,9 +26,10 @@ public class LagoonFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
-        Crater crater = TitanSites.crater(level.getLevel());
-        if (crater != null && (crater.far(context.origin().getX(), context.origin().getZ()) < 96.0 || crater.trail(context.origin().getX(), context.origin().getZ()) < 28.0)) {
-            return false;
+        for (TitanField field : TitanSites.fields(level.getLevel())) {
+            if (field.far(context.origin().getX(), context.origin().getZ()) < 96.0 || field.trail(context.origin().getX(), context.origin().getZ()) < 28.0) {
+                return false;
+            }
         }
         // Las plantas con flor recién aparecen en la última época.
         boolean flowers = level.getBiome(context.origin()).is(ModBiomes.KAWAS_COAST) || level.getBiome(context.origin()).is(ModBiomes.KAWAS_FOREST);

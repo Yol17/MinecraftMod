@@ -207,6 +207,7 @@ public final class TravelEffects {
         if (marsh <= 0.0F && refuge <= 0.0F && open <= 0.0F) {
             return climate;
         }
+        float marsh = TravelEffects.marsh * (1.0F - ArenaMood.clearing());
         // En el cañaveral no se ve a tres pasos; en el refugio la bruma es verde.
         return new EraWeather.Climate(climate.rain(), climate.storm(), Mth.lerp(marsh, climate.sight(), 58.0F) * (1.0F + open * 1.4F), Mth.lerp(marsh, climate.rainSight(), 40.0F) * (1.0F + open * 1.4F),
                 net.minecraft.util.FastColor.ARGB32.lerp(refuge * 0.8F, climate.mist() | 0xFF000000, 0xFFA6BC98) & 0xFFFFFF);

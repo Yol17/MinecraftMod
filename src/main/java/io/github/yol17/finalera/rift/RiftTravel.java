@@ -203,21 +203,23 @@ public final class RiftTravel {
 
     /** Lleva a la entrada del campo de batalla de un titán, mirando para adentro. */
     private static LiteralArgumentBuilder<CommandSourceStack> arenaCommands() {
-        return Commands.literal("campo").requires(source -> source.hasPermission(2)).then(Commands.literal("turba").executes(context -> {
+        LiteralArgumentBuilder<CommandSourceStack> fields = Commands.literal("campo").requires(source -> source.hasPermission(2));
+        java.util.Map.of("turba", io.github.yol17.finalera.titan.TitanKind.ARTHROPLEURA, "laguna", io.github.yol17.finalera.titan.TitanKind.PHOLIDERPETON).forEach((name, titan) -> fields.then(Commands.literal(name).executes(context -> {
             ServerPlayer player = context.getSource().getPlayerOrException();
-            ServerLevel past = player.server.getLevel(Era.PANTANO.dimension);
-            BlockPos from = player.level() == past ? player.blockPosition() : home(past, player.blockPosition(), Era.PANTANO);
-            var crater = io.github.yol17.finalera.world.TitanSites.get(past).find(past, from);
-            if (crater == null) {
+            ServerLevel past = player.server.getLevel(titan.era.dimension);
+            BlockPos from = player.level() == past ? player.blockPosition() : home(past, player.blockPosition(), titan.era);
+            var field = io.github.yol17.finalera.world.TitanSites.get(past).find(past, from, titan);
+            if (field == null) {
                 context.getSource().sendFailure(Component.translatable("message.finalera.no_arena"));
                 return 0;
             }
-            BlockPos gate = crater.onTrail(0, 58.0);
+            BlockPos gate = field.onTrail(0, 58.0);
             past.getChunk(gate);
             int y = past.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, gate.getX(), gate.getZ());
-            player.teleportTo(past, gate.getX() + 0.5, y, gate.getZ() + 0.5, (float) Math.toDegrees(Math.atan2(gate.getX() - crater.center.getX(), crater.center.getZ() - gate.getZ())), 8.0F);
+            player.teleportTo(past, gate.getX() + 0.5, y, gate.getZ() + 0.5, (float) Math.toDegrees(Math.atan2(gate.getX() - field.center.getX(), field.center.getZ() - gate.getZ())), 8.0F);
             return 1;
-        }));
+        })));
+        return fields;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> eraCommands() {

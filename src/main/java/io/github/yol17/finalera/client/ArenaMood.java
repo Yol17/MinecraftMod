@@ -4,6 +4,7 @@ import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.network.ArenaMoodPayload;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModSounds;
+import io.github.yol17.finalera.titan.TitanKind;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -33,6 +34,15 @@ public final class ArenaMood {
     private static int left;
     /** De 0 a 1. Cambia de a poco. */
     private static float mood;
+
+    private static boolean isLagoon() {
+        return here != null && here.titan() == TitanKind.PHOLIDERPETON.ordinal();
+    }
+
+    /** En la laguna, la niebla cerrada del cañaveral se abre: se la ve entera desde la orilla. */
+    static float clearing() {
+        return isLagoon() ? mood : 0.0F;
+    }
 
     @EventBusSubscriber(modid = FinalEra.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
     public static final class Setup {
@@ -67,12 +77,19 @@ public final class ArenaMood {
         for (BlockPos smoke : here.smokes()) {
             mc.level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, smoke.getX() - 1.0 + random.nextDouble() * 3.0, smoke.getY() + random.nextDouble() * 2.0, smoke.getZ() - 1.0 + random.nextDouble() * 3.0, 0.0, 0.08, 0.0);
         }
-        // La turba humea en todo el cráter.
+        // La turba humea en todo el cráter; de la laguna sale un vapor bajo.
         for (int i = 0; i < 12; i++) {
             int x = Mth.floor(eye.x) + random.nextInt(61) - 30;
             int z = Mth.floor(eye.z) + random.nextInt(61) - 30;
             BlockPos ground = new BlockPos(x, mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
-            if (Math.hypot(x - here.center().getX(), z - here.center().getZ()) < 48.0 && mc.level.getBlockState(ground.below()).is(ModBlocks.PEAT.get())) {
+            double out = Math.hypot(x - here.center().getX(), z - here.center().getZ());
+            if (isLagoon()) {
+                if (i < 4 && out < 26.0) {
+                    mc.level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, x + random.nextDouble(), ground.getY() + 0.05, z + random.nextDouble(), 0.0, 0.012, 0.0);
+                } else if (out < 13.0) {
+                    mc.level.addParticle(ParticleTypes.BUBBLE_POP, true, x + random.nextDouble(), ground.getY() + 0.02, z + random.nextDouble(), 0.0, 0.0, 0.0);
+                }
+            } else if (out < 48.0 && mc.level.getBlockState(ground.below()).is(ModBlocks.PEAT.get())) {
                 mc.level.addParticle(i < 5 ? ParticleTypes.CAMPFIRE_COSY_SMOKE : ParticleTypes.LARGE_SMOKE, true, x + random.nextDouble(), ground.getY() + 0.05, z + random.nextDouble(), 0.0, i < 5 ? 0.02 : 0.005, 0.0);
             }
         }
@@ -98,9 +115,9 @@ public final class ArenaMood {
     public static void onColor(ViewportEvent.ComputeFogColor event) {
         if (mood > 0.01F && event.getCamera().getFluidInCamera() == FogType.NONE) {
             float mix = mood * 0.5F;
-            event.setRed(Mth.lerp(mix, event.getRed(), 0.26F));
-            event.setGreen(Mth.lerp(mix, event.getGreen(), 0.21F));
-            event.setBlue(Mth.lerp(mix, event.getBlue(), 0.16F));
+            event.setRed(Mth.lerp(mix, event.getRed(), isLagoon() ? 0.24F : 0.26F));
+            event.setGreen(Mth.lerp(mix, event.getGreen(), isLagoon() ? 0.25F : 0.21F));
+            event.setBlue(Mth.lerp(mix, event.getBlue(), isLagoon() ? 0.19F : 0.16F));
         }
     }
 

@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -97,6 +98,13 @@ public final class GasPocket {
         if (!pocket.isEmpty()) {
             explode(level, pocket);
         }
+    }
+
+    /** Un frasco que revienta en el barro o el agua: un golpe corto, que no rompe nada. */
+    public static void burst(ServerLevel level, Vec3 spot) {
+        level.explode(null, null, ONLY_ALIVE, spot.x, spot.y, spot.z, 1.6F, false, Level.ExplosionInteraction.NONE);
+        level.sendParticles(ParticleTypes.SPLASH, spot.x, spot.y + 0.3, spot.z, 80, 1.2, 0.3, 1.2, 0.3);
+        TitanWatch.onGas(level, spot);
     }
 
     private static void explode(ServerLevel level, Set<BlockPos> pocket) {

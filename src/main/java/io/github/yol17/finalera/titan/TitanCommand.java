@@ -80,7 +80,7 @@ public final class TitanCommand {
         player.setItemSlot(EquipmentSlot.CHEST, ModItems.CHITIN_CHESTPLATE.toStack());
         player.setItemSlot(EquipmentSlot.LEGS, ModItems.CHITIN_LEGGINGS.toStack());
         player.setItemSlot(EquipmentSlot.FEET, ModItems.CHITIN_BOOTS.toStack());
-        for (ItemStack stack : List.of(ModItems.CHITIN_SPEAR.toStack(), ModItems.GAS_BOTTLE.toStack(12), ModItems.HOOK.toStack(), ModItems.AMBER.toStack(3), new ItemStack(Items.COOKED_BEEF, 32))) {
+        for (ItemStack stack : List.of(ModItems.CHITIN_SPEAR.toStack(), ModItems.GAS_BOTTLE.toStack(12), ModItems.HOOK.toStack(), ModItems.AMBER.toStack(3), new ItemStack(Items.COOKED_BEEF, 32), new ItemStack(Items.BEEF, 16))) {
             player.getInventory().placeItemBackInInventory(stack);
         }
         return 1;
@@ -89,8 +89,8 @@ public final class TitanCommand {
     private static int skip(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
         for (Titan titan : player.serverLevel().getEntitiesOfClass(Titan.class, player.getBoundingBox().inflate(96.0))) {
-            if (titan instanceof TitanArthropleura one && one.isAlive()) {
-                one.skipTo(IntegerArgumentType.getInteger(context, "numero"));
+            if (titan.isAlive()) {
+                titan.skipTo(IntegerArgumentType.getInteger(context, "numero"));
                 return 1;
             }
         }

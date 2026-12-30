@@ -63,6 +63,8 @@ public class FinalEraClient {
         event.registerEntityRenderer(ModEntities.AMPHIBAMUS.get(), context -> new WildlifeRenderer<>(context, "amphibamus", 0.2F, 0.1F, 90.0F));
         event.registerEntityRenderer(ModEntities.PHLEGETHONTIA.get(), context -> new WildlifeRenderer<>(context, "phlegethontia", 0.25F, 0.1F, 90.0F));
         event.registerEntityRenderer(ModEntities.TITAN_ARTHROPLEURA.get(), TitanRenderer::new);
+        event.registerEntityRenderer(ModEntities.TITAN_PHOLIDERPETON.get(), TitanPholiRenderer::new);
+        event.registerEntityRenderer(ModEntities.GAS_BOTTLE.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.0F, false));
         event.registerEntityRenderer(ModEntities.ARTHROPLEURA.get(), context -> new WildlifeRenderer<>(context, "arthropleura", 0.36F, 0.5F, 180.0F));
         event.registerEntityRenderer(ModEntities.MAZOTHAIROS.get(), context -> new WildlifeRenderer<>(context, "mazothairos", 0.3F, 0.2F, 180.0F));
         event.registerEntityRenderer(ModEntities.ACANTHERPESTES.get(), context -> new WildlifeRenderer<>(context, "acantherpestes", 0.16F, 0.2F, 180.0F));
@@ -126,5 +128,28 @@ public class FinalEraClient {
                 RenderSystem.setShaderFogEnd(1.6F);
             }
         }, ModFluids.TAR_TYPE.get());
+        // En el barro se ve apenas a un par de bloques.
+        event.registerFluidType(new IClientFluidTypeExtensions() {
+            @Override
+            public ResourceLocation getStillTexture() {
+                return ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "block/swamp_mud_still");
+            }
+
+            @Override
+            public ResourceLocation getFlowingTexture() {
+                return ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "block/swamp_mud_still");
+            }
+
+            @Override
+            public Vector3f modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance, float darkenWorldAmount, Vector3f fluidFogColor) {
+                return new Vector3f(0.20F, 0.14F, 0.09F);
+            }
+
+            @Override
+            public void modifyFogRender(Camera camera, FogRenderer.FogMode mode, float renderDistance, float partialTick, float nearDistance, float farDistance, FogShape shape) {
+                RenderSystem.setShaderFogStart(0.0F);
+                RenderSystem.setShaderFogEnd(5.0F);
+            }
+        }, ModFluids.MUD_TYPE.get());
     }
 }

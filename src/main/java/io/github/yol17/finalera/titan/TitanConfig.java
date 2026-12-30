@@ -29,6 +29,21 @@ public final class TitanConfig {
     public static final ModConfigSpec.IntValue DIZZY_CRASH;
     public static final ModConfigSpec.IntValue FIRE_TIME;
 
+    public static final ModConfigSpec.DoubleValue MUD_HEALTH;
+    public static final ModConfigSpec.DoubleValue MUD_DAMAGE;
+    public static final ModConfigSpec.DoubleValue MUD_DRAG_DAMAGE;
+    public static final ModConfigSpec.IntValue MUD_STRUGGLE;
+    public static final ModConfigSpec.IntValue MUD_WARNING;
+    public static final ModConfigSpec.IntValue MUD_REST;
+    public static final ModConfigSpec.DoubleValue MUD_SWIM;
+    public static final ModConfigSpec.DoubleValue MUD_CRAWL;
+    public static final ModConfigSpec.IntValue MUD_ASHORE;
+    public static final ModConfigSpec.IntValue MUD_FULL;
+    public static final ModConfigSpec.DoubleValue MUD_SUSPICION;
+    public static final ModConfigSpec.DoubleValue MUD_GAS_REACH;
+    public static final ModConfigSpec.IntValue MUD_BEACHED;
+    public static final ModConfigSpec.DoubleValue MUD_RISE;
+
     static {
         ModConfigSpec.Builder all = new ModConfigSpec.Builder();
         all.comment("Lo que vale para los tres").push("comun");
@@ -56,6 +71,22 @@ public final class TitanConfig {
         DIZZY = number(all, "mareado", "Cuanto queda con la panza al aire despues de rodar", 110, 20, 600);
         DIZZY_CRASH = number(all, "mareado_por_tronco", "Lo mismo, si choco contra un tronco", 170, 20, 600);
         FIRE_TIME = number(all, "dura_el_fuego", "Cuanto tarda en apagarse lo que deja prendido", 150, 20, 1200);
+        all.pop();
+        all.comment("Pholiderpeton, laguna de barro").push("pholiderpeton");
+        MUD_HEALTH = number(all, "vida", "Vida para un jugador", 330.0, 20.0, 5000.0);
+        MUD_DAMAGE = number(all, "golpe", "Dano de los mordiscos y el coletazo", 6.2, 0.0, 100.0);
+        MUD_DRAG_DAMAGE = number(all, "golpe_en_el_fondo", "Dano cada segundo y medio mientras te tiene agarrado", 3.0, 0.0, 100.0);
+        MUD_STRUGGLE = number(all, "golpes_para_soltarse", "Cuantos golpes hay que darle para que te suelte", 3, 1, 20);
+        MUD_WARNING = number(all, "aviso_mordisco", "Cuanto burbujea antes de morder", 30, 10, 100);
+        MUD_REST = number(all, "descanso_mordisco", "Cuanto espera entre mordisco y mordisco", 60, 0, 400);
+        MUD_SWIM = number(all, "velocidad_en_el_barro", "Bloques por tick", 0.17, 0.02, 1.0);
+        MUD_CRAWL = number(all, "velocidad_en_tierra", "Bloques por tick", 0.09, 0.02, 1.0);
+        MUD_ASHORE = number(all, "tiempo_en_tierra", "Cuanto se queda en tierra despues de comer", 200, 20, 1200);
+        MUD_FULL = number(all, "sin_hambre", "Cuanto tarda en volver a tener hambre", 160, 0, 2400);
+        MUD_SUSPICION = number(all, "desconfia_a", "Desde la fase 2, a cuantos bloques de la carne no tiene que haber nadie", 9.0, 0.0, 32.0);
+        MUD_GAS_REACH = number(all, "alcance_del_gas", "A cuantos bloques lo alcanza un frasco que revienta en el barro", 5.0, 1.0, 20.0);
+        MUD_BEACHED = number(all, "panza_arriba", "Cuanto queda panza arriba en la orilla", 130, 20, 600);
+        MUD_RISE = number(all, "crece_por_tick", "Cuanto crece la laguna, en bloques por tick", 0.04, 0.005, 1.0);
         all.pop();
         SPEC = all.build();
     }

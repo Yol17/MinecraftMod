@@ -2,8 +2,8 @@
 
 Rama `titanes-0.44`, sale de `estructuras-0.43`. No se une a main sin que Dai lo pida. Una etapa por vez, con su visto bueno.
 
-- [ ] **Etapa 1:** lo común y el Arthropleura. Hecha; falta el visto bueno de Dai.
-- [ ] **Etapa 2:** el Pholiderpeton.
+- [x] **Etapa 1:** lo común y el Arthropleura.
+- [ ] **Etapa 2:** el Pholiderpeton. Hecha; falta el visto bueno de Dai y que elija el premio.
 - [ ] **Etapa 3:** la Meganeura.
 
 ## Para el chat «Refinar Carbonífero»: cómo marcar un campo de batalla
@@ -32,6 +32,13 @@ TitanArena.at(TitanKind.ARTHROPLEURA, centro, 36)
 | `BRANCH` («rama») | Ramas y copas que frenan la caída | Meganeura |
 
 **Cráter de turba:** los troncos tienen que ser de bloques de la etiqueta `minecraft:logs`. Entre tronco y tronco, 12 bloques libres o más, para que pueda embestir. El piso, parejo: escalones de 1 bloque.
+
+**Laguna de barro** (en `/finalera titan pholiderpeton` se ve un ejemplo de juguete):
+- El barro es el bloque `swamp_mud` (`ModBlocks.SWAMP_MUD`): se nada, no corre y no se puede levantar con un balde. También sirve agua.
+- `centro` es el bloque vacío **justo arriba del barro**, en el medio. Radio de la laguna: 12 o más. Hondo: 6 bloques.
+- `FLOOD` es un anillo que rodea la laguna, con 8 marcas o más repartidas. El piso del anillo va **un bloque más abajo** que la orilla y vacío: el juego lo llena solo (`flood_mud`) y lo vacía al terminar. Donde haya una planta o un bloque, no lo toca.
+- Más allá de `FLOOD` hacen falta 12 bloques de tierra firme y pareja: ahí cae cuando lo saca el gas. El radio de la arena los incluye.
+- Las lomitas secas adentro del anillo, de un bloque más que la orilla, sirven de refugio.
 
 ## Para el chat de modelos: las animaciones que faltan
 
@@ -96,6 +103,13 @@ La panza tiene que brillar mucho más que el resto en `exposed`: es donde hay qu
 ## Para probar
 
 `/finalera titan arthropleura` arma el campo llano y lleva ahí · `/finalera titan equipo` · `/finalera titan fase 1|2|3` · `/finalera titan borrar` lo saca y devuelve a donde estabas.
+
+## Cosas decididas en la etapa 2
+
+- El frasco de gas ahora también se tira. Contra algo duro suelta el gas ahí; en barro o agua se hunde y revienta a los 1,3 segundos.
+- Las costras del Pholiderpeton no protegen: se le caen a medida que pierde vida.
+- `flood_mud` se borra solo si no hay un titán peleando, así que cerrar el juego en el medio no deja la laguna crecida para siempre.
+- Deja 5 `pholiderpeton_hide` por jugador. El premio final (botas de barro o capa de acecho) lo elige Dai.
 
 ## Los campos de verdad (rama arenas-0.45)
 

@@ -107,7 +107,7 @@ final class FotosTitan {
         level.addFreshEntity(puppet);
     }
 
-    private static void look(ServerPlayer player, Vec3 eye, Vec3 target) {
+    static void look(ServerPlayer player, Vec3 eye, Vec3 target) {
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
         Vec3 to = target.subtract(eye);

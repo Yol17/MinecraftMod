@@ -116,6 +116,8 @@ public final class ModItems {
     public static final DeferredItem<HookItem> HOOK = ITEMS.registerItem("hook", HookItem::new, new Item.Properties().durability(400));
     public static final DeferredItem<BolasItem> BOLAS = ITEMS.registerItem("bolas", BolasItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> CHITIN = ITEMS.registerSimpleItem("chitin");
+    /** El cuero del Pholiderpeton titán: grueso y resbaloso. El premio se hace con esto. */
+    public static final DeferredItem<Item> PHOLIDERPETON_HIDE = ITEMS.registerSimpleItem("pholiderpeton_hide", new Item.Properties().rarity(Rarity.RARE).fireResistant());
     /** Una placa del Arthropleura titán: deja cuatro, una por pieza de la armadura de quitina negra. */
     public static final DeferredItem<Item> ARTHROPLEURA_PLATE = ITEMS.registerSimpleItem("arthropleura_plate", new Item.Properties().rarity(Rarity.RARE).fireResistant());
     public static final DeferredItem<Item> MILLIPEDE_SPINE = ITEMS.registerSimpleItem("millipede_spine");

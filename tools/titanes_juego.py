@@ -10,6 +10,16 @@ TEXTOS = {
 "message.titan_bounce_crust": ("It bounces off! The coal crust has to come off first.", "¡Rebota! Primero hay que sacarle las costras."),
 "message.titan_bounce_glow": ("It bounces off! Hit what glows, when it shows it.", "¡Rebota! Pegale a lo que brilla, cuando lo muestre."),
 "message.titan_open": ("It is dizzy: hit the glowing belly!", "Quedó mareado: ¡pegale en la panza encendida!"),
+"entity.titan_pholiderpeton": ("Titan Pholiderpeton", "Pholiderpeton titán"), "boss.titan_pholiderpeton": ("Titan Pholiderpeton", "Pholiderpeton titán"),
+"entity.gas_bottle": ("Bottle of Firedamp", "Frasco de gas"),
+"block.swamp_mud": ("Liquid Mud", "Barro líquido"), "block.flood_mud": ("Risen Mud", "Barro crecido"), "item.pholiderpeton_hide": ("Titan Pholiderpeton Hide", "Cuero de Pholiderpeton titán"),
+"tooltip.gas_bottle": ("Opens on a block, or can be thrown. In mud it sinks and bursts.", "Se destapa sobre un bloque, o se tira. En el barro se hunde y revienta."),
+"message.titan_bounce_mud": ("It bounces off! The mud protects it: get it out.", "¡Rebota! El barro lo protege: hay que sacarlo."),
+"message.titan_mud_out": ("It came out for the meat: on land it is slow!", "Salió por la carne: ¡en tierra es lento!"),
+"message.titan_mud_learned": ("It has learned: it won't touch the meat with you beside it.", "Aprendió: con vos al lado, la carne no la toca."),
+"message.titan_mud_rises": ("The lagoon is rising!", "¡La laguna está creciendo!"), "message.titan_mud_stays": ("It won't come out for food any more. Something has to throw it out of the mud.", "Ya no sale por comida. Algo tiene que echarlo del barro."),
+"message.titan_mud_grab": ("It's dragging you down! Hit it or use the hook.", "¡Te lleva al fondo! Pegale o tirá el gancho."),
+"message.titan_mud_deep": ("The burst only startled it: it is still fresh.", "El gas apenas lo asustó: todavía está entero."), "message.titan_mud_beached": ("It's belly up: hit it!", "Quedó panza arriba: ¡pegale!"),
 "message.titan_rift_waits": ("The rift is not going anywhere. Amber can catch it.", "La grieta no se va a ir. Se atrapa con ámbar."),
 "message.titan_rift_caught": ("The titan's rift is caught in amber: %s of 3 from the Carboniferous", "La grieta del titán quedó en el ámbar: %s de 3 del Carbonífero"),
 "message.titan_rifts_done": ("The three rifts of the Carboniferous are caught: the way to the Triassic is open", "Ya están las tres grietas del Carbonífero: se abrió el camino al Triásico"),
@@ -30,6 +40,10 @@ OPCIONES = {
 "velocidad_enterrado": ("Burrowing speed", "Velocidad enterrado"), "aviso_salida": ("Eruption warning", "Aviso de la salida"), "aviso_rueda": ("Curl warning", "Aviso de la rueda"),
 "velocidad_rueda": ("Rolling speed", "Velocidad de la rueda"), "tiempo_rueda": ("Rolling time", "Tiempo rodando"), "mareado": ("Dizzy time", "Tiempo mareado"),
 "mareado_por_tronco": ("Dizzy time after a trunk", "Tiempo mareado por un tronco"), "dura_el_fuego": ("Fire lasts", "Dura el fuego"),
+"pholiderpeton": ("Pholiderpeton", "Pholiderpeton"), "golpe_en_el_fondo": ("Damage while held", "Daño mientras te tiene"), "golpes_para_soltarse": ("Hits to break free", "Golpes para soltarse"),
+"aviso_mordisco": ("Bite warning", "Aviso del mordisco"), "descanso_mordisco": ("Rest between bites", "Descanso entre mordiscos"), "velocidad_en_el_barro": ("Speed in mud", "Velocidad en el barro"),
+"velocidad_en_tierra": ("Speed on land", "Velocidad en tierra"), "tiempo_en_tierra": ("Time on land", "Tiempo en tierra"), "sin_hambre": ("Time without hunger", "Tiempo sin hambre"),
+"desconfia_a": ("Suspicion distance", "Distancia a la que desconfía"), "alcance_del_gas": ("Reach of the gas", "Alcance del gas"), "panza_arriba": ("Time belly up", "Tiempo panza arriba"), "crece_por_tick": ("Lagoon growth", "Crecida de la laguna"),
 }
 
 
@@ -67,6 +81,28 @@ def generar(g):
             c = (255, 176, 62) if grieta and (x + y) % 3 else (214, 84, 28) if grieta else (30, 20, 24) if borde else (108, 52, 38) if v < -.25 + .1 * math.sin(x) else (74, 34, 30)
             p.putpixel((x, y), (*(max(0, min(255, int(w * (1 if grieta else r.uniform(.9, 1.12))))) for w in c), 255))
     g.save(p, "item/arthropleura_plate"); js(g.ASSETS / "models/item/arthropleura_plate.json", {"parent": "minecraft:item/generated", "textures": {"layer0": m("item/arthropleura_plate")}})
+    # Barro: vetas espesas que se mueven apenas.
+    b = Image.new("RGBA", (16, 256))
+    for f in range(16):
+        for y in range(16):
+            for x in range(16):
+                a = f * math.tau / 16; q = math.tau / 16
+                v = math.sin(x * q + 1.2 * math.sin(y * q + a)) + math.sin(y * 2 * q + 1.5 * math.sin(x * q - a)) * .7 + r.uniform(-.12, .12)
+                c = (112, 82, 54) if v > 1.05 else (92, 66, 44) if v > .1 else (76, 54, 36) if v > -.9 else (60, 42, 30)
+                b.putpixel((x, y + f * 16), (*c, 255))
+    g.save(b, "block/swamp_mud_still"); js(g.ASSETS / "textures/block/swamp_mud_still.png.mcmeta", {"animation": {"frametime": 6, "interpolate": True}})
+    for n in ("swamp_mud", "flood_mud"):
+        js(g.ASSETS / f"models/block/{n}.json", {"textures": {"particle": m("block/swamp_mud_still")}}); js(g.ASSETS / f"blockstates/{n}.json", {"variants": {"": {"model": m(f"block/{n}")}}})
+    # Cuero: un pedazo irregular, mojado, con dos escudos de hueso.
+    p = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            u, v = x - 7.5, y - 7.5; borde = 6.6 + 1.1 * math.sin(3 * math.atan2(v, u) + .6) - math.hypot(u * .92, v)
+            if borde < 0: continue
+            hueso = min(math.hypot(x - 6, y - 6), math.hypot(x - 10, y - 10)) < 1.7
+            c = (190, 174, 122) if hueso else (44, 50, 34) if borde < 1 else (146, 156, 104) if (x + y) % 7 == 0 and v < 0 else (98, 104, 66) if (x * 3 + y * 5) % 4 else (72, 80, 52)
+            p.putpixel((x, y), (*(max(0, min(255, int(w * r.uniform(.93, 1.08)))) for w in c), 255))
+    g.save(p, "item/pholiderpeton_hide"); js(g.ASSETS / "models/item/pholiderpeton_hide.json", {"parent": "minecraft:item/generated", "textures": {"layer0": m("item/pholiderpeton_hide")}})
     # Cuenta como llama abierta: también prende el gas de las cuevas.
     import json
     q = g.DATA / "tags/block/open_flames.json"; t = json.loads(q.read_text())

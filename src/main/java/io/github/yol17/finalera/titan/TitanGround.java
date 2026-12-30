@@ -13,6 +13,9 @@ public final class TitanGround {
     public static final int RADIUS = 34;
     private static final int RIM = RADIUS + 5;
     private static final int TALL = 10;
+    private static final int DEEP = 8;
+    public static final int LAGOON = 12;
+    public static final int FLOOD = 20;
 
     /** Lo arma y lo anota. "center" es el lugar vacío justo arriba del piso. */
     public static TitanArenas.Site build(ServerLevel level, TitanKind titan, BlockPos center) {
@@ -32,6 +35,9 @@ public final class TitanGround {
                 }
             }
         }
+        if (titan == TitanKind.PHOLIDERPETON) {
+            return lagoon(level, center);
+        }
         List<BlockPos> trees = trees(center);
         for (BlockPos tree : trees) {
             for (BlockPos log : BlockPos.betweenClosed(tree, tree.offset(2, TALL - 1, 2))) {
@@ -40,6 +46,37 @@ public final class TitanGround {
         }
         TitanArenas all = TitanArenas.get(level);
         TitanArenas.Site site = all.add(TitanArena.at(titan, center, RADIUS).with(TitanArena.TREE, trees));
+        all.setTest(site);
+        return site;
+    }
+
+    /** Una laguna de barro, un anillo un escalón más abajo que se puede inundar, y cuatro lomitas que quedan secas. */
+    private static TitanArenas.Site lagoon(ServerLevel level, BlockPos center) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        BlockState clay = Blocks.MUD.defaultBlockState();
+        int wide = FLOOD + 1;
+        for (int dx = -wide; dx <= wide; dx++) {
+            for (int dz = -wide; dz <= wide; dz++) {
+                double far = Math.sqrt(dx * dx + dz * dz);
+                boolean pool = far <= LAGOON;
+                boolean hill = Math.min(Math.abs(dx), Math.abs(dz)) <= 1 && Math.max(Math.abs(dx), Math.abs(dz)) >= 15 && Math.max(Math.abs(dx), Math.abs(dz)) <= 17;
+                for (int down = 1; down <= DEEP - 1 && far <= wide; down++) {
+                    set(level, pos.setWithOffset(center, dx, -down, dz), pool && down <= 6 ? ModBlocks.SWAMP_MUD.get().defaultBlockState()
+                            : !pool && far <= FLOOD && down == 1 && !hill ? Blocks.AIR.defaultBlockState() : clay);
+                }
+                if (hill) {
+                    set(level, pos.setWithOffset(center, dx, 0, dz), clay);
+                }
+            }
+        }
+        TitanArena arena = TitanArena.at(TitanKind.PHOLIDERPETON, center, RADIUS);
+        for (int i = 0; i < 16; i++) {
+            double angle = i * Math.PI / 8.0;
+            arena = arena.with(TitanArena.SHORE, center.offset((int) Math.round(Math.cos(angle) * LAGOON), 0, (int) Math.round(Math.sin(angle) * LAGOON)))
+                    .with(TitanArena.FLOOD, center.offset((int) Math.round(Math.cos(angle) * FLOOD), 0, (int) Math.round(Math.sin(angle) * FLOOD)));
+        }
+        TitanArenas all = TitanArenas.get(level);
+        TitanArenas.Site site = all.add(arena);
         all.setTest(site);
         return site;
     }
@@ -57,7 +94,7 @@ public final class TitanGround {
 
     /** Si no hay nada en todo ese lugar. */
     public static boolean isFree(ServerLevel level, BlockPos center) {
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-RIM, -3, -RIM), center.offset(RIM, TALL, RIM))) {
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-RIM, -DEEP, -RIM), center.offset(RIM, TALL, RIM))) {
             if (!level.isEmptyBlock(pos)) {
                 return false;
             }
@@ -71,7 +108,7 @@ public final class TitanGround {
             titan.discard();
         }
         BlockPos center = site.arena().center();
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-RIM, -3, -RIM), center.offset(RIM, TALL + 2, RIM))) {
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-RIM, -DEEP, -RIM), center.offset(RIM, TALL + 2, RIM))) {
             if (!level.isEmptyBlock(pos)) {
                 set(level, pos, Blocks.AIR.defaultBlockState());
             }

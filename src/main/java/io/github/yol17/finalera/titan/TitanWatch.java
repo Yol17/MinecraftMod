@@ -12,6 +12,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityMountEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /** Pone a cada titán en su campo cuando alguien se acerca, y les avisa cuando explota gas. */
@@ -64,7 +66,11 @@ public final class TitanWatch {
 
     /** El titán de ese campo, o nulo si esa pelea todavía no está hecha. */
     public static EntityType<? extends Titan> typeOf(TitanKind kind) {
-        return kind == TitanKind.ARTHROPLEURA ? ModEntities.TITAN_ARTHROPLEURA.get() : null;
+        return switch (kind) {
+            case ARTHROPLEURA -> ModEntities.TITAN_ARTHROPLEURA.get();
+            case PHOLIDERPETON -> ModEntities.TITAN_PHOLIDERPETON.get();
+            case MEGANEURA -> null;
+        };
     }
 
     /** Lo pone a dormir en el centro. */
@@ -87,6 +93,32 @@ public final class TitanWatch {
             }
         }
         near.forEach(titan -> titan.onGas(center));
+    }
+
+    /** Si ese barro de más todavía tiene que estar: hay un titán peleando que creció su laguna hasta ahí. */
+    public static boolean isFlooded(ServerLevel level, BlockPos pos) {
+        for (TitanArenas.Site site : TitanArenas.get(level).all()) {
+            if (site.arena().contains(pos.getX(), pos.getZ(), 4.0) && site.guard() != null && level.getEntity(site.guard()) instanceof Titan titan && titan.floods()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** El que está en la boca del Pholiderpeton no se baja agachándose. */
+    @SubscribeEvent
+    public static void onDismount(EntityMountEvent event) {
+        if (event.isDismounting() && event.getEntityBeingMounted() instanceof TitanPholiderpeton titan && !event.getLevel().isClientSide && titan.holds(event.getEntityMounting())) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** Si se va del mundo agarrado, lo suelta antes: si no, se llevaría al titán. */
+    @SubscribeEvent
+    public static void onLeave(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity().getVehicle() instanceof TitanPholiderpeton titan) {
+            titan.free(false);
+        }
     }
 
     private TitanWatch() {

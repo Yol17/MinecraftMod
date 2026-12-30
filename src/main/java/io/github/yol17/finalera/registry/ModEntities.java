@@ -42,6 +42,8 @@ import io.github.yol17.finalera.entity.ThrownBolas;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.titan.Titan;
 import io.github.yol17.finalera.titan.TitanArthropleura;
+import io.github.yol17.finalera.titan.TitanPholiderpeton;
+import io.github.yol17.finalera.entity.ThrownGasBottle;
 import io.github.yol17.finalera.entity.Acantherpestes;
 import io.github.yol17.finalera.entity.Amargasaurus;
 import io.github.yol17.finalera.entity.AncientAnimal;
@@ -147,6 +149,11 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<TitanArthropleura>> TITAN_ARTHROPLEURA = ENTITIES.register("titan_arthropleura",
             () -> EntityType.Builder.of(TitanArthropleura::new, MobCategory.MISC).sized(3.4F, 2.4F).eyeHeight(1.8F).fireImmune().clientTrackingRange(12).updateInterval(1).build(FinalEra.MOD_ID + ":titan_arthropleura"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<TitanPholiderpeton>> TITAN_PHOLIDERPETON = ENTITIES.register("titan_pholiderpeton",
+            () -> EntityType.Builder.of(TitanPholiderpeton::new, MobCategory.MISC).sized(2.4F, 2.2F).eyeHeight(1.9F).fireImmune().clientTrackingRange(12).updateInterval(1).build(FinalEra.MOD_ID + ":titan_pholiderpeton"));
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownGasBottle>> GAS_BOTTLE = ENTITIES.register("gas_bottle",
+            () -> EntityType.Builder.<ThrownGasBottle>of(ThrownGasBottle::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(5).build(FinalEra.MOD_ID + ":gas_bottle"));
+
     private static <T extends net.minecraft.world.entity.Entity> DeferredHolder<EntityType<?>, EntityType<T>> wild(String name, EntityType.EntityFactory<T> factory, MobCategory category, float width, float height, float eye) {
         return ENTITIES.register(name, () -> EntityType.Builder.of(factory, category).sized(width, height).eyeHeight(eye).clientTrackingRange(8).build(FinalEra.MOD_ID + ":" + name));
     }
@@ -166,6 +173,7 @@ public final class ModEntities {
         event.put(ANTHRACODROMEUS.get(), Anthracodromeus.createAttributes().build());
         event.put(AMPHIBAMUS.get(), Amphibamus.createAttributes().build());
         event.put(PHLEGETHONTIA.get(), Phlegethontia.createAttributes().build());
+        event.put(TITAN_PHOLIDERPETON.get(), Titan.createAttributes().build());
         event.put(TITAN_ARTHROPLEURA.get(), Titan.createAttributes().build());
         event.put(ARTHROPLEURA.get(), Arthropleura.createAttributes().build());
         event.put(MAZOTHAIROS.get(), Mazothairos.createAttributes().build());

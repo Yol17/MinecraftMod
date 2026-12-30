@@ -167,7 +167,7 @@ public class TitanArthropleura extends Titan {
         act(Act.LEAVE);
     }
 
-    /** Para probar una fase sin jugar las anteriores. */
+    @Override
     public void skipTo(int phase) {
         int left = phase <= 1 ? allCrusts() : phase == 2 ? TitanConfig.SECOND_PHASE.get() : 0;
         setCrustMask((1 << left) - 1);

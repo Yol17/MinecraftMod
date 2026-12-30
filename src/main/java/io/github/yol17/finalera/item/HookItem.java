@@ -52,6 +52,11 @@ public class HookItem extends Item {
         return InteractionResultHolder.consume(stack);
     }
 
+    /** Si lo tiene clavado en este momento. */
+    public static boolean isHooked(LivingEntity user) {
+        return ANCHORS.containsKey(user) && user.isUsingItem() && user.getUseItem().getItem() instanceof HookItem;
+    }
+
     @Override
     public void onUseTick(Level level, LivingEntity user, ItemStack stack, int left) {
         Vec3 anchor = ANCHORS.get(user);

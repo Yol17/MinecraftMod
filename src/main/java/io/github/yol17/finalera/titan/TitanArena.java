@@ -21,7 +21,7 @@ import net.minecraft.world.level.WorldGenLevel;
  *
  * Si el campo se genera por partes, cada chunk puede anotar sus puntos con el mismo titán y el mismo centro: se juntan.
  *
- * @param center el lugar vacío justo arriba del piso, en el medio. Ahí duerme el titán
+ * @param center el lugar vacío justo arriba del piso, en el medio (en la laguna, justo arriba del barro). Ahí duerme el titán
  * @param radius hasta dónde se pelea, en bloques a lo largo del piso
  * @param points lugares con nombre; los nombres están acá abajo
  */

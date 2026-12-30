@@ -24,6 +24,16 @@ public final class ModFluids {
     public static final DeferredHolder<Fluid, FlowingFluid> TAR = FLUIDS.register("tar", () -> new BaseFlowingFluid.Source(tar()));
     public static final DeferredHolder<Fluid, FlowingFluid> FLOWING_TAR = FLUIDS.register("flowing_tar", () -> new BaseFlowingFluid.Flowing(tar()));
 
+    /** Barro líquido: denso y turbio, pero se nada. No corre: ver SwampMudBlock. */
+    public static final DeferredHolder<FluidType, FluidType> MUD_TYPE = TYPES.register("swamp_mud", () -> new FluidType(FluidType.Properties.create()
+            .descriptionId("block.finalera.swamp_mud").density(1800).viscosity(3000).canSwim(true).canDrown(true).canExtinguish(true).supportsBoating(true).fallDistanceModifier(0.0F).motionScale(0.0)));
+    public static final DeferredHolder<Fluid, FlowingFluid> MUD = FLUIDS.register("swamp_mud", () -> new BaseFlowingFluid.Source(mud()));
+    public static final DeferredHolder<Fluid, FlowingFluid> FLOWING_MUD = FLUIDS.register("flowing_swamp_mud", () -> new BaseFlowingFluid.Flowing(mud()));
+
+    private static BaseFlowingFluid.Properties mud() {
+        return new BaseFlowingFluid.Properties(MUD_TYPE, MUD, FLOWING_MUD).block(ModBlocks.SWAMP_MUD).levelDecreasePerBlock(7).slopeFindDistance(1).tickRate(60).explosionResistance(100.0F);
+    }
+
     private static BaseFlowingFluid.Properties tar() {
         return new BaseFlowingFluid.Properties(TAR_TYPE, TAR, FLOWING_TAR).bucket(ModItems.TAR_BUCKET).block(ModBlocks.TAR)
                 .levelDecreasePerBlock(3).slopeFindDistance(2).tickRate(50).explosionResistance(100.0F);

@@ -113,6 +113,38 @@ public abstract class Titan extends Mob implements Wildlife {
     /** Bajo tierra: ni se lo ve ni se lo toca. */
     public abstract boolean isBuried();
 
+    /** Se mueve sin que lo paren los bloques ni la gravedad. */
+    protected boolean isAdrift() {
+        return isBuried();
+    }
+
+    /** Para probar una fase sin jugar las anteriores. */
+    public abstract void skipTo(int phase);
+
+    /** Si tiene crecida la laguna. */
+    public boolean floods() {
+        return false;
+    }
+
+    /** Cuántas costras muestra la barra; 0 si no son una coraza. */
+    protected int barCrusts() {
+        return allCrusts();
+    }
+
+    /** Lo que se le dice al que le pega en vano. */
+    protected String bounceHint() {
+        return crusts() > 0 ? "message.finalera.titan_bounce_crust" : "message.finalera.titan_bounce_glow";
+    }
+
+    /** Un jugador lo lastimó de verdad. */
+    protected void onHurtBy(Player player) {
+    }
+
+    /** Dónde deja la grieta y el premio. */
+    protected Vec3 riftSpot() {
+        return new Vec3(getX(), ground(getX(), getZ(), getY()), getZ());
+    }
+
     /** Si ese pedazo se puede lastimar en este momento. */
     protected abstract boolean isExposed(TitanPart part);
 
@@ -221,8 +253,8 @@ public abstract class Titan extends Mob implements Wildlife {
 
     @Override
     public void tick() {
-        noPhysics = isBuried();
-        setNoGravity(isBuried());
+        noPhysics = isAdrift();
+        setNoGravity(isAdrift());
         super.tick();
         motion.tick(false);
         if (level().isClientSide) {
@@ -308,7 +340,7 @@ public abstract class Titan extends Mob implements Wildlife {
 
     /** Lleva adentro cuántas costras le quedan: así el cliente puede dibujar su propia barra. */
     private Component title() {
-        return Component.translatable("boss.finalera.titan_" + kind().getSerializedName(), String.valueOf(crusts()), String.valueOf(allCrusts()), String.valueOf(phase()));
+        return Component.translatable("boss.finalera.titan_" + kind().getSerializedName(), String.valueOf(barCrusts() == 0 ? 0 : crusts()), String.valueOf(barCrusts()), String.valueOf(phase()));
     }
 
     private void updateBar(List<Player> fighters) {
@@ -359,7 +391,11 @@ public abstract class Titan extends Mob implements Wildlife {
             bounce(part, source, player);
             return false;
         }
-        return super.hurt(source, amount);
+        boolean hit = super.hurt(source, amount);
+        if (hit) {
+            onHurtBy(player);
+        }
+        return hit;
     }
 
     /** Se tiene que notar que no le hizo nada: chispas, ruido a piedra y un empujoncito para atrás. */
@@ -380,7 +416,7 @@ public abstract class Titan extends Mob implements Wildlife {
             player.knockback(0.45, getX() - player.getX(), getZ() - player.getZ());
             player.hurtMarked = true;
         }
-        player.displayClientMessage(Component.translatable(crusts() > 0 ? "message.finalera.titan_bounce_crust" : "message.finalera.titan_bounce_glow"), true);
+        player.displayClientMessage(Component.translatable(bounceHint()), true);
     }
 
     /** Un ataque fuerte: pega y tira. */
@@ -512,7 +548,7 @@ public abstract class Titan extends Mob implements Wildlife {
 
     /** Deja la grieta y, para cada uno que peleó, su premio. */
     private void leave(ServerLevel level) {
-        Vec3 spot = new Vec3(getX(), ground(getX(), getZ(), getY()), getZ());
+        Vec3 spot = riftSpot();
         BlockPos rift = TitanRifts.place(level, kind(), BlockPos.containing(spot));
         for (int i = 0; i < Math.max(1, fought.size()); i++) {
             for (ItemStack reward : rewards()) {

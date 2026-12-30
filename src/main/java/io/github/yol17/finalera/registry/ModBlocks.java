@@ -46,6 +46,8 @@ import io.github.yol17.finalera.block.BurningWallTorchBlock;
 import io.github.yol17.finalera.block.BurntTorchBlock;
 import io.github.yol17.finalera.block.BurntWallTorchBlock;
 import io.github.yol17.finalera.block.TimeMachineBlock;
+import io.github.yol17.finalera.block.FloodMudBlock;
+import io.github.yol17.finalera.block.SwampMudBlock;
 import io.github.yol17.finalera.block.TitanFireBlock;
 import io.github.yol17.finalera.block.TitanRiftBlock;
 import io.github.yol17.finalera.entity.Species;
@@ -288,6 +290,11 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(-1.0F, 3600000.0F).noCollission().noLootTable()
                     .lightLevel(state -> 12).sound(SoundType.GLASS).pushReaction(PushReaction.BLOCK));
 
+    /** El barro de la laguna del Pholiderpeton, y el que se suma cuando crece. */
+    public static final DeferredBlock<SwampMudBlock> SWAMP_MUD = BLOCKS.registerBlock("swamp_mud", SwampMudBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(100.0F).noCollission().replaceable().liquid().noLootTable().sound(SoundType.EMPTY).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<FloodMudBlock> FLOOD_MUD = BLOCKS.registerBlock("flood_mud", FloodMudBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(100.0F).noCollission().replaceable().liquid().noLootTable().sound(SoundType.EMPTY).pushReaction(PushReaction.DESTROY));
     /** Lo que deja prendido un titán, y la grieta que deja al morir. */
     public static final DeferredBlock<TitanFireBlock> TITAN_FIRE = BLOCKS.registerBlock("titan_fire", TitanFireBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.FIRE).noCollission().replaceable().instabreak().noLootTable().lightLevel(state -> state.getValue(TitanFireBlock.TALL) ? 13 : 7)

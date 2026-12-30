@@ -18,8 +18,14 @@ Rama `estructuras-0.43`, sale de `cuevas-0.35` (unida hasta a653a93, versión 0.
 - [ ] **Etapa 4, las salas (pedido nuevo, reemplaza al anterior).** De a una y en este orden, con visto bueno entre cada una:
   camarote, almacenamiento propio, taller con fundición y forja, laboratorio con incubación, galería.
   La forja la hace este chat; la clonación, otro. La sala de titanes va debajo del laboratorio, no es una sala aparte.
-  - [ ] **4A, camarote.** Hecho, falta el visto bueno. `Cabin.java`: sale del lobby al lado de la ventana y está desde el principio. El cofre guarda lo de cada jugador por separado. La cama original del lobby se muda sola.
-  - [ ] 4B, almacenamiento. 4C, taller. 4D, laboratorio. 4E, galería.
+  - [x] **4A, camarote.** Aprobado. `Cabin.java`: sale del lobby al lado de la ventana y está desde el principio. El cofre guarda lo de cada jugador por separado. La cama original del lobby se muda sola.
+    El cofre personal se mejora: 27, 54 y 108 lugares por jugador. Los cajones siempre tienen 108; el nivel dice cuántos se ven.
+  - [ ] **4B, almacenamiento.** Hecho, falta el visto bueno.
+    - `Depot` es lo guardado (en `Depots`, un archivo del mundo, uno por máquina); `DepotWall`, la pared y las bocas; `DepotMenu` y `DepotPayloads`, la pantalla. Todo pedido se resuelve en el servidor.
+    - Lo que crece con materiales usa `Upgrade` y la pantalla `RoomScreen`. `Supply.gather` toma de la mochila y después del depósito (desde el nivel 2).
+    - Las bocas van en la pared del pasaje de cada sala. Si 4C o 4D cambian el pasaje, revisar `DepotWall.seek`.
+    - Para el chat de clonación: hoy nada se echa a perder. Si las muestras o la comida se empiezan a pudrir, `Depot.preserves()` dice si el depósito las conserva (nivel 3).
+  - [ ] 4C, taller. 4D, laboratorio. 4E, galería.
 - [ ] **Etapa 5, puerta giratoria y cámaras.**
 
 Ojo: la concha nueva mide unas tres veces más que la anterior (8 x 6 x 5).

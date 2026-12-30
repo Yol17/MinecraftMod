@@ -1,6 +1,11 @@
 package io.github.yol17.finalera.gametest;
 
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.block.entity.CabinChestBlockEntity;
+import io.github.yol17.finalera.block.entity.CellDockBlockEntity;
+import io.github.yol17.finalera.item.RiftCellItem;
+import io.github.yol17.finalera.ship.Cabin;
+import net.minecraft.nbt.CompoundTag;
 import io.github.yol17.finalera.block.entity.RoomConsoleBlockEntity;
 import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
 import io.github.yol17.finalera.registry.ModBlocks;
@@ -93,6 +98,7 @@ public class LobbyTests {
             BlockPos console = Interior.console(center, room);
             helper.assertTrue(walked.stream().anyMatch(pos -> pos.distSqr(console) < 9), "No se llega a la consola de " + room);
         }
+        helper.assertTrue(stands(walked, center.offset(5, 0, -19)), "No se entra al camarote");
         // Desde el puente se ve la ventana: nada tapa entre los ojos y el vidrio.
         for (int x = -3; x < Interior.FRONT; x++) {
             for (int z = -3; z <= 3; z++) {
@@ -120,6 +126,22 @@ public class LobbyTests {
         }
         machine.load(pilot);
         helper.assertFalse(machine.pull(pilot), "Salió sin carga");
+        // Dos celdas enchufadas: carga hasta el tope, lo que sobra queda guardado y se devuelve primero la vacía.
+        CellDockBlockEntity dock = (CellDockBlockEntity) inside.getBlockEntity(Lobby.dock(center));
+        for (int charge : new int[] {75, 60, 0}) {
+            ItemStack cell = io.github.yol17.finalera.registry.ModItems.RIFT_CELL.toStack();
+            RiftCellItem.setCharge(cell, charge);
+            helper.assertTrue(dock.put(cell) && cell.isEmpty(), "No entró la celda");
+        }
+        ItemStack fourth = io.github.yol17.finalera.registry.ModItems.RIFT_CELL.toStack();
+        helper.assertTrue(!dock.put(fourth) && fourth.getCount() == 1, "Entró una celda de más");
+        for (int i = 0; i < 200; i++) {
+            dock.drain(machine);
+        }
+        helper.assertTrue(machine.energy() == 100 && RiftCellItem.charge(dock.cell(0)) + RiftCellItem.charge(dock.cell(1)) == 35, "Se perdió carga: " + machine.energy());
+        CompoundTag tag = dock.saveWithFullMetadata(inside.registryAccess());
+        CellDockBlockEntity copy = (CellDockBlockEntity) net.minecraft.world.level.block.entity.BlockEntity.loadStatic(dock.getBlockPos(), dock.getBlockState(), tag, inside.registryAccess());
+        helper.assertTrue(RiftCellItem.charge(copy.take()) == 0 && RiftCellItem.charge(copy.take()) == 0 && RiftCellItem.charge(copy.take()) == 35 && copy.take().isEmpty(), "Las celdas no se guardan");
         machine.setEnergy(50);
         helper.assertTrue(machine.pull(pilot) && machine.isCharging(), "La palanca no arranca el viaje");
         // Con todo abierto, el dial da la vuelta por todas las épocas y el presente.
@@ -145,6 +167,54 @@ public class LobbyTests {
         helper.succeed();
     }
 
+    /** Dos jugadores en el mismo cofre: cada uno ve lo suyo, y se guarda. */
+    @GameTest(template = "prueba_vacia", batch = "lobby", timeoutTicks = 2000)
+    public static void elCofreDelCamaroteEsDeCadaUno(GameTestHelper helper) {
+        ServerLevel inside = PasadoTests.world(helper, Interior.LEVEL);
+        BlockPos center = Interior.center(514);
+        Interior.build(inside, center);
+        UUID one = UUID.randomUUID();
+        UUID two = UUID.randomUUID();
+        CabinChestBlockEntity chest = (CabinChestBlockEntity) inside.getBlockEntity(Cabin.chest(center));
+        chest.of(one).setItem(4, new ItemStack(Items.DIAMOND, 9));
+        chest.of(two).setItem(4, new ItemStack(Items.EMERALD, 5));
+        Lobby.renew(inside, center);
+        CabinChestBlockEntity copy = (CabinChestBlockEntity) net.minecraft.world.level.block.entity.BlockEntity.loadStatic(chest.getBlockPos(), chest.getBlockState(),
+                inside.getBlockEntity(Cabin.chest(center)).saveWithFullMetadata(inside.registryAccess()), inside.registryAccess());
+        helper.assertTrue(copy.of(one).countItem(Items.DIAMOND) == 9 && copy.of(two).countItem(Items.EMERALD) == 5, "Se perdió lo guardado");
+        helper.assertTrue(copy.of(one).countItem(Items.EMERALD) == 0 && copy.of(UUID.randomUUID()).isEmpty(), "Se ve lo de otro");
+        for (int up = 0; up <= 2; up += 2) {
+            helper.assertTrue(inside.getBlockState(Cabin.pillow(center).above(up)).is(Blocks.ORANGE_BED), "Falta una cama");
+        }
+        helper.succeed();
+    }
+
+    /** La base de la 0.46, con la cama en el lobby y algo del jugador justo donde van los enchufes. */
+    @GameTest(template = "prueba_vacia", batch = "lobby", timeoutTicks = 2000)
+    public static void laCamaDelLobbyPasaAlCamarote(GameTestHelper helper) {
+        ServerLevel inside = PasadoTests.world(helper, Interior.LEVEL);
+        BlockPos center = Interior.center(515);
+        Interior.build(inside, center);
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(1, -1, -25), center.offset(9, 6, -18))) {
+            inside.setBlock(pos, air(), 2 | 16);
+        }
+        oldBed(inside, center);
+        inside.setBlock(Lobby.dock(center), Blocks.BARREL.defaultBlockState(), 2);
+        ((Container) inside.getBlockEntity(Lobby.dock(center))).setItem(0, new ItemStack(Items.DIAMOND, 11));
+        Lobby.renew(inside, center);
+        helper.assertTrue(inside.isEmptyBlock(center.offset(-5, 0, -5)) && inside.isEmptyBlock(center.offset(-6, 0, -5)), "Quedó la cama vieja");
+        helper.assertTrue(inside.getBlockState(Cabin.pillow(center)).is(Blocks.ORANGE_BED), "No llegó la cama");
+        helper.assertTrue(inside.getBlockEntity(Lobby.dock(center)) instanceof CellDockBlockEntity && count(inside, center, Items.DIAMOND) == 11, "Se perdió lo que había en el puente");
+        helper.assertTrue(stands(walk(inside, center), center.offset(5, 0, -19)), "No se entra al camarote");
+        helper.succeed();
+    }
+
+    private static void oldBed(ServerLevel inside, BlockPos center) {
+        BlockState bed = Blocks.ORANGE_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.WEST);
+        inside.setBlock(center.offset(-5, 0, -5), bed, 2 | 16);
+        inside.setBlock(center.offset(-6, 0, -5), bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD), 2 | 16);
+    }
+
     /** Un interior de la versión anterior, con cosas del jugador por todos lados y una sala construida. */
     @GameTest(template = "prueba_vacia", batch = "lobby", timeoutTicks = 4000)
     public static void elCorazonViejoPasaAlLobbySinPerderNada(GameTestHelper helper) {
@@ -153,6 +223,9 @@ public class LobbyTests {
         TimeMachineBlockEntity machine = Interior.build(inside, center);
         machine.launch(UUID.randomUUID(), Era.PANTANO, 0, false, BlockPos.ZERO, BlockPos.ZERO);
         // De la forma nueva a la vieja.
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(1, -1, -25), center.offset(9, 6, -18))) {
+            inside.setBlock(pos, air(), 2 | 16);
+        }
         for (BlockPos pos : BlockPos.betweenClosed(-18, -1, -18, Interior.FRONT, 27, 18)) {
             BlockPos at = center.offset(pos);
             BlockState now = inside.getBlockState(at);
@@ -167,6 +240,7 @@ public class LobbyTests {
             RoomConsoleBlockEntity.serverTick(inside, shop.getBlockPos(), shop.getBlockState(), shop);
         }
         BlockPos forge = center.offset((int) Math.round(Room.WORKSHOP.dx * 24), 0, (int) Math.round(Room.WORKSHOP.dz * 24));
+        oldBed(inside, center);
         // Muebles en todos los lugares libres del corazón y del pasillo, cada cofre con algo distinto adentro.
         Interior.stock(inside, center);
         int chests = 0;

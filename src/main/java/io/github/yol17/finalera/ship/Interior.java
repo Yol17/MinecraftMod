@@ -31,14 +31,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -261,9 +259,7 @@ public final class Interior {
                 console.assign(room);
             }
         }
-        BlockState bed = Blocks.ORANGE_BED.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST);
-        level.setBlock(center.offset(-5, 0, -5), bed.setValue(BedBlock.PART, BedPart.FOOT), Voyage.QUIET);
-        level.setBlock(center.offset(-6, 0, -5), bed.setValue(BedBlock.PART, BedPart.HEAD), Voyage.QUIET);
+        Cabin.furnish(level, center);
         level.setBlock(center.offset(-7, 0, 3), Blocks.CRAFTING_TABLE.defaultBlockState(), 2);
         level.setBlock(center.offset(-7, 0, 4), Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST), 2);
         level.setBlock(center.offset(-6, 0, 5), Blocks.CHEST.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST), 2);
@@ -542,10 +538,6 @@ public final class Interior {
             place(level, new Piece(center.offset(5, 0, side * 7), Blocks.BOOKSHELF, false));
             place(level, new Piece(center.offset(5, 1, side * 7), jar, false));
         }
-        place(level, new Piece(center.offset(-4, 0, -5), Blocks.ORANGE_CARPET, false));
-        place(level, new Piece(center.offset(-5, 0, -4), Blocks.ORANGE_CARPET, false));
-        place(level, new Piece(center.offset(-6, 0, -4), Blocks.ORANGE_CARPET, false));
-        place(level, new Piece(center.offset(-4, 0, -4), Blocks.ORANGE_CARPET, false));
         place(level, new Piece(center.offset(-4, 0, -7), planter, false));
         for (int angle : new int[] {114, 157, 203, 244}) {
             place(level, new Piece(center.offset((int) Math.round(Math.cos(Math.toRadians(angle)) * 14.6), 0, (int) Math.round(Math.sin(Math.toRadians(angle)) * 14.6)), planter, false));

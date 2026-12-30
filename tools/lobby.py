@@ -8,7 +8,10 @@ TEXTOS = {
 "block.travel_lever": ("Travel Lever", "Palanca de viaje"), "block.chart_table": ("Course Table", "Mesa de rumbo"), "block.core_rift": ("Titan Rift Stand", "Soporte de grieta de titán"),
 "message.dial": ("%s My · %s · costs %s%% of the battery", "%s Ma · %s · gasta %s%% de batería"), "message.dial_home": ("The present · costs %s%% of the battery", "El presente · gasta %s%% de batería"),
 "message.lever_supplies": ("Materials of this time are missing: load them at the course table", "Faltan materiales de esta época: cargalos en la mesa de rumbo"),
-"message.lever_energy": ("Not enough charge: there is %s%% and the trip needs %s%%", "No alcanza la carga: hay %s%% y el viaje pide %s%%"),
+"message.lever_energy": ("Not enough charge: there is %s%% and the trip needs %s%%. Plug a charged cell in next to the lever", "No alcanza la carga: hay %s%% y el viaje pide %s%%. Enchufá una celda cargada al lado de la palanca"),
+"block.cell_dock": ("Cell Dock", "Enchufe de celdas"), "block.cabin_chest": ("Personal Chest", "Cofre personal"), "block.log_desk": ("Log Desk", "Mesa del cuaderno"),
+"message.dock_put": ("Cell plugged in. Battery: %s%%", "Celda enchufada. Batería: %s%%"), "message.dock_full": ("All three sockets are taken. Empty your hand to pull out a cell", "Los tres enchufes están ocupados. Con la mano vacía sacás una celda"),
+"message.dock_empty": ("There are no cells. Battery: %s%%", "No hay celdas puestas. Batería: %s%%"),
 "screen.present_short": ("Present", "Presente"), "screen.dial_cost": ("%s%% charge", "%s%% de carga"),
 }
 
@@ -71,3 +74,24 @@ def generar(prestado):
         garras = [cubo(a, b, "#c", rotation={"origin": o, "axis": e, "angle": g_}) for a, b, o, e, g_ in (([7, 3, 1.5], [9, 11, 3], [8, 3, 2.2], "x", -22.5), ([7, 3, 13], [9, 11, 14.5], [8, 3, 13.8], "x", 22.5), ([1.5, 3, 7], [3, 11, 9], [2.2, 3, 8], "z", 22.5), ([13, 3, 7], [14.5, 11, 9], [13.8, 3, 8], "z", -22.5))]
         js(A / f"models/block/core_rift{sufijo}.json", {"parent": "minecraft:block/block", "textures": base, "elements": [cubo([2, 0, 2], [14, 2, 14], "#c"), cubo([3.5, 2, 3.5], [12.5, 4, 12.5], "#c"), cubo([5, 4, 5], [11, 4.6, 11], centro, **(luz if sufijo else {}))] + garras})
     js(A / "blockstates/core_rift.json", {"variants": {f"lit={v}": {"model": m(f"block/core_rift{s}")} for v, s in (("false", ""), ("true", "_on"))}})
+    # ---------- enchufe de celdas: tres casquillos y un respaldo de nácar ----------
+    casquillos = [c for i in range(3) for z in [3.2 + i * 4.8] for c in (cubo([4.6, 11, z - 2.2], [9.8, 11.6, z + 2.2], "#a", **luz), cubo([4, 11, z - 2.3], [4.6, 13, z + 2.3], "#c"), cubo([9.8, 11, z - 2.3], [10.4, 13, z + 2.3], "#c"))]
+    js(A / "models/block/cell_dock.json", {"parent": "minecraft:block/block", "textures": base, "elements": pie + casquillos + [cubo([12, 11, .5], [13.5, 19, 15.5], "#n"), cubo([11.6, 19, 0], [14, 20.2, 16], "#c"),
+        cubo([11.7, 13, 1.5], [12, 17, 2.5], "#a", **luz), cubo([11.7, 13, 13.5], [12, 17, 14.5], "#a", **luz)]})
+    js(A / "blockstates/cell_dock.json", {"variants": {"": {"model": m("block/cell_dock")}}})
+    # ---------- el camarote ----------
+    madera = {**base, "w": m("block/lepidodendron_planks"), "p": m("block/chart_face"), "particle": m("block/lepidodendron_planks")}
+    flejes = [cubo([.8, 0, z], [14.2, 12.2, z + 1.6], "#c") for z in (2.2, 12.2)]
+    js(A / "models/block/cabin_chest.json", {"parent": "minecraft:block/block", "textures": madera, "elements": [cubo([1, 0, 0], [14, 8, 16], "#w"), cubo([1.4, 8, .4], [13.6, 11, 15.6], "#w"), cubo([2.6, 11, .6], [12.4, 12, 15.4], "#w"), *flejes,
+        cubo([.7, 7.4, -.1], [14.3, 8.4, 16.1], "#c"), cubo([14, 6, 6.5], [15, 9.6, 9.5], "#n"), cubo([15, 7, 7.4], [15.3, 8.4, 8.6], "#a", **luz)]})
+    js(A / "blockstates/cabin_chest.json", {"variants": {"": {"model": m("block/cabin_chest")}}})
+    # Mira al sur: el que lee está de espaldas a la puerta.
+    hoja = lambda x, ang: cubo([x, 13.1, 5], [x + 4, 13.5, 11], "#h", rotation={"origin": [8, 13.1, 8], "axis": "z", "angle": ang})
+    im = Image.new("RGBA", (16, 16))
+    for x in range(16):
+        for y in range(16): im.putpixel((x, y), (*(por((112, 84, 62), r.uniform(.9, 1.1)) if y % 2 == 0 and r.random() < .75 and 5 <= y <= 10 else por((236, 222, 190), r.uniform(.96, 1.03))), 255))
+    save(im, "block/log_page")
+    js(A / "models/block/log_desk.json", {"parent": "minecraft:block/block", "textures": {**madera, "h": m("block/log_page")}, "elements": [cubo([0, 11, 0], [16, 13, 16], "#w"), cubo([0, 0, 1], [3, 11, 15], "#w"), cubo([13, 0, 1], [16, 11, 15], "#w"),
+        cubo([3, 6, 2], [13, 11, 13], "#w"), cubo([7, 8, 13], [9, 9, 13.8], "#c"), cubo([3.6, 13, 4.6], [12.4, 13.2, 11.4], "#c"), hoja(4, -22.5), hoja(8, 22.5),
+        cubo([12.6, 13, 1.6], [15.2, 13.8, 4.2], "#c"), cubo([13, 13.8, 2], [14.8, 17, 3.8], "#a", **luz), cubo([12.6, 17, 1.6], [15.2, 17.8, 4.2], "#c")]})
+    js(A / "blockstates/log_desk.json", {"variants": {"": {"model": m("block/log_desk")}}})

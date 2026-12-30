@@ -34,7 +34,7 @@ TEXTOS = {
 "notebook.sheet5": ("The shell", "La concha"), "notebook.sheet5.text": ("The rifts changed this ammonite, as they changed the titans. It is empty and not alive, but it creaks and glows. A fold in time also folds space: inside it is far larger. Rooms grow with materials from each stop.",
   "Las grietas cambiaron a este amonite, igual que a los titanes. Está vacío y no vive, pero cruje y brilla. Un pliegue del tiempo también pliega el espacio: por dentro es mucho más grande. Las salas crecen con materiales de cada parada."),
 "notebook.sheet6": ("The charge", "La carga"),
-"notebook.sheet6.text": ("Each trip uses the battery, and a longer one uses more. It only fills with the fury of nature: lightning, geysers, lava. A cell in the hand pulls toward the place. Set it down there, wait, and take it to the core.", "Cada viaje gasta batería, y uno más largo gasta más. Solo se llena con la furia de la naturaleza: rayos, géiseres, lava. Una celda en la mano tira hacia el lugar. Se apoya ahí, se espera y se la lleva al núcleo."),
+"notebook.sheet6.text": ("Each trip uses the battery, and a longer one uses more. It only fills with the fury of nature: lightning, geysers, lava. A cell in the hand pulls toward the place. Set it down there, wait, and plug it in at the bridge.", "Cada viaje gasta batería, y uno más largo gasta más. Solo se llena con la furia de la naturaleza: rayos, géiseres, lava. Una celda en la mano tira hacia el lugar. Se apoya ahí, se espera y se la enchufa en el puente de mando."),
 }
 # Material de la maqueta -> bloque del mod.
 VIVA = {"costra": "old_shell", "costra_media": "weathered_shell", "costra_oscura": "shell_seam", "costilla": "old_rib", "costilla_gastada": "worn_rib", "costra_musgo": "mossy_old_shell",

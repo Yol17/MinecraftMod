@@ -293,7 +293,9 @@ public final class RiftTravel {
         // Con la cama de adentro ya se revive donde corresponde.
         if (ship != null && Era.of(ship.dimension()) != null && event.getDimensionTransition().newLevel().dimension() != Interior.LEVEL
                 && Interior.ready(player.server, fleet.shipOf(player.getUUID())) != null) {
-            Vec3 spot = Interior.threshold(Interior.center(fleet.slot(fleet.shipOf(player.getUUID()))));
+            BlockPos center = Interior.center(fleet.slot(fleet.shipOf(player.getUUID())));
+            // El que dormía en la cama que estaba en el lobby revive donde quedó ahora.
+            Vec3 spot = player.getRespawnDimension() == Interior.LEVEL ? io.github.yol17.finalera.ship.Cabin.rest(center) : Interior.threshold(center);
             event.setDimensionTransition(new DimensionTransition(Interior.level(player.server), spot, Vec3.ZERO, 90.0F, 0.0F, DimensionTransition.DO_NOTHING));
         }
     }

@@ -106,8 +106,9 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     /** Cuántos niveles de sala tiene construidos: cada uno le ahorra uno por ciento a cada viaje. */
     private int upgrades;
     private boolean dressed;
-    /** Ya tiene el lobby alto. Los interiores de antes eran un corazón bajo con un pasillo. */
-    private boolean lobby;
+    /** Qué forma tiene por dentro: cero, el corazón bajo con un pasillo; uno, el lobby alto; dos, además el camarote y los enchufes del puente. */
+    private static final int LAYOUT = 2;
+    private int layout;
     /** Qué parada marca el dial del puente, en millones de años; cero es el presente. */
     private int chosen = -1;
     /** Las de antes no conocían las celdas: hay que darle las primeras. */
@@ -212,7 +213,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
 
     /** El interior se acaba de armar con la forma nueva. */
     public void furnished() {
-        lobby = true;
+        layout = LAYOUT;
         setChanged();
     }
 
@@ -582,6 +583,9 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             owed--;
             setEnergy(energy - 1);
         }
+        if (inside.getGameTime() % 4L == 0L && !isBusy() && inside.getBlockEntity(Lobby.dock(worldPosition)) instanceof CellDockBlockEntity dock) {
+            dock.drain(this);
+        }
         if (inside.getGameTime() % 5L == 0L) {
             gauge(inside);
             BlockPos lever = Lobby.lever(worldPosition);
@@ -596,9 +600,10 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
                 upgrades = built;
                 sync();
             }
-            if (!lobby && transit == 0 && charge == 0) {
-                lobby = true;
-                dressed = false;
+            if (layout < LAYOUT && transit == 0 && charge == 0) {
+                dressed &= layout > 0;
+                layout = LAYOUT;
+                setChanged();
                 Lobby.renew(inside, worldPosition);
             }
             CoreRifts.show(inside, worldPosition, era);
@@ -718,7 +723,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             tag.putInt("Owed", owed);
             tag.putInt("Upgrades", upgrades);
             tag.putBoolean("Dressed", dressed);
-            tag.putBoolean("Lobby", lobby);
+            tag.putInt("Layout", layout);
             tag.putInt("Chosen", chosen);
             tag.putBoolean("Equipped", equipped);
         }
@@ -735,7 +740,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         owed = tag.getInt("Owed");
         upgrades = tag.getInt("Upgrades");
         dressed = tag.getBoolean("Dressed");
-        lobby = tag.getBoolean("Lobby");
+        layout = tag.contains("Layout") ? tag.getInt("Layout") : tag.getBoolean("Lobby") ? 1 : 0;
         chosen = tag.contains("Chosen") ? tag.getInt("Chosen") : -1;
         equipped = tag.getBoolean("Equipped");
         long[] spots = tag.getLongArray("Places");

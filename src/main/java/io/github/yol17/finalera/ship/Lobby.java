@@ -241,6 +241,9 @@ public final class Lobby {
         if (x == -5 && Math.abs(z) <= 1) {
             return (z == 0 ? ModBlocks.ERA_DIAL : z == 1 ? ModBlocks.TRAVEL_LEVER : ModBlocks.CHART_TABLE).get().defaultBlockState();
         }
+        if (x == -5 && z == 2) {
+            return ModBlocks.CELL_DOCK.get().defaultBlockState();
+        }
         return Math.abs(z) == 5 && Math.hypot(x, z) < RAMP_IN ? rail() : null;
     }
 
@@ -250,6 +253,11 @@ public final class Lobby {
 
     public static BlockPos lever(BlockPos center) {
         return center.offset(-5, FIRST, 1);
+    }
+
+    /** Los enchufes para las celdas, a la derecha de la palanca. */
+    public static BlockPos dock(BlockPos center) {
+        return center.offset(-5, FIRST, 2);
     }
 
     /** Las luces del puente, de izquierda a derecha para el que mira la ventana. */
@@ -263,9 +271,15 @@ public final class Lobby {
 
     // ---------- armarlo ----------
 
+    /** El lobby con el camarote al lado. */
+    private static BlockState whole(int x, int y, int z) {
+        BlockState cabin = Cabin.shape(x, y, z);
+        return cabin == null ? shape(x, y, z) : cabin;
+    }
+
     static void build(ServerLevel level, BlockPos center) {
-        for (BlockPos pos : BlockPos.betweenClosed(BACK, -1, -SIDE, Interior.FRONT, TOP, SIDE)) {
-            BlockState state = shape(pos.getX(), pos.getY(), pos.getZ());
+        for (BlockPos pos : BlockPos.betweenClosed(BACK, -1, Cabin.NORTH, Interior.FRONT, TOP, SIDE)) {
+            BlockState state = whole(pos.getX(), pos.getY(), pos.getZ());
             if (state != null) {
                 level.setBlock(center.offset(pos), state, Voyage.QUIET);
             }
@@ -275,7 +289,7 @@ public final class Lobby {
 
     /** Las barandas se enganchan con lo que tienen al lado. */
     private static void join(ServerLevel level, BlockPos center) {
-        for (BlockPos pos : BlockPos.betweenClosed(BACK, 0, -SIDE, Interior.FRONT, TOP, SIDE)) {
+        for (BlockPos pos : BlockPos.betweenClosed(BACK, 0, Cabin.NORTH, Interior.FRONT, TOP, SIDE)) {
             BlockPos at = center.offset(pos);
             BlockState state = level.getBlockState(at);
             if (state.is(ModBlocks.SHELL_RAIL.get())) {
@@ -297,6 +311,7 @@ public final class Lobby {
                 }
             }
         }
+        boolean moved = level.getBlockState(Cabin.chest(center)).is(ModBlocks.CABIN_CHEST.get());
         List<ItemStack> kept = new ArrayList<>();
         int[] stages = new int[Room.values().length];
         Set<BlockPos> consoles = new java.util.HashSet<>(Set.of(center));
@@ -304,9 +319,9 @@ public final class Lobby {
             stages[room.ordinal()] = level.getBlockEntity(Interior.console(center, room)) instanceof io.github.yol17.finalera.block.entity.RoomConsoleBlockEntity console ? console.stage() : 0;
             consoles.add(Interior.console(center, room));
         }
-        for (BlockPos pos : BlockPos.betweenClosed(BACK, -1, -SIDE, Interior.FRONT, TOP, SIDE)) {
+        for (BlockPos pos : BlockPos.betweenClosed(BACK, -1, Cabin.NORTH, Interior.FRONT, TOP, SIDE)) {
             BlockPos at = center.offset(pos);
-            BlockState wanted = shape(pos.getX(), pos.getY(), pos.getZ());
+            BlockState wanted = whole(pos.getX(), pos.getY(), pos.getZ());
             for (Room room : Room.values()) {
                 BlockState cut = Interior.room(room, stages[room.ordinal()], pos.getX(), pos.getY(), pos.getZ());
                 wanted = cut != null && wanted != null && Math.hypot(pos.getX(), pos.getZ()) >= INNER - 0.5 ? cut : wanted;
@@ -324,13 +339,17 @@ public final class Lobby {
             }
             level.setBlock(at, wanted, Voyage.QUIET);
         }
-        for (BlockPos pos : BlockPos.betweenClosed(BACK, 0, -SIDE, Interior.FRONT, TOP, SIDE)) {
+        for (BlockPos pos : BlockPos.betweenClosed(BACK, 0, Cabin.NORTH, Interior.FRONT, TOP, SIDE)) {
             BlockPos at = center.offset(pos);
             BlockState now = level.getBlockState(at);
             if (!now.isAir() && now.getDestroySpeed(level, at) >= 0.0F && !now.canSurvive(level, at)) {
                 take(level, at, now, kept);
                 level.setBlock(at, air(), Voyage.QUIET);
             }
+        }
+        if (!moved) {
+            Cabin.furnish(level, center);
+            Cabin.move(level, center);
         }
         join(level, center);
         stow(level, center, kept);

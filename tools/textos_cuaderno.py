@@ -263,7 +263,7 @@ TEXTOS = {
 "block.rift_cell": ("Rift Cell", "Celda de grieta"),
 "block.charge_light": ("Charge Light", "Luz de carga"),
 "tooltip.cell_charge": ("Charge: %s%%", "Carga: %s%%"),
-"tooltip.cell_how": ("Place it at the source of each time, then take it to the machine", "Se apoya en la fuente de cada época y después se lleva a la máquina"),
+"tooltip.cell_how": ("Place it at the source of each time, then plug it in next to the travel lever", "Se apoya en la fuente de cada época y después se enchufa al lado de la palanca de viaje"),
 "source.storm": ("Hill of lightning", "Cerro de los rayos"),
 "source.dust": ("Eternal whirlwind", "Remolino eterno"),
 "source.fire": ("Burning ground", "Tierra que arde"),

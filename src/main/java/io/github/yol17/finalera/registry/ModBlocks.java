@@ -17,6 +17,9 @@ import io.github.yol17.finalera.block.RiftCellBlock;
 import io.github.yol17.finalera.block.RiftTearBlock;
 import io.github.yol17.finalera.block.BridgeBlock;
 import io.github.yol17.finalera.block.CoreRiftBlock;
+import io.github.yol17.finalera.block.CellDockBlock;
+import io.github.yol17.finalera.block.CabinChestBlock;
+import io.github.yol17.finalera.block.LogDeskBlock;
 import io.github.yol17.finalera.block.EraDialBlock;
 import net.minecraft.world.level.block.TransparentBlock;
 import io.github.yol17.finalera.block.EraChestBlock;
@@ -306,6 +309,9 @@ public final class ModBlocks {
     public static final DeferredBlock<EraDialBlock> ERA_DIAL = BLOCKS.registerBlock("era_dial", EraDialBlock::new, inner(MapColor.QUARTZ).noOcclusion().lightLevel(state -> 7).sound(SoundType.COPPER));
     public static final DeferredBlock<BridgeBlock> TRAVEL_LEVER = BLOCKS.registerBlock("travel_lever", properties -> new BridgeBlock(properties, true), inner(MapColor.COLOR_ORANGE).noOcclusion().sound(SoundType.COPPER));
     public static final DeferredBlock<BridgeBlock> CHART_TABLE = BLOCKS.registerBlock("chart_table", properties -> new BridgeBlock(properties, false), inner(MapColor.COLOR_ORANGE).noOcclusion().lightLevel(state -> 5).sound(SoundType.COPPER));
+    public static final DeferredBlock<CellDockBlock> CELL_DOCK = BLOCKS.registerBlock("cell_dock", CellDockBlock::new, inner(MapColor.COLOR_ORANGE).noOcclusion().lightLevel(state -> 5).sound(SoundType.COPPER));
+    public static final DeferredBlock<CabinChestBlock> CABIN_CHEST = BLOCKS.registerBlock("cabin_chest", CabinChestBlock::new, inner(MapColor.WOOD).noOcclusion().sound(SoundType.WOOD));
+    public static final DeferredBlock<LogDeskBlock> LOG_DESK = BLOCKS.registerBlock("log_desk", LogDeskBlock::new, inner(MapColor.WOOD).noOcclusion().lightLevel(state -> 9).sound(SoundType.WOOD));
     public static final DeferredBlock<CoreRiftBlock> CORE_RIFT = BLOCKS.registerBlock("core_rift", CoreRiftBlock::new,
             inner(MapColor.COLOR_ORANGE).noOcclusion().lightLevel(state -> state.getValue(CoreRiftBlock.LIT) ? 13 : 0).sound(SoundType.COPPER));
     public static final DeferredBlock<RiftTearBlock> RIFT_TEAR = BLOCKS.registerBlock("rift_tear", RiftTearBlock::new,

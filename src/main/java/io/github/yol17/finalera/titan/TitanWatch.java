@@ -69,7 +69,7 @@ public final class TitanWatch {
         return switch (kind) {
             case ARTHROPLEURA -> ModEntities.TITAN_ARTHROPLEURA.get();
             case PHOLIDERPETON -> ModEntities.TITAN_PHOLIDERPETON.get();
-            case MEGANEURA -> null;
+            case MEGANEURA -> ModEntities.TITAN_MEGANEURA.get();
         };
     }
 
@@ -105,10 +105,10 @@ public final class TitanWatch {
         return false;
     }
 
-    /** El que está en la boca del Pholiderpeton no se baja agachándose. */
+    /** El que está agarrado no se baja agachándose. */
     @SubscribeEvent
     public static void onDismount(EntityMountEvent event) {
-        if (event.isDismounting() && event.getEntityBeingMounted() instanceof TitanPholiderpeton titan && !event.getLevel().isClientSide && titan.holds(event.getEntityMounting())) {
+        if (event.isDismounting() && event.getEntityBeingMounted() instanceof Titan titan && !event.getLevel().isClientSide && titan.holds(event.getEntityMounting())) {
             event.setCanceled(true);
         }
     }
@@ -116,7 +116,7 @@ public final class TitanWatch {
     /** Si se va del mundo agarrado, lo suelta antes: si no, se llevaría al titán. */
     @SubscribeEvent
     public static void onLeave(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity().getVehicle() instanceof TitanPholiderpeton titan) {
+        if (event.getEntity().getVehicle() instanceof Titan titan) {
             titan.free(false);
         }
     }

@@ -319,7 +319,22 @@ public abstract class Titan extends Mob implements Wildlife {
         double dx = player.getX() - home().getX() - 0.5;
         double dz = player.getZ() - home().getZ() - 0.5;
         double reach = radius + 6.0;
-        return player.isAlive() && !player.isCreative() && !player.isSpectator() && dx * dx + dz * dz < reach * reach && Math.abs(player.getY() - home().getY()) < 48.0;
+        return player.isAlive() && !player.isCreative() && !player.isSpectator() && dx * dx + dz * dz < reach * reach && Math.abs(player.getY() - home().getY()) < tall();
+    }
+
+    /** Hasta qué altura se pelea. */
+    protected double tall() {
+        return 48.0;
+    }
+
+    /** Si lo tiene agarrado y no lo deja bajar. */
+    public boolean holds(Entity victim) {
+        return false;
+    }
+
+    /** Suelta al que lleve. */
+    public void free(boolean gently) {
+        ejectPassengers();
     }
 
     protected Player nearest(List<Player> fighters) {

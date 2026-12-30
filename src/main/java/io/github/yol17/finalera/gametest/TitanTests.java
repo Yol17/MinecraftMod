@@ -357,11 +357,22 @@ public class TitanTests {
         });
     }
 
-    /** Mientras no estén las tres peleas no se pide nada; con la opción prendida, faltan las grietas. */
-    @GameTest(template = "prueba_vacia", batch = BATCH)
-    public static void elTriasicoNoSeTraba(GameTestHelper helper) {
-        helper.assertTrue(TitanRifts.allows(helper.getLevel().getServer(), Era.CENIZA) == !TitanConfig.NEEDS_RIFTS.get(), "La máquina no respeta la opción");
-        helper.assertTrue(TitanRifts.allows(helper.getLevel().getServer(), Era.QUEMADO), "Trabó una parada que no era");
+    /** Para pasar por primera vez al Triásico hacen falta las tres grietas del Carbonífero. A lo demás, no se le pide nada. */
+    @GameTest(template = "prueba_vacia", batch = "titanes_grietas")
+    public static void elTriasicoPideLasTresGrietas(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        TitanRifts rifts = TitanRifts.get(server);
+        for (TitanKind titan : TitanKind.values()) {
+            rifts.forget(titan);
+        }
+        for (TitanKind titan : TitanKind.values()) {
+            helper.assertTrue(TitanRifts.allows(server, Era.CENIZA) == !TitanConfig.NEEDS_RIFTS.get() && TitanRifts.allows(server, Era.QUEMADO), "Deja pasar con " + rifts.count(Era.PANTANO));
+            rifts.capture(titan);
+        }
+        helper.assertTrue(TitanRifts.allows(server, Era.CENIZA), "Con las tres no deja pasar");
+        for (TitanKind titan : TitanKind.values()) {
+            rifts.forget(titan);
+        }
         helper.succeed();
     }
 }

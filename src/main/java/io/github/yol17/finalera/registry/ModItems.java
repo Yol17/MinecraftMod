@@ -16,6 +16,7 @@ import net.minecraft.world.item.ArmorItem;
 import io.github.yol17.finalera.item.BolasItem;
 import io.github.yol17.finalera.item.HookItem;
 import io.github.yol17.finalera.item.VolcanicAxeItem;
+import io.github.yol17.finalera.item.GliderItem;
 import io.github.yol17.finalera.item.MudBootsItem;
 import io.github.yol17.finalera.item.SetArmorItem;
 import io.github.yol17.finalera.item.RiftCellItem;
@@ -101,6 +102,9 @@ public final class ModItems {
             new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(18)));
     public static final DeferredItem<SetArmorItem> CHITIN_BOOTS = ITEMS.registerItem("chitin_boots", properties -> new SetArmorItem(ModArmor.CHITIN, ArmorItem.Type.BOOTS, properties, "chitin"),
             new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(18)));
+    /** Un ala de la Meganeura titán: deja cuatro. */
+    public static final DeferredItem<Item> MEGANEURA_WING = ITEMS.registerSimpleItem("meganeura_wing", new Item.Properties().rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<GliderItem> GLIDER = ITEMS.registerItem("glider", GliderItem::new, new Item.Properties().durability(600).rarity(Rarity.RARE));
     /** El premio del Pholiderpeton titán: las de quitina, mejoradas con su cuero. */
     public static final DeferredItem<MudBootsItem> MUD_BOOTS = ITEMS.registerItem("mud_boots", MudBootsItem::new, new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(30)).rarity(Rarity.RARE));
     public static final DeferredItem<SetArmorItem> VOLCANIC_HELMET = ITEMS.registerItem("volcanic_helmet", properties -> new SetArmorItem(ModArmor.VOLCANIC, ArmorItem.Type.HELMET, properties, "volcanic"),

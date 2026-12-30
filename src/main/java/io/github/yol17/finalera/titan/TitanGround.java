@@ -1,6 +1,7 @@
 package io.github.yol17.finalera.titan;
 
 import io.github.yol17.finalera.registry.ModBlocks;
+import io.github.yol17.finalera.world.TestTree;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -19,6 +20,12 @@ public final class TitanGround {
 
     /** Lo arma y lo anota. "center" es el lugar vacío justo arriba del piso. */
     public static TitanArenas.Site build(ServerLevel level, TitanKind titan, BlockPos center) {
+        if (titan == TitanKind.MEGANEURA) {
+            TitanArenas all = TitanArenas.get(level);
+            TitanArenas.Site site = all.add(TestTree.raise(level, center));
+            all.setTest(site);
+            return site;
+        }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int dx = -RIM; dx <= RIM; dx++) {
             for (int dz = -RIM; dz <= RIM; dz++) {
@@ -93,8 +100,9 @@ public final class TitanGround {
     }
 
     /** Si no hay nada en todo ese lugar. */
-    public static boolean isFree(ServerLevel level, BlockPos center) {
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-RIM, -DEEP, -RIM), center.offset(RIM, TALL, RIM))) {
+    public static boolean isFree(ServerLevel level, TitanKind titan, BlockPos center) {
+        int rim = rim(titan);
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-rim, -DEEP, -rim), center.offset(rim, tall(titan), rim))) {
             if (!level.isEmptyBlock(pos)) {
                 return false;
             }
@@ -108,12 +116,22 @@ public final class TitanGround {
             titan.discard();
         }
         BlockPos center = site.arena().center();
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-RIM, -DEEP, -RIM), center.offset(RIM, TALL + 2, RIM))) {
+        int rim = rim(site.arena().titan());
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-rim, -DEEP, -rim), center.offset(rim, tall(site.arena().titan()) + 2, rim))) {
             if (!level.isEmptyBlock(pos)) {
                 set(level, pos, Blocks.AIR.defaultBlockState());
             }
         }
         TitanArenas.get(level).remove(site);
+    }
+
+    private static int rim(TitanKind titan) {
+        return titan == TitanKind.MEGANEURA ? TestTree.GROUND : RIM;
+    }
+
+    /** Cuánto ocupa para arriba. */
+    public static int tall(TitanKind titan) {
+        return titan == TitanKind.MEGANEURA ? TestTree.TALL : TALL;
     }
 
     private static void set(ServerLevel level, BlockPos pos, BlockState state) {

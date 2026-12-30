@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.item;
 
+import io.github.yol17.finalera.titan.TitanMeganeura;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +38,23 @@ public class HookItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        // Arriba o en las patas de la Meganeura, es para agarrarse.
+        if (player.getVehicle() instanceof TitanMeganeura) {
+            ANCHORS.remove(player);
+            player.startUsingItem(hand);
+            return InteractionResultHolder.consume(stack);
+        }
+        TitanMeganeura prey = aimed(player);
+        if (prey != null) {
+            ANCHORS.remove(player);
+            level.playSound(player, player.blockPosition(), SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 0.8F, 1.2F);
+            if (!level.isClientSide) {
+                prey.mount(player);
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+            }
+            player.startUsingItem(hand);
+            return InteractionResultHolder.consume(stack);
+        }
         HitResult hit = player.pick(REACH, 1.0F, false);
         if (hit.getType() != HitResult.Type.BLOCK) {
             level.playSound(player, player.blockPosition(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 0.6F, 0.7F);
@@ -50,6 +68,28 @@ public class HookItem extends Item {
         }
         player.startUsingItem(hand);
         return InteractionResultHolder.consume(stack);
+    }
+
+    /** La Meganeura a la que le apunta, si se le puede clavar y no hay nada en el medio. */
+    private static TitanMeganeura aimed(Player player) {
+        Vec3 from = player.getEyePosition();
+        Vec3 to = from.add(player.getViewVector(1.0F).scale(REACH));
+        HitResult wall = player.pick(REACH, 1.0F, false);
+        Vec3 end = wall.getType() == HitResult.Type.MISS ? to : wall.getLocation();
+        for (TitanMeganeura titan : player.level().getEntitiesOfClass(TitanMeganeura.class, player.getBoundingBox().inflate(REACH + 8.0), TitanMeganeura::canBeHooked)) {
+            for (var part : titan.getParts()) {
+                // Un poco más grande que el cuerpo: pasa rápido.
+                if (part.getBoundingBox().inflate(0.8).clip(from, end).isPresent()) {
+                    return titan;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Si está apretando el gancho, clavado o no: así se agarra uno de la Meganeura. */
+    public static boolean isGripping(LivingEntity user) {
+        return user.isUsingItem() && user.getUseItem().getItem() instanceof HookItem;
     }
 
     /** Si lo tiene clavado en este momento. */

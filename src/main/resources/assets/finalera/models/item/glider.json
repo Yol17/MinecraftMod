@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "finalera:item/glider"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "finalera:gliding": 1
+      },
+      "model": "finalera:item/glider_open"
+    }
+  ]
+}

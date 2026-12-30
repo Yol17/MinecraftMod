@@ -551,6 +551,7 @@ public class TitanPholiderpeton extends Titan {
     }
 
     /** Lo suelta. Con "push", además, lo empuja para arriba. */
+    @Override
     public void free(boolean push) {
         letGo = true;
         for (Entity victim : List.copyOf(getPassengers())) {
@@ -564,6 +565,7 @@ public class TitanPholiderpeton extends Titan {
     }
 
     /** Agachándose no se suelta. */
+    @Override
     public boolean holds(Entity victim) {
         return !letGo && isAlive() && !isRemoved() && act() == Act.DRAG && victim.isAlive() && !victim.isRemoved();
     }

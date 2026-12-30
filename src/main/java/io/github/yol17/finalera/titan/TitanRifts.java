@@ -48,7 +48,7 @@ public class TitanRifts extends SavedData {
         return era == Era.PANTANO || era == Era.QUEMADO;
     }
 
-    /** Si la máquina puede dar por primera vez ese salto. Mientras no estén las tres peleas, no se pide nada: ver "pide_grietas". */
+    /** Si la máquina puede dar por primera vez ese salto. Al que ya pasó, no se le pide: ver "pide_las_tres_grietas". */
     public static boolean allows(MinecraftServer server, Era target) {
         return target != Era.CENIZA || !TitanConfig.NEEDS_RIFTS.get() || get(server).count(Era.PANTANO) == 3;
     }

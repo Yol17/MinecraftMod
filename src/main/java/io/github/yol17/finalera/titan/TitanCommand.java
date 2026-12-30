@@ -57,9 +57,9 @@ public final class TitanCommand {
             player.getPersistentData().putLong(BACK, player.blockPosition().asLong());
         }
         BlockPos center = null;
-        for (int y = level.getMaxBuildHeight() - 24; y > level.getMinBuildHeight() + 40 && center == null; y -= 20) {
+        for (int y = level.getMaxBuildHeight() - 14 - TitanGround.tall(kind); y > level.getMinBuildHeight() + 40 && center == null; y -= 20) {
             BlockPos spot = player.blockPosition().atY(y);
-            center = TitanGround.isFree(level, spot) ? spot : null;
+            center = TitanGround.isFree(level, kind, spot) ? spot : null;
         }
         if (center == null) {
             context.getSource().sendFailure(Component.translatable("message.finalera.titan_no_room"));

@@ -63,6 +63,7 @@ public class FinalEraClient {
         event.registerEntityRenderer(ModEntities.AMPHIBAMUS.get(), context -> new WildlifeRenderer<>(context, "amphibamus", 0.2F, 0.1F, 90.0F));
         event.registerEntityRenderer(ModEntities.PHLEGETHONTIA.get(), context -> new WildlifeRenderer<>(context, "phlegethontia", 0.25F, 0.1F, 90.0F));
         event.registerEntityRenderer(ModEntities.TITAN_ARTHROPLEURA.get(), TitanRenderer::new);
+        event.registerEntityRenderer(ModEntities.TITAN_MEGANEURA.get(), TitanMegaRenderer::new);
         event.registerEntityRenderer(ModEntities.TITAN_PHOLIDERPETON.get(), TitanPholiRenderer::new);
         event.registerEntityRenderer(ModEntities.GAS_BOTTLE.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.0F, false));
         event.registerEntityRenderer(ModEntities.ARTHROPLEURA.get(), context -> new WildlifeRenderer<>(context, "arthropleura", 0.36F, 0.5F, 180.0F));

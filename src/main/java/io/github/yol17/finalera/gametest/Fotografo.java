@@ -91,6 +91,10 @@ public final class Fotografo {
         }
         ticks++;
         mc.options.hideGui = !EndingScene.isPlaying();
+        if (SCENE.startsWith("titan_m")) {
+            FotosMega.run(mc, SCENE);
+            return;
+        }
         if (SCENE.startsWith("titan_p")) {
             FotosPholi.run(mc, SCENE);
             return;

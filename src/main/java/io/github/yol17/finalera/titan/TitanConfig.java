@@ -44,13 +44,28 @@ public final class TitanConfig {
     public static final ModConfigSpec.IntValue MUD_BEACHED;
     public static final ModConfigSpec.DoubleValue MUD_RISE;
 
+    public static final ModConfigSpec.DoubleValue SKY_HEALTH;
+    public static final ModConfigSpec.DoubleValue SKY_DAMAGE;
+    public static final ModConfigSpec.DoubleValue SKY_WIND;
+    public static final ModConfigSpec.DoubleValue SKY_SPEED;
+    public static final ModConfigSpec.DoubleValue SKY_DASH;
+    public static final ModConfigSpec.IntValue SKY_CIRCLE;
+    public static final ModConfigSpec.IntValue SKY_WARNING;
+    public static final ModConfigSpec.IntValue SKY_REST;
+    public static final ModConfigSpec.IntValue SKY_STORM;
+    public static final ModConfigSpec.DoubleValue SKY_BOLT;
+    public static final ModConfigSpec.DoubleValue SKY_BOLT_REACH;
+    public static final ModConfigSpec.DoubleValue SKY_LURE;
+    public static final ModConfigSpec.IntValue SKY_STUN;
+    public static final ModConfigSpec.IntValue SKY_CALM;
+
     static {
         ModConfigSpec.Builder all = new ModConfigSpec.Builder();
         all.comment("Lo que vale para los tres").push("comun");
         EXTRA_HEALTH = number(all, "vida_por_jugador", "Cuanta vida suma cada jugador despues del primero: 0.6 es un 60% mas", 0.6, 0.0, 5.0);
         PATIENCE = number(all, "espera_sin_nadie", "Cuanto espera sin nadie en la arena antes de volver a su lugar y curarse", 80, 20, 1200);
         WAKE_DISTANCE = number(all, "se_despierta_a", "A cuantos bloques se despierta", 15, 4, 48);
-        NEEDS_RIFTS = all.comment("Si para pasar al Triasico hacen falta las tres grietas del Carbonifero").translation(key("pide_grietas")).define("pide_grietas", false);
+        NEEDS_RIFTS = all.comment("Si para pasar al Triasico hacen falta las tres grietas del Carbonifero").translation(key("pide_las_tres_grietas")).define("pide_las_tres_grietas", true);
         all.pop();
 
         all.comment("Arthropleura, crater de turba").push("arthropleura");
@@ -87,6 +102,22 @@ public final class TitanConfig {
         MUD_GAS_REACH = number(all, "alcance_del_gas", "A cuantos bloques lo alcanza un frasco que revienta en el barro", 5.0, 1.0, 20.0);
         MUD_BEACHED = number(all, "panza_arriba", "Cuanto queda panza arriba en la orilla", 130, 20, 600);
         MUD_RISE = number(all, "crece_por_tick", "Cuanto crece la laguna, en bloques por tick", 0.04, 0.005, 1.0);
+        all.pop();
+        all.comment("Meganeura, arbol de los rayos").push("meganeura");
+        SKY_HEALTH = number(all, "vida", "Vida para un jugador", 300.0, 20.0, 5000.0);
+        SKY_DAMAGE = number(all, "golpe", "Dano de chocarla cuando pasa", 6.2, 0.0, 100.0);
+        SKY_WIND = number(all, "viento", "Fuerza del viento", 0.8, 0.0, 5.0);
+        SKY_SPEED = number(all, "velocidad_volando", "Bloques por tick", 0.6, 0.1, 2.0);
+        SKY_DASH = number(all, "velocidad_pasada", "Bloques por tick", 1.1, 0.2, 3.0);
+        SKY_CIRCLE = number(all, "vueltas", "Cuanto da vueltas entre pasada y pasada", 80, 10, 1200);
+        SKY_WARNING = number(all, "aviso_pasada", "Cuanto avisa antes de tirarse", 32, 10, 200);
+        SKY_REST = number(all, "descanso_posada", "Cuanto se queda posada", 220, 40, 1200);
+        SKY_STORM = number(all, "aviso_rayo", "Cuanto se enciende la punta antes del rayo", 75, 30, 300);
+        SKY_BOLT = number(all, "golpe_rayo", "Dano del rayo. Con la quitina completa no hace nada", 24.0, 0.0, 100.0);
+        SKY_BOLT_REACH = number(all, "alcance_rayo", "A cuantos bloques de la punta lastima al jugador", 3.5, 0.5, 16.0);
+        SKY_LURE = number(all, "alcance_rayo_titan", "A cuantos bloques de la punta la alcanza a ella", 9.0, 1.0, 32.0);
+        SKY_STUN = number(all, "aturdida", "Cuanto queda aturdida por el rayo", 220, 20, 1200);
+        SKY_CALM = number(all, "entre_corcoveos", "Cuanto pasa entre corcoveo y corcoveo", 50, 10, 400);
         all.pop();
         SPEC = all.build();
     }

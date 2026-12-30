@@ -42,6 +42,7 @@ import io.github.yol17.finalera.entity.ThrownBolas;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.titan.Titan;
 import io.github.yol17.finalera.titan.TitanArthropleura;
+import io.github.yol17.finalera.titan.TitanMeganeura;
 import io.github.yol17.finalera.titan.TitanPholiderpeton;
 import io.github.yol17.finalera.entity.ThrownGasBottle;
 import io.github.yol17.finalera.entity.Acantherpestes;
@@ -161,6 +162,8 @@ public final class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<TitanPholiderpeton>> TITAN_PHOLIDERPETON = ENTITIES.register("titan_pholiderpeton",
             () -> EntityType.Builder.of(TitanPholiderpeton::new, MobCategory.MISC).sized(2.4F, 2.2F).eyeHeight(1.9F).fireImmune().clientTrackingRange(12).updateInterval(1).build(FinalEra.MOD_ID + ":titan_pholiderpeton"));
+    public static final DeferredHolder<EntityType<?>, EntityType<TitanMeganeura>> TITAN_MEGANEURA = ENTITIES.register("titan_meganeura",
+            () -> EntityType.Builder.of(TitanMeganeura::new, MobCategory.MISC).sized(2.0F, 3.2F).eyeHeight(2.6F).fireImmune().clientTrackingRange(12).updateInterval(1).build(FinalEra.MOD_ID + ":titan_meganeura"));
     public static final DeferredHolder<EntityType<?>, EntityType<ThrownGasBottle>> GAS_BOTTLE = ENTITIES.register("gas_bottle",
             () -> EntityType.Builder.<ThrownGasBottle>of(ThrownGasBottle::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(5).build(FinalEra.MOD_ID + ":gas_bottle"));
 
@@ -184,6 +187,7 @@ public final class ModEntities {
         event.put(AMPHIBAMUS.get(), Amphibamus.createAttributes().build());
         event.put(PHLEGETHONTIA.get(), Phlegethontia.createAttributes().build());
         event.put(TITAN_PHOLIDERPETON.get(), Titan.createAttributes().build());
+        event.put(TITAN_MEGANEURA.get(), Titan.createAttributes().build());
         event.put(TITAN_ARTHROPLEURA.get(), Titan.createAttributes().build());
         event.put(ARTHROPLEURA.get(), Arthropleura.createAttributes().build());
         event.put(MAZOTHAIROS.get(), Mazothairos.createAttributes().build());

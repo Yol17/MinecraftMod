@@ -37,7 +37,7 @@ final class FotosEscorpion {
     private static volatile int frozen;
     private static volatile boolean filming;
     private static volatile boolean over;
-    private static volatile String state = "";
+    private static volatile String state = "piso";
     private static int since;
     private static int frames;
     private static Eoscorpius star;
@@ -75,6 +75,7 @@ final class FotosEscorpion {
             return;
         }
         if (filming) {
+            mc.options.fov().set(45);
             if (frames % 3 == 0) {
                 Fotografo.shoot(mc, String.format("v_%03d_%s", frames / 3, state));
             }
@@ -163,7 +164,7 @@ final class FotosEscorpion {
                     if ((double) read(wrapped.getGoal(), "height") - base.getY() < 1.9 || far < 1.0 || far > 3.5) {
                         continue;
                     }
-                    if (look(player, Vec3.atBottomCenterOf(base).add(side.getStepX() * 0.3, 1.2, side.getStepZ() * 0.3), side.toYRot(), 3.2)) {
+                    if (look(player, Vec3.atBottomCenterOf(base).add(side.getStepX() * 0.3, 1.2, side.getStepZ() * 0.3), side.toYRot(), 3.4) && seen(player, base, side, (double) read(wrapped.getGoal(), "height"))) {
                         star = one;
                         act = wrapped.getGoal();
                         filming = true;
@@ -181,10 +182,21 @@ final class FotosEscorpion {
             stay.setAccessible(true);
             stay.set(act, read(act, "ticks"));
         }
-        if (quiet > 60 && !star.isPerched() || frames > 900) {
+        if (quiet >= 60 && !star.isPerched() || frames > 900) {
             after++;
         }
         over = after > 45;
+    }
+
+    /** Que desde ahí se vea la pared entera, no un pedazo. */
+    private static boolean seen(ServerPlayer player, BlockPos base, Direction side, double top) {
+        for (double y = base.getY() + 0.2; y <= top + 0.3; y += 0.4) {
+            Vec3 to = new Vec3(base.getX() + 0.5 + side.getStepX() * 0.2, y, base.getZ() + 0.5 + side.getStepZ() * 0.2);
+            if (player.level().clip(new ClipContext(player.getEyePosition(), to, ClipContext.Block.VISUAL, ClipContext.Fluid.ANY, CollisionContext.empty())).getType() != HitResult.Type.MISS) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Se para a esa distancia, de costado, en algún lugar desde donde se vea. */

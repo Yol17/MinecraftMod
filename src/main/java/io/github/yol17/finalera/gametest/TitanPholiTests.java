@@ -2,6 +2,8 @@ package io.github.yol17.finalera.gametest;
 
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.ThrownGasBottle;
+import io.github.yol17.finalera.item.SetArmorItem;
+import io.github.yol17.finalera.registry.ModArmor;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModItems;
 import io.github.yol17.finalera.titan.TitanArenas;
@@ -20,6 +22,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameType;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -220,6 +226,45 @@ public class TitanPholiTests {
         helper.runAfterDelay(155, () -> {
             helper.assertTrue(titan.act() == Act.BEACHED && !titan.isMud(titan.getX(), titan.getZ()), "No quedó en la orilla: " + titan.act() + " " + titan.position());
             done(helper, stage);
+        });
+    }
+
+    /** Con las botas se camina arriba del barro y se sale a flote; agachado o sin ellas, no. Y siguen siendo de quitina. */
+    @GameTest(template = "prueba_grande", batch = BATCH, timeoutTicks = 300)
+    public static void lasBotasDeBarro(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(2, 1, 2), new BlockPos(12, 3, 12))) {
+            boolean wall = pos.getX() == 2 || pos.getX() == 12 || pos.getZ() == 2 || pos.getZ() == 12;
+            helper.setBlock(pos, wall ? Blocks.STONE.defaultBlockState() : ModBlocks.SWAMP_MUD.get().defaultBlockState());
+        }
+        Player bare = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player shod = helper.makeMockPlayer(GameType.SURVIVAL);
+        Player sunk = helper.makeMockPlayer(GameType.SURVIVAL);
+        shod.setItemSlot(EquipmentSlot.FEET, ModItems.MUD_BOOTS.toStack());
+        sunk.setItemSlot(EquipmentSlot.FEET, ModItems.MUD_BOOTS.toStack());
+        double top = helper.absoluteVec(new Vec3(0, 4, 0)).y;
+        bare.setPos(helper.absoluteVec(new Vec3(4.5, 4.5, 4.5)));
+        shod.setPos(helper.absoluteVec(new Vec3(7.5, 4.5, 7.5)));
+        sunk.setPos(helper.absoluteVec(new Vec3(10.5, 1.0, 10.5)));
+        helper.onEachTick(() -> {
+            // No están en el mundo: hay que hacerlos vivir a mano.
+            for (Player player : new Player[] {bare, shod, sunk}) {
+                player.tick();
+            }
+        });
+        helper.runAfterDelay(80, () -> {
+            helper.assertTrue(bare.getY() < top - 0.6, "Sin botas no se hundió: " + (bare.getY() - top));
+            helper.assertTrue(Math.abs(shod.getY() - top + 0.0625) < 0.02 && shod.onGround(), "Con botas no quedó parado arriba: " + (shod.getY() - top));
+            helper.assertTrue(Math.abs(sunk.getY() - top + 0.0625) < 0.02, "Con botas no salió a flote: " + (sunk.getY() - top));
+            helper.assertTrue(shod.getAttributeValue(NeoForgeMod.SWIM_SPEED) > 1.4 && shod.getAttributeValue(Attributes.WATER_MOVEMENT_EFFICIENCY) > 0.6, "No nada más rápido");
+            shod.setShiftKeyDown(true);
+        });
+        helper.runAfterDelay(150, () -> {
+            helper.assertTrue(shod.getY() < top - 0.6, "Agachado no se hundió: " + (shod.getY() - top));
+            shod.setItemSlot(EquipmentSlot.HEAD, ModItems.CHITIN_HELMET.toStack());
+            shod.setItemSlot(EquipmentSlot.CHEST, ModItems.CHITIN_CHESTPLATE.toStack());
+            shod.setItemSlot(EquipmentSlot.LEGS, ModItems.CHITIN_LEGGINGS.toStack());
+            helper.assertTrue(SetArmorItem.wears(shod, ModArmor.CHITIN), "Dejaron de contar como quitina");
+            helper.succeed();
         });
     }
 

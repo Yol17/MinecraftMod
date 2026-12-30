@@ -14,6 +14,9 @@ TEXTOS = {
 "entity.gas_bottle": ("Bottle of Firedamp", "Frasco de gas"),
 "block.swamp_mud": ("Liquid Mud", "Barro líquido"), "block.flood_mud": ("Risen Mud", "Barro crecido"), "item.pholiderpeton_hide": ("Titan Pholiderpeton Hide", "Cuero de Pholiderpeton titán"),
 "tooltip.gas_bottle": ("Opens on a block, or can be thrown. In mud it sinks and bursts.", "Se destapa sobre un bloque, o se tira. En el barro se hunde y revienta."),
+"item.mud_boots": ("Mud Boots", "Botas de barro"),
+"tooltip.mud_boots": ("Walk on top of liquid mud and swim faster. Sneak to sink.", "Caminás arriba del barro líquido y nadás más rápido. Agachate para hundirte."),
+"craft.mud_boots": ("You walk on top of liquid mud and swim faster. They still count as chitin.", "Caminás arriba del barro líquido y nadás más rápido. Siguen contando como quitina."),
 "message.titan_bounce_mud": ("It bounces off! The mud protects it: get it out.", "¡Rebota! El barro lo protege: hay que sacarlo."),
 "message.titan_mud_out": ("It came out for the meat: on land it is slow!", "Salió por la carne: ¡en tierra es lento!"),
 "message.titan_mud_learned": ("It has learned: it won't touch the meat with you beside it.", "Aprendió: con vos al lado, la carne no la toca."),
@@ -103,6 +106,26 @@ def generar(g):
             c = (190, 174, 122) if hueso else (44, 50, 34) if borde < 1 else (146, 156, 104) if (x + y) % 7 == 0 and v < 0 else (98, 104, 66) if (x * 3 + y * 5) % 4 else (72, 80, 52)
             p.putpixel((x, y), (*(max(0, min(255, int(w * r.uniform(.93, 1.08)))) for w in c), 255))
     g.save(p, "item/pholiderpeton_hide"); js(g.ASSETS / "models/item/pholiderpeton_hide.json", {"parent": "minecraft:item/generated", "textures": {"layer0": m("item/pholiderpeton_hide")}})
+    # Botas de barro: cuero moteado, escudos de hueso en la punta y dedos anchos, como la pata del bicho.
+    def cuero(x, y, hueso=False):
+        c = (190, 174, 122) if hueso else (98, 104, 66) if (x * 3 + y * 5) % 4 else (146, 156, 104) if (x + y) % 7 == 0 else (72, 80, 52)
+        return tuple(max(0, min(255, int(w * r.uniform(.93, 1.08)))) for w in c) + (255,)
+    dib = ["................", "..####....####..", "..#oo#....#oo#..", "..#oo#....#oo#..", "..#oo#....#oo#..", "..#oo#....#oo#..", "..#oo##..##oo#..", "..#ooo#..#ooo#..",
+           ".##ooo#..#ooo##.", ".#oohh#..#hhoo#.", "#ooohh#..#hhooo#", "#ooooo#..#ooooo#", "#o#o#o#..#o#o#o#", "################", "................", "................"]
+    p = Image.new("RGBA", (16, 16))
+    for y, fila in enumerate(dib):
+        for x, q in enumerate(fila):
+            if q != ".": p.putpixel((x, y), (40, 44, 30, 255) if q == "#" else cuero(x, y, q == "h"))
+    g.save(p, "item/mud_boots"); js(g.ASSETS / "models/item/mud_boots.json", {"parent": "minecraft:item/generated", "textures": {"layer0": m("item/mud_boots")}})
+    p = Image.new("RGBA", (64, 32))
+    for y in range(24, 32):
+        for x in range(16): p.putpixel((x, y), (40, 44, 30, 255) if y == 31 or y == 24 else cuero(x, y, 4 <= x < 8 and y in (28, 29)))
+    for y in range(16, 20):
+        for x in range(8, 12): p.putpixel((x, y), cuero(x, y))
+    g.save(p, "models/armor/mud_boots")
+    import json
+    q = g.DATA.parent / "minecraft/tags/item/foot_armor.json"; t = json.loads(q.read_text())
+    if m("mud_boots") not in t["values"]: t["values"].append(m("mud_boots")); js(q, t)
     # Cuenta como llama abierta: también prende el gas de las cuevas.
     import json
     q = g.DATA / "tags/block/open_flames.json"; t = json.loads(q.read_text())

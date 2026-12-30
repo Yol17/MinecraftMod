@@ -109,7 +109,7 @@ La panza tiene que brillar mucho más que el resto en `exposed`: es donde hay qu
 - El frasco de gas ahora también se tira. Contra algo duro suelta el gas ahí; en barro o agua se hunde y revienta a los 1,3 segundos.
 - Las costras del Pholiderpeton no protegen: se le caen a medida que pierde vida.
 - `flood_mud` se borra solo si no hay un titán peleando, así que cerrar el juego en el medio no deja la laguna crecida para siempre.
-- Deja 5 `pholiderpeton_hide` por jugador. El premio final (botas de barro o capa de acecho) lo elige Dai.
+- Deja 5 `pholiderpeton_hide` por jugador. Con eso, las botas de quitina y 4 de resina, en el taller se hacen las **botas de barro** (`mud_boots`, elegidas por Dai): se camina arriba de `swamp_mud`, se nada más rápido y siguen contando como quitina. La brea no: ahí se hunde uno igual.
 
 ## Los campos de verdad (rama arenas-0.45)
 

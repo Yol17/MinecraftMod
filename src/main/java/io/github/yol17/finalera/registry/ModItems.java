@@ -16,6 +16,7 @@ import net.minecraft.world.item.ArmorItem;
 import io.github.yol17.finalera.item.BolasItem;
 import io.github.yol17.finalera.item.HookItem;
 import io.github.yol17.finalera.item.VolcanicAxeItem;
+import io.github.yol17.finalera.item.MudBootsItem;
 import io.github.yol17.finalera.item.SetArmorItem;
 import io.github.yol17.finalera.item.RiftCellItem;
 import io.github.yol17.finalera.FinalEra;
@@ -100,6 +101,8 @@ public final class ModItems {
             new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(18)));
     public static final DeferredItem<SetArmorItem> CHITIN_BOOTS = ITEMS.registerItem("chitin_boots", properties -> new SetArmorItem(ModArmor.CHITIN, ArmorItem.Type.BOOTS, properties, "chitin"),
             new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(18)));
+    /** El premio del Pholiderpeton titán: las de quitina, mejoradas con su cuero. */
+    public static final DeferredItem<MudBootsItem> MUD_BOOTS = ITEMS.registerItem("mud_boots", MudBootsItem::new, new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(30)).rarity(Rarity.RARE));
     public static final DeferredItem<SetArmorItem> VOLCANIC_HELMET = ITEMS.registerItem("volcanic_helmet", properties -> new SetArmorItem(ModArmor.VOLCANIC, ArmorItem.Type.HELMET, properties, "volcanic"),
             new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(30)));
     public static final DeferredItem<SetArmorItem> VOLCANIC_CHESTPLATE = ITEMS.registerItem("volcanic_chestplate", properties -> new SetArmorItem(ModArmor.VOLCANIC, ArmorItem.Type.CHESTPLATE, properties, "volcanic"),

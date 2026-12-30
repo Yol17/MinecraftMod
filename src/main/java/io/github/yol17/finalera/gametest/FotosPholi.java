@@ -33,6 +33,7 @@ final class FotosPholi {
             new Shot("f_crecida", 2, Act.LURK, 330, DEEP, new Vec3(24, 19, -24), new Vec3(0, 0, 0), true),
             new Shot("g_panza_arriba", 3, Act.BEACHED, 40, new Vec3(0, 0, -26), new Vec3(-10, 6, -7), new Vec3(0, 1, 0), true),
             new Shot("h_barro", 3, Act.LURK, 40, DEEP, new Vec3(5.5, 3.6, -9), new Vec3(0, 2.2, -6), false),
+            new Shot("h_z_botas", 3, Act.LURK, 60, DEEP, new Vec3(-7, 6, 7), new Vec3(-2, 2.4, 2), false),
             new Shot("i_grieta", 3, null, 130, DEEP, new Vec3(14, 9, -16), new Vec3(0, 1, -6), false));
 
     private static volatile BlockPos center = BlockPos.ZERO;
@@ -116,13 +117,25 @@ final class FotosPholi {
                 titan.skipTo(now.phase);
                 titan.moveTo(spot(now.at.x, now.at.y, now.at.z), 180.0F, 0.0F);
                 titan.act(now.act);
+                // El jugador de verdad, con las botas puestas y sin volar, tiene que quedar arriba del barro.
+                if (now.name.equals("h_z_botas")) {
+                    player.setItemSlot(EquipmentSlot.FEET, ModItems.MUD_BOOTS.toStack());
+                    player.setGameMode(GameType.SURVIVAL);
+                    player.connection.teleport(spot(-6, 0, 6).x, center.getY() - 2.0, spot(-6, 0, 6).z, -150.0F, 15.0F);
+                    mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                    return;
+                }
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
                 if (now.act == Act.DRAG) {
                     puppet.startRiding(titan, true);
                 }
                 FotosTitan.look(player, titan.position().add(now.eye), titan.position().add(now.look));
             });
         }
-        if (since == now.after - 5) {
+        if (since == now.after && now.name.equals("h_z_botas")) {
+            System.out.println("FOTO botas: el jugador esta a " + (mc.player.getY() - center.getY()) + " del borde del barro, en el piso " + mc.player.onGround());
+        }
+        if (since == now.after - 5 && !now.name.equals("h_z_botas")) {
             Fotografo.onServer(mc, player -> FotosTitan.look(player, titan.position().add(now.eye), titan.position().add(now.look)));
         }
         if (since == now.after) {

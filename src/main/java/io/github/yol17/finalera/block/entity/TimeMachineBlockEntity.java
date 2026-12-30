@@ -9,6 +9,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.GlobalPos;
 import io.github.yol17.finalera.world.EraWeather;
 import io.github.yol17.finalera.ship.Migration;
+import io.github.yol17.finalera.block.BridgeBlock;
+import io.github.yol17.finalera.ship.CoreRifts;
+import io.github.yol17.finalera.ship.Lobby;
 import io.github.yol17.finalera.ship.Lookout;
 import io.github.yol17.finalera.ship.Interior;
 import io.github.yol17.finalera.block.TimeMachineBlock;
@@ -103,6 +106,10 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     /** Cuántos niveles de sala tiene construidos: cada uno le ahorra uno por ciento a cada viaje. */
     private int upgrades;
     private boolean dressed;
+    /** Ya tiene el lobby alto. Los interiores de antes eran un corazón bajo con un pasillo. */
+    private boolean lobby;
+    /** Qué parada marca el dial del puente, en millones de años; cero es el presente. */
+    private int chosen = -1;
     /** Las de antes no conocían las celdas: hay que darle las primeras. */
     private boolean equipped = true;
     /** Ya se fijó si la concha chica de una versión anterior podía pasar a la grande. */
@@ -191,11 +198,77 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             if (inside.getBlockState(pos) != light) {
                 inside.setBlock(pos, light, 2);
             }
+            // Las mismas, en el puente.
+            BlockPos high = Lobby.light(worldPosition, i);
+            if (inside.getBlockState(high).is(ModBlocks.CHARGE_LIGHT.get()) && inside.getBlockState(high) != light) {
+                inside.setBlock(high, light, 2);
+            }
         }
     }
 
     public Lookout lookout() {
         return lookout;
+    }
+
+    /** El interior se acaba de armar con la forma nueva. */
+    public void furnished() {
+        lobby = true;
+        setChanged();
+    }
+
+    /** A dónde puede ir ahora, de lo más viejo a lo más nuevo. El cero es el presente. */
+    private List<Integer> options() {
+        List<Integer> all = new ArrayList<>();
+        for (Era any : Era.values()) {
+            if (reaches(any)) {
+                all.add(any.millions);
+            }
+        }
+        if (reaches(null)) {
+            all.add(0);
+        }
+        return all;
+    }
+
+    /** Lo que marca el dial. Si ya no se puede ir ahí, la que sigue en el viaje. Menos uno si no hay a dónde. */
+    public int chosen() {
+        List<Integer> all = options();
+        if (all.contains(chosen)) {
+            return chosen;
+        }
+        int next = isAtFrontier() && next() != null ? next().millions : -1;
+        return all.contains(next) ? next : all.isEmpty() ? -1 : all.getLast();
+    }
+
+    /** Gira el dial del puente. */
+    public void turn(Player player, int way) {
+        List<Integer> all = options();
+        if (all.isEmpty() || isBusy()) {
+            return;
+        }
+        chosen = all.get(Math.floorMod(all.indexOf(chosen()) + way, all.size()));
+        sync();
+        level.playSound(null, Lobby.dial(worldPosition), SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 0.8F, 0.7F + all.indexOf(chosen) * 0.08F);
+        player.displayClientMessage(destinationName(), true);
+    }
+
+    public Component destinationName() {
+        int stop = chosen();
+        return stop < 0 ? Component.translatable("screen.finalera.unbuilt") : stop == 0 ? Component.translatable("message.finalera.dial_home", cost(null))
+                : Component.translatable("message.finalera.dial", stop, Era.at(stop).title(), cost(Era.at(stop)));
+    }
+
+    /** La palanca del puente: sale hacia lo que marca el dial, o avisa qué falta. */
+    public boolean pull(Player player) {
+        int stop = chosen();
+        Era to = stop <= 0 ? null : Era.at(stop);
+        if (stop >= 0 && start(player, to)) {
+            return true;
+        }
+        if (!isBusy()) {
+            player.displayClientMessage(Component.translatable(stop < 0 ? "screen.finalera.unbuilt" : isForward(to) && !isSupplied() ? "message.finalera.lever_supplies" : "message.finalera.lever_energy", energy, cost(to)), true);
+        }
+        return false;
     }
 
     /** Es una de repuesto: que venga con celdas. */
@@ -511,6 +584,11 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         }
         if (inside.getGameTime() % 5L == 0L) {
             gauge(inside);
+            BlockPos lever = Lobby.lever(worldPosition);
+            BlockState handle = inside.getBlockState(lever);
+            if (handle.is(ModBlocks.TRAVEL_LEVER.get()) && handle.getValue(BridgeBlock.POWERED) != isBusy()) {
+                inside.setBlock(lever, handle.setValue(BridgeBlock.POWERED, isBusy()), 2);
+            }
         }
         if (inside.getGameTime() % 20L == 0L) {
             int built = Interior.upgrades(inside, worldPosition);
@@ -518,6 +596,12 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
                 upgrades = built;
                 sync();
             }
+            if (!lobby && transit == 0 && charge == 0) {
+                lobby = true;
+                dressed = false;
+                Lobby.renew(inside, worldPosition);
+            }
+            CoreRifts.show(inside, worldPosition, era);
             if (!dressed) {
                 dressed = true;
                 Interior.dressHeart(inside, worldPosition);
@@ -634,6 +718,8 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             tag.putInt("Owed", owed);
             tag.putInt("Upgrades", upgrades);
             tag.putBoolean("Dressed", dressed);
+            tag.putBoolean("Lobby", lobby);
+            tag.putInt("Chosen", chosen);
             tag.putBoolean("Equipped", equipped);
         }
     }
@@ -649,6 +735,8 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         owed = tag.getInt("Owed");
         upgrades = tag.getInt("Upgrades");
         dressed = tag.getBoolean("Dressed");
+        lobby = tag.getBoolean("Lobby");
+        chosen = tag.contains("Chosen") ? tag.getInt("Chosen") : -1;
         equipped = tag.getBoolean("Equipped");
         long[] spots = tag.getLongArray("Places");
         for (int i = 0; i < places.length; i++) {

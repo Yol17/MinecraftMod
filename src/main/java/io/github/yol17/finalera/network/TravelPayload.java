@@ -3,6 +3,7 @@ package io.github.yol17.finalera.network;
 import io.github.yol17.finalera.block.entity.RoomConsoleBlockEntity;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
+import io.github.yol17.finalera.ship.Interior;
 import io.github.yol17.finalera.world.Era;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
@@ -37,7 +38,7 @@ public record TravelPayload(BlockPos machine, int era) implements CustomPacketPa
             console.load(player);
             return;
         }
-        if (payload.era >= LOAD && payload.era < Era.values().length && player.canInteractWithBlock(payload.machine, 4.0)
+        if (payload.era >= LOAD && payload.era < Era.values().length && (player.canInteractWithBlock(payload.machine, 4.0) || Interior.isAtHelm(player, payload.machine))
                 && player.level().getBlockEntity(payload.machine) instanceof TimeMachineBlockEntity machine) {
             if (payload.era == LOAD) {
                 machine.load(player);

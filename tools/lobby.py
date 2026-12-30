@@ -1,0 +1,67 @@
+"""El lobby de la base: escalón, baranda, mandos del puente y soporte de las tres grietas. Lo llama generar_recursos.py. La forma de la sala está en Lobby.java."""
+import math, random
+from types import SimpleNamespace
+from PIL import Image
+
+TEXTOS = {
+"block.nacre_step": ("Polished Shell Step", "Escalón de concha pulida"), "block.shell_rail": ("Copper Rail", "Baranda de cobre"), "block.era_dial": ("Era Dial", "Dial de épocas"),
+"block.travel_lever": ("Travel Lever", "Palanca de viaje"), "block.chart_table": ("Course Table", "Mesa de rumbo"), "block.core_rift": ("Titan Rift Stand", "Soporte de grieta de titán"),
+"message.dial": ("%s My · %s · costs %s%% of the battery", "%s Ma · %s · gasta %s%% de batería"), "message.dial_home": ("The present · costs %s%% of the battery", "El presente · gasta %s%% de batería"),
+"message.lever_supplies": ("Materials of this time are missing: load them at the course table", "Faltan materiales de esta época: cargalos en la mesa de rumbo"),
+"message.lever_energy": ("Not enough charge: there is %s%% and the trip needs %s%%", "No alcanza la carga: hay %s%% y el viaje pide %s%%"),
+"screen.present_short": ("Present", "Presente"), "screen.dial_cost": ("%s%% charge", "%s%% de carga"),
+}
+
+
+def generar(prestado):
+    g = SimpleNamespace(**prestado); js, save, A = g.js, g.save, g.ASSETS; m = lambda n: f"{g.MOD}:{n}"; r = random.Random(46)
+    por = lambda c, k: tuple(max(0, min(255, int(v * k))) for v in c)
+    CARAS = ("up", "down", "north", "south", "east", "west")
+    def cubo(a, b, t, caras=CARAS, **k):
+        lim = lambda *q: [max(0, min(16, v)) for v in q]
+        return {"from": a, "to": b, **k, "faces": {c: {"texture": t, "uv": lim(a[0], a[2], b[0], b[2]) if c in ("up", "down") else lim(a[0], 16 - b[1], b[0], 16 - a[1]) if c in ("north", "south") else lim(a[2], 16 - b[1], b[2], 16 - a[1])} for c in caras}}
+    cobre, nacar, piso, ambar = m("block/rift_cell_copper"), m("block/nacre"), m("block/nacre_floor"), m("block/nacre_lamp")
+    luz = dict(shade=False, neoforge_data={"block_light": 15, "sky_light": 15})
+    # ---------- rampa y baranda ----------
+    t = {k: piso for k in ("bottom", "top", "side")}
+    js(A / "models/block/nacre_step.json", {"parent": "minecraft:block/slab", "textures": t}); js(A / "models/block/nacre_step_top.json", {"parent": "minecraft:block/slab_top", "textures": t})
+    js(A / "blockstates/nacre_step.json", {"variants": {"type=bottom": {"model": m("block/nacre_step")}, "type=top": {"model": m("block/nacre_step_top")}, "type=double": {"model": piso}}})
+    # Un parante con perilla, y entre parantes dos caños y varillas finas.
+    parante = [cubo([7, 0, 7], [9, 14, 9], "#c"), cubo([6.5, 14, 6.5], [9.5, 16, 9.5], "#n")]
+    tramo = [cubo([7.2, 12, 0], [8.8, 13.6, 7], "#c"), cubo([7.4, 2, 0], [8.6, 3, 7], "#c"), cubo([7.6, 3, 1.5], [8.4, 12, 2.3], "#c", ("north", "south", "east", "west")), cubo([7.6, 3, 4.6], [8.4, 12, 5.4], "#c", ("north", "south", "east", "west"))]
+    tx = {"c": cobre, "n": ambar, "particle": cobre}
+    js(A / "models/block/shell_rail_post.json", {"parent": "minecraft:block/block", "textures": tx, "elements": parante}); js(A / "models/block/shell_rail_side.json", {"parent": "minecraft:block/block", "textures": tx, "elements": tramo})
+    js(A / "blockstates/shell_rail.json", {"multipart": [{"apply": {"model": m("block/shell_rail_post")}}, *[{"when": {d: "true"}, "apply": {"model": m("block/shell_rail_side"), "y": a, "uvlock": True}} for d, a in (("north", 0), ("east", 90), ("south", 180), ("west", 270))]]})
+    # ---------- mandos: miran al oeste, que es donde se para el piloto ----------
+    pie = [cubo([1, 0, 1], [15, 2, 15], "#c"), cubo([3, 2, 3], [13, 10, 13], "#n"), cubo([2, 9, 2], [14, 11, 14], "#c")]
+    giro = {"origin": [8, 12.8, 8], "axis": "z", "angle": 22.5}
+    tablero = lambda t_: [cubo([.5, 11.8, .5], [15.5, 13.8, 15.5], t_, rotation=giro)]
+    marco = [cubo(a, b, "#c", rotation=giro) for a, b in (([0, 11.4, 0], [16, 14.3, .8]), ([0, 11.4, 15.2], [16, 14.3, 16]), ([0, 11.4, .8], [.8, 14.3, 15.2]), ([15.2, 11.4, .8], [16, 14.3, 15.2]))]
+    base = {"c": cobre, "n": nacar, "a": ambar, "particle": cobre}
+    js(A / "models/block/era_dial.json", {"parent": "minecraft:block/block", "textures": {**base, "d": m("block/dial_face")}, "elements": pie + tablero("#d") + marco})
+    def cara(x, y):
+        d = math.hypot(x - 7.5, y - 7.5)
+        return por((44, 34, 32), r.uniform(.92, 1.08)) if d < 9.5 and not (y in (0, 15) or x in (0, 15)) else por((222, 208, 196), r.uniform(.96, 1.03))
+    im = Image.new("RGBA", (16, 16)); [im.putpixel((x, y), (*cara(x, y), 255)) for x in range(16) for y in range(16)]; save(im, "block/dial_face")
+    # Rumbo: la línea del tiempo, con un color por período.
+    im = Image.new("RGBA", (16, 16)); tonos = ((86, 118, 66), (178, 92, 56), (70, 128, 120), (198, 160, 84))
+    for x in range(16):
+        for y in range(16):
+            c = por((226, 206, 168), r.uniform(.94, 1.04))
+            if 1 <= y <= 14 and 6 <= x <= 9: c = por(tonos[(y - 1) * 4 // 14], r.uniform(.92, 1.06))
+            if y in (2, 5, 8, 11, 13) and x in (4, 5, 10, 11): c = (104, 72, 50)
+            if x in (0, 15) or y in (0, 15): c = (150, 112, 76)
+            im.putpixel((x, y), (*c, 255))
+    save(im, "block/chart_face")
+    js(A / "models/block/chart_table.json", {"parent": "minecraft:block/block", "textures": {**base, "d": m("block/chart_face")}, "elements": pie + tablero("#d") + marco + [cubo([11.5, 14, 2.5], [13, 15.6, 4], "#a", rotation=giro, **luz)]})
+    for sufijo, ang in (("", -22.5), ("_on", 45)):
+        mango = {"origin": [8, 11, 8], "axis": "z", "angle": ang}
+        js(A / f"models/block/travel_lever{sufijo}.json", {"parent": "minecraft:block/block", "textures": base, "elements": pie + [cubo([1, 11, 3], [15, 12.5, 7], "#n"), cubo([1, 11, 9], [15, 12.5, 13], "#n"), cubo([1, 11, 7], [15, 11.6, 9], "#c"),
+            cubo([7.2, 10, 7.3], [8.8, 22, 8.7], "#c", rotation=mango), cubo([6.2, 21, 5], [9.8, 24, 11], "#a", rotation=mango, **luz)]})
+    js(A / "blockstates/era_dial.json", {"variants": {"": {"model": m("block/era_dial")}}}); js(A / "blockstates/chart_table.json", {"variants": {"": {"model": m("block/chart_table")}}})
+    js(A / "blockstates/travel_lever.json", {"variants": {f"powered={v}": {"model": m(f"block/travel_lever{s}")} for v, s in (("false", ""), ("true", "_on"))}})
+    # ---------- soporte de las grietas: un cuenco de cobre con cuatro garras ----------
+    for sufijo, centro in (("", "#n"), ("_on", "#a")):
+        garras = [cubo(a, b, "#c", rotation={"origin": o, "axis": e, "angle": g_}) for a, b, o, e, g_ in (([7, 3, 1.5], [9, 11, 3], [8, 3, 2.2], "x", -22.5), ([7, 3, 13], [9, 11, 14.5], [8, 3, 13.8], "x", 22.5), ([1.5, 3, 7], [3, 11, 9], [2.2, 3, 8], "z", 22.5), ([13, 3, 7], [14.5, 11, 9], [13.8, 3, 8], "z", -22.5))]
+        js(A / f"models/block/core_rift{sufijo}.json", {"parent": "minecraft:block/block", "textures": base, "elements": [cubo([2, 0, 2], [14, 2, 14], "#c"), cubo([3.5, 2, 3.5], [12.5, 4, 12.5], "#c"), cubo([5, 4, 5], [11, 4.6, 11], centro, **(luz if sufijo else {}))] + garras})
+    js(A / "blockstates/core_rift.json", {"variants": {f"lit={v}": {"model": m(f"block/core_rift{s}")} for v, s in (("false", ""), ("true", "_on"))}})

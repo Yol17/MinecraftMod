@@ -54,6 +54,14 @@ public class RiftTearRenderer implements BlockEntityRenderer<RiftTearBlockEntity
         float open = tear.open(partial);
         float time = (tear.getLevel() == null ? 0L : tear.getLevel().getGameTime() % 48000L) + partial;
         Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(tear.heart());
+        stack.pushPose();
+        stack.translate(0.5F, 0.5F, 0.5F);
+        draw(stack, buffers, eye, time, open, 0xFF9A24, true);
+        stack.popPose();
+    }
+
+    /** La rajadura entera, en el lugar donde esté parado el dibujo. El ojo se cuenta desde su medio. Sin luz, se ve apenas la cicatriz. */
+    static void draw(PoseStack stack, MultiBufferSource buffers, Vec3 eye, float time, float open, int tone, boolean lit) {
         // Los bordes tiemblan.
         float[] left = new float[ROWS + 1];
         float[] right = new float[ROWS + 1];
@@ -62,8 +70,6 @@ public class RiftTearRenderer implements BlockEntityRenderer<RiftTearBlockEntity
             left[row] = BEND[row] - LEFT[row] * (0.10F + open * 0.98F) - shiver;
             right[row] = BEND[row] + RIGHT[row] * (0.10F + open * 0.98F) + shiver;
         }
-        stack.pushPose();
-        stack.translate(0.5F, 0.5F, 0.5F);
         PoseStack.Pose pose = stack.last();
         float side = eye.x >= 0.0 ? 1.0F : -1.0F;
         double away = Math.max(0.35, Math.abs(eye.x));
@@ -71,27 +77,26 @@ public class RiftTearRenderer implements BlockEntityRenderer<RiftTearBlockEntity
         long slot = (long) (time / 70.0F);
         float since = time - slot * 70.0F;
         boolean flash = new Random(slot * 7919L).nextInt(3) == 0 && since < 9.0F && since % 5.0F < 3.0F;
-        for (int i = 0; i < LAYERS.length; i++) {
+        for (int i = 0; i < LAYERS.length && lit; i++) {
             Layer layer = LAYERS[i];
             VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucentEmissive(layer.texture, false));
             float x = side * (0.004F * i - 0.02F);
             double reach = layer.depth / away;
-            int tone = flash ? 255 : 226;
+            int shine = flash ? 255 : 226;
             for (int row = 0; row < ROWS; row++) {
-                pane(buffer, pose, layer, x, height(row), left[row], eye, reach, time, tone);
-                pane(buffer, pose, layer, x, height(row), right[row], eye, reach, time, tone);
-                pane(buffer, pose, layer, x, height(row + 1), right[row + 1], eye, reach, time, tone);
-                pane(buffer, pose, layer, x, height(row + 1), left[row + 1], eye, reach, time, tone);
+                pane(buffer, pose, layer, x, height(row), left[row], eye, reach, time, shine);
+                pane(buffer, pose, layer, x, height(row), right[row], eye, reach, time, shine);
+                pane(buffer, pose, layer, x, height(row + 1), right[row + 1], eye, reach, time, shine);
+                pane(buffer, pose, layer, x, height(row + 1), left[row + 1], eye, reach, time, shine);
             }
         }
         VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
-        float pulse = 0.82F + 0.18F * Mth.sin(time * 0.11F);
+        float pulse = (0.82F + 0.18F * Mth.sin(time * 0.11F)) * (lit ? 1.0F : 0.4F);
         for (int row = 0; row < ROWS; row++) {
-            rim(glow, pose, side, row, left, -1.0F, open, pulse);
-            rim(glow, pose, side, row, right, 1.0F, open, pulse);
+            rim(glow, pose, side, row, left, -1.0F, open, pulse, tone);
+            rim(glow, pose, side, row, right, 1.0F, open, pulse, tone);
         }
-        shards(glow, pose, side, left, right, open, time, pulse);
-        stack.popPose();
+        shards(glow, pose, side, left, right, open, time, pulse, tone);
     }
 
     /** Un punto del vidrio, con el pedazo de selva que se ve justo detrás. */
@@ -112,13 +117,18 @@ public class RiftTearRenderer implements BlockEntityRenderer<RiftTearBlockEntity
         buffer.addVertex(pose, x, y, z).setColor(color >> 16 & 255, color >> 8 & 255, color & 255, (int) (Mth.clamp(alpha, 0.0F, 1.0F) * 255.0F));
     }
 
+    /** El mismo color, casi blanco. */
+    private static int pale(int color) {
+        return net.minecraft.util.FastColor.ARGB32.lerp(0.62F, 0xFF000000 | color, 0xFFFFF8E8) & 0xFFFFFF;
+    }
+
     /** El borde: un filo casi blanco y un resplandor ámbar que se pierde. */
-    private static void rim(VertexConsumer glow, PoseStack.Pose pose, float side, int row, float[] edge, float out, float open, float pulse) {
+    private static void rim(VertexConsumer glow, PoseStack.Pose pose, float side, int row, float[] edge, float out, float open, float pulse, int tone) {
         float y0 = height(row);
         float y1 = height(row + 1);
         float x = side * 0.03F;
         float[] widths = {0.035F, 0.14F + open * 0.12F};
-        int[] tones = {0xFFE9B0, 0xFF9A24};
+        int[] tones = {pale(tone), tone};
         for (int i = 0; i < 2; i++) {
             float alpha = (i == 0 ? 0.95F : 0.7F) * pulse;
             float soft = i == 0 ? alpha : 0.0F;
@@ -137,7 +147,7 @@ public class RiftTearRenderer implements BlockEntityRenderer<RiftTearBlockEntity
     }
 
     /** Rajaduras finas que salen del borde, y astillas sueltas flotando. */
-    private static void shards(VertexConsumer glow, PoseStack.Pose pose, float side, float[] left, float[] right, float open, float time, float pulse) {
+    private static void shards(VertexConsumer glow, PoseStack.Pose pose, float side, float[] left, float[] right, float open, float time, float pulse, int tone) {
         Random random = new Random(77L);
         for (int i = 0; i < 12; i++) {
             int row = 2 + random.nextInt(ROWS - 3);
@@ -153,10 +163,10 @@ public class RiftTearRenderer implements BlockEntityRenderer<RiftTearBlockEntity
                 float thick = 0.026F * (1.0F - step / 3.0F);
                 float thin = 0.026F * (1.0F - (step + 1) / 3.0F);
                 for (int face = -1; face <= 1; face += 2) {
-                    light(glow, pose, x, y - thick * face, z, 0xFFC060, 0.9F * pulse);
-                    light(glow, pose, x, y + thick * face, z, 0xFFC060, 0.9F * pulse);
-                    light(glow, pose, x, nextY + thin * face, nextZ, 0xFF9A24, 0.6F * pulse);
-                    light(glow, pose, x, nextY - thin * face, nextZ, 0xFF9A24, 0.6F * pulse);
+                    light(glow, pose, x, y - thick * face, z, pale(tone), 0.9F * pulse);
+                    light(glow, pose, x, y + thick * face, z, pale(tone), 0.9F * pulse);
+                    light(glow, pose, x, nextY + thin * face, nextZ, tone, 0.6F * pulse);
+                    light(glow, pose, x, nextY - thin * face, nextZ, tone, 0.6F * pulse);
                 }
                 y = nextY;
                 z = nextZ;

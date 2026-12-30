@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "finalera:block/core_rift"
+    },
+    "lit=true": {
+      "model": "finalera:block/core_rift_on"
+    }
+  }
+}

@@ -48,6 +48,8 @@ public class FinalEraClient {
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.BOLAS.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.3F, false));
+        event.registerBlockEntityRenderer(ModBlockEntities.CORE_RIFT.get(), context -> new CoreRiftRenderer());
+        event.registerBlockEntityRenderer(ModBlockEntities.ERA_DIAL.get(), EraDialRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.RIFT_TEAR.get(), context -> new RiftTearRenderer());
         event.registerBlockEntityRenderer(ModBlockEntities.TIME_MACHINE.get(), context -> new TimeMachineRenderer());
         event.registerEntityRenderer(ModEntities.GASPARINISAURA.get(), context -> new GeoDinosaurRenderer<>(context, Species.GASPARINISAURA, 1.0F));

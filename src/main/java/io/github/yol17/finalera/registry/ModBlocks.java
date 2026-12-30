@@ -15,6 +15,9 @@ import io.github.yol17.finalera.block.StationBlock;
 import io.github.yol17.finalera.block.ChargeLightBlock;
 import io.github.yol17.finalera.block.RiftCellBlock;
 import io.github.yol17.finalera.block.RiftTearBlock;
+import io.github.yol17.finalera.block.BridgeBlock;
+import io.github.yol17.finalera.block.CoreRiftBlock;
+import io.github.yol17.finalera.block.EraDialBlock;
 import net.minecraft.world.level.block.TransparentBlock;
 import io.github.yol17.finalera.block.EraChestBlock;
 import io.github.yol17.finalera.block.HotStoneOvenBlock;
@@ -51,7 +54,9 @@ import io.github.yol17.finalera.entity.Species;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -294,6 +299,15 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> FOSSIL_RIB = BLOCKS.registerSimpleBlock("fossil_rib", shell(MapColor.STONE).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> MOSSY_FOSSIL_SHELL = BLOCKS.registerSimpleBlock("mossy_fossil_shell", shell(MapColor.STONE).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> MOSSY_FOSSIL_RIB = BLOCKS.registerSimpleBlock("mossy_fossil_rib", shell(MapColor.STONE).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    /** El lobby: escalón de la rampa, baranda, mandos del puente y las tres grietas. */
+    public static final DeferredBlock<SlabBlock> NACRE_STEP = BLOCKS.registerBlock("nacre_step", SlabBlock::new, inner(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<IronBarsBlock> SHELL_RAIL = BLOCKS.registerBlock("shell_rail", properties -> new IronBarsBlock(properties) {
+    }, inner(MapColor.COLOR_ORANGE).noOcclusion().sound(SoundType.COPPER));
+    public static final DeferredBlock<EraDialBlock> ERA_DIAL = BLOCKS.registerBlock("era_dial", EraDialBlock::new, inner(MapColor.QUARTZ).noOcclusion().lightLevel(state -> 7).sound(SoundType.COPPER));
+    public static final DeferredBlock<BridgeBlock> TRAVEL_LEVER = BLOCKS.registerBlock("travel_lever", properties -> new BridgeBlock(properties, true), inner(MapColor.COLOR_ORANGE).noOcclusion().sound(SoundType.COPPER));
+    public static final DeferredBlock<BridgeBlock> CHART_TABLE = BLOCKS.registerBlock("chart_table", properties -> new BridgeBlock(properties, false), inner(MapColor.COLOR_ORANGE).noOcclusion().lightLevel(state -> 5).sound(SoundType.COPPER));
+    public static final DeferredBlock<CoreRiftBlock> CORE_RIFT = BLOCKS.registerBlock("core_rift", CoreRiftBlock::new,
+            inner(MapColor.COLOR_ORANGE).noOcclusion().lightLevel(state -> state.getValue(CoreRiftBlock.LIT) ? 13 : 0).sound(SoundType.COPPER));
     public static final DeferredBlock<RiftTearBlock> RIFT_TEAR = BLOCKS.registerBlock("rift_tear", RiftTearBlock::new,
             inner(MapColor.COLOR_ORANGE).noCollission().noOcclusion().lightLevel(state -> 11).sound(SoundType.AMETHYST));
     public static final DeferredBlock<RoomConsoleBlock> ROOM_CONSOLE = BLOCKS.registerBlock("room_console", RoomConsoleBlock::new, inner(MapColor.COLOR_ORANGE).lightLevel(state -> 6).sound(SoundType.COPPER));

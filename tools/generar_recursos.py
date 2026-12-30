@@ -2084,6 +2084,7 @@ TEXTOS |= TEXTOS_CUADERNO
 import luz; luz.generar(globals()); TEXTOS |= luz.TEXTOS
 import fuego; fuego.generar(globals()); TEXTOS |= fuego.TEXTOS
 import ruina; ruina.generar(globals()); TEXTOS |= ruina.TEXTOS
+import lobby; lobby.generar(globals()); TEXTOS |= lobby.TEXTOS
 for k, (en, es) in luz.OPCIONES.items(): EN[f"{MOD}.configuration.{k}"] = en; ES[f"{MOD}.configuration.{k}"] = es
 for k, (en, es) in TEXTOS.items():
     tipo, resto = k.split(".", 1); EN[f"{tipo}.{MOD}.{resto}"] = en; ES[f"{tipo}.{MOD}.{resto}"] = es

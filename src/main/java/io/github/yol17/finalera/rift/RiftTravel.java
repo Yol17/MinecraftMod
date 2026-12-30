@@ -170,6 +170,10 @@ public final class RiftTravel {
                 .then(Commands.literal("maquina").executes(RiftTravel::goToShip))
                 .then(Commands.literal("volver").executes(RiftTravel::goBack))
                 .then(Commands.literal("ruina").requires(source -> source.hasPermission(2)).executes(RiftTravel::goToRuin))
+                .then(Commands.literal("grietas").requires(source -> source.hasPermission(2)).then(Commands.argument("encendidas", com.mojang.brigadier.arguments.IntegerArgumentType.integer(-1, 3)).executes(context -> {
+                    io.github.yol17.finalera.ship.CoreRifts.preview(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "encendidas"));
+                    return 1;
+                })))
                 .then(caveCommands())
                 .then(eraCommands()));
     }

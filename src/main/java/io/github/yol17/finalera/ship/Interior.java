@@ -47,8 +47,8 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * La máquina por dentro. Es un mundo aparte donde cada máquina tiene su lugar, lejos de las demás: el corazón con el núcleo,
- * el pasillo que lo rodea y las salas que se le van sumando. Al viajar no se mueve; lo que cambia de época es el amonite de afuera.
+ * La máquina por dentro. Es un mundo aparte donde cada máquina tiene su lugar, lejos de las demás: el lobby con el núcleo
+ * y las salas que se le van sumando. Al viajar no se mueve; lo que cambia de época es el amonite de afuera.
  */
 public final class Interior {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "interior"));
@@ -128,77 +128,6 @@ public final class Interior {
 
     private static int degrees(double x, double z) {
         return Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(z, x))), 360);
-    }
-
-    /** La parte que existe desde el principio. Nulo donde no hay nada. */
-    static BlockState base(int x, int y, int z) {
-        if (x > FRONT || y < -1 || y > 11) {
-            return null;
-        }
-        double r = Math.hypot(x, z);
-        double wide = x > 0 ? x * 0.55 : x;
-        double flat = wide * wide + z * z;
-        if (x == FRONT) {
-            if (flat / 132.0 + (double) (y * y) / 112.0 >= 1.0) {
-                return null;
-            }
-            if (y == -1) {
-                return tile();
-            }
-            int side = Math.abs(z);
-            if (side == 0 && y <= 1) {
-                return ModBlocks.SHELL_DOOR.get().defaultBlockState();
-            }
-            boolean window = side >= 2 && side <= 7 && y >= 1 && y <= 5 || side <= 1 && y >= 3 && y <= 6 || side >= 2 && side <= 4 && y == 6;
-            return window ? glass() : side == 1 || y == 2 && side == 0 ? rib() : nacre();
-        }
-        int angle = degrees(x, z);
-        // Las tres salidas del corazón al pasillo.
-        int across = z > 0 && Math.abs(x) <= 2 || z < 0 && Math.abs(x) <= 2 ? Math.abs(x) : x < 0 && Math.abs(z) <= 2 ? Math.abs(z) : 9;
-        if (across <= 2 && r >= 8.0 && r < 12.5 && y >= 0 && y <= 3) {
-            if (across <= 1 && y <= 2) {
-                return air();
-            }
-            if (r >= 9.5 && r < 11.5) {
-                return rib();
-            }
-        }
-        if (y >= 0 && flat / 90.0 + (double) (y * y) / 81.0 < 1.0) {
-            return air();
-        }
-        if (x <= 3 && r >= 11.5 && r < 17.0 && y <= 5) {
-            if (y == -1) {
-                return tile();
-            }
-            if (y <= 3 && r < 15.5 && x <= 2) {
-                return air();
-            }
-            if (y == 4 && r >= 13.0 && r < 14.0 && angle % 22 < 4) {
-                return lamp();
-            }
-            if (y >= 0 && y <= 3 && r >= 15.5) {
-                for (Room room : Room.values()) {
-                    double t = x * room.dx + z * room.dz;
-                    double s = z * room.dx - x * room.dz;
-                    if (t > 0.0 && Math.abs(s) < 2.6) {
-                        // El arco tapiado: ahí va a haber una puerta.
-                        return Math.abs(s) < 1.6 && y <= 2 ? nacre() : rib();
-                    }
-                }
-            }
-            return angle % 30 < 4 ? rib() : y == 2 && angle % 30 > 13 && angle % 30 < 18 ? ModBlocks.FOSSIL_WALL.get().defaultBlockState() : nacre();
-        }
-        if (y == -1) {
-            return flat >= 132.0 ? null : Math.abs(r - 4.5) < 0.6 ? nacre() : tile();
-        }
-        boolean gap = x <= 3 && y <= 5 && r < 11.5;
-        if (flat / 132.0 + (double) (y * y) / 112.0 < 1.0 || gap) {
-            if (y >= 7 && r < 3.6) {
-                return glass();
-            }
-            return y == 4 && angle % 45 < 6 ? lamp() : angle % 30 < 5 ? rib() : y == 2 && angle % 30 > 13 && angle % 30 < 19 ? ModBlocks.FOSSIL_WALL.get().defaultBlockState() : nacre();
-        }
-        return null;
     }
 
     /** Cómo es una sala en ese nivel, con el pasaje que la une al pasillo. */
@@ -322,18 +251,9 @@ public final class Interior {
         return center.offset((int) Math.round(x * out), 1, (int) Math.round(z * out));
     }
 
-    /** El corazón y el pasillo, con lo básico para vivir. */
+    /** El lobby, con lo básico para vivir. */
     public static TimeMachineBlockEntity build(ServerLevel level, BlockPos center) {
-        for (int x = -18; x <= FRONT; x++) {
-            for (int z = -18; z <= 18; z++) {
-                for (int y = -1; y <= 11; y++) {
-                    BlockState state = base(x, y, z);
-                    if (state != null) {
-                        level.setBlock(center.offset(x, y, z), state, Voyage.QUIET);
-                    }
-                }
-            }
-        }
+        Lobby.build(level, center);
         for (Room room : Room.values()) {
             BlockPos pos = console(center, room);
             level.setBlock(pos, ModBlocks.ROOM_CONSOLE.get().defaultBlockState(), 2);
@@ -348,7 +268,9 @@ public final class Interior {
         level.setBlock(center.offset(-7, 0, 4), Blocks.FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST), 2);
         level.setBlock(center.offset(-6, 0, 5), Blocks.CHEST.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST), 2);
         level.setBlock(center, ModBlocks.TIME_MACHINE.get().defaultBlockState().setValue(TimeMachineBlock.LIT, true).setValue(TimeMachineBlock.FACING, Direction.EAST), 2);
-        return (TimeMachineBlockEntity) level.getBlockEntity(center);
+        TimeMachineBlockEntity machine = (TimeMachineBlockEntity) level.getBlockEntity(center);
+        machine.furnished();
+        return machine;
     }
 
     public static ChestBlockEntity chest(ServerLevel level, BlockPos center) {
@@ -388,6 +310,9 @@ public final class Interior {
         int next = 0;
         for (int i = 0; i < SPARE.length && next < items.size(); i++) {
             BlockPos pos = center.offset(SPARE[i][0], 0, SPARE[i][1]);
+            if (!level.isEmptyBlock(pos)) {
+                continue;
+            }
             level.setBlock(pos, Blocks.BARREL.defaultBlockState(), 2);
             if (level.getBlockEntity(pos) instanceof net.minecraft.world.Container barrel) {
                 for (int slot = 0; slot < barrel.getContainerSize() && next < items.size(); slot++) {
@@ -590,21 +515,30 @@ public final class Interior {
         }
     }
 
-    /** El corazón y el pasillo. */
-    public static void dressHeart(ServerLevel level, BlockPos center) {
-        for (int x = -18; x <= FRONT; x++) {
-            for (int z = -18; z <= 18; z++) {
-                paper(level, center.offset(x, 2, z), base(x, 2, z));
-            }
+    private static void hang(ServerLevel level, BlockPos pos, Block lantern) {
+        int up = 0;
+        while (up < 12 && level.isEmptyBlock(pos.above(up))) {
+            up++;
         }
+        for (int i = 1; i < up && up < 12; i++) {
+            level.setBlock(pos.above(i), Blocks.CHAIN.defaultBlockState(), Voyage.QUIET);
+        }
+        if (up > 1 && up < 12) {
+            level.setBlock(pos, lantern.defaultBlockState(), Voyage.QUIET);
+        }
+    }
+
+    /** El lobby. */
+    public static void dressHeart(ServerLevel level, BlockPos center) {
         Block planter = ModBlocks.PLANTER.get();
         Block jar = ModBlocks.SPECIMEN_JAR.get();
         Block lantern = ModBlocks.AMBER_LANTERN.get();
         for (int side = -1; side <= 1; side += 2) {
             place(level, new Piece(center.offset(8, 0, side * 7), planter, false));
             place(level, new Piece(center.offset(8, 0, side * 2), planter, false));
-            place(level, new Piece(center.offset(5, 0, side * 5), lantern, true));
-            place(level, new Piece(center.offset(-5, 0, side * 4), lantern, true));
+            // Faroles que cuelgan del techo, a distinta altura.
+            hang(level, center.offset(5, 15, side * 4), lantern);
+            hang(level, center.offset(-3, 17, side * 6), lantern);
             place(level, new Piece(center.offset(5, 0, side * 7), Blocks.BOOKSHELF, false));
             place(level, new Piece(center.offset(5, 1, side * 7), jar, false));
         }
@@ -738,6 +672,11 @@ public final class Interior {
     }
 
     // ---------- entrar y salir ----------
+
+    /** El que está en el puente maneja el núcleo desde ahí. */
+    public static boolean isAtHelm(net.minecraft.world.entity.player.Player player, BlockPos machine) {
+        return player.level().dimension() == LEVEL && player.position().distanceTo(Lobby.dial(machine).getCenter()) < 7.0;
+    }
 
     /** Del lado de adentro de la puerta. */
     public static Vec3 threshold(BlockPos center) {

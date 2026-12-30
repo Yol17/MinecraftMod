@@ -95,6 +95,10 @@ public final class Fotografo {
             screens(mc);
             return;
         }
+        if (SCENE.equals("lobby")) {
+            FotosLobby.tick(mc, ticks);
+            return;
+        }
         if (SCENE.startsWith("ruina_")) {
             FotosRuina.tick(mc, ticks);
             return;

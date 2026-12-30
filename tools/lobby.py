@@ -65,7 +65,7 @@ def generar(prestado):
         return q
     for sufijo, ang in (("", -22.5), ("_on", 45)):
         mango = {"origin": [8, 11, 8], "axis": "z", "angle": ang}
-        js(A / f"models/block/travel_lever{sufijo}.json", {"parent": "minecraft:block/block", "textures": base, "elements": pie + [cubo([1, 11, 3], [15, 12.5, 7], "#n"), cubo([1, 11, 9], [15, 12.5, 13], "#n"), cubo([1, 11, 7], [15, 11.6, 9], "#c"),
+        js(A / f"models/block/travel_lever{sufijo}.json", {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": base, "elements": pie + [cubo([1, 11, 3], [15, 12.5, 7], "#n"), cubo([1, 11, 9], [15, 12.5, 13], "#n"), cubo([1, 11, 7], [15, 11.6, 9], "#c"),
             cubo([7.2, 10, 7.3], [8.8, 16, 8.7], "#c", rotation=mango), cubo([7.2, 16, 7.3], [8.8, 22, 8.7], "#c", ("north", "south", "east", "west"), rotation=mango), perilla(mango)]})
     js(A / "blockstates/era_dial.json", {"variants": {"": {"model": m("block/era_dial")}}}); js(A / "blockstates/chart_table.json", {"variants": {"": {"model": m("block/chart_table")}}})
     js(A / "blockstates/travel_lever.json", {"variants": {f"powered={v}": {"model": m(f"block/travel_lever{s}")} for v, s in (("false", ""), ("true", "_on"))}})
@@ -76,7 +76,7 @@ def generar(prestado):
     js(A / "blockstates/core_rift.json", {"variants": {f"lit={v}": {"model": m(f"block/core_rift{s}")} for v, s in (("false", ""), ("true", "_on"))}})
     # ---------- enchufe de celdas: tres casquillos y un respaldo de nácar ----------
     casquillos = [c for i in range(3) for z in [3.2 + i * 4.8] for c in (cubo([4.6, 11, z - 2.2], [9.8, 11.6, z + 2.2], "#a", **luz), cubo([4, 11, z - 2.3], [4.6, 13, z + 2.3], "#c"), cubo([9.8, 11, z - 2.3], [10.4, 13, z + 2.3], "#c"))]
-    js(A / "models/block/cell_dock.json", {"parent": "minecraft:block/block", "textures": base, "elements": pie + casquillos + [cubo([12, 11, .5], [13.5, 19, 15.5], "#n"), cubo([11.6, 19, 0], [14, 20.2, 16], "#c"),
+    js(A / "models/block/cell_dock.json", {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": base, "elements": pie + casquillos + [cubo([12, 11, .5], [13.5, 19, 15.5], "#n"), cubo([11.6, 19, 0], [14, 20.2, 16], "#c"),
         cubo([11.7, 13, 1.5], [12, 17, 2.5], "#a", **luz), cubo([11.7, 13, 13.5], [12, 17, 14.5], "#a", **luz)]})
     js(A / "blockstates/cell_dock.json", {"variants": {"": {"model": m("block/cell_dock")}}})
     # ---------- el camarote ----------

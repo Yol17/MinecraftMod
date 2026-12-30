@@ -1,5 +1,6 @@
 {
   "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
     "c": "finalera:block/rift_cell_copper",
     "n": "finalera:block/nacre",

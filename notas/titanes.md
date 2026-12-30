@@ -2,7 +2,7 @@
 
 Rama `titanes-0.44`, sale de `estructuras-0.43`. No se une a main sin que Dai lo pida. Una etapa por vez, con su visto bueno.
 
-- [ ] **Etapa 1:** lo común y el Arthropleura.
+- [ ] **Etapa 1:** lo común y el Arthropleura. Hecha; falta el visto bueno de Dai.
 - [ ] **Etapa 2:** el Pholiderpeton.
 - [ ] **Etapa 3:** la Meganeura.
 
@@ -92,3 +92,7 @@ La panza tiene que brillar mucho más que el resto en `exposed`: es donde hay qu
 - `pide_grietas` está apagado: recién se prende cuando estén las tres peleas, para no trabar los mundos ya empezados.
 - **Para el chat de la forja:** la quitina negra necesita unos 19 puntos de armadura y 4 de dureza en total para aguantar 9 o 10 golpes. La placa es `arthropleura_plate` y deja cuatro por jugador.
 - El fuego del titán es `titan_fire`: no se propaga ni quema bloques.
+
+## Para probar
+
+`/finalera titan arthropleura` arma el campo llano y lleva ahí · `/finalera titan equipo` · `/finalera titan fase 1|2|3` · `/finalera titan borrar` lo saca y devuelve a donde estabas.

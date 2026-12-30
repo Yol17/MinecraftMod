@@ -131,6 +131,10 @@ public final class Fotografo {
             caves(mc);
             return;
         }
+        if (SCENE.equals("escorpion")) {
+            FotosEscorpion.tick(mc, ticks);
+            return;
+        }
         if (SCENE.equals("cueva")) {
             cave(mc);
             return;

@@ -89,7 +89,9 @@ public final class TitanSites extends SavedData {
     /** Prueba algunos lugares más, de cerca a lejos. Devuelve si vale la pena seguir. */
     private boolean advance(ServerLevel level, BlockPos from, int amount) {
         double turn = Math.floorMod(level.getSeed(), 6283L) / 1000.0;
-        for (int i = 0; i < amount && craters.isEmpty(); i++) {
+        // Mirar el bioma no cuesta nada; medir el relieve, sí: eso es lo que se cuenta.
+        int cheap = rejected[0];
+        for (int i = 0; i - (rejected[0] - cheap) < amount && i < amount * 40 && craters.isEmpty(); i++) {
             double far = Math.sqrt((double) NEAREST * NEAREST + tried * 1800.0) + 12.0;
             if (far > FARTHEST) {
                 return false;
@@ -110,6 +112,27 @@ public final class TitanSites extends SavedData {
         return level.getChunkSource().getGenerator().getBaseHeight(Mth.floor(x), Mth.floor(z), Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState());
     }
 
+    /** Para las pruebas: lo más bajo y lo más alto de un lugar de la selva, o nulo si no es selva. */
+    public static int[] relief(ServerLevel level, int x, int z) {
+        int least = 999;
+        int most = 0;
+        for (int i = 0; i < 9; i++) {
+            double angle = i * Math.PI / 4.0;
+            double ring = i == 8 ? 0.0 : i % 2 == 0 ? 64.0 : 40.0;
+            if (!level.getUncachedNoiseBiome(x + (int) (Math.cos(angle) * ring) >> 2, 17, z + (int) (Math.sin(angle) * ring) >> 2).is(ModBiomes.COAL_SWAMP)) {
+                return null;
+            }
+        }
+        for (int i = 0; i < 9; i++) {
+            double angle = i * Math.PI / 4.0;
+            double ring = i == 8 ? 0.0 : i % 2 == 0 ? 64.0 : 40.0;
+            int here = height(level, x + Math.cos(angle) * ring, z + Math.sin(angle) * ring);
+            least = Math.min(least, here);
+            most = Math.max(most, here);
+        }
+        return new int[] {least, most};
+    }
+
     private Spot judge(ServerLevel level, BlockPos from, int x, int z) {
         for (int ring = 0; ring <= 72; ring += 36) {
             for (int i = 0; i < (ring == 0 ? 1 : 8); i++) {
@@ -120,6 +143,7 @@ public final class TitanSites extends SavedData {
                 }
             }
         }
+        int measured = tried - rejected[0];
         int least = 999;
         int most = 0;
         int sum = 0;
@@ -132,8 +156,8 @@ public final class TitanSites extends SavedData {
                 most = Math.max(most, here);
                 sum += here;
                 count++;
-                // Cuanto más lejos hay que ir a buscar, menos exigente.
-                if (least < 60 || most > 84 || most - least > (tried < 1500 ? 10 : 15)) {
+                // Cuanto más lejos hay que ir a buscar, menos exigente. Los bajos inundados se rellenan.
+                if (least < (measured < 150 ? 58 : 55) || most > 90 || most - least > (measured < 150 ? 12 : measured < 450 ? 16 : 21)) {
                     rejected[1]++;
                     return null;
                 }
@@ -156,8 +180,10 @@ public final class TitanSites extends SavedData {
         }
         // Que se llegue caminando desde donde aparece la máquina, sin cruzar un mar.
         double far = Math.hypot(from.getX() - x, from.getZ() - z);
+        int sea = 0;
         for (double step = 64.0; step < far; step += 32.0) {
-            if (height(level, x + Math.cos(way) * step, z + Math.sin(way) * step) < 55) {
+            sea = height(level, x + Math.cos(way) * step, z + Math.sin(way) * step) < 54 ? sea + 1 : 0;
+            if (sea > 2) {
                 rejected[3]++;
                 return null;
             }
@@ -199,7 +225,7 @@ public final class TitanSites extends SavedData {
         }
         TitanSites sites = get(level);
         if (sites.craters.isEmpty()) {
-            sites.advance(level, level.players().getFirst().blockPosition(), 4);
+            sites.advance(level, level.players().getFirst().blockPosition(), 1);
             return;
         }
         Crater crater = sites.craters.getFirst();

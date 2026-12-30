@@ -354,6 +354,11 @@ public final class Crater {
                     }
                 }
                 set(level, pos.set(x, feet - 1, z), skin(x, z));
+                for (int y = feet - 2; far < RIM && y > feet - 9; y--) {
+                    if (!level.getBlockState(pos.set(x, y, z)).blocksMotion()) {
+                        set(level, pos, ModBlocks.PEAT.get().defaultBlockState());
+                    }
+                }
             }
         }
         for (int i = 0; i < 24; i++) {

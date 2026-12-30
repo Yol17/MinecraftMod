@@ -54,6 +54,17 @@ public class CamposTests {
         System.out.println("CAMPO turba en " + crater.center.toShortString() + ", llegada " + from.toShortString() + ", " + sites.report() + ", " + (System.nanoTime() - start) / 1000000 + " ms");
         helper.assertTrue(Math.hypot(from.getX() - crater.center.getX(), from.getZ() - crater.center.getZ()) > 400.0, "Quedó pegado a la llegada");
         helper.assertTrue(past.getUncachedNoiseBiome(crater.center.getX() >> 2, 17, crater.center.getZ() >> 2).is(ModBiomes.COAL_SWAMP), "No está en la selva");
+        // Cómo es el relieve de la selva, para saber qué tan exigente se puede ser.
+        java.util.TreeMap<Integer, Integer> spreads = new java.util.TreeMap<>();
+        java.util.TreeMap<Integer, Integer> lows = new java.util.TreeMap<>();
+        for (int i = 0; i < 1500; i++) {
+            int[] relief = TitanSites.relief(past, from.getX() + i % 40 * 100 - 2000, from.getZ() + i / 40 * 100 - 1900);
+            if (relief != null) {
+                spreads.merge((relief[1] - relief[0]) / 3 * 3, 1, Integer::sum);
+                lows.merge(relief[0] / 3 * 3, 1, Integer::sum);
+            }
+        }
+        System.out.println("CAMPO relieve: diferencias " + spreads + ", mínimos " + lows);
         for (int x = -TitanSites.REACH - 16; x <= TitanSites.REACH + 16; x += 16) {
             for (int z = -TitanSites.REACH - 16; z <= TitanSites.REACH + 16; z += 16) {
                 past.getChunk(crater.center.offset(x, 0, z));
@@ -70,8 +81,9 @@ public class CamposTests {
                 wrong.add(animals + " animales en el campo");
             }
             // En un mundo ya explorado busca otro lugar: ese ya está generado.
-            Crater other = new TitanSites().find(past, from);
-            System.out.println("CAMPO con el primero ya generado: " + (other == null ? null : other.center.toShortString()));
+            TitanSites again = new TitanSites();
+            Crater other = again.find(past, from);
+            System.out.println("CAMPO con el primero ya generado: " + (other == null ? null : other.center.toShortString()) + ", " + again.report());
             if (other == null || other.far(crater.center.getX(), crater.center.getZ()) < TitanSites.REACH) {
                 wrong.add("Eligió una zona ya generada");
             }
@@ -149,7 +161,7 @@ public class CamposTests {
     /** Desde el centro se sale caminando por los tres surcos, y no hay ningún lugar del que no se pueda volver. */
     private static void walk(ServerLevel past, Crater crater, List<String> wrong) {
         Set<BlockPos> seen = new HashSet<>(Set.of(crater.center));
-        Map<Long, Integer> heights = new HashMap<>();
+        Map<Long, Integer> heights = new HashMap<>(Map.of(BlockPos.asLong(crater.center.getX(), 0, crater.center.getZ()), crater.center.getY()));
         ArrayDeque<BlockPos> next = new ArrayDeque<>(seen);
         while (!next.isEmpty()) {
             BlockPos at = next.poll();

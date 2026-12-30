@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -24,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.RawAnimation;
 
@@ -54,6 +56,8 @@ public class TitanArthropleura extends Titan {
     private static final RawAnimation RUN = RawAnimation.begin().thenLoop("run");
     private static final RawAnimation ROAR = RawAnimation.begin().thenPlayAndHold("roar");
     private static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("death");
+
+    private static final DustParticleOptions GLOW = new DustParticleOptions(new Vector3f(1.0F, 0.42F, 0.08F), 2.2F);
 
     private final Map<Integer, Integer> struck = new HashMap<>();
     private Player prey;
@@ -249,19 +253,29 @@ public class TitanArthropleura extends Titan {
         float off = turnTo(prey.position(), 4.0F);
         double distance = Math.sqrt(distanceToSqr(prey));
         if (off < 8.0F && stateTicks < 70 && bigTrunk(SNOUT - 1.0, SNOUT + 4.0) != null) {
-            drive(-0.2);
+            march(-0.2);
             return;
         }
         if (distance > 26.0) {
-            drive(0.18);
+            march(0.18);
         } else {
             halt();
         }
-        if (off < 6.0F && stateTicks > 14 && distance < 32.0) {
+        // Si no logra acercarse, embiste igual.
+        if (off < 6.0F && stateTicks > 14 && (distance < 32.0 || stateTicks > 110)) {
             struck.clear();
             run = 0.0;
             act(Act.WINDUP);
         }
+    }
+
+    /** Camina. El medio del cuerpo es más ancho que un paso entre dos troncos: si se traba contra uno, pasa por encima. */
+    private void march(double speed) {
+        if (horizontalCollision) {
+            Vec3 next = position().add(heading(getYRot()).scale(speed));
+            setPos(next.x, ground(next.x, next.z, getY()), next.z);
+        }
+        drive(speed);
     }
 
     /** El aviso: la línea por donde va a pasar se marca en el piso. Al final ya no corrige. */
@@ -278,10 +292,15 @@ public class TitanArthropleura extends Titan {
         if (stateTicks % 3 == 0) {
             Vec3 way = heading(getYRot());
             Vec3 side = new Vec3(-way.z, 0.0, way.x);
-            for (double far = SNOUT; far < SNOUT + 24.0; far += 1.5) {
-                for (int lane = -1; lane <= 1; lane += 2) {
-                    Vec3 spot = position().add(way.scale(far)).add(side.scale(lane * 2.2));
-                    sparkle(ParticleTypes.FLAME, new Vec3(spot.x, ground(spot.x, spot.z, getY()) + 0.15, spot.z), 1, 0.05, 0.0);
+            for (double far = SNOUT; far < SNOUT + 24.0; far += 1.0) {
+                for (int lane = -1; lane <= 1; lane++) {
+                    Vec3 spot = position().add(way.scale(far)).add(side.scale(lane * 2.3));
+                    spot = new Vec3(spot.x, ground(spot.x, spot.z, getY()) + 0.15, spot.z);
+                    if (lane == 0) {
+                        sparkle(GLOW, spot, 2, 0.9, 0.0);
+                    } else {
+                        sparkle(ParticleTypes.FLAME, spot, 1, 0.05, 0.0);
+                    }
                 }
             }
             sound(SoundEvents.RAVAGER_STEP, 1.5F, 0.6F + stateTicks * 0.02F);
@@ -304,14 +323,14 @@ public class TitanArthropleura extends Titan {
         Vec3 way = heading(getYRot());
         Vec3 snout = position().add(way.scale(SNOUT));
         boolean leaving = !arenaHolds(snout, 0.0) && way.dot(Vec3.atCenterOf(home()).subtract(position())) < 0.0;
-        if (run > 46.0 || leaving || stateTicks > 3 && horizontalCollision || isWalled(snout)) {
+        if (run > 46.0 || leaving || run > 6.0 && horizontalCollision || isWalled(snout)) {
             halt();
             sound(SoundEvents.GRAVEL_BREAK, 2.0F, 0.6F);
             sparkle(ParticleTypes.CAMPFIRE_COSY_SMOKE, snout, 12, 1.5, 0.02);
             act(Act.SKID);
             return;
         }
-        drive(speed);
+        march(speed);
         run += speed;
         if (stateTicks % 3 == 0) {
             sound(SoundEvents.RAVAGER_STEP, 2.0F, 0.6F);
@@ -417,6 +436,7 @@ public class TitanArthropleura extends Titan {
         double floor = ground(getX(), getZ(), getY() + DEEP);
         int total = TitanConfig.ERUPT_WARNING.get();
         if (stateTicks == 1) {
+            face(clearYaw());
             sound(SoundEvents.WARDEN_EMERGE, 3.0F, 1.4F);
             for (int i = 0; i < 24; i++) {
                 double angle = i * Math.PI / 12.0;
@@ -457,7 +477,31 @@ public class TitanArthropleura extends Titan {
         }
     }
 
+    /** Para dónde salir sin quedar atravesado en un tronco. Total, enterrado no se ve para dónde mira. */
+    private float clearYaw() {
+        float best = getYRot();
+        int fewest = Integer.MAX_VALUE;
+        for (int i = 0; i < 12; i++) {
+            float yaw = getYRot() + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 30.0F;
+            Vec3 way = heading(yaw);
+            Vec3 side = new Vec3(-way.z, 0.0, way.x);
+            int logs = 0;
+            for (double far = -10.0; far <= SNOUT + 2.0; far += 1.0) {
+                for (int lane = -2; lane <= 2; lane++) {
+                    Vec3 spot = position().add(way.scale(far)).add(side.scale(lane));
+                    logs += level().getBlockState(BlockPos.containing(spot.x, getY() + DEEP + 1.5, spot.z)).is(BlockTags.LOGS) ? 1 : 0;
+                }
+            }
+            if (logs < fewest) {
+                fewest = logs;
+                best = yaw;
+            }
+        }
+        return best;
+    }
+
     private void surface() {
+        face(isBuried() ? clearYaw() : getYRot());
         setPos(getX(), ground(getX(), getZ(), getY() + DEEP), getZ());
         noPhysics = false;
         setNoGravity(false);

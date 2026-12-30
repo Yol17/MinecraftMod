@@ -6,7 +6,6 @@ import io.github.yol17.finalera.titan.TitanArthropleura;
 import io.github.yol17.finalera.titan.TitanArthropleura.Act;
 import io.github.yol17.finalera.titan.TitanGround;
 import io.github.yol17.finalera.titan.TitanKind;
-import io.github.yol17.finalera.titan.TitanWatch;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -20,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Fotos y videos de las peleas: titan_fotos, y titan_video1 a 3, uno por fase. */
 final class FotosTitan {
-    private static final BlockPos CENTER = new BlockPos(0, 0, 0);
+    private static volatile BlockPos center = new BlockPos(0, 0, 0);
     /** Una foto: en qué fase, haciendo qué, cuánto esperar, y desde dónde mirarlo contando desde el titán. */
     private record Shot(String name, int phase, Act act, int after, Vec3 eye, Vec3 look, boolean bar) {
     }
@@ -34,12 +33,16 @@ final class FotosTitan {
             new Shot("f_se_enrosca", 3, Act.CURL, 18, new Vec3(14, 5, 3), new Vec3(0, 3, 0), false),
             new Shot("g_rueda", 3, Act.ROLL, 30, new Vec3(13, 5, 6), new Vec3(0, 3, -2), true),
             new Shot("h_panza", 3, Act.OPEN, 34, new Vec3(7, 3.5, 15), new Vec3(0, 2.5, 4), true),
+            new Shot("h_z_golpe", 3, Act.OPEN, 44, new Vec3(2.6, 1.6, 6.9), new Vec3(0, 2.2, 3.8), true),
             new Shot("i_muerte", 3, null, 50, new Vec3(12, 7, 10), new Vec3(0, 1, 0), false),
             new Shot("j_grieta", 3, null, 60, new Vec3(3, 2.5, 5), new Vec3(0, 1, 0), false));
 
     private static volatile TitanArthropleura titan;
     private static volatile TitanBot bot;
     private static volatile ArmorStand puppet;
+    private static Vec3 camera;
+    private static Vec3 aim;
+    private static Act told;
     private static int step;
     private static int shot = -1;
     private static int frames;
@@ -49,7 +52,11 @@ final class FotosTitan {
     static void run(Minecraft mc, String scene) throws Exception {
         step++;
         if (step == 40) {
-            Fotografo.onServer(mc, FotosTitan::setUp);
+            Fotografo.onServer(mc, player -> setUp(player, scene.equals("titan_fotos")));
+        }
+        // En los videos no lo pone nadie: tiene que aparecer solo en su campo.
+        if (step == 200) {
+            Fotografo.onServer(mc, FotosTitan::cast);
         }
         if (step == 60) {
             mc.setScreen(null);
@@ -64,12 +71,30 @@ final class FotosTitan {
         }
     }
 
-    private static void setUp(ServerPlayer player) {
+    private static void setUp(ServerPlayer player, boolean command) {
         ServerLevel level = player.serverLevel();
         level.setDayTime(4500);
-        TitanArenas.Site site = TitanGround.build(level, TitanKind.ARTHROPLEURA, CENTER);
-        titan = (TitanArthropleura) TitanWatch.spawn(level, site);
-        bot = new TitanBot(level, new Vec3(0.5, 0.0, 25.5), titan);
+        if (command) {
+            player.server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), "finalera titan arthropleura");
+            center = TitanArenas.get(level).all().getFirst().arena().center();
+            System.out.println("FOTO comando: campo en " + center);
+        } else {
+            TitanGround.build(level, TitanKind.ARTHROPLEURA, center);
+        }
+        player.setGameMode(GameType.CREATIVE);
+        look(player, spot(18, 14, -22), spot(0, 1, 0));
+    }
+
+    private static Vec3 spot(double x, double y, double z) {
+        return Vec3.atBottomCenterOf(center).add(x, y, z);
+    }
+
+    private static void cast(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        TitanArenas.Site site = TitanArenas.get(level).all().getFirst();
+        titan = (TitanArthropleura) level.getEntity(site.guard());
+        System.out.println("FOTO en su campo: " + titan);
+        bot = new TitanBot(level, spot(0, 0, 25), titan);
         bot.setInvulnerable(true);
         puppet = EntityType.ARMOR_STAND.create(level);
         puppet.setNoGravity(true);
@@ -80,7 +105,6 @@ final class FotosTitan {
         puppet.setItemSlot(EquipmentSlot.FEET, ModItems.CHITIN_BOOTS.toStack());
         puppet.setPos(bot.position());
         level.addFreshEntity(puppet);
-        look(player, new Vec3(18, 14, -22), new Vec3(0, 1, 0));
     }
 
     private static void look(ServerPlayer player, Vec3 eye, Vec3 target) {
@@ -105,11 +129,11 @@ final class FotosTitan {
                 player.getAbilities().mayfly = true;
                 player.setInvulnerable(true);
                 if (now.act != null) {
-                    titan.moveTo(0.5, 0.0, 0.5, 0.0F, 0.0F);
+                    titan.moveTo(spot(0, 0, 0), 0.0F, 0.0F);
                     if (now.act != Act.SLEEP) {
                         titan.skipTo(now.phase);
                     }
-                    titan.moveTo(0.5, now.act == Act.RUMBLE || now.act == Act.ERUPT ? -5.0 : 0.0, 0.5, 0.0F, 0.0F);
+                    titan.moveTo(spot(0, now.act == Act.RUMBLE || now.act == Act.ERUPT ? -5.0 : 0.0, 0), 0.0F, 0.0F);
                     titan.act(now.act);
                 } else if (now.name.equals("i_muerte")) {
                     titan.act(Act.SKID);
@@ -120,7 +144,16 @@ final class FotosTitan {
         if (since == now.after - 5) {
             Fotografo.onServer(mc, player -> look(player, titan.position().add(now.eye), titan.position().add(now.look)));
         }
+        // Un golpe de verdad, con la mira y por la red, como lo haría un jugador.
+        if (now.name.equals("h_z_golpe") && since == now.after - 2) {
+            boolean aimed = mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit && hit.getEntity() instanceof io.github.yol17.finalera.titan.TitanPart;
+            System.out.println("FOTO la mira da en un pedazo: " + aimed + ", vida antes " + titan.getHealth());
+            if (aimed) {
+                mc.gameMode.attack(mc.player, ((net.minecraft.world.phys.EntityHitResult) mc.hitResult).getEntity());
+            }
+        }
         if (since == now.after) {
+            System.out.println("FOTO vida " + titan.getHealth());
             Fotografo.shoot(mc, now.name);
             System.out.println("FOTO titan " + now.name + " " + titan.act() + " " + titan.position() + " costras " + titan.crusts());
         }
@@ -138,16 +171,26 @@ final class FotosTitan {
         since++;
         if (since == 1) {
             Fotografo.onServer(mc, player -> {
-                bot.setPos(4.5, 0.0, 20.5);
+                bot.setPos(spot(4, 0, 20));
                 titan.skipTo(phase);
             });
         }
         Fotografo.onServer(mc, player -> {
             bot.play();
             puppet.moveTo(bot.getX(), bot.getY(), bot.getZ(), bot.getYRot(), 0.0F);
-            // Desde el costado, siguiendo el medio entre los dos.
-            Vec3 middle = titan.position().multiply(1.0, 0.0, 1.0).add(bot.position()).scale(0.5);
-            look(player, middle.scale(0.6).add(17.0, 14.0, -17.0), middle.add(0.0, 1.0, 0.0));
+            // De costado a los dos, girando de a poco.
+            Vec3 there = new Vec3(titan.getX(), center.getY(), titan.getZ());
+            Vec3 middle = there.add(bot.position()).scale(0.5);
+            Vec3 line = bot.position().subtract(there).normalize();
+            Vec3 side = new Vec3(-line.z, 0.0, line.x).scale(camera != null && camera.subtract(middle).dot(new Vec3(-line.z, 0.0, line.x)) < 0.0 ? -16.0 : 16.0);
+            Vec3 wanted = middle.add(side).add(0.0, 13.0, 0.0);
+            camera = camera == null ? wanted : camera.lerp(wanted, 0.05);
+            aim = aim == null ? middle : aim.lerp(middle, 0.12);
+            look(player, camera, aim.add(0.0, 1.0, 0.0));
+            if (titan.act() != told) {
+                told = titan.act();
+                System.out.println("FOTO " + since + " " + told + " " + titan.position().subtract(spot(0, 0, 0)) + " bot " + bot.position().subtract(spot(0, 0, 0)) + " costras " + titan.crusts());
+            }
         });
         // Un cuadro cada tres ticks, si la compu da.
         if (since > 5 && since - lastFrame >= 3) {
@@ -155,7 +198,7 @@ final class FotosTitan {
             Fotografo.shoot(mc, String.format("v%d_%05d", phase, since));
             frames++;
         }
-        if (since > 640 || titan.isRemoved()) {
+        if (since > (phase == 1 ? 760 : 900) || titan.isRemoved()) {
             System.out.println("FOTO listo, " + frames + " cuadros");
             mc.stop();
         }

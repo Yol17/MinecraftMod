@@ -129,7 +129,22 @@ public class TitanTests {
     /** La pelea entera, jugada como hay que jugarla: con troncos, frascos y golpes a lo que brilla. No rompe nada y deja el premio y la grieta. */
     @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 9000)
     public static void sePuedeGanar(GameTestHelper helper) {
-        Stage stage = stage(helper, 0);
+        play(helper, 0, new Vec3(0.0, 0.0, -26.0));
+    }
+
+    @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 9000)
+    public static void sePuedeGanarDesdeOtroLado(GameTestHelper helper) {
+        play(helper, 5, new Vec3(22.0, 0.0, 14.0));
+    }
+
+    @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 9000)
+    public static void sePuedeGanarDesdeCerca(GameTestHelper helper) {
+        play(helper, 6, new Vec3(-9.0, 0.0, 6.0));
+    }
+
+    private static void play(GameTestHelper helper, int number, Vec3 start) {
+        Stage stage = stage(helper, number);
+        stage.bot.setPos(Vec3.atBottomCenterOf(stage.center).add(start));
         TitanArthropleura titan = stage.titan;
         TitanBot bot = stage.bot;
         // Con la quitina puesta.
@@ -152,6 +167,9 @@ public class TitanTests {
                     acts.merge(before[0], 1, Integer::sum);
                 }
                 bot.play();
+                if (titan.stateTime(0.0F) > 230.0F && !titan.isAsleep()) {
+                    helper.fail("Se trabó en " + titan.act() + " en " + titan.position().subtract(Vec3.atBottomCenterOf(stage.center)) + ", el bot en " + bot.position().subtract(Vec3.atBottomCenterOf(stage.center)) + " " + acts);
+                }
                 if (!bot.isAlive()) {
                     helper.fail("Mató al bot: " + phases + " " + acts + ", golpes recibidos " + bot.hitsTaken);
                 }
@@ -159,6 +177,7 @@ public class TitanTests {
             }
             if (++end[0] == 110) {
                 FinalEra.LOGGER.info("TITAN ganado: fases {}, actos {}, frascos {}, golpes dados {}, recibidos {}", phases, acts, bot.bottles, bot.hitsGiven, bot.hitsTaken);
+                helper.assertTrue(phases.values().stream().mapToInt(Integer::intValue).sum() < 5000, "Tardó demasiado: " + phases + acts);
                 helper.assertTrue(phases.size() == 3, "Se salteó una fase: " + phases);
                 helper.assertTrue(count(stage, ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState()) == logs && count(stage, Blocks.OAK_PLANKS.defaultBlockState()) == 9, "Rompió algo");
                 helper.assertTrue(stage.site.isBeaten(), "El campo no quedó ganado");

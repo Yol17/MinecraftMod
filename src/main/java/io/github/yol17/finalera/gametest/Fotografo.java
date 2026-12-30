@@ -1390,7 +1390,8 @@ public final class Fotografo {
 
     /** El árbol de los rayos: de lejos, o desde adentro. */
     private static void tree(ServerLevel past, ServerPlayer player, boolean far) {
-        var tree = (io.github.yol17.finalera.world.StormTree) io.github.yol17.finalera.world.TitanSites.get(past).find(past, BlockPos.ZERO, io.github.yol17.finalera.titan.TitanKind.MEGANEURA);
+        var tree = (io.github.yol17.finalera.world.StormTree) io.github.yol17.finalera.world.TitanSites.get(past).find(past, io.github.yol17.finalera.rift.RiftTravel.home(past, BlockPos.ZERO, Era.QUEMADO), io.github.yol17.finalera.titan.TitanKind.MEGANEURA);
+        System.out.println("FOTO árbol desde " + io.github.yol17.finalera.rift.RiftTravel.home(past, BlockPos.ZERO, Era.QUEMADO).toShortString() + ", " + io.github.yol17.finalera.world.TitanSites.get(past).report(io.github.yol17.finalera.titan.TitanKind.MEGANEURA));
         System.out.println("FOTO árbol " + tree.center.toShortString());
         for (int x = -176; x <= 176; x += 16) {
             for (int z = -176; z <= 176; z += 16) {

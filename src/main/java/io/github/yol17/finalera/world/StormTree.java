@@ -3,6 +3,7 @@ package io.github.yol17.finalera.world;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.titan.TitanArena;
 import io.github.yol17.finalera.titan.TitanKind;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -160,6 +161,41 @@ public final class StormTree extends TitanField {
             mat(Math.toRadians(turns[i]), 17.5 + i % 3, 7 + i % 3);
         }
         fallen();
+        pockets();
+    }
+
+    /** Los huecos cerrados entre las raíces se rellenan: ahí se podía caer y no salir. */
+    private void pockets() {
+        int size = 34;
+        int wide = size * 2 + 1;
+        int[] tall = new int[wide * wide];
+        for (int i = 0; i < tall.length; i++) {
+            while (tall[i] < 9 && isBuilt(center.offset(i % wide - size, tall[i], i / wide - size))) {
+                tall[i]++;
+            }
+        }
+        boolean[] seen = new boolean[tall.length];
+        ArrayDeque<Integer> next = new ArrayDeque<>(List.of(size * wide + size));
+        seen[size * wide + size] = true;
+        while (!next.isEmpty()) {
+            int at = next.poll();
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                int x = at % wide + side.getStepX();
+                int z = at / wide + side.getStepZ();
+                int to = z * wide + x;
+                if (x >= 0 && z >= 0 && x < wide && z < wide && !seen[to] && Math.abs(tall[to] - tall[at]) <= 1) {
+                    seen[to] = true;
+                    next.add(to);
+                }
+            }
+        }
+        for (int i = 0; i < tall.length; i++) {
+            // Un lugar bajo al que no se llega caminando, tampoco se deja caminando.
+            for (int y = tall[i]; !seen[i] && y < 4; y++) {
+                BlockPos pos = center.offset(i % wide - size, y, i / wide - size);
+                put(pos, wood(pos, Direction.Axis.Y));
+            }
+        }
     }
 
     /** La base: un tronco hueco del que quedaron dos medias paredes, astilladas arriba. */
@@ -261,9 +297,10 @@ public final class StormTree extends TitanField {
         Vec3 way = to.subtract(from);
         double long_ = way.length();
         Direction.Axis axis = Math.abs(way.y) > Math.max(Math.abs(way.x), Math.abs(way.z)) ? Direction.Axis.Y : Math.abs(way.x) > Math.abs(way.z) ? Direction.Axis.X : Direction.Axis.Z;
-        for (double step = 0.0; step <= long_; step += 0.5) {
-            Vec3 here = from.add(way.scale(step / long_));
-            double wide = Mth.lerp(step / long_, thick, thin);
+        int steps = (int) Math.ceil(long_ * 2.0);
+        for (int step = 0; step <= steps; step++) {
+            Vec3 here = from.add(way.scale(step / (double) steps));
+            double wide = Mth.lerp(step / (double) steps, thick, thin);
             int reach = (int) Math.ceil(wide);
             for (int dx = -reach; dx <= reach; dx++) {
                 for (int dy = -reach; dy <= reach; dy++) {
@@ -322,7 +359,7 @@ public final class StormTree extends TitanField {
     private void crown() {
         BlockPos middle = middleOf(-1, SHORT);
         floor(middle, 4.8, true);
-        Vec3 base = core(-1, SHORT - 4).add(at(0.0, -3.6, 0.0).subtract(at(0.0, 0.0, 0.0)));
+        Vec3 base = core(-1, SHORT - 4).add(at(0.0, -4.9, 0.0).subtract(at(0.0, 0.0, 0.0)));
         limb(base, base.add(at(0.0, -2.0, 0.0).subtract(at(0.0, 0.0, 0.0))).add(0.0, 13.0, 0.0), 1.4, 0.6);
         tips.add(top(pos(base.add(at(0.0, -2.0, 0.0).subtract(at(0.0, 0.0, 0.0))).add(0.0, 13.0, 0.0))));
     }

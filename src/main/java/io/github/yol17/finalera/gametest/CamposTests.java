@@ -164,22 +164,27 @@ public class CamposTests {
             wrong.add("Faltan puntos");
         }
         for (BlockPos tip : tree.tips()) {
+            past.getChunk(tip);
             if (past.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, tip.getX(), tip.getZ()) != tip.getY()) {
                 wrong.add("La punta " + tip.toShortString() + " no mira al cielo: " + past.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, tip.getX(), tip.getZ()));
             }
         }
         for (StormTree.Deck deck : tree.decks()) {
             int room = 0;
+            StringBuilder what = new StringBuilder();
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     room += past.getBlockState(deck.feet().offset(dx, -1, dz)).blocksMotion() ? 0 : 1;
                     for (int up = 0; up < 5; up++) {
-                        room += past.isEmptyBlock(deck.feet().offset(dx, up, dz)) ? 0 : 1;
+                        if (!past.isEmptyBlock(deck.feet().offset(dx, up, dz))) {
+                            room++;
+                            what.append(past.getBlockState(deck.feet().offset(dx, up, dz)).getBlock()).append(dx).append(",").append(up).append(",").append(dz).append(" ");
+                        }
                     }
                 }
             }
             if (room > 0) {
-                wrong.add("En " + deck.feet().toShortString() + " sobran o faltan " + room + " bloques");
+                wrong.add("En " + deck.feet().toShortString() + " sobran o faltan " + room + " bloques " + what);
             }
         }
         // El gancho llega a 32 y necesita ver el tocón.
@@ -218,6 +223,7 @@ public class CamposTests {
             double far = 48.0 + i % 50;
             int x = tree.center.getX() + (int) (Math.cos(i * 0.7) * far);
             int z = tree.center.getZ() + (int) (Math.sin(i * 0.7) * far);
+            past.getChunk(new BlockPos(x, 0, z));
             others = Math.max(others, past.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) - tree.center.getY());
         }
         int soft = 0;

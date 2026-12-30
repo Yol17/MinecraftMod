@@ -232,11 +232,31 @@ public final class TitanSites extends SavedData {
                 }
             }
         }
+        if (titan == TitanKind.MEGANEURA && isSteep(level, field)) {
+            no[3]++;
+            return null;
+        }
         if (isTouched(level, x, z, field.reach())) {
             no[4]++;
             return null;
         }
         return spot;
+    }
+
+    /** La meseta tiene barrancos: que ninguno corte los caminos. */
+    private static boolean isSteep(ServerLevel level, TitanField field) {
+        for (int trail = 0; trail < 3; trail++) {
+            int last = Integer.MIN_VALUE;
+            for (double along = field.end(); along < field.trail; along += 2.0) {
+                BlockPos here = field.onTrail(trail, along);
+                int ground = height(level, here.getX(), here.getZ());
+                if (last != Integer.MIN_VALUE && Math.abs(ground - last) > 2) {
+                    return true;
+                }
+                last = ground;
+            }
+        }
+        return false;
     }
 
     /** Si algún chunk del lugar ya tiene plantas, o se está haciendo. */

@@ -214,6 +214,10 @@ public class Ruin extends SavedData {
 
     /** Le cuenta al cliente dónde dibujar la nube, y si al entrar va a caer o solo a cruzar. */
     private void tell(ServerPlayer player) {
+        // Los jugadores de mentira, como los de otros mods, no escuchan.
+        if (player.connection == null || !player.connection.hasChannel(RuinPayload.TYPE)) {
+            return;
+        }
         PacketDistributor.sendToPlayer(player, new RuinPayload(place(player.server), core != null, Fleet.get(player.server).shipOf(player.getUUID()) == null));
     }
 

@@ -2,6 +2,7 @@ package io.github.yol17.finalera.gametest;
 
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Eoscorpius;
+import io.github.yol17.finalera.entity.WallCrawler;
 import io.github.yol17.finalera.registry.ModEntities;
 import io.github.yol17.finalera.light.HeldLight;
 import io.github.yol17.finalera.registry.ModItems;
@@ -19,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -129,12 +131,12 @@ public class EscorpionTests {
         return found;
     }
 
-    static List<Eoscorpius> scatter(ServerLevel level, BlockPos center, int count) {
+    static List<WallCrawler> scatter(ServerLevel level, BlockPos center, int count, EntityType<? extends WallCrawler> type) {
         List<BlockPos> floors = floors(level, center);
         java.util.Collections.shuffle(floors, new java.util.Random(11));
-        List<Eoscorpius> all = new ArrayList<>();
+        List<WallCrawler> all = new ArrayList<>();
         for (BlockPos pos : floors.subList(0, Math.min(count, floors.size()))) {
-            Eoscorpius one = ModEntities.EOSCORPIUS.get().create(level);
+            WallCrawler one = type.create(level);
             one.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
             one.setPersistenceRequired();
             level.addFreshEntity(one);
@@ -144,7 +146,7 @@ public class EscorpionTests {
     }
 
     /** A cuánto tiene la pared que mira. */
-    static double wall(Eoscorpius one) {
+    static double wall(WallCrawler one) {
         Direction way = Direction.fromYRot(one.getYRot());
         for (double far = 0.0; far < 1.5; far += 0.02) {
             if (one.level().getBlockCollisions(one, one.getBoundingBox().move(way.getStepX() * far, 0.0, way.getStepZ() * far)).iterator().hasNext()) {
@@ -155,13 +157,27 @@ public class EscorpionTests {
     }
 
     /** Tiene algo sólido pegado al cuerpo, y es lo que está mirando. */
-    static boolean leaning(Eoscorpius one) {
+    static boolean leaning(WallCrawler one) {
         return wall(one) <= 0.1 && Math.abs(net.minecraft.util.Mth.wrapDegrees(one.getYRot() - Direction.fromYRot(one.getYRot()).toYRot())) < 10.0F;
     }
 
     /** Cinco minutos en cuevas de verdad: ninguno se queda en el aire sin gravedad, y trepan igual. */
     @GameTest(template = "prueba_vacia", batch = "escorpionesflotan", timeoutTicks = 7000)
     public static void ningunEscorpionFlota(GameTestHelper helper) {
+        crawl(helper, ModEntities.EOSCORPIUS.get(), "escorpiones");
+    }
+
+    @GameTest(template = "prueba_vacia", batch = "aranasflotan", timeoutTicks = 7000)
+    public static void lasAranasTrepanYBajan(GameTestHelper helper) {
+        crawl(helper, ModEntities.ARTHROLYCOSA.get(), "arthrolycosa");
+    }
+
+    @GameTest(template = "prueba_vacia", batch = "eophrynusflotan", timeoutTicks = 7000)
+    public static void losEophrynusTrepanYBajan(GameTestHelper helper) {
+        crawl(helper, ModEntities.EOPHRYNUS.get(), "eophrynus");
+    }
+
+    private static void crawl(GameTestHelper helper, EntityType<? extends WallCrawler> type, String name) {
         ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
         BlockPos home = PasadoTests.find(helper, past, ModBiomes.COAL_SWAMP);
         List<BlockPos> caves = new ArrayList<>();
@@ -171,7 +187,7 @@ public class EscorpionTests {
             }
         }
         helper.assertTrue(caves.size() >= 2, "Pocas cuevas: " + caves);
-        List<Eoscorpius> all = new ArrayList<>();
+        List<WallCrawler> all = new ArrayList<>();
         List<net.minecraft.world.level.ChunkPos> forced = new ArrayList<>();
         for (BlockPos cave : caves) {
             for (int x = -2; x <= 2; x++) {
@@ -181,18 +197,25 @@ public class EscorpionTests {
                     forced.add(chunk);
                 }
             }
-            all.addAll(scatter(past, cave, 10));
+            all.addAll(scatter(past, cave, 10, type));
         }
         int[] row = new int[all.size()];
         double[] ground = new double[all.size()];
         int[] sums = new int[5];
-        Set<Eoscorpius> climbed = new HashSet<>();
+        Set<WallCrawler> climbed = new HashSet<>();
+        Set<WallCrawler> down = new HashSet<>();
+        double[] before = new double[all.size()];
         String[] worst = {"ninguno"};
         helper.onEachTick(() -> {
             for (int i = 0; i < all.size(); i++) {
-                Eoscorpius one = all.get(i);
+                WallCrawler one = all.get(i);
                 one.setNoActionTime(0);
                 sums[0] += one.tickCount > 0 ? 1 : 0;
+                boolean lower = one.getY() < before[i] - 0.02 && one.getY() > before[i] - 0.07;
+                before[i] = one.getY();
+                if (one.isPerched() && lower) {
+                    down.add(one);
+                }
                 if (one.onGround()) {
                     ground[i] = one.getY();
                 }
@@ -220,11 +243,12 @@ public class EscorpionTests {
         helper.runAfterDelay(6000, () -> {
             forced.forEach(chunk -> past.setChunkForced(chunk.x, chunk.z, false));
             all.forEach(net.minecraft.world.entity.Entity::discard);
-            String report = all.size() + " en " + caves.size() + " cuevas; agarrados " + sums[1] + " ticks, de esos " + sums[2] + " sin pared; más de 5 seguidos " + sums[3] + " veces; peor racha " + sums[4] + " (" + worst[0] + "); treparon " + climbed.size();
-            System.out.println("BIOMA escorpiones " + report);
+            String report = all.size() + " en " + caves.size() + " cuevas; agarrados " + sums[1] + " ticks, de esos " + sums[2] + " sin pared; más de 5 seguidos " + sums[3] + " veces; peor racha " + sums[4] + " (" + worst[0] + "); treparon " + climbed.size() + ", bajaron caminando " + down.size();
+            System.out.println("BIOMA " + name + " " + report);
             helper.assertTrue(sums[0] > all.size() * 5000, "No se movió el tiempo en la cueva: " + sums[0]);
             helper.assertTrue(sums[4] <= 5, "Flotan: " + report);
             helper.assertTrue(climbed.size() >= all.size() * 0.6, "Casi no trepan: " + report);
+            helper.assertTrue(down.size() >= climbed.size() * 0.6, "Casi ninguno baja caminando: " + report);
             helper.succeed();
         });
     }

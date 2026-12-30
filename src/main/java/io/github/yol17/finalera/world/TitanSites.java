@@ -182,6 +182,16 @@ public final class TitanSites extends SavedData {
                 return null;
             }
         }
+        // Y que los surcos no terminen adentro del agua.
+        for (int trail = 0; trail < 3; trail++) {
+            for (double along = 74.0; along < 120.0; along += 9.0) {
+                BlockPos here = crater.onTrail(trail, along);
+                if (height(level, here.getX(), here.getZ()) < 56) {
+                    rejected[3]++;
+                    return null;
+                }
+            }
+        }
         if (isTouched(level, x, z)) {
             rejected[4]++;
             return null;

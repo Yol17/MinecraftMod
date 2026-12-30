@@ -96,3 +96,12 @@ La panza tiene que brillar mucho más que el resto en `exposed`: es donde hay qu
 ## Para probar
 
 `/finalera titan arthropleura` arma el campo llano y lleva ahí · `/finalera titan equipo` · `/finalera titan fase 1|2|3` · `/finalera titan borrar` lo saca y devuelve a donde estabas.
+
+## Los campos de verdad (rama arenas-0.45)
+
+- **Cráter de turba** (Arthropleura, 310): `world/TitanSites` elige el lugar, uno por mundo, cuando alguien llega a la época; `world/Crater` lo hace. Se anota solo con `TitanArena.register`:
+  radio 36, 9 puntos `arbol` (el centro de la base; 5 bloques de ancho) y 24 `orilla` en el borde de arriba, a 50 bloques del centro.
+- El piso es parejo hasta los 34 bloques, con 12 de turba maciza abajo. De ahí sube 9 u 11 bloques, de a uno, hasta el borde. Tres rampas salen por los surcos.
+- El campo está quieto mientras el titán no se ganó: no aparecen animales, se callan los sonidos y el aire se oscurece (`ArenaMoodPayload`, `client/ArenaMood`). Con `isBeaten()` se termina.
+- `/finalera campo turba` lleva a la entrada, desde cualquier época.
+- `[solo campos]` en el mensaje del commit corre solo `CamposTests`. Fotos: `sitio_turba` y `sitio_turba_lejos`.

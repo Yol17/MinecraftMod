@@ -213,9 +213,9 @@ public final class Crater {
             // El barro alisado por la panza.
             return (roll < 0.93 ? Blocks.MUD : ModBlocks.PEAT.get()).defaultBlockState();
         }
-        if (lane > 2.2 && lane < 3.3 && Math.floorMod(x + z, 3) == 0 && roll < 0.85) {
+        if (lane > 2.4 && lane < 3.7 && Math.floorMod(x + z, 3) == 0) {
             // A cada lado, una hilera de pisadas.
-            return Blocks.PACKED_MUD.defaultBlockState();
+            return Blocks.MUD.defaultBlockState();
         }
         if (far > FLAT + 1.0 && far < RIM + 4.0 && noise > 0.1) {
             return ModBlocks.SCORCHED_GROUND.get().defaultBlockState().setValue(ScorchedGroundBlock.VENT, roll < 0.03);
@@ -223,7 +223,7 @@ public final class Crater {
         if (far > RIM + 4.0) {
             return (noise > 0.3 ? Blocks.MOSS_BLOCK : noise < -0.45 ? Blocks.MUD : roll < 0.3 ? Blocks.COARSE_DIRT : ModBlocks.PEAT.get()).defaultBlockState();
         }
-        return (noise < -0.62 ? Blocks.COARSE_DIRT : ModBlocks.PEAT.get()).defaultBlockState();
+        return (noise < -0.72 ? Blocks.COARSE_DIRT : ModBlocks.PEAT.get()).defaultBlockState();
     }
 
     // --- los troncos ---
@@ -390,10 +390,11 @@ public final class Crater {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = startX - 10; x < startX + 26; x++) {
             for (int z = startZ - 10; z < startZ + 26; z++) {
-                if (far(x, z) > FLAT + 4.0) {
+                double far = far(x, z);
+                if (far > FLAT + 4.0 && trail(x, z) > 2.8) {
                     continue;
                 }
-                int floor = far(x, z) <= FLAT ? center.getY() : center.getY() + 1;
+                int floor = far <= FLAT ? center.getY() : level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
                 for (int y = floor + 6; y >= floor; y--) {
                     BlockState state = level.getBlockState(pos.set(x, y, z));
                     if (!state.isAir() && !state.blocksMotion() && level.getFluidState(pos).isEmpty()) {

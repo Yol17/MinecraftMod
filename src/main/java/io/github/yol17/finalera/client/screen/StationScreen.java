@@ -120,7 +120,7 @@ public class StationScreen extends Screen {
             graphics.drawString(font, font.plainSubstrByWidth(Component.translatable("screen.finalera.needs_egg").getString(), wide), x, y - 11, 0xFFFF8A70);
         }
         for (Supply need : craft.needs()) {
-            int has = minecraft.player.getInventory().countItem(need.item().asItem());
+            int has = Craft.count(minecraft.player, need.item());
             graphics.renderItem(need.stack(), x, y - 4);
             graphics.drawString(font, font.plainSubstrByWidth(has + "/" + need.count() + " " + need.stack().getHoverName().getString(), wide - 20), x + 20, y, has >= need.count() ? 0xFF8FCB6A : 0xFFFFE2A0);
             y += 17;

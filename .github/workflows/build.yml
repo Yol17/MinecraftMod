@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           cd src/main/java/io/github/yol17/finalera/gametest
-          for f in *Tests.java; do case $f in Ruina*|Lobby*|Viaje*|Cuaderno*|EcosistemaTests*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
+          for f in *Tests.java; do case $f in Ruina*|Lobby*|Deposito*|Viaje*|Cuaderno*|EcosistemaTests*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
       - name: Revisar recursos
         shell: bash
         run: python3 tools/verificar.py 2>&1 | tee salida.log

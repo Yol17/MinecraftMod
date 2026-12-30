@@ -18,8 +18,8 @@ final class FotosLobby {
     }
 
     private static final View[] VIEWS = {
-            new View("1_puente", -7.4, 8.9, 1.0, -4.6, 7.8, 1.0), new View("2_enchufes", -6.3, 8.9, 2.2, -4.7, 7.9, 2.0), new View("3_entrada", 7.2, 1.7, -8.5, 5.4, 1.3, -20.0),
-            new View("4_camas", 7.6, 1.9, -18.2, 2.6, 1.0, -22.2), new View("5_ventanita", 2.6, 1.8, -18.4, 9.0, 1.7, -21.3), new View("6_mesa", 5.4, 1.8, -19.2, 6.2, 0.9, -23.0)};
+            new View("1_pared", 1.5, 2.2, 6.5, 5.2, 2.6, 15.0), new View("2_cajones", 4.6, 1.9, 10.6, 5.2, 2.2, 15.0), new View("3_todo", 5.4, 1.9, 12.0, 5.0, 1.5, 15.0),
+            new View("4_minerales", 5.4, 1.9, 12.0, 5.0, 1.5, 15.0), new View("5_fabricar", 5.4, 1.9, 12.0, 5.0, 1.5, 15.0), new View("6_boca", -0.4, 1.7, 13.2, -1.6, 1.3, 18.6), new View("7_cofre", 6.4, 1.9, -18.6, 2.4, 1.0, -20.4)};
     private static BlockPos center;
     private static int since;
     private static int view = -1;
@@ -40,16 +40,32 @@ final class FotosLobby {
                 Interior.enter(player, id);
                 TimeMachineBlockEntity machine = Interior.machine(player.server, id);
                 machine.setEnergy(99);
-                var dock = (io.github.yol17.finalera.block.entity.CellDockBlockEntity) player.server.getLevel(Interior.LEVEL).getBlockEntity(io.github.yol17.finalera.ship.Lobby.dock(machine.getBlockPos()));
-                for (int charge : new int[] {1, 100, 55}) {
-                    var cell = io.github.yol17.finalera.registry.ModItems.RIFT_CELL.toStack();
-                    io.github.yol17.finalera.item.RiftCellItem.setCharge(cell, charge);
-                    dock.put(cell);
-                }
                 center = machine.getBlockPos();
+                ServerLevel inside = player.server.getLevel(Interior.LEVEL);
+                var shop = (io.github.yol17.finalera.block.entity.RoomConsoleBlockEntity) inside.getBlockEntity(Interior.console(center, io.github.yol17.finalera.ship.Room.WORKSHOP));
+                shop.grow();
+                var depot = io.github.yol17.finalera.ship.Depots.get(player.server).of(id);
+                for (int i = 0; i < 3; i++) {
+                    depot.grow();
+                }
+                int n = 0;
+                for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+                    boolean ours = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("finalera");
+                    if (item != net.minecraft.world.item.Items.AIR && (ours ? n % 3 != 0 : n % 11 == 0)) {
+                        for (int i = 0; i < 1 + n % 7; i++) {
+                            depot.insert(new net.minecraft.world.item.ItemStack(item, Math.min(new net.minecraft.world.item.ItemStack(item).getMaxStackSize(), 1 + n * 7 % 64)));
+                        }
+                    }
+                    n++;
+                }
+                var chest = (io.github.yol17.finalera.block.entity.CabinChestBlockEntity) inside.getBlockEntity(io.github.yol17.finalera.ship.Cabin.chest(center));
+                player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                chest.load(player);
+                chest.load(player);
+                player.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_INGOT, 20));
             });
         }
-        if (ticks > 60 && mc.screen != null && ticks % 60 != 59) {
+        if (ticks > 60 && !(mc.screen instanceof io.github.yol17.finalera.client.screen.DepotScreen) && mc.screen != null && ticks % 60 != 59) {
             mc.setScreen(null);
         }
         if (center == null || mc.level.dimension() != Interior.LEVEL) {
@@ -64,6 +80,9 @@ final class FotosLobby {
         }
         view++;
         since = 0;
+        if (view < VIEWS.length && VIEWS[view].name.equals("6_boca")) {
+            mc.player.closeContainer();
+        }
         if (view == VIEWS.length) {
             System.out.println("FOTO listo");
             Runtime.getRuntime().halt(0);
@@ -75,7 +94,13 @@ final class FotosLobby {
             player.connection.teleport(eye.x, eye.y - player.getEyeHeight(), eye.z, (float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
             player.getAbilities().flying = true;
             player.onUpdateAbilities();
+            if (view >= 2 && view <= 4) {
+                BlockPos mouth = io.github.yol17.finalera.ship.DepotWall.mouth(center);
+                player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, any) -> new io.github.yol17.finalera.menu.DepotMenu(id, inventory,
+                        io.github.yol17.finalera.ship.Depot.at(player), mouth), net.minecraft.network.chat.Component.literal("")));
+            }
         });
+        io.github.yol17.finalera.client.screen.DepotScreen.show(view == 3 ? 2 : view == 4 ? 6 : 0);
     }
 
     private FotosLobby() {

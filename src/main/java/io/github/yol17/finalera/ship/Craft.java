@@ -84,11 +84,41 @@ public record Craft(Room room, int stage, ItemLike item, int count, Trait trait,
         return -1;
     }
 
+    /** Lo guardado en el depósito, según le contó el servidor al cliente. */
+    private static java.util.Map<Integer, Integer> known = java.util.Map.of();
+
+    public static void receive(java.util.Map<Integer, Integer> counts) {
+        known = counts;
+    }
+
+    /** Cuántos tiene a mano: encima y, si ya hay bocas, en el depósito. */
+    public static int count(Player player, ItemLike item) {
+        int carried = player.getInventory().countItem(item.asItem());
+        if (player.level().isClientSide) {
+            return carried + known.getOrDefault(net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(item.asItem()), 0);
+        }
+        Depot depot = Depot.supplier(player);
+        return carried + (depot == null ? 0 : depot.count(item.asItem()));
+    }
+
+    /** Le cuenta al cliente qué hay guardado de lo que se usa en las mesas. */
+    public static void tell(Player player) {
+        if (player instanceof net.minecraft.server.level.ServerPlayer listener) {
+            Depot depot = Depot.supplier(player);
+            java.util.Map<Integer, Integer> counts = new java.util.HashMap<>();
+            if (depot != null) {
+                all().stream().flatMap(craft -> craft.needs.stream()).map(need -> need.item().asItem()).distinct()
+                        .forEach(item -> counts.put(net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(item), depot.count(item)));
+            }
+            io.github.yol17.finalera.network.DepotPayloads.send(listener, new io.github.yol17.finalera.network.DepotPayloads.Stock(counts));
+        }
+    }
+
     public boolean isReady(Player player) {
         if (trait != null && egg(player.getInventory()) < 0) {
             return false;
         }
-        return player.isCreative() || needs.stream().allMatch(need -> player.getInventory().countItem(need.item().asItem()) >= need.count());
+        return player.isCreative() || needs.stream().allMatch(need -> count(player, need.item()) >= need.count());
     }
 
     /** Cobra los materiales y entrega. */
@@ -105,17 +135,8 @@ public record Craft(Room room, int stage, ItemLike item, int count, Trait trait,
             given.add(egg);
         }
         if (!player.isCreative()) {
-            for (Supply need : needs) {
-                int left = need.count();
-                for (int slot = 0; slot < player.getInventory().getContainerSize() && left > 0; slot++) {
-                    ItemStack stack = player.getInventory().getItem(slot);
-                    if (stack.is(need.item().asItem())) {
-                        int taken = Math.min(left, stack.getCount());
-                        stack.shrink(taken);
-                        left -= taken;
-                    }
-                }
-            }
+            // Primero lo que lleva encima; lo que falte sale del depósito.
+            Supply.gather(player, needs, new int[needs.size()], Depot.supplier(player));
         }
         given.forEach(stack -> player.getInventory().placeItemBackInInventory(stack));
         return true;

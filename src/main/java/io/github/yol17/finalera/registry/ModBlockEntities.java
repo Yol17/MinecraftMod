@@ -5,6 +5,7 @@ import io.github.yol17.finalera.block.entity.RiftTearBlockEntity;
 import io.github.yol17.finalera.block.entity.CoreRiftBlockEntity;
 import io.github.yol17.finalera.block.entity.CellDockBlockEntity;
 import io.github.yol17.finalera.block.entity.CabinChestBlockEntity;
+import io.github.yol17.finalera.block.entity.DepotMouthBlockEntity;
 import io.github.yol17.finalera.block.entity.EraDialBlockEntity;
 import io.github.yol17.finalera.block.entity.EraChestBlockEntity;
 import io.github.yol17.finalera.block.entity.HotStoneOvenBlockEntity;
@@ -32,6 +33,8 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CellDockBlockEntity>> CELL_DOCK = TYPES.register("cell_dock",
             () -> BlockEntityType.Builder.of(CellDockBlockEntity::new, ModBlocks.CELL_DOCK.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DepotMouthBlockEntity>> DEPOT_MOUTH = TYPES.register("depot_mouth",
+            () -> BlockEntityType.Builder.of(DepotMouthBlockEntity::new, ModBlocks.DEPOT_MOUTH.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CabinChestBlockEntity>> CABIN_CHEST = TYPES.register("cabin_chest",
             () -> BlockEntityType.Builder.of(CabinChestBlockEntity::new, ModBlocks.CABIN_CHEST.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoreRiftBlockEntity>> CORE_RIFT = TYPES.register("core_rift",

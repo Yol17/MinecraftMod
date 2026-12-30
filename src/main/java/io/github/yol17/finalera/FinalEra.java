@@ -55,6 +55,7 @@ public class FinalEra {
         ModMenus.TYPES.register(modBus);
         ModArmor.MATERIALS.register(modBus);
         modBus.addListener(CraftPayload::register);
+        modBus.addListener(io.github.yol17.finalera.network.DepotPayloads::register);
         NeoForge.EVENT_BUS.addListener(SetArmorItem::onDamage);
         NeoForge.EVENT_BUS.addListener(Interior::onBreak);
         ModFeatures.FEATURES.register(modBus);

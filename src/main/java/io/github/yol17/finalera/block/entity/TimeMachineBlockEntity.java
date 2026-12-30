@@ -106,8 +106,8 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     /** Cuántos niveles de sala tiene construidos: cada uno le ahorra uno por ciento a cada viaje. */
     private int upgrades;
     private boolean dressed;
-    /** Qué forma tiene por dentro: cero, el corazón bajo con un pasillo; uno, el lobby alto; dos, además el camarote y los enchufes del puente. */
-    private static final int LAYOUT = 2;
+    /** Qué forma tiene por dentro: cero, el corazón bajo con un pasillo; uno, el lobby alto; dos, además el camarote y los enchufes del puente; tres, la pared del depósito. */
+    private static final int LAYOUT = 3;
     private int layout;
     /** Qué parada marca el dial del puente, en millones de años; cero es el presente. */
     private int chosen = -1;
@@ -347,19 +347,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         if (!isAtFrontier() || isBusy()) {
             return false;
         }
-        List<Supply> needs = Supply.of(here());
-        boolean any = false;
-        for (int i = 0; i < needs.size(); i++) {
-            for (int slot = 0; slot < player.getInventory().getContainerSize() && loaded[i] < needs.get(i).count(); slot++) {
-                ItemStack stack = player.getInventory().getItem(slot);
-                if (stack.is(needs.get(i).item().asItem())) {
-                    int taken = Math.min(stack.getCount(), needs.get(i).count() - loaded[i]);
-                    stack.shrink(taken);
-                    loaded[i] += taken;
-                    any = true;
-                }
-            }
-        }
+        boolean any = Supply.gather(player, Supply.of(here()), loaded, io.github.yol17.finalera.ship.Depot.supplier(player));
         if (any) {
             sync();
             level.playSound(null, worldPosition, isSupplied() ? SoundEvents.BEACON_POWER_SELECT : SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -585,6 +573,9 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         }
         if (inside.getGameTime() % 4L == 0L && !isBusy() && inside.getBlockEntity(Lobby.dock(worldPosition)) instanceof CellDockBlockEntity dock) {
             dock.drain(this);
+        }
+        if (inside.getGameTime() % 4L == 0L) {
+            io.github.yol17.finalera.ship.DepotWall.tick(inside, worldPosition, io.github.yol17.finalera.ship.Depots.get(inside.getServer()).of(ship));
         }
         if (inside.getGameTime() % 5L == 0L) {
             gauge(inside);

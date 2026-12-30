@@ -25,7 +25,7 @@ public final class Lobby {
     private static final int BACK = -18;
     private static final int SIDE = 18;
     private static final int TOP = 26;
-    private static final double INNER = 15.5;
+    static final double INNER = 15.5;
     private static final double OUTER = 17.0;
     /** Por dónde va la rampa. Afuera de ella están los balcones. */
     private static final double RAMP_IN = 8.5;
@@ -271,10 +271,11 @@ public final class Lobby {
 
     // ---------- armarlo ----------
 
-    /** El lobby con el camarote al lado. */
+    /** El lobby con el camarote al lado y la pared del depósito. */
     private static BlockState whole(int x, int y, int z) {
         BlockState cabin = Cabin.shape(x, y, z);
-        return cabin == null ? shape(x, y, z) : cabin;
+        BlockState depot = cabin == null ? DepotWall.shape(x, y, z) : cabin;
+        return depot == null ? shape(x, y, z) : depot;
     }
 
     static void build(ServerLevel level, BlockPos center) {
@@ -327,7 +328,7 @@ public final class Lobby {
                 wanted = cut != null && wanted != null && Math.hypot(pos.getX(), pos.getZ()) >= INNER - 0.5 ? cut : wanted;
             }
             BlockState now = level.getBlockState(at);
-            if (wanted == null || now == wanted || consoles.contains(at)) {
+            if (wanted == null || now == wanted || consoles.contains(at) || now.is(ModBlocks.CABIN_CHEST.get()) && now.is(wanted.getBlock())) {
                 continue;
             }
             // Lo nuestro no se puede romper: todo lo demás es del jugador.

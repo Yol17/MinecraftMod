@@ -19,6 +19,8 @@ import io.github.yol17.finalera.block.BridgeBlock;
 import io.github.yol17.finalera.block.CoreRiftBlock;
 import io.github.yol17.finalera.block.CellDockBlock;
 import io.github.yol17.finalera.block.CabinChestBlock;
+import io.github.yol17.finalera.block.DepotMouthBlock;
+import io.github.yol17.finalera.block.NacreDrawerBlock;
 import io.github.yol17.finalera.block.LogDeskBlock;
 import io.github.yol17.finalera.block.EraDialBlock;
 import net.minecraft.world.level.block.TransparentBlock;
@@ -310,6 +312,9 @@ public final class ModBlocks {
     public static final DeferredBlock<BridgeBlock> TRAVEL_LEVER = BLOCKS.registerBlock("travel_lever", properties -> new BridgeBlock(properties, true), inner(MapColor.COLOR_ORANGE).noOcclusion().sound(SoundType.COPPER));
     public static final DeferredBlock<BridgeBlock> CHART_TABLE = BLOCKS.registerBlock("chart_table", properties -> new BridgeBlock(properties, false), inner(MapColor.COLOR_ORANGE).noOcclusion().lightLevel(state -> 5).sound(SoundType.COPPER));
     public static final DeferredBlock<CellDockBlock> CELL_DOCK = BLOCKS.registerBlock("cell_dock", CellDockBlock::new, inner(MapColor.COLOR_ORANGE).noOcclusion().lightLevel(state -> 5).sound(SoundType.COPPER));
+    public static final DeferredBlock<DepotMouthBlock> DEPOT_MOUTH = BLOCKS.registerBlock("depot_mouth", DepotMouthBlock::new, inner(MapColor.COLOR_PINK).lightLevel(state -> 10).sound(SoundType.AMETHYST));
+    public static final DeferredBlock<NacreDrawerBlock> NACRE_DRAWER = BLOCKS.registerBlock("nacre_drawer", NacreDrawerBlock::new,
+            inner(MapColor.QUARTZ).lightLevel(state -> state.getValue(NacreDrawerBlock.FILL) > 1 ? 3 + state.getValue(NacreDrawerBlock.FILL) : 0));
     public static final DeferredBlock<CabinChestBlock> CABIN_CHEST = BLOCKS.registerBlock("cabin_chest", CabinChestBlock::new, inner(MapColor.WOOD).noOcclusion().sound(SoundType.WOOD));
     public static final DeferredBlock<LogDeskBlock> LOG_DESK = BLOCKS.registerBlock("log_desk", LogDeskBlock::new, inner(MapColor.WOOD).noOcclusion().lightLevel(state -> 9).sound(SoundType.WOOD));
     public static final DeferredBlock<CoreRiftBlock> CORE_RIFT = BLOCKS.registerBlock("core_rift", CoreRiftBlock::new,

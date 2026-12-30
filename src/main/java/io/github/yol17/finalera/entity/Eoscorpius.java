@@ -128,18 +128,66 @@ public class Eoscorpius extends WildAnimal {
         return pushing && !perched || super.onClimbable();
     }
 
+    /** Tiene ese lado pegado al cuerpo, a la altura a la que está, y es una pared: un escalón de un bloque no cuenta. */
+    private boolean touches(Direction way) {
+        BlockPos pos = blockPosition();
+        double gap = way.getAxis() == Direction.Axis.X ? Math.abs(pos.getX() + 0.5 + way.getStepX() * 0.5 - getX()) : Math.abs(pos.getZ() + 0.5 + way.getStepZ() * 0.5 - getZ());
+        return gap - getBbWidth() / 2.0 < 0.08 && face(pos, way) && (face(pos.above(), way) || face(pos.below(), way));
+    }
+
+    /** Aire con una cara lisa y sólida de ese lado. */
+    private boolean face(BlockPos pos, Direction way) {
+        BlockPos rock = pos.relative(way);
+        return level().getBlockState(pos).getCollisionShape(level(), pos).isEmpty() && level().getBlockState(rock).isFaceSturdy(level(), rock, way.getOpposite());
+    }
+
+    /** La pared que toca y tiene más adelante; null si no hay ninguna. */
+    private Direction wall() {
+        Direction best = null;
+        float least = 60.0F;
+        for (Direction way : Direction.Plane.HORIZONTAL) {
+            float turn = Math.abs(Mth.wrapDegrees(way.toYRot() - getYRot()));
+            if (turn < least && touches(way)) {
+                least = turn;
+                best = way;
+            }
+        }
+        return best;
+    }
+
+    /** Lo que lo frena mide un bloque: pasa por arriba sin ponerse vertical. */
+    private boolean step() {
+        return level().noCollision(this, getBoundingBox().inflate(0.1, 0.0, 0.1).move(0.0, 1.0, 0.0));
+    }
+
+    private void face(Direction way) {
+        setYRot(way.toYRot());
+        yBodyRot = getYRot();
+        yHeadRot = getYRot();
+    }
+
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide) {
+        if (level().isClientSide) {
+            // Si no, el cuerpo se dibuja torcido hasta que alcanza a la cabeza.
+            if (isClinging()) {
+                yBodyRot = getYRot();
+                yHeadRot = getYRot();
+            }
+        } else {
             // Rozar la pared no alcanza: tiene que estar yendo a algún lado. Y si llegó al techo se suelta, o se queda pegado ahí para siempre.
             if (!perched && verticalCollision && !verticalCollisionBelow && !onGround()) {
                 drop = 30;
             }
             drop = Math.max(0, drop - 1);
-            pushing = horizontalCollision && zza > 0.0F && drop == 0;
-            if (!perched) {
-                setClinging(pushing && !onGround() && !isInWater());
+            Direction way = wall();
+            pushing = horizontalCollision && zza > 0.0F && drop == 0 && (way != null || step());
+            // Nunca sin gravedad si no hay una pared pegada al cuerpo; si se separó, cae ya.
+            perched &= way != null && !isInWater();
+            setClinging(way != null && (perched || pushing && !onGround() && !isInWater()));
+            if (isClinging()) {
+                face(way);
             }
         }
     }
@@ -333,6 +381,8 @@ public class Eoscorpius extends WildAnimal {
         /** Cuánto hace que está agarrado sin poder subir. */
         private int stuck;
         private double last;
+        /** Ya se agarró una vez: si se suelta, no vuelve a empezar. */
+        private boolean held;
 
         WallGoal() {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
@@ -388,11 +438,10 @@ public class Eoscorpius extends WildAnimal {
 
         @Override
         public boolean canContinueToUse() {
-            if (stuck > 60 || ticks >= stay || getTarget() != null || hurtTime > 0 || lit(Eoscorpius.this, BRIGHT)) {
+            if (stuck > 20 || ticks >= stay + 200 || getTarget() != null || hurtTime > 0 || lit(Eoscorpius.this, BRIGHT)) {
                 return false;
             }
-            // La pared que cuenta es la que eligió: al agarrarse todavía puede estar parado en el bloque de al lado.
-            return perched ? wall(new BlockPos(base.getX(), getBlockY(), base.getZ()), side) && gap() < 1.5 : ticks < 300;
+            return held ? perched && touches(side) && !(ticks >= stay && onGround()) : ticks < 300;
         }
 
         @Override
@@ -420,6 +469,7 @@ public class Eoscorpius extends WildAnimal {
         public void start() {
             ticks = 0;
             stuck = 0;
+            held = false;
             stay = 500 + random.nextInt(700);
             approach();
         }
@@ -428,27 +478,34 @@ public class Eoscorpius extends WildAnimal {
         public void tick() {
             ticks++;
             if (!perched) {
-                if (gap() < 0.8 && getY() > base.getY() - 0.02 && getY() < base.getY() + 0.5) {
+                if (held) {
+                    return;
+                }
+                boolean level = getY() > base.getY() - 0.02 && getY() < base.getY() + 0.5;
+                if (level && touches(side) && blockPosition().getX() == base.getX() && blockPosition().getZ() == base.getZ()) {
                     navigation.stop();
+                    getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0.0);
+                    held = true;
                     perched = true;
                     eager = false;
+                    face(side);
                     setClinging(true);
-                } else if (navigation.isDone() && gap() < 4.0) {
-                    // El camino se da por terminado un paso antes: el último tramo va derecho.
-                    getMoveControl().setWantedPosition(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.75);
+                } else if (level && gap() < 0.8 || navigation.isDone() && gap() < 4.0) {
+                    // El camino se da por terminado un paso antes: el último tramo va derecho, caminando hasta tocar la pared.
+                    navigation.stop();
+                    getMoveControl().setWantedPosition(getX() + x(), base.getY(), getZ() + z(), 0.75);
                 } else if (navigation.isDone() && ticks % 20 == 0) {
                     approach();
                 }
                 return;
             }
-            stuck = getY() < height - 0.3 && getY() < last + 0.01 ? stuck + 1 : 0;
+            // Cuando se cansa baja caminando por la misma pared.
+            boolean leaving = ticks >= stay;
+            stuck = !leaving && getY() < height - 0.3 && getY() < last + 0.01 ? stuck + 1 : 0;
             last = getY();
-            // Primero se arrima a la pared y después sube.
-            double up = gap() < 0.05 ? Mth.clamp(height - getY(), -0.05, 0.05) : 0.0;
+            double up = Mth.clamp((leaving ? base.getY() - 0.1 : height) - getY(), -0.05, 0.05);
             setDeltaMovement(Mth.clamp(x() * 0.3, -0.1, 0.1), up, Mth.clamp(z() * 0.3, -0.1, 0.1));
-            setYRot(side.toYRot());
-            yBodyRot = getYRot();
-            yHeadRot = getYRot();
+            face(side);
         }
 
         @Override

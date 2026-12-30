@@ -38,7 +38,6 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** Que ninguna cueva quede vacía, que no se amontonen animales y que generar el terreno no se vuelva lento. */
-@GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class CuevasComunesTests {
     private static final int FAR = 12;

@@ -36,7 +36,6 @@ import software.bernie.geckolib.animation.Animation;
 import software.bernie.geckolib.loading.json.typeadapter.KeyFramesAdapter;
 import software.bernie.geckolib.loading.object.BakedAnimations;
 
-@GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class GigantesTests {
     private static final BlockPos POS = new BlockPos(2, 1, 2);

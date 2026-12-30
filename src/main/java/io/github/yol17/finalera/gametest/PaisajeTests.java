@@ -23,7 +23,6 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** El mapa del Carbonífero y lo que crece en él. */
-@GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class PaisajeTests {
     private static final int STEP = 100;

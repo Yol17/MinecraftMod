@@ -33,7 +33,6 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** Censo de las cavernas gigantes: cuántas hay, de qué tamaño y de qué tipo. */
-@GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class CavernasTests {
     /** El corte entero del mapa, de la cordillera al océano, en cubos de cuatro bloques. */

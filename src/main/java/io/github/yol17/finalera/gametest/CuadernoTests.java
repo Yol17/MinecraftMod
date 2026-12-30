@@ -32,7 +32,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class CuadernoTests {
     @GameTest(template = "prueba_vacia")

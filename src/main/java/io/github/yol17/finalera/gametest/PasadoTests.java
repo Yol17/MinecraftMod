@@ -65,7 +65,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-@GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class PasadoTests {
     /** El servidor de pruebas ignora las dimensiones de los mods, así que la arma con el mismo archivo que usa el juego. */

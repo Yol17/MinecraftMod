@@ -23,7 +23,6 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** Los animales de la cordillera. */
-@GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class CordilleraTests {
     /** El Carbonodraco lo muerde, él se enrosca, y al volver a morder se pincha y lo deja. */

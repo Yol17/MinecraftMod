@@ -31,7 +31,6 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** La mina de la cordillera, el carbón que arde, los derrumbes y el humo. */
-@GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class CuevasDificilesTests {
     /** ¿Se camina de la boca al fondo, con escalones de un bloque y sin pisar eso? Vale también para volver. */

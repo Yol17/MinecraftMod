@@ -38,7 +38,6 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** Minerales y formaciones de las cuevas del Carbonífero. */
-@GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class CuevasTests {
     private static final BlockPos POS = new BlockPos(2, 3, 2);

@@ -48,7 +48,6 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** La máquina como nave: la caída, la carga y la mudanza de época en época hasta volver a casa. */
-@GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class ViajeTests {
     private static TimeMachineBlockEntity machine(GameTestHelper helper, UUID ship) {

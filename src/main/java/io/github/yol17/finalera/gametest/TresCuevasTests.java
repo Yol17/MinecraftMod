@@ -36,7 +36,6 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** Raíces colgantes, veta con gas y cueva de caliza. */
-@GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class TresCuevasTests {
     private static List<Block> own() {

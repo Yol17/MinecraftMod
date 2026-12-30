@@ -39,7 +39,6 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /** La fauna del pantano de carbón. */
-@GameTestHolder(FinalEra.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class CarboniferoTests {
     private static List<EntityType<? extends Mob>> all() {

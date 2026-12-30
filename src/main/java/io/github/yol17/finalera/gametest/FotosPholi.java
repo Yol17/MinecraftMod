@@ -27,11 +27,12 @@ final class FotosPholi {
             new Shot("a_acecha", 1, Act.LURK, 40, DEEP, new Vec3(9, 5.5, -15), new Vec3(0, 2, -4), true),
             new Shot("b_aviso", 1, Act.WARN, 24, DEEP, new Vec3(10, 7, -12), new Vec3(0, 2, -9), false),
             new Shot("c_muerde", 1, Act.LUNGE, 10, DEEP, new Vec3(9, 5, -16), new Vec3(0, 2, -9), false),
+            new Shot("c_z_agarra", 2, Act.DRAG, 12, new Vec3(0, -1.2, -3), new Vec3(8, 3.5, -15), new Vec3(0, 1.5, -8), false),
             new Shot("d_come", 1, Act.EAT, 30, new Vec3(0, 0, -13.5), new Vec3(-10, 5, -9), new Vec3(0, 1, -3), true),
             new Shot("e_coletazo", 1, Act.SWEEP, 22, SHORE, new Vec3(12, 7, 7), new Vec3(0, 1, 0), false),
             new Shot("f_crecida", 2, Act.LURK, 330, DEEP, new Vec3(24, 19, -24), new Vec3(0, 0, 0), true),
             new Shot("g_panza_arriba", 3, Act.BEACHED, 40, new Vec3(0, 0, -26), new Vec3(-10, 6, -7), new Vec3(0, 1, 0), true),
-            new Shot("h_barro", 3, Act.LURK, 40, DEEP, new Vec3(3.2, 2.6, -13), new Vec3(0, 2.2, -6), false),
+            new Shot("h_barro", 3, Act.LURK, 40, DEEP, new Vec3(5.5, 3.6, -9), new Vec3(0, 2.2, -6), false),
             new Shot("i_grieta", 3, null, 130, DEEP, new Vec3(14, 9, -16), new Vec3(0, 1, -6), false));
 
     private static volatile BlockPos center = BlockPos.ZERO;
@@ -115,6 +116,9 @@ final class FotosPholi {
                 titan.skipTo(now.phase);
                 titan.moveTo(spot(now.at.x, now.at.y, now.at.z), 180.0F, 0.0F);
                 titan.act(now.act);
+                if (now.act == Act.DRAG) {
+                    puppet.startRiding(titan, true);
+                }
                 FotosTitan.look(player, titan.position().add(now.eye), titan.position().add(now.look));
             });
         }

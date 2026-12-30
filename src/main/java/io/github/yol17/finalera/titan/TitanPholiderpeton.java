@@ -400,8 +400,18 @@ public class TitanPholiderpeton extends Titan {
         act(Act.RETURN);
     }
 
+    /** Termina de salir: arrastra todo el cuerpo a la orilla. */
+    private void haul() {
+        if (isMud(getX(), getZ())) {
+            Vec3 way = flat(position().subtract(center()));
+            Vec3 next = position().add((way.length() < 0.5 ? heading(getYRot()) : way.normalize()).scale(0.17));
+            setPos(next.x, getY(), next.z);
+        }
+    }
+
     private void eat(List<Player> fighters) {
         settle(0.15);
+        haul();
         if (stateTicks == 1) {
             tell(fighters, "message.finalera.titan_mud_out");
         }
@@ -427,6 +437,7 @@ public class TitanPholiderpeton extends Titan {
     /** En tierra es lento y pesado: muerde adelante y barre con la cola. */
     private void chase() {
         settle(0.15);
+        haul();
         if (--ashore <= 0 || prey == null) {
             act(Act.RETURN);
             return;
@@ -676,7 +687,8 @@ public class TitanPholiderpeton extends Titan {
             while (isMud(level().getFluidState(pos)) && pos.getY() > home().getY() - 24) {
                 pos.move(0, -1, 0);
             }
-            wanted = Math.max(pos.getY() + 1.0, home().getY() - draft);
+            // Donde el barro es playo se mete en el fondo blando: siempre asoma lo mismo.
+            wanted = Math.max(Math.min(pos.getY() + 1.0, home().getY() - DRAFT), home().getY() - draft);
         } else {
             wanted = ground(getX(), getZ(), Math.max(getY(), home().getY() - 1.0));
         }

@@ -104,7 +104,7 @@ public class PholiBot extends Player {
     private void bait() {
         if (titan.phase() == 3) {
             go(out(24.0));
-            if (titan.act() == Act.LURK && busy == 30) {
+            if (titan.act() == Act.LURK && busy == 3) {
                 bottles++;
                 ThrownGasBottle bottle = new ThrownGasBottle(level(), this);
                 bottle.setPos(titan.getX(), titan.home().getY() + 4.0, titan.getZ());
@@ -112,7 +112,7 @@ public class PholiBot extends Player {
             }
             return;
         }
-        if ((bait == null || !bait.isAlive()) && titan.act() == Act.LURK && busy > 40) {
+        if ((bait == null || !bait.isAlive()) && titan.act() == Act.LURK && busy > 5) {
             Vec3 spot = out(wet() + 3.0);
             bait = new ItemEntity(level(), spot.x, titan.home().getY() + 0.1, spot.z, new ItemStack(Items.BEEF), 0.0, 0.0, 0.0);
             level().addFreshEntity(bait);

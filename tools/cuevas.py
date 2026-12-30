@@ -48,6 +48,7 @@ TEXTOS = {
 "item.gas_bottle": ("Bottle of Firedamp", "Frasco de gas"),
 "message.gas_warning": ("The flame turned blue: gas! Put it out or run.", "La llama se puso azul: ¡hay gas! Apagala o corré."),
 "message.no_cave": ("There is no such cave nearby in this era", "No hay ninguna de esas cuevas cerca en esta época"),
+"block.dead_boughs": ("Tangled Dead Boughs", "Ramas secas enredadas"),
 "block.crushed_reeds": ("Crushed Giant Horsetails", "Cañas gigantes aplastadas"),
 "message.no_arena": ("There is no room left for it near here", "No quedó lugar para ese campo cerca de acá"),
 "notebook.stigmaria": ("Scale-tree Roots", "Raíces de árbol escama"),
@@ -777,6 +778,19 @@ def cuevas_dificiles(v):
     js(ASSETS / "blockstates/crushed_reeds.json", {"variants": {f"axis={e}": [{"model": m(f"block/crushed_reeds_{i}"), **({"y": y} if y else {})} for i in range(3) for y in giros] for e, giros in (("x", (0, 180)), ("z", (90, 270)))}})
     js(ASSETS / "models/item/crushed_reeds.json", {"parent": m("block/crushed_reeds_0")})
     js(DATA / "loot_table/blocks/crushed_reeds.json", {"type": "minecraft:block", "pools": [v.g.entrega(m("crushed_reeds"), v.g.sobrevive)]})
+    # Ramas secas enredadas: palitos cruzados, los de atrás más oscuros, con huecos.
+    im = lienzo(); q = random.Random(812)
+    for tono, cuantos in (((44, 36, 30), 13), ((74, 61, 49), 11), ((108, 92, 74), 8)):
+        for _ in range(cuantos):
+            x, y, a = q.uniform(0, 16), q.uniform(0, 16), q.uniform(0, 6.28)
+            for _ in range(q.randint(6, 13)):
+                f = q.uniform(.9, 1.1); im.putpixel((int(x) % 16, int(y) % 16), tuple(int(k * f) for k in tono) + (255,))
+                x += math.cos(a) * .9; y += math.sin(a) * .9; a += q.uniform(-.3, .3)
+    save(im, "block/dead_boughs")
+    js(ASSETS / "models/block/dead_boughs.json", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:cutout", "textures": {"all": m("block/dead_boughs")}})
+    js(ASSETS / "blockstates/dead_boughs.json", {"variants": {"": {"model": m("block/dead_boughs")}}})
+    js(ASSETS / "models/item/dead_boughs.json", {"parent": m("block/dead_boughs")})
+    js(DATA / "loot_table/blocks/dead_boughs.json", {"type": "minecraft:block", "pools": [v.g.entrega(m("dead_boughs"), v.g.sobrevive)]})
     # Suelo quemado: negro, con ceniza clara y algo de tierra roja. La boca de humo tiene una grieta que se ve caliente en el fondo.
     im = lienzo()
     for y in range(16):

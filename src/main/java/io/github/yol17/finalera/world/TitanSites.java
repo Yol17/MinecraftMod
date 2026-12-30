@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.network.ArenaMoodPayload;
+import io.github.yol17.finalera.titan.Titan;
 import io.github.yol17.finalera.titan.TitanArenas;
 import io.github.yol17.finalera.titan.TitanKind;
 import java.util.Arrays;
@@ -18,12 +19,17 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
@@ -43,7 +49,7 @@ public final class TitanSites extends SavedData {
     /** Entre un campo y otro. */
     private static final int APART = 380;
     /** Los campos que ya están hechos, en el orden en que se buscan. */
-    public static final List<TitanKind> READY = List.of(TitanKind.ARTHROPLEURA, TitanKind.PHOLIDERPETON);
+    public static final List<TitanKind> READY = List.of(TitanKind.ARTHROPLEURA, TitanKind.PHOLIDERPETON, TitanKind.MEGANEURA);
     private static final Factory<TitanSites> FACTORY = new Factory<>(TitanSites::new, TitanSites::load);
     /** Para preguntar desde los hilos que generan el terreno. */
     private static final Map<ServerLevel, TitanSites> LIVE = java.util.Collections.synchronizedMap(new WeakHashMap<>());
@@ -141,6 +147,15 @@ public final class TitanSites extends SavedData {
         return level.getChunkSource().getGenerator().getBaseHeight(Mth.floor(x), Mth.floor(z), Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState());
     }
 
+    /** El bioma donde vive cada uno. */
+    public static ResourceKey<Biome> biome(TitanKind titan) {
+        return switch (titan) {
+            case ARTHROPLEURA -> ModBiomes.COAL_SWAMP;
+            case PHOLIDERPETON -> ModBiomes.CALAMITES_MARSH;
+            case MEGANEURA -> ModBiomes.BURNT_UPLAND;
+        };
+    }
+
     private Spot judge(ServerLevel level, BlockPos from, TitanKind titan, int x, int z) {
         int[] no = rejected[titan.ordinal()];
         boolean marsh = titan == TitanKind.PHOLIDERPETON;
@@ -154,7 +169,7 @@ public final class TitanSites extends SavedData {
             for (int i = 0; i < (ring == 0 ? 1 : 8); i++) {
                 double angle = i * Math.PI / 4.0;
                 double far = ring * (marsh ? 24 : 36);
-                if (!level.getUncachedNoiseBiome(x + (int) (Math.cos(angle) * far) >> 2, 17, z + (int) (Math.sin(angle) * far) >> 2).is(marsh ? ModBiomes.CALAMITES_MARSH : ModBiomes.COAL_SWAMP)) {
+                if (!level.getUncachedNoiseBiome(x + (int) (Math.cos(angle) * far) >> 2, 17, z + (int) (Math.sin(angle) * far) >> 2).is(biome(titan))) {
                     no[0]++;
                     return null;
                 }
@@ -175,13 +190,13 @@ public final class TitanSites extends SavedData {
                 count++;
                 // Cuanto más lejos hay que ir a buscar, menos exigente. Los bajos inundados se rellenan. Más de 70, el cañaveral ya no se inunda.
                 if (marsh ? least < (measured < 150 ? 58 : 54) || most > (measured < 150 ? 70 : 73)
-                        : least < (measured < 150 ? 58 : 55) || most > 90 || most - least > (measured < 150 ? 12 : measured < 450 ? 16 : 21)) {
+                        : least < (measured < 150 ? 58 : 55) || most > (titan == TitanKind.MEGANEURA ? 120 : 90) || most - least > (measured < 150 ? 12 : measured < 450 ? 16 : 21)) {
                     no[1]++;
                     return null;
                 }
             }
         }
-        int floor = marsh ? MudLagoon.LEVEL : Math.max(66, Math.round(sum / (float) count)) + Crater.RAISED - Crater.DEEP;
+        int floor = marsh ? MudLagoon.LEVEL : titan == TitanKind.MEGANEURA ? Math.max(65, Math.round(sum / (float) count)) : Math.max(66, Math.round(sum / (float) count)) + Crater.RAISED - Crater.DEEP;
         double way = Math.atan2(from.getZ() - z, from.getX() - x);
         double far = Math.hypot(from.getX() - x, from.getZ() - z);
         Spot spot = new Spot(titan, new BlockPos(x, floor, z), way, Mth.getSeed(x, floor, z) ^ level.getSeed(), far);
@@ -240,22 +255,31 @@ public final class TitanSites extends SavedData {
         return false;
     }
 
+    private static boolean hasFields(ServerLevel level) {
+        return READY.stream().anyMatch(titan -> titan.era.dimension == level.dimension());
+    }
+
     @SubscribeEvent
     public static void onLoad(LevelEvent.Load event) {
-        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Era.PANTANO.dimension) {
+        if (event.getLevel() instanceof ServerLevel level && hasFields(level)) {
             get(level);
         }
     }
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Era.PANTANO.dimension || level.players().isEmpty()) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !hasFields(level) || level.players().isEmpty()) {
             return;
         }
         TitanSites sites = get(level);
         for (TitanKind titan : READY) {
-            if (titan.era == Era.PANTANO && sites.field(titan) == null && sites.advance(level, level.players().getFirst().blockPosition(), titan, 1)) {
+            if (titan.era.dimension == level.dimension() && sites.field(titan) == null && sites.advance(level, level.players().getFirst().blockPosition(), titan, 1)) {
                 break;
+            }
+        }
+        for (TitanField field : sites.fields) {
+            if (field instanceof StormTree tree && level.random.nextInt(170) == 0) {
+                strike(level, tree);
             }
         }
         if (level.getGameTime() % 40 != 0) {
@@ -268,6 +292,22 @@ public final class TitanSites extends SavedData {
                 PacketDistributor.sendToPlayer(player, new ArenaMoodPayload(near.titan().ordinal(), near.center, near.smokes()));
             }
         }
+    }
+
+    /** La tormenta fija: cada tanto cae un rayo en una punta. Es solo para ver; los de la pelea los maneja el titán. */
+    private static void strike(ServerLevel level, StormTree tree) {
+        TitanArenas.Site site = TitanArenas.get(level).find(tree.titan(), tree.center);
+        if (site != null && (site.isBeaten() || site.guard() != null && level.getEntity(site.guard()) instanceof Titan titan && !titan.isAsleep())) {
+            return;
+        }
+        BlockPos tip = tree.tips().get(level.random.nextInt(tree.tips().size()));
+        if (level.players().stream().noneMatch(player -> tree.far(player.getX(), player.getZ()) < 240.0) || !level.isPositionEntityTicking(tip)) {
+            return;
+        }
+        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
+        bolt.moveTo(Vec3.atBottomCenterOf(tip));
+        bolt.setVisualOnly(true);
+        level.addFreshEntity(bolt);
     }
 
     private static boolean isBeaten(ServerLevel level, TitanField field) {

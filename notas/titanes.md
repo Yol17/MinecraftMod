@@ -119,6 +119,11 @@ La panza tiene que brillar mucho más que el resto en `exposed`: es donde hay qu
 - El campo está quieto mientras el titán no se ganó: no aparecen animales, se callan los sonidos y el aire se oscurece (`ArenaMoodPayload`, `client/ArenaMood`). Con `isBeaten()` se termina.
 - **Laguna de barro** (Pholiderpeton, 310, cañaveral): `world/MudLagoon`. El barro llega a unos 15 bloques del centro y puede crecer hasta unos 24, los dos con el borde ondulado: 24 puntos `orilla` y 24 `desborde`.
   Seis lomas secas adentro del anillo, una por lado de cada camino. Firme y parejo hasta los 39. Radio 38. El barro del borde (dos bloques) usa niveles bajos de `swamp_mud`, para que no quede un escalón.
+- **Árbol de los rayos** (Meganeura, 305, meseta quemada): `world/StormTree`. Un árbol hueco abierto en dos: `center` es el piso del medio del tajo, con el cielo abierto arriba y unos 13 bloques de ancho; se entra por el frente y por el fondo.
+  Si la Meganeura no entra ahí dormida, el primer `posadero` tiene más lugar. Radio 40. Una mitad mide 84 y la otra 53.
+  - `trepar`: bloques macizos, los tocones de cada plataforma (4 por plataforma, 8 plataformas entre 11 y 67 de alto). `punta`: el lugar vacío justo arriba de las 6 puntas, con el cielo abierto; la primera es la más alta.
+  - `posadero`: 6 lugares donde pararse, con 5 bloques libres encima. `rama`: el medio de los 8 colchones de `dead_boughs`, entre 7 y 9 de alto; caer ahí hace el 12% del daño.
+  - La tormenta es de adorno: la lluvia y el cielo oscuro son solo del cliente (`ArenaMood`), y los rayos (`TitanSites.strike`) no queman ni lastiman. Se frenan solos mientras el titán está despierto, y se terminan cuando se le gana.
 - Todos salen de `world/TitanField`. Desde el primer camino siguen huellas sueltas hasta 60 bloques de la llegada, donde el terreno no estaba generado.
-- `/finalera campo turba|laguna` lleva a la entrada, desde cualquier época.
-- `[solo campos]` en el mensaje del commit corre solo `CamposTests`. Fotos: `sitio_turba`, `sitio_laguna`, y los mismos con `_lejos`.
+- `/finalera campo turba|laguna|arbol` lleva a la entrada, desde cualquier época.
+- `[solo campos]` en el mensaje del commit corre solo `CamposTests`. Fotos: `sitio_turba`, `sitio_laguna`, `sitio_arbol`, y los mismos con `_lejos`.

@@ -1267,7 +1267,7 @@ public final class Fotografo {
         if (ticks > 60 && mc.screen != null) {
             mc.setScreen(null);
         }
-        if (looked && mc.level.dimension() == (SCENE.equals("sitio_brasas") ? Era.QUEMADO : Era.PANTANO).dimension) {
+        if (looked && mc.level.dimension() == (SCENE.equals("sitio_brasas") || SCENE.startsWith("sitio_arbol") ? Era.QUEMADO : Era.PANTANO).dimension) {
             shootFrames(mc);
         }
     }
@@ -1388,6 +1388,40 @@ public final class Fotografo {
         return past.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(at.x), (int) Math.floor(at.z));
     }
 
+    /** El árbol de los rayos: de lejos, o desde adentro. */
+    private static void tree(ServerLevel past, ServerPlayer player, boolean far) {
+        var tree = (io.github.yol17.finalera.world.StormTree) io.github.yol17.finalera.world.TitanSites.get(past).find(past, BlockPos.ZERO, io.github.yol17.finalera.titan.TitanKind.MEGANEURA);
+        System.out.println("FOTO árbol " + tree.center.toShortString());
+        for (int x = -176; x <= 176; x += 16) {
+            for (int z = -176; z <= 176; z += 16) {
+                past.getChunk(tree.center.offset(x, 0, z));
+            }
+        }
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        Vec3 middle = Vec3.atBottomCenterOf(tree.center);
+        player.teleportTo(past, middle.x, middle.y + 40.0, middle.z, 0.0F, 30.0F);
+        if (far) {
+            Vec3 away = Vec3.atBottomCenterOf(tree.onTrack(150.0));
+            FRAMES.add(new Frame(new Vec3(away.x, top(past, away) + 2.2, away.z), middle.add(0.0, 40.0, 0.0), "rastro150"));
+            for (double along : new double[] {96.0, 62.0}) {
+                Vec3 eye = Vec3.atBottomCenterOf(tree.onTrail(0, along));
+                FRAMES.add(new Frame(new Vec3(eye.x, top(past, eye) + 2.2, eye.z), middle.add(0.0, 32.0, 0.0), "camino" + (int) along));
+            }
+            double way = tree.ways[0] + 0.8;
+            FRAMES.add(new Frame(middle.add(Math.cos(way) * 105.0, 55.0, Math.sin(way) * 105.0), middle.add(0.0, 32.0, 0.0), "copas"));
+            FRAMES.add(new Frame(middle.add(Math.cos(way + 1.6) * 62.0, 40.0, Math.sin(way + 1.6) * 62.0), middle.add(0.0, 34.0, 0.0), "costado"));
+            return;
+        }
+        Vec3 out = new Vec3(Math.cos(tree.ways[0]), 0.0, Math.sin(tree.ways[0]));
+        FRAMES.add(new Frame(middle.add(out.scale(27.0)).add(0.0, 1.8, 0.0), middle.add(0.0, 14.0, 0.0), "tajo"));
+        FRAMES.add(new Frame(middle.add(out.scale(4.0)).add(0.0, 1.8, 0.0), middle.add(out.scale(-3.0)).add(0.0, 26.0, 0.0), "centro"));
+        Vec3 deck = Vec3.atBottomCenterOf(tree.decks().get(4).feet());
+        FRAMES.add(new Frame(deck.add(0.0, 1.7, 0.0), Vec3.atCenterOf(tree.decks().get(5).feet()), "rama"));
+        FRAMES.add(new Frame(Vec3.atBottomCenterOf(tree.decks().get(7).feet()).add(0.0, 2.2, 0.0), middle.add(out.scale(8.0)), "abajo"));
+        FRAMES.add(new Frame(middle.add(out.scale(-34.0)).add(0.0, 13.0, 0.0), middle.add(0.0, 9.0, 0.0), "colchones"));
+    }
+
     /** La laguna de barro: de lejos, o desde adentro. */
     private static void lagoon(ServerLevel past, ServerPlayer player, boolean far) {
         var lagoon = (io.github.yol17.finalera.world.MudLagoon) io.github.yol17.finalera.world.TitanSites.get(past).find(past, BlockPos.ZERO, io.github.yol17.finalera.titan.TitanKind.PHOLIDERPETON);
@@ -1465,6 +1499,10 @@ public final class Fotografo {
         player.server.getWorldData().overworldData().setGameTime(13000L);
         if (SCENE.equals("sitio_variedad")) {
             variety(past, player);
+            return;
+        }
+        if (SCENE.startsWith("sitio_arbol")) {
+            tree(past, player, SCENE.endsWith("lejos"));
             return;
         }
         if (SCENE.startsWith("sitio_laguna")) {

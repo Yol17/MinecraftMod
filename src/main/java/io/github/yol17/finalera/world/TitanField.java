@@ -36,6 +36,7 @@ public abstract class TitanField {
     final double shift;
     /** Los bloques de lo que se levanta del suelo, por chunk. */
     private final Map<Long, Map<BlockPos, BlockState>> built = new HashMap<>();
+    private volatile boolean grown;
 
     TitanField(TitanSites.Spot spot, double inner, double trail) {
         this.spot = spot;
@@ -51,7 +52,11 @@ public abstract class TitanField {
     }
 
     static TitanField of(TitanSites.Spot spot) {
-        return spot.titan() == TitanKind.PHOLIDERPETON ? new MudLagoon(spot) : new Crater(spot);
+        return switch (spot.titan()) {
+            case ARTHROPLEURA -> new Crater(spot);
+            case PHOLIDERPETON -> new MudLagoon(spot);
+            case MEGANEURA -> new StormTree(spot);
+        };
     }
 
     public final TitanKind titan() {
@@ -175,6 +180,11 @@ public abstract class TitanField {
     /** Si ahí va un bloque hundido. */
     abstract boolean isPrint(double along, double side);
 
+    /** Qué bloque queda ahí, o nulo si no cambia nada. */
+    BlockState mark(double along, double side, double roll) {
+        return (isPrint(along, side) ? Blocks.MUD : roll < 0.25 ? Blocks.COARSE_DIRT : ModBlocks.PEAT.get()).defaultBlockState();
+    }
+
     /** Las huellas que llevan desde cerca de la llegada hasta el campo. No cambian la forma del suelo: solo lo que se ve arriba. */
     final void tracks(WorldGenLevel level, int startX, int startZ) {
         double middle = along(startX + 8, startZ + 8);
@@ -212,7 +222,10 @@ public abstract class TitanField {
                     continue;
                 }
                 if (own && ground.is(ModTags.PAST_GROUND) && level.getFluidState(pos.above()).isEmpty()) {
-                    set(level, pos, (isPrint(along(x, z), side) ? Blocks.MUD : roll(x, 0, z, 9) < 0.25 ? Blocks.COARSE_DIRT : ModBlocks.PEAT.get()).defaultBlockState());
+                    BlockState mark = mark(along(x, z), side, roll(x, 0, z, 9));
+                    if (mark != null) {
+                        set(level, pos, mark);
+                    }
                 }
             }
         }
@@ -224,7 +237,31 @@ public abstract class TitanField {
         built.computeIfAbsent(ChunkPos.asLong(pos), key -> new HashMap<>()).put(pos.immutable(), state);
     }
 
+    /** Arma lo que se levanta del suelo. Recién la primera vez que hace falta: al buscar lugar se descartan muchos. */
+    void grow() {
+    }
+
+    final void ready() {
+        if (!grown) {
+            synchronized (this) {
+                if (!grown) {
+                    grow();
+                    grown = true;
+                }
+            }
+        }
+    }
+
+    final boolean isBuilt(BlockPos pos) {
+        return built.getOrDefault(ChunkPos.asLong(pos), Map.of()).containsKey(pos);
+    }
+
+    final void remove(BlockPos pos) {
+        built.getOrDefault(ChunkPos.asLong(pos), new HashMap<>()).remove(pos);
+    }
+
     final void build(WorldGenLevel level, int startX, int startZ) {
+        ready();
         built.getOrDefault(ChunkPos.asLong(startX >> 4, startZ >> 4), Map.of()).forEach((at, state) -> set(level, at, state));
     }
 

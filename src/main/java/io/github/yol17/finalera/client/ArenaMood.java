@@ -34,9 +34,47 @@ public final class ArenaMood {
     private static int left;
     /** De 0 a 1. Cambia de a poco. */
     private static float mood;
+    private static float storm;
+    private static ClientLevel stormy;
+    private static float setRain;
+    private static float realRain;
+    private static float realThunder;
 
     private static boolean isLagoon() {
         return here != null && here.titan() == TitanKind.PHOLIDERPETON.ordinal();
+    }
+
+    private static boolean isStorm() {
+        return here != null && here.titan() == TitanKind.MEGANEURA.ordinal();
+    }
+
+    /** Cuánto se siente la tormenta fija del árbol. Empieza mucho antes que el resto: la niebla se abre y se lo ve de lejos. */
+    static float storm() {
+        return storm;
+    }
+
+    /** La lluvia que manda el servidor es la de toda la época; la de acá se suma encima, solo en este cliente. */
+    private static void weather(ClientLevel level, double far) {
+        float want = isStorm() ? (float) Mth.clamp((250.0 - far) / 90.0, 0.0, 1.0) : 0.0F;
+        if (stormy != level) {
+            stormy = level;
+            storm = 0.0F;
+            setRain = -1.0F;
+        }
+        if (want == 0.0F && storm == 0.0F) {
+            return;
+        }
+        float rain = level.getRainLevel(1.0F);
+        float thunder = rain > 0.0F ? level.getThunderLevel(1.0F) / rain : 0.0F;
+        // Si cambió desde la última vez, lo cambió el servidor.
+        if (Math.abs(rain - setRain) > 0.001F) {
+            realRain = rain;
+            realThunder = thunder;
+        }
+        storm = Mth.approach(storm, want, 0.01F);
+        setRain = Math.max(realRain, storm);
+        level.setRainLevel(setRain);
+        level.setThunderLevel(Math.max(realThunder, storm));
     }
 
     /** En la laguna, la niebla cerrada del cañaveral se abre: se la ve entera desde la orilla. */
@@ -69,12 +107,23 @@ public final class ArenaMood {
         Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
         double far = near ? Math.hypot(eye.x - here.center().getX(), eye.z - here.center().getZ()) : 999.0;
         mood += ((float) Mth.clamp((FAR - far) / (FAR - FULL), 0.0, 1.0) - mood) * 0.03F;
+        weather(mc.level, far);
         if (!near) {
             return;
         }
         left--;
         RandomSource random = mc.level.random;
         for (BlockPos smoke : here.smokes()) {
+            if (isStorm()) {
+                // Las puntas chispean, como antes de que caiga un rayo.
+                if (random.nextInt(4) == 0) {
+                    mc.level.addAlwaysVisibleParticle(ParticleTypes.ELECTRIC_SPARK, true, smoke.getX() + random.nextDouble(), smoke.getY() + random.nextDouble() * 0.6 - 0.3, smoke.getZ() + random.nextDouble(), (random.nextDouble() - 0.5) * 2.0, random.nextDouble() * 2.0, (random.nextDouble() - 0.5) * 2.0);
+                }
+                if (random.nextInt(6) == 0) {
+                    mc.level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, smoke.getX() + random.nextDouble(), smoke.getY() - 1.0, smoke.getZ() + random.nextDouble(), 0.02, 0.03, 0.0);
+                }
+                continue;
+            }
             if (isLagoon()) {
                 // Vapor finito y ancho: se ve de lejos y no tapa la pelea.
                 if (random.nextInt(5) == 0) {
@@ -90,6 +139,13 @@ public final class ArenaMood {
             int z = Mth.floor(eye.z) + random.nextInt(61) - 30;
             BlockPos ground = new BlockPos(x, mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
             double out = Math.hypot(x - here.center().getX(), z - here.center().getZ());
+            if (isStorm()) {
+                // Ceniza que arrastra el viento.
+                if (out < 60.0) {
+                    mc.level.addParticle(ParticleTypes.WHITE_ASH, true, x + random.nextDouble(), ground.getY() + random.nextDouble() * 6.0, z + random.nextDouble(), 0.0, 0.0, 0.0);
+                }
+                continue;
+            }
             if (isLagoon()) {
                 if (i < 4 && out < 26.0) {
                     mc.level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, x + random.nextDouble(), ground.getY() + 0.05, z + random.nextDouble(), 0.0, 0.012, 0.0);
@@ -122,9 +178,9 @@ public final class ArenaMood {
     public static void onColor(ViewportEvent.ComputeFogColor event) {
         if (mood > 0.01F && event.getCamera().getFluidInCamera() == FogType.NONE) {
             float mix = mood * 0.5F;
-            event.setRed(Mth.lerp(mix, event.getRed(), isLagoon() ? 0.24F : 0.26F));
-            event.setGreen(Mth.lerp(mix, event.getGreen(), isLagoon() ? 0.25F : 0.21F));
-            event.setBlue(Mth.lerp(mix, event.getBlue(), isLagoon() ? 0.19F : 0.16F));
+            event.setRed(Mth.lerp(mix, event.getRed(), isStorm() ? 0.19F : isLagoon() ? 0.24F : 0.26F));
+            event.setGreen(Mth.lerp(mix, event.getGreen(), isStorm() ? 0.21F : isLagoon() ? 0.25F : 0.21F));
+            event.setBlue(Mth.lerp(mix, event.getBlue(), isStorm() ? 0.27F : isLagoon() ? 0.19F : 0.16F));
         }
     }
 

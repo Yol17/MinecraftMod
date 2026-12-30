@@ -204,7 +204,7 @@ public final class RiftTravel {
     /** Lleva a la entrada del campo de batalla de un titán, mirando para adentro. */
     private static LiteralArgumentBuilder<CommandSourceStack> arenaCommands() {
         LiteralArgumentBuilder<CommandSourceStack> fields = Commands.literal("campo").requires(source -> source.hasPermission(2));
-        java.util.Map.of("turba", io.github.yol17.finalera.titan.TitanKind.ARTHROPLEURA, "laguna", io.github.yol17.finalera.titan.TitanKind.PHOLIDERPETON).forEach((name, titan) -> fields.then(Commands.literal(name).executes(context -> {
+        java.util.Map.of("turba", io.github.yol17.finalera.titan.TitanKind.ARTHROPLEURA, "laguna", io.github.yol17.finalera.titan.TitanKind.PHOLIDERPETON, "arbol", io.github.yol17.finalera.titan.TitanKind.MEGANEURA).forEach((name, titan) -> fields.then(Commands.literal(name).executes(context -> {
             ServerPlayer player = context.getSource().getPlayerOrException();
             ServerLevel past = player.server.getLevel(titan.era.dimension);
             BlockPos from = player.level() == past ? player.blockPosition() : home(past, player.blockPosition(), titan.era);

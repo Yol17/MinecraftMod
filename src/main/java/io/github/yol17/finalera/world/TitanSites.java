@@ -61,6 +61,9 @@ public final class TitanSites extends SavedData {
                 Codec.DOUBLE.optionalFieldOf("length", 0.0).forGetter(Spot::length)).apply(all, Spot::new));
     }
 
+    /** Cada cuántos tics, más o menos, cae un rayo en el árbol. Las fotos lo apuran. */
+    public static int strikes = 170;
+
     private volatile List<TitanField> fields = List.of();
     private final int[] tried = new int[TitanKind.values().length];
     /** Cuántos relieves se dan por ya medidos: con muchos, acepta los difíciles. Para las pruebas. */
@@ -298,7 +301,7 @@ public final class TitanSites extends SavedData {
             }
         }
         for (TitanField field : sites.fields) {
-            if (field instanceof StormTree tree && level.random.nextInt(170) == 0) {
+            if (field instanceof StormTree tree && level.random.nextInt(strikes) == 0) {
                 strike(level, tree);
             }
         }

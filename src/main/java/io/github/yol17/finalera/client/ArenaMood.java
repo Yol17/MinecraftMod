@@ -74,7 +74,8 @@ public final class ArenaMood {
         storm = Mth.approach(storm, want, 0.01F);
         setRain = Math.max(realRain, storm);
         level.setRainLevel(setRain);
-        level.setThunderLevel(Math.max(realThunder, storm));
+        // Oscuro, pero no del todo: el árbol se tiene que recortar contra el cielo.
+        level.setThunderLevel(Math.max(realThunder, storm * 0.45F));
     }
 
     /** En la laguna, la niebla cerrada del cañaveral se abre: se la ve entera desde la orilla. */
@@ -178,9 +179,9 @@ public final class ArenaMood {
     public static void onColor(ViewportEvent.ComputeFogColor event) {
         if (mood > 0.01F && event.getCamera().getFluidInCamera() == FogType.NONE) {
             float mix = mood * 0.5F;
-            event.setRed(Mth.lerp(mix, event.getRed(), isStorm() ? 0.19F : isLagoon() ? 0.24F : 0.26F));
-            event.setGreen(Mth.lerp(mix, event.getGreen(), isStorm() ? 0.21F : isLagoon() ? 0.25F : 0.21F));
-            event.setBlue(Mth.lerp(mix, event.getBlue(), isStorm() ? 0.27F : isLagoon() ? 0.19F : 0.16F));
+            event.setRed(Mth.lerp(mix, event.getRed(), isStorm() ? 0.36F : isLagoon() ? 0.24F : 0.26F));
+            event.setGreen(Mth.lerp(mix, event.getGreen(), isStorm() ? 0.39F : isLagoon() ? 0.25F : 0.21F));
+            event.setBlue(Mth.lerp(mix, event.getBlue(), isStorm() ? 0.47F : isLagoon() ? 0.19F : 0.16F));
         }
     }
 

@@ -245,7 +245,7 @@ public final class StormTree extends TitanField {
                     boolean outer = far > thick - 1.3;
                     BlockState state = wood(pos, Direction.Axis.Y);
                     if (outer && turn < 34.0) {
-                        state = (turn < 13.0 && y > 5 && y < tall - 6 ? ModBlocks.COAL_EMBERS : ModBlocks.CHARRED_LOG).get().defaultBlockState();
+                        state = (turn < 16.0 && y > 5 && y < tall - 3 ? ModBlocks.COAL_EMBERS : ModBlocks.CHARRED_LOG).get().defaultBlockState();
                     }
                     put(pos, state);
                 }
@@ -446,8 +446,8 @@ public final class StormTree extends TitanField {
         if (lane < 1.1) {
             return Blocks.SMOOTH_BASALT.defaultBlockState();
         }
-        double noise = Dunes.noise(x / 7.0 + shift, z / 7.0) + (roll - 0.5) * 0.3;
-        return (lane < 2.6 || noise > 0.05 ? ModBlocks.ASH.get() : noise > -0.4 ? Blocks.COARSE_DIRT : Blocks.ROOTED_DIRT).defaultBlockState();
+        double noise = Dunes.noise(x / 7.0 + shift, z / 7.0) + (roll - 0.5) * 0.12;
+        return (noise > 0.3 ? ModBlocks.ASH.get() : noise > -0.3 ? Blocks.COARSE_DIRT : Blocks.ROOTED_DIRT).defaultBlockState();
     }
 
     @Override

@@ -1391,6 +1391,7 @@ public final class Fotografo {
     /** El árbol de los rayos: de lejos, o desde adentro. */
     private static void tree(ServerLevel past, ServerPlayer player, boolean far) {
         var tree = (io.github.yol17.finalera.world.StormTree) io.github.yol17.finalera.world.TitanSites.get(past).find(past, io.github.yol17.finalera.rift.RiftTravel.home(past, BlockPos.ZERO, Era.QUEMADO), io.github.yol17.finalera.titan.TitanKind.MEGANEURA);
+        io.github.yol17.finalera.world.TitanSites.strikes = 5;
         System.out.println("FOTO árbol desde " + io.github.yol17.finalera.rift.RiftTravel.home(past, BlockPos.ZERO, Era.QUEMADO).toShortString() + ", " + io.github.yol17.finalera.world.TitanSites.get(past).report(io.github.yol17.finalera.titan.TitanKind.MEGANEURA));
         System.out.println("FOTO árbol " + tree.center.toShortString());
         for (int x = -176; x <= 176; x += 16) {
@@ -1419,7 +1420,7 @@ public final class Fotografo {
         FRAMES.add(new Frame(middle.add(out.scale(4.0)).add(0.0, 1.8, 0.0), middle.add(out.scale(-3.0)).add(0.0, 26.0, 0.0), "centro"));
         Vec3 deck = Vec3.atBottomCenterOf(tree.decks().get(4).feet());
         FRAMES.add(new Frame(deck.add(0.0, 1.7, 0.0), Vec3.atCenterOf(tree.decks().get(5).feet()), "rama"));
-        FRAMES.add(new Frame(Vec3.atBottomCenterOf(tree.decks().get(7).feet()).add(0.0, 2.2, 0.0), middle.add(out.scale(8.0)), "abajo"));
+        FRAMES.add(new Frame(Vec3.atBottomCenterOf(tree.decks().get(7).feet()).add(out.scale(7.0)).add(0.0, 3.0, 0.0), middle.add(out.scale(4.0)), "abajo"));
         FRAMES.add(new Frame(middle.add(out.scale(-34.0)).add(0.0, 13.0, 0.0), middle.add(0.0, 9.0, 0.0), "colchones"));
     }
 

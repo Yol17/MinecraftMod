@@ -75,9 +75,9 @@ public final class Lobby {
         return angle < 0.0 ? angle + 360.0 : angle;
     }
 
-    /** Paredes derechas hasta los cinco de alto; de ahí para arriba se cierran. */
+    /** Paredes derechas hasta los nueve de alto; de ahí para arriba se cierran. */
     private static boolean within(double r, int y, double wide, double high) {
-        double up = Math.max(0, y - 5) / high;
+        double up = Math.max(0, y - 9) / high;
         return r * r / (wide * wide) + up * up < 1.0;
     }
 
@@ -87,11 +87,11 @@ public final class Lobby {
             return null;
         }
         double r = Math.hypot(x, z);
-        if (!within(r, y, OUTER, 20.0)) {
+        if (!within(r, y, OUTER, 16.0)) {
             return null;
         }
         double angle = degrees(x, z);
-        boolean inside = within(r, y, INNER, 18.4);
+        boolean inside = within(r, y, INNER, 14.4);
         if (y == -1) {
             return floor(r, angle);
         }
@@ -122,8 +122,9 @@ public final class Lobby {
         }
         double far = Math.hypot(z, y + 2.0);
         double angle = Math.toDegrees(Math.atan2(y + 2.0, side));
-        double off = angle - Math.round(angle / 22.5) * 22.5;
-        return Math.abs(Math.toRadians(off)) * far < 0.5 || Math.abs(far - 11.0) < 0.5 ? rib() : glass();
+        // Cuatro nada más, y ninguna en el medio: desde el puente se tiene que ver para afuera.
+        double off = Math.min(Math.abs(angle - 30.0), Math.abs(angle - 62.0));
+        return Math.toRadians(off) * far < 0.45 ? rib() : glass();
     }
 
     private static BlockState wall(int x, int y, int z, double r, double angle) {
@@ -191,7 +192,7 @@ public final class Lobby {
         boolean deck = isDeck(x, z, r, angle);
         boolean balcony = isBalcony(r, angle);
         if (y == FIRST - 1 && (deck || balcony) || y == SECOND - 1 && balcony) {
-            return r >= 13.0 && r < 14.0 && angle % 30.0 < 5.0 ? lamp() : balcony && !(deck && y < FIRST) && r < RAMP_OUT + 0.8 ? rib() : tile();
+            return r >= 13.0 && r < 14.0 && angle % 30.0 < 5.0 || deck && !balcony && x == -8 && Math.abs(z) == 2 ? lamp() : balcony && !(deck && y < FIRST) && r < RAMP_OUT + 0.8 ? rib() : tile();
         }
         if (y == FIRST && deck && r < INNER) {
             BlockState piece = bridge(x, z);

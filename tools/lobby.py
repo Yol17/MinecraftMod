@@ -18,7 +18,9 @@ def generar(prestado):
     por = lambda c, k: tuple(max(0, min(255, int(v * k))) for v in c)
     CARAS = ("up", "down", "north", "south", "east", "west")
     def cubo(a, b, t, caras=CARAS, **k):
-        lim = lambda *q: [max(0, min(16, v)) for v in q]
+        def lim(*q):   # lo que pasa del bloque toma la textura desde el principio
+            p = [q[0], q[1] % 16 if q[1] < 0 else q[1], q[2], q[3] % 16 if q[1] < 0 else q[3]]
+            return [max(0, min(16, v)) for v in p]
         return {"from": a, "to": b, **k, "faces": {c: {"texture": t, "uv": lim(a[0], a[2], b[0], b[2]) if c in ("up", "down") else lim(a[0], 16 - b[1], b[0], 16 - a[1]) if c in ("north", "south") else lim(a[2], 16 - b[1], b[2], 16 - a[1])} for c in caras}}
     cobre, nacar, piso, ambar = m("block/rift_cell_copper"), m("block/nacre"), m("block/nacre_floor"), m("block/nacre_lamp")
     luz = dict(shade=False, neoforge_data={"block_light": 15, "sky_light": 15})
@@ -54,10 +56,14 @@ def generar(prestado):
             im.putpixel((x, y), (*c, 255))
     save(im, "block/chart_face")
     js(A / "models/block/chart_table.json", {"parent": "minecraft:block/block", "textures": {**base, "d": m("block/chart_face")}, "elements": pie + tablero("#d") + marco + [cubo([11.5, 14, 2.5], [13, 15.6, 4], "#a", rotation=giro, **luz)]})
+    def perilla(mango):
+        q = cubo([6.2, 21, 5], [9.8, 24, 11], "#a", rotation=mango, **luz)
+        for c in q["faces"].values(): c["uv"] = [4, 4, 12, 12]
+        return q
     for sufijo, ang in (("", -22.5), ("_on", 45)):
         mango = {"origin": [8, 11, 8], "axis": "z", "angle": ang}
         js(A / f"models/block/travel_lever{sufijo}.json", {"parent": "minecraft:block/block", "textures": base, "elements": pie + [cubo([1, 11, 3], [15, 12.5, 7], "#n"), cubo([1, 11, 9], [15, 12.5, 13], "#n"), cubo([1, 11, 7], [15, 11.6, 9], "#c"),
-            cubo([7.2, 10, 7.3], [8.8, 22, 8.7], "#c", rotation=mango), cubo([6.2, 21, 5], [9.8, 24, 11], "#a", rotation=mango, **luz)]})
+            cubo([7.2, 10, 7.3], [8.8, 16, 8.7], "#c", rotation=mango), cubo([7.2, 16, 7.3], [8.8, 22, 8.7], "#c", ("north", "south", "east", "west"), rotation=mango), perilla(mango)]})
     js(A / "blockstates/era_dial.json", {"variants": {"": {"model": m("block/era_dial")}}}); js(A / "blockstates/chart_table.json", {"variants": {"": {"model": m("block/chart_table")}}})
     js(A / "blockstates/travel_lever.json", {"variants": {f"powered={v}": {"model": m(f"block/travel_lever{s}")} for v, s in (("false", ""), ("true", "_on"))}})
     # ---------- soporte de las grietas: un cuenco de cobre con cuatro garras ----------

@@ -19,7 +19,7 @@ final class FotosLobby {
 
     private static final View[] VIEWS = {
             new View("1_puerta", 8.0, 1.6, 2.5, -8.0, 7.5, -1.0), new View("2_puente", -7.6, 8.75, 0.0, 9.0, 7.0, 0.0), new View("3_mandos", -6.6, 9.0, 0.3, -4.6, 7.6, 0.2),
-            new View("4_arriba", -11.0, 14.7, 7.0, 3.0, 1.0, -4.0), new View("5_grietas", -1.5, 1.7, 9.0, 1.0, 2.0, -5.0), new View("6_ventana", -3.0, 1.7, -8.0, 9.0, 8.0, 3.0)};
+            new View("4_arriba", -10.6, 15.6, 8.0, 5.0, 3.0, -5.0), new View("5_grietas", -1.5, 1.7, 9.0, 1.0, 2.0, -5.0), new View("6_ventana", -3.0, 1.7, -8.0, 9.0, 8.0, 3.0)};
     private static BlockPos center;
     private static int since;
     private static int view = -1;

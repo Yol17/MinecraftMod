@@ -174,7 +174,7 @@ public class LobbyTests {
         for (BlockPos pos : BlockPos.betweenClosed(-15, 0, -15, 7, 0, 15)) {
             BlockPos at = center.offset(pos);
             double r = Math.hypot(pos.getX(), pos.getZ());
-            if (!inside.isEmptyBlock(at) || r < 4.0 || r > 15.0 || Math.floorMod(pos.getX() * 3 + pos.getZ() * 5, 4) != 0) {
+            if (!inside.isEmptyBlock(at) || r < 4.0 || r > 15.0 || Math.floorMod(pos.getX() * 3 + pos.getZ() * 5, 7) > 1) {
                 continue;
             }
             if (Math.floorMod(pos.getX() + pos.getZ(), 2) == 0) {

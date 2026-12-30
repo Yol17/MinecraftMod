@@ -117,5 +117,8 @@ La panza tiene que brillar mucho más que el resto en `exposed`: es donde hay qu
   radio 36, 9 puntos `arbol` (el centro de la base; 5 bloques de ancho) y 24 `orilla` en el borde de arriba, a 50 bloques del centro.
 - El piso es parejo hasta los 34 bloques, con 12 de turba maciza abajo. De ahí sube 9 u 11 bloques, de a uno, hasta el borde. Tres rampas salen por los surcos.
 - El campo está quieto mientras el titán no se ganó: no aparecen animales, se callan los sonidos y el aire se oscurece (`ArenaMoodPayload`, `client/ArenaMood`). Con `isBeaten()` se termina.
-- `/finalera campo turba` lleva a la entrada, desde cualquier época.
-- `[solo campos]` en el mensaje del commit corre solo `CamposTests`. Fotos: `sitio_turba` y `sitio_turba_lejos`.
+- **Laguna de barro** (Pholiderpeton, 310, cañaveral): `world/MudLagoon`. El barro llega a unos 15 bloques del centro y puede crecer hasta unos 24, los dos con el borde ondulado: 24 puntos `orilla` y 24 `desborde`.
+  Seis lomas secas adentro del anillo, una por lado de cada camino. Firme y parejo hasta los 39. Radio 38. El barro del borde (dos bloques) usa niveles bajos de `swamp_mud`, para que no quede un escalón.
+- Todos salen de `world/TitanField`. Desde el primer camino siguen huellas sueltas hasta 60 bloques de la llegada, donde el terreno no estaba generado.
+- `/finalera campo turba|laguna` lleva a la entrada, desde cualquier época.
+- `[solo campos]` en el mensaje del commit corre solo `CamposTests`. Fotos: `sitio_turba`, `sitio_laguna`, y los mismos con `_lejos`.

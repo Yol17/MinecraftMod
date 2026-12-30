@@ -204,7 +204,6 @@ public class CamposTests {
                 }
             }
         }
-        lagoon.hills.forEach(hill -> System.out.println("CAMPO loma " + hill + " " + java.util.stream.IntStream.rangeClosed(-2, 3).mapToObj(up -> past.getBlockState(hill.middle().above(up)).getBlock().toString()).toList()));
         long dry = lagoon.hills.stream().filter(hill -> past.getBlockState(hill.middle()).blocksMotion() && free(past, hill.middle().above(hill.tall() ? 2 : 1))).count();
         System.out.println("CAMPO laguna: barro " + mud.size() + ", anillo " + ring.size() + ", se inunda " + wet.size() + ", lomas secas " + dry);
         if (cluttered + shallow + hollow + uneven > 0 || wet.size() < ring.size() - 8 || ring.size() < 500 || dry != 6) {

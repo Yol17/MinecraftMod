@@ -279,7 +279,7 @@ public final class MudLagoon extends TitanField {
                 int mud = inside > 0.0 ? (int) Math.min(DEEP, 2.0 + inside * 0.7) : 0;
                 for (int y = feet - 1; y > LEVEL - depth(); y--) {
                     pos.set(x, y, z);
-                    if (LEVEL - 1 - y < mud) {
+                    if (y < LEVEL && LEVEL - 1 - y < mud) {
                         // El borde baja hacia el anillo: si no, quedaría un escalón de barro en el aire.
                         int slope = y < LEVEL - 1 ? 0 : inside < 1.0 ? 5 : inside < 2.0 ? 2 : 0;
                         set(level, pos, ModBlocks.SWAMP_MUD.get().defaultBlockState().setValue(LiquidBlock.LEVEL, slope));

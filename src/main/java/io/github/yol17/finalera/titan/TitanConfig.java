@@ -73,7 +73,7 @@ public final class TitanConfig {
         FIRE_TIME = number(all, "dura_el_fuego", "Cuanto tarda en apagarse lo que deja prendido", 150, 20, 1200);
         all.pop();
         all.comment("Pholiderpeton, laguna de barro").push("pholiderpeton");
-        MUD_HEALTH = number(all, "vida", "Vida para un jugador", 220.0, 20.0, 5000.0);
+        MUD_HEALTH = number(all, "vida", "Vida para un jugador", 330.0, 20.0, 5000.0);
         MUD_DAMAGE = number(all, "golpe", "Dano de los mordiscos y el coletazo", 6.2, 0.0, 100.0);
         MUD_DRAG_DAMAGE = number(all, "golpe_en_el_fondo", "Dano cada segundo y medio mientras te tiene agarrado", 3.0, 0.0, 100.0);
         MUD_STRUGGLE = number(all, "golpes_para_soltarse", "Cuantos golpes hay que darle para que te suelte", 3, 1, 20);

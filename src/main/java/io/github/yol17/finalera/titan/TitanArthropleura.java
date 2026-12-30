@@ -254,12 +254,8 @@ public class TitanArthropleura extends Titan {
         }
         float off = turnTo(prey.position(), 4.0F);
         double distance = Math.sqrt(distanceToSqr(prey));
-        if (off < 8.0F && stateTicks < 70 && bigTrunk(SNOUT - 1.0, SNOUT + 4.0) != null) {
-            march(-0.2);
-            return;
-        }
         // No es tonto: al que se esconde atrás de un tronco lo rodea, en vez de darse la cabeza solo.
-        if (stateTicks < 110 && distance < 32.0 && hides(distance)) {
+        if (stateTicks < 110 && distance < 40.0 && hides(distance)) {
             Vec3 way = heading(getYRot());
             Vec3 side = new Vec3(-way.z, 0.0, way.x);
             if (flank == 0) {
@@ -270,6 +266,10 @@ public class TitanArthropleura extends Titan {
             Vec3 next = position().add(side.scale(flank * 0.24));
             halt();
             setPos(next.x, ground(next.x, next.z, getY()), next.z);
+            return;
+        }
+        if (off < 8.0F && stateTicks < 70 && bigTrunk(SNOUT - 1.0, SNOUT + 4.0) != null) {
+            march(-0.2);
             return;
         }
         if (distance > 26.0) {

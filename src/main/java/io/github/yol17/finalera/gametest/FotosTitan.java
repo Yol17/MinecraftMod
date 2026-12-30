@@ -119,6 +119,9 @@ final class FotosTitan {
             shot = 0;
             since = 0;
         }
+        if (shot >= SHOTS.size()) {
+            return;
+        }
         Shot now = SHOTS.get(shot);
         since++;
         mc.options.hideGui = !now.bar;

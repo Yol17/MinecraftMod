@@ -1,5 +1,6 @@
 package io.github.yol17.finalera;
 
+import io.github.yol17.finalera.titan.TitanConfig;
 import io.github.yol17.finalera.world.EraTerrain;
 import io.github.yol17.finalera.item.SetArmorItem;
 import io.github.yol17.finalera.network.CraftPayload;
@@ -30,7 +31,9 @@ import io.github.yol17.finalera.world.EraWeather;
 import io.github.yol17.finalera.registry.ModSounds;
 import io.github.yol17.finalera.rift.RiftTravel;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
@@ -40,7 +43,8 @@ public class FinalEra {
     public static final String MOD_ID = "finalera";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public FinalEra(IEventBus modBus) {
+    public FinalEra(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.COMMON, TitanConfig.SPEC, "finalera-titanes.toml");
         ModDataComponents.COMPONENTS.register(modBus);
         ModFluids.register(modBus);
         ModBlocks.BLOCKS.register(modBus);

@@ -4,6 +4,7 @@ import io.github.yol17.finalera.block.SwampGasBlock;
 import io.github.yol17.finalera.light.Flames;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModTags;
+import io.github.yol17.finalera.titan.TitanWatch;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
 
 /** Una bolsa de gas: todos los bloques que se tocan explotan juntos, una sola vez. */
@@ -89,6 +91,14 @@ public final class GasPocket {
         }
     }
 
+    /** Explota ya, sin cuenta: lo que toca un titán en llamas. */
+    public static void ignite(ServerLevel level, BlockPos start) {
+        Set<BlockPos> pocket = around(level, start);
+        if (!pocket.isEmpty()) {
+            explode(level, pocket);
+        }
+    }
+
     private static void explode(ServerLevel level, Set<BlockPos> pocket) {
         double x = 0.0;
         double y = 0.0;
@@ -102,6 +112,7 @@ public final class GasPocket {
         int size = pocket.size();
         float power = (float) Math.min(4.5, 1.6 + Math.sqrt(size) * 0.36);
         level.explode(null, null, ONLY_ALIVE, x / size, y / size, z / size, power, false, Level.ExplosionInteraction.NONE);
+        TitanWatch.onGas(level, new Vec3(x / size, y / size, z / size));
         // Se descascara un poco la roca de alrededor. Lo que puso un jugador, nunca.
         Set<BlockPos> edge = new LinkedHashSet<>();
         for (BlockPos pos : pocket) {

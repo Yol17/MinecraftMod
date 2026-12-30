@@ -91,6 +91,10 @@ public final class Fotografo {
         }
         ticks++;
         mc.options.hideGui = !EndingScene.isPlaying();
+        if (SCENE.startsWith("titan_")) {
+            FotosTitan.run(mc, SCENE);
+            return;
+        }
         if (SCENE.equals("maquina") || SCENE.equals("cuaderno")) {
             screens(mc);
             return;

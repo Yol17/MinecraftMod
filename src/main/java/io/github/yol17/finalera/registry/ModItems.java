@@ -116,6 +116,8 @@ public final class ModItems {
     public static final DeferredItem<HookItem> HOOK = ITEMS.registerItem("hook", HookItem::new, new Item.Properties().durability(400));
     public static final DeferredItem<BolasItem> BOLAS = ITEMS.registerItem("bolas", BolasItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> CHITIN = ITEMS.registerSimpleItem("chitin");
+    /** Una placa del Arthropleura titán: deja cuatro, una por pieza de la armadura de quitina negra. */
+    public static final DeferredItem<Item> ARTHROPLEURA_PLATE = ITEMS.registerSimpleItem("arthropleura_plate", new Item.Properties().rarity(Rarity.RARE).fireResistant());
     public static final DeferredItem<Item> MILLIPEDE_SPINE = ITEMS.registerSimpleItem("millipede_spine");
     /** Escama en rombo del Megalichthys, dura como un hueso. */
     public static final DeferredItem<Item> HARD_SCALE = ITEMS.registerSimpleItem("hard_scale");

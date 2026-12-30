@@ -1,0 +1,110 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "finalera:block/titan_embers"
+      }
+    },
+    {
+      "when": {
+        "tall": "true"
+      },
+      "apply": [
+        {
+          "model": "finalera:block/wildfire_floor0"
+        },
+        {
+          "model": "finalera:block/wildfire_floor1"
+        }
+      ]
+    },
+    {
+      "when": {
+        "tall": "true"
+      },
+      "apply": [
+        {
+          "model": "finalera:block/wildfire_side0"
+        },
+        {
+          "model": "finalera:block/wildfire_side1"
+        },
+        {
+          "model": "finalera:block/wildfire_side_alt0"
+        },
+        {
+          "model": "finalera:block/wildfire_side_alt1"
+        }
+      ]
+    },
+    {
+      "when": {
+        "tall": "true"
+      },
+      "apply": [
+        {
+          "model": "finalera:block/wildfire_side0",
+          "y": 90
+        },
+        {
+          "model": "finalera:block/wildfire_side1",
+          "y": 90
+        },
+        {
+          "model": "finalera:block/wildfire_side_alt0",
+          "y": 90
+        },
+        {
+          "model": "finalera:block/wildfire_side_alt1",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "tall": "true"
+      },
+      "apply": [
+        {
+          "model": "finalera:block/wildfire_side0",
+          "y": 180
+        },
+        {
+          "model": "finalera:block/wildfire_side1",
+          "y": 180
+        },
+        {
+          "model": "finalera:block/wildfire_side_alt0",
+          "y": 180
+        },
+        {
+          "model": "finalera:block/wildfire_side_alt1",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "tall": "true"
+      },
+      "apply": [
+        {
+          "model": "finalera:block/wildfire_side0",
+          "y": 270
+        },
+        {
+          "model": "finalera:block/wildfire_side1",
+          "y": 270
+        },
+        {
+          "model": "finalera:block/wildfire_side_alt0",
+          "y": 270
+        },
+        {
+          "model": "finalera:block/wildfire_side_alt1",
+          "y": 270
+        }
+      ]
+    }
+  ]
+}

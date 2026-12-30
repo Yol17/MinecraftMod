@@ -1,0 +1,98 @@
+# Titanes: las peleas
+
+Rama `titanes-0.44`, sale de `estructuras-0.43`. No se une a main sin que Dai lo pida. Una etapa por vez, con su visto bueno.
+
+- [ ] **Etapa 1:** lo común y el Arthropleura. Hecha; falta el visto bueno de Dai.
+- [ ] **Etapa 2:** el Pholiderpeton.
+- [ ] **Etapa 3:** la Meganeura.
+
+## Para el chat «Refinar Carbonífero»: cómo marcar un campo de batalla
+
+La clase es `titan/TitanArena`. Con el terreno ya puesto, desde el Feature:
+
+```java
+TitanArena.at(TitanKind.ARTHROPLEURA, centro, 36)
+        .with(TitanArena.TREE, baseDelTronco1, baseDelTronco2)
+        .with(TitanArena.SHORE, puntosDelBorde)
+        .register(context.level());
+```
+
+- Se puede llamar desde el hilo que genera el mundo. Si el campo sale por partes, cada chunk anota lo suyo con **el mismo titán y el mismo centro**, y se junta.
+- `centro` es el bloque vacío justo arriba del piso. **No hay que poner al titán:** aparece solo cuando alguien se acerca.
+- El titán mide 21 bloques de largo por 9 de ancho con las patas. Conviene un radio de 32 a 40.
+
+| Nombre | Qué es | Quién lo usa |
+|---|---|---|
+| `TREE` («arbol») | Base de un tronco grande: 2 x 2 o más, y 5 de alto o más | Arthropleura |
+| `SHORE` («orilla») | Borde firme del cráter, o hasta dónde llega el barro al empezar | Arthropleura, Pholiderpeton |
+| `FLOOD` («desborde») | Hasta dónde puede crecer la laguna | Pholiderpeton |
+| `CLIMB` («trepar») | Dónde clavar el gancho para subir | Meganeura |
+| `TIP` («punta») | Puntas donde cae el rayo | Meganeura |
+| `PERCH` («posadero») | Donde se posa a descansar | Meganeura |
+| `BRANCH` («rama») | Ramas y copas que frenan la caída | Meganeura |
+
+**Cráter de turba:** los troncos tienen que ser de bloques de la etiqueta `minecraft:logs`. Entre tronco y tronco, 12 bloques libres o más, para que pueda embestir. El piso, parejo: escalones de 1 bloque.
+
+## Para el chat de modelos: las animaciones que faltan
+
+Los nombres van tal cual. «Golpe» es el momento en que el juego hace el daño. Las que dicen «bucle» se repiten; las demás se quedan en el último cuadro.
+Si una dura distinto, avisar: los tiempos están en `config/finalera-titanes.toml` y se acomodan.
+
+### Titan_Arthropleura
+| Nombre | Dura | Golpe | Qué se ve |
+|---|---|---|---|
+| `sleep` | 6.0 s, bucle | | Echado, las patas plegadas, las brasas laten despacio |
+| `windup` | 1.5 s | | Baja la cabeza, raspa con las patas de adelante y se encoge como un resorte |
+| `charge` | 0.46 s, bucle | todo el tiempo | Corre con la cabeza baja y las mandíbulas abiertas (hoy uso `run` al doble) |
+| `crash` | 0.6 s | 0.0 s | La cabeza rebota y el cuerpo se arruga de adelante para atrás |
+| `stunned` | 2.0 s, bucle | | Tambalea, antenas caídas |
+| `dig` | 1.2 s | | Se entierra de cabeza, el cuerpo entra en ola |
+| `emerge` | 1.8 s | 0.1 s | Brota para arriba con el tercio de adelante y cae sobre las patas |
+| `curl` | 1.8 s | | Se enrosca hasta cerrar la rueda (radio 59 px, centro de la rueda sobre el origen) |
+| `roll` | 1.0 s, bucle | todo el tiempo | Enroscado y quieto: el giro lo pone el juego |
+| `uncurl` | 0.6 s | | Se abre de golpe |
+| `exposed` | 3.0 s, bucle | | Mareado, el tercio de adelante levantado y la panza encendida a la vista |
+
+La panza tiene que brillar mucho más que el resto en `exposed`: es donde hay que pegarle. En `titanes.py` ensanché un poco sus grietas; si se rehace, que no se pierda.
+
+### Titan_Pholiderpeton
+| Nombre | Dura | Golpe | Qué se ve |
+|---|---|---|---|
+| `bite` | 1.0 s | 0.55 s | Abre la boca, tira la cabeza para atrás y cierra |
+| `lunge` | 1.4 s | 0.7 s | Salta del barro a la orilla con la boca abierta |
+| `eat` | 2.4 s | | Agarra la carne del piso y la traga |
+| `sniff` | 2.0 s | | Huele la carne y la deja: aprendió |
+| `grab` | 0.6 s | 0.3 s | Atrapa al jugador con la boca |
+| `drag` | 1.2 s, bucle | cada 1.2 s | Se lo lleva al fondo sacudiendo la cabeza |
+| `release` | 0.7 s | | Lo suelta de dolor |
+| `tail_sweep` | 1.3 s | 0.7 s | Coletazo de lado a lado, en tierra |
+| `submerge` | 1.0 s | | Se hunde hasta dejar solo los ojos |
+| `gas_burst` | 1.2 s | | Sale despedido del barro por la explosión |
+| `beached` | 2.5 s, bucle | | Panza arriba en la orilla, lo que hay que pegarle queda a la vista |
+
+### Titan_Meganeura
+| Nombre | Dura | Golpe | Qué se ve |
+|---|---|---|---|
+| `dive` | 0.8 s, bucle | todo el tiempo | En picada, las alas para atrás y las patas para adelante |
+| `gust` | 1.6 s | 0.8 s | Frena en el aire y manda viento con las cuatro alas |
+| `land` | 0.8 s | | Se posa en una rama |
+| `rest` | 4.0 s, bucle | | Posada, alas bajas, abdomen encendido: ahí se le pega |
+| `takeoff` | 0.6 s | | Salta y arranca |
+| `shocked` | 1.0 s | 0.0 s | Le cae el rayo: se pone tiesa y las venas de las alas destellan |
+| `fall` | 0.6 s, bucle | | Cae dando vueltas |
+| `stunned` | 2.0 s, bucle | | En el piso o en una rama, las alas temblando |
+| `snatch` | 0.7 s | 0.35 s | Atrapa al jugador con la canasta de patas |
+| `carry` | 0.4 s, bucle | | Vuela con algo entre las patas |
+| `buck` | 1.2 s, bucle | | Corcovea para sacarse de encima al que tiene enganchado |
+
+## Cosas decididas en la etapa 1
+
+- Las costras valen la primera mitad de la vida y los golpes de la fase 3, la segunda. Con más jugadores, 60% más de vida por cada uno.
+- La grieta de titán es de todo el mundo, porque hay un solo titán de cada uno. El ámbar se gasta y queda anotado en `TitanRifts`; no es un objeto que se pueda perder.
+- `pide_grietas` está apagado: recién se prende cuando estén las tres peleas, para no trabar los mundos ya empezados.
+- **Para el chat de la forja:** la quitina negra necesita unos 19 puntos de armadura y 4 de dureza en total para aguantar 9 o 10 golpes. La placa es `arthropleura_plate` y deja cuatro por jugador.
+- El fuego del titán es `titan_fire`: no se propaga ni quema bloques.
+
+## Para probar
+
+`/finalera titan arthropleura` arma el campo llano y lleva ahí · `/finalera titan equipo` · `/finalera titan fase 1|2|3` · `/finalera titan borrar` lo saca y devuelve a donde estabas.

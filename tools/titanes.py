@@ -250,7 +250,7 @@ def piel_arthro(i):
     z, cara, x, y, cw, ch = (i[q] for q in ("zona", "cara", "x", "y", "cw", "ch")); px, py, pz = i["p"]; lx, ly, lz = i["local"]; r = ruido(px * .9, py * .9, pz * .9, 5); g = ruido(px * .16, py * .16, pz * .16, 9); luz = (r - .5) * .14 + (g - .5) * .22
     fuego = lambda k: (brillo(BRASA[0 if k > .62 else 1 if k > .42 else 2]), 0)
     if z == "placa":
-        if cara == "down": return fuego(ruido(px * .3, 0, pz * .3, 4)) if grieta(px, 0, pz, .09, 13, .03) else ((112, 72, 52) if int(pz + 400) % 10 else (58, 34, 30), luz)      # la panza, agrietada por el calor
+        if cara == "down": return fuego(ruido(px * .3, 0, pz * .3, 4)) if grieta(px, 0, pz, .09, 13, .07) or grieta(px, 0, pz, .16, 29, .05) else ((112, 72, 52) if int(pz + 400) % 10 else (58, 34, 30), luz)      # la panza, agrietada por el calor
         if cara == "up" and grieta(px, 0, pz, .11, 3, .022) and g > .32: return fuego(ruido(px * .3, 0, pz * .3, 4))      # grietas encendidas
         if cara == "north" and i["caja"] % 10 in (0, 1, 2, 3) and y > 1: return fuego(ruido(px * .25, py * .25, pz * .1, 7)) if r > .34 else ((60, 26, 20), 0)       # la juntura entre placas
         if cara in ("west", "east") and x < 2 and r > .3 and i["caja"] % 10 in (0, 2, 3): return fuego(r)

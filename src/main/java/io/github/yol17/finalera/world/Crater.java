@@ -28,9 +28,9 @@ public final class Crater {
     /** Hasta dónde el piso es parejo. */
     static final double FLAT = 34.5;
     /** El borde de arriba. */
-    static final double RIM = 46.0;
+    static final double RIM = 50.0;
     /** Donde empalma con el terreno. */
-    private static final double END = 64.0;
+    private static final double END = 68.0;
     /** Cuánto baja del borde al piso, y cuánto sobresale el borde del terreno. */
     static final int DEEP = 9;
     static final int RAISED = 2;
@@ -81,7 +81,7 @@ public final class Crater {
         trunks.forEach(this::grow);
         for (int i = 0; i < 26; i++) {
             double angle = random.nextDouble() * Math.PI * 2.0;
-            double far = 47.0 + random.nextDouble() * 13.0;
+            double far = 50.0 + random.nextDouble() * 14.0;
             int x = Mth.floor(center.getX() + Math.cos(angle) * far);
             int z = Mth.floor(center.getZ() + Math.sin(angle) * far);
             if (trail(x, z) > 7.0) {
@@ -134,7 +134,7 @@ public final class Crater {
 
     boolean isCleared(int x, int z) {
         double far = far(x, z);
-        return far < 60.0 || far < TRAIL + 4.0 && trail(x, z) < 7.0;
+        return far < 63.0 || far < TRAIL + 4.0 && trail(x, z) < 7.0;
     }
 
     /** Si una cueva queda abajo, o su boca cae en un surco. */
@@ -176,12 +176,15 @@ public final class Crater {
         }
         double angle = Math.atan2(z - center.getZ(), x - center.getX());
         double wave = Math.sin(angle * 3.0 + shift) * 0.9 + Math.sin(angle * 7.0 - shift) * 0.6;
-        double open = 1.0 - smooth(3.5, 15.0, trail);
-        double rim = center.getY() + Mth.lerp(open, DEEP + wave, 5.0);
+        double wall = smooth(3.5, 15.0, trail);
+        double rim = center.getY() + Mth.lerp(wall, 5.0, DEEP + wave);
         double height;
         if (far < RIM) {
             // Empieza y termina suave, y nunca sube más de un bloque por paso.
-            height = Mth.lerp((far - FLAT) / (RIM - FLAT), center.getY(), rim);
+            // Desparejo, como tierra que se fue desmoronando y no como gradas.
+            double edge = Math.min(far - FLAT, RIM - far);
+            double crumble = Dunes.noise(x / 8.0 + shift, z / 8.0 + 60.0) * 3.4 * Mth.clamp(edge / 5.0, 0.0, 1.0) * wall;
+            height = Mth.lerp(Mth.clamp((far + crumble - FLAT) / (RIM - FLAT), 0.0, 1.0), center.getY(), rim);
         } else {
             height = Mth.lerp(smooth(RIM + 1.0, END, far), rim, natural - (trail < 2.8 ? 1 : 0));
         }
@@ -206,15 +209,16 @@ public final class Crater {
             lane = Math.min(lane, Math.abs(far - 23.0 - wobble));
             lane = Math.min(lane, Math.abs(far - 8.5 - angle / 6.283 * 14.5 - wobble));
         }
-        if (lane < 3.3) {
-            // Dos hileras de pisadas y, en el medio, el barro alisado por la panza.
-            if (lane > 1.7) {
-                return (roll < 0.62 ? Blocks.PACKED_MUD : Blocks.MUD).defaultBlockState();
-            }
-            return (roll < 0.9 ? Blocks.MUD : ModBlocks.PEAT.get()).defaultBlockState();
+        if (lane < 1.9) {
+            // El barro alisado por la panza.
+            return (roll < 0.93 ? Blocks.MUD : ModBlocks.PEAT.get()).defaultBlockState();
         }
-        if (far > FLAT + 1.0 && far < RIM + 4.0 && noise > 0.25) {
-            return ModBlocks.SCORCHED_GROUND.get().defaultBlockState().setValue(ScorchedGroundBlock.VENT, roll < 0.035);
+        if (lane > 2.2 && lane < 3.3 && Math.floorMod(x + z, 3) == 0 && roll < 0.85) {
+            // A cada lado, una hilera de pisadas.
+            return Blocks.PACKED_MUD.defaultBlockState();
+        }
+        if (far > FLAT + 1.0 && far < RIM + 4.0 && noise > 0.1) {
+            return ModBlocks.SCORCHED_GROUND.get().defaultBlockState().setValue(ScorchedGroundBlock.VENT, roll < 0.03);
         }
         if (far > RIM + 4.0) {
             return (noise > 0.3 ? Blocks.MOSS_BLOCK : noise < -0.45 ? Blocks.MUD : roll < 0.3 ? Blocks.COARSE_DIRT : ModBlocks.PEAT.get()).defaultBlockState();

@@ -53,8 +53,23 @@ public final class TitanSites extends SavedData {
 
     private volatile List<Crater> craters = List.of();
     private int tried;
+    /** Cuántos relieves se dan por ya medidos: con muchos, acepta los difíciles. Para las pruebas. */
+    private final int before;
     /** Por qué se descartó cada candidato: bioma, relieve, cuevas, camino, ya generado. */
     private final int[] rejected = new int[5];
+
+    public TitanSites() {
+        this(0);
+    }
+
+    public TitanSites(int before) {
+        this.before = before;
+    }
+
+    /** Para las pruebas: que el mundo genere con estos lugares. */
+    public void use(ServerLevel level) {
+        LIVE.put(level, this);
+    }
 
     public static TitanSites get(ServerLevel level) {
         TitanSites sites = level.getDataStorage().computeIfAbsent(FACTORY, "finalera_titan_sites");
@@ -112,27 +127,6 @@ public final class TitanSites extends SavedData {
         return level.getChunkSource().getGenerator().getBaseHeight(Mth.floor(x), Mth.floor(z), Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState());
     }
 
-    /** Para las pruebas: lo más bajo y lo más alto de un lugar de la selva, o nulo si no es selva. */
-    public static int[] relief(ServerLevel level, int x, int z) {
-        int least = 999;
-        int most = 0;
-        for (int i = 0; i < 9; i++) {
-            double angle = i * Math.PI / 4.0;
-            double ring = i == 8 ? 0.0 : i % 2 == 0 ? 64.0 : 40.0;
-            if (!level.getUncachedNoiseBiome(x + (int) (Math.cos(angle) * ring) >> 2, 17, z + (int) (Math.sin(angle) * ring) >> 2).is(ModBiomes.COAL_SWAMP)) {
-                return null;
-            }
-        }
-        for (int i = 0; i < 9; i++) {
-            double angle = i * Math.PI / 4.0;
-            double ring = i == 8 ? 0.0 : i % 2 == 0 ? 64.0 : 40.0;
-            int here = height(level, x + Math.cos(angle) * ring, z + Math.sin(angle) * ring);
-            least = Math.min(least, here);
-            most = Math.max(most, here);
-        }
-        return new int[] {least, most};
-    }
-
     private Spot judge(ServerLevel level, BlockPos from, int x, int z) {
         for (int ring = 0; ring <= 72; ring += 36) {
             for (int i = 0; i < (ring == 0 ? 1 : 8); i++) {
@@ -143,7 +137,7 @@ public final class TitanSites extends SavedData {
                 }
             }
         }
-        int measured = tried - rejected[0];
+        int measured = before + tried - rejected[0];
         int least = 999;
         int most = 0;
         int sum = 0;

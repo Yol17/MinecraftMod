@@ -65,17 +65,15 @@ public final class ArenaMood {
         left--;
         RandomSource random = mc.level.random;
         for (BlockPos smoke : here.smokes()) {
-            if (random.nextInt(2) == 0) {
-                mc.level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, smoke.getX() + random.nextDouble(), smoke.getY() + 0.5, smoke.getZ() + random.nextDouble(), 0.0, 0.08, 0.0);
-            }
+            mc.level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, smoke.getX() - 1.0 + random.nextDouble() * 3.0, smoke.getY() + random.nextDouble() * 2.0, smoke.getZ() - 1.0 + random.nextDouble() * 3.0, 0.0, 0.08, 0.0);
         }
         // La turba humea en todo el cráter.
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 12; i++) {
             int x = Mth.floor(eye.x) + random.nextInt(61) - 30;
             int z = Mth.floor(eye.z) + random.nextInt(61) - 30;
             BlockPos ground = new BlockPos(x, mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
             if (Math.hypot(x - here.center().getX(), z - here.center().getZ()) < 48.0 && mc.level.getBlockState(ground.below()).is(ModBlocks.PEAT.get())) {
-                mc.level.addParticle(i == 0 ? ParticleTypes.CAMPFIRE_COSY_SMOKE : ParticleTypes.LARGE_SMOKE, true, x + random.nextDouble(), ground.getY() + 0.05, z + random.nextDouble(), 0.0, i == 0 ? 0.02 : 0.005, 0.0);
+                mc.level.addParticle(i < 5 ? ParticleTypes.CAMPFIRE_COSY_SMOKE : ParticleTypes.LARGE_SMOKE, true, x + random.nextDouble(), ground.getY() + 0.05, z + random.nextDouble(), 0.0, i < 5 ? 0.02 : 0.005, 0.0);
             }
         }
         if (mood > 0.3F && random.nextInt(420) == 0) {

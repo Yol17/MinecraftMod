@@ -43,28 +43,32 @@ public class CamposTests {
         return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() && level.getFluidState(pos).isEmpty();
     }
 
-    @GameTest(template = "prueba_grande", batch = "campos", timeoutTicks = 4000)
+    @GameTest(template = "prueba_grande", batch = "campos", timeoutTicks = 6000)
     public static void elCraterDeTurbaEstaBienHecho(GameTestHelper helper) {
         ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
         BlockPos from = RiftTravel.home(past, BlockPos.ZERO, Era.PANTANO);
+        round(helper, past, from, 0, new ArrayList<>(), new ArrayList<>());
+    }
+
+    /** El de verdad y, después, otros tres en lugares cada vez más difíciles, como si ese mundo ya estuviera explorado. */
+    private static void round(GameTestHelper helper, ServerLevel past, BlockPos from, int round, List<BlockPos> done, List<String> all) {
         long start = System.nanoTime();
-        TitanSites sites = TitanSites.get(past);
+        TitanSites sites = round == 0 ? TitanSites.get(past) : new TitanSites(round * 200);
         Crater crater = sites.find(past, from);
         helper.assertTrue(crater != null, "No encontró lugar: " + sites.report());
+        sites.use(past);
         System.out.println("CAMPO turba en " + crater.center.toShortString() + ", llegada " + from.toShortString() + ", " + sites.report() + ", " + (System.nanoTime() - start) / 1000000 + " ms");
-        helper.assertTrue(Math.hypot(from.getX() - crater.center.getX(), from.getZ() - crater.center.getZ()) > 400.0, "Quedó pegado a la llegada");
-        helper.assertTrue(past.getUncachedNoiseBiome(crater.center.getX() >> 2, 17, crater.center.getZ() >> 2).is(ModBiomes.COAL_SWAMP), "No está en la selva");
-        // Cómo es el relieve de la selva, para saber qué tan exigente se puede ser.
-        java.util.TreeMap<Integer, Integer> spreads = new java.util.TreeMap<>();
-        java.util.TreeMap<Integer, Integer> lows = new java.util.TreeMap<>();
-        for (int i = 0; i < 1500; i++) {
-            int[] relief = TitanSites.relief(past, from.getX() + i % 40 * 100 - 2000, from.getZ() + i / 40 * 100 - 1900);
-            if (relief != null) {
-                spreads.merge((relief[1] - relief[0]) / 3 * 3, 1, Integer::sum);
-                lows.merge(relief[0] / 3 * 3, 1, Integer::sum);
-            }
+        List<String> wrong = new ArrayList<>();
+        if (Math.hypot(from.getX() - crater.center.getX(), from.getZ() - crater.center.getZ()) < 400.0) {
+            wrong.add("Quedó pegado a la llegada");
         }
-        System.out.println("CAMPO relieve: diferencias " + spreads + ", mínimos " + lows);
+        if (!past.getUncachedNoiseBiome(crater.center.getX() >> 2, 17, crater.center.getZ() >> 2).is(ModBiomes.COAL_SWAMP)) {
+            wrong.add("No está en la selva");
+        }
+        if (done.stream().anyMatch(old -> crater.far(old.getX(), old.getZ()) < TitanSites.REACH)) {
+            wrong.add("Eligió una zona ya generada");
+        }
+        done.add(crater.center);
         for (int x = -TitanSites.REACH - 16; x <= TitanSites.REACH + 16; x += 16) {
             for (int z = -TitanSites.REACH - 16; z <= TitanSites.REACH + 16; z += 16) {
                 past.getChunk(crater.center.offset(x, 0, z));
@@ -72,7 +76,6 @@ public class CamposTests {
         }
         // Los puntos se anotan en el hilo del juego: hay que darle un respiro.
         helper.runAfterDelay(20, () -> {
-            List<String> wrong = new ArrayList<>();
             floor(past, crater, wrong);
             points(past, crater, wrong);
             walk(past, crater, wrong);
@@ -80,15 +83,14 @@ public class CamposTests {
             if (animals > 0) {
                 wrong.add(animals + " animales en el campo");
             }
-            // En un mundo ya explorado busca otro lugar: ese ya está generado.
-            TitanSites again = new TitanSites();
-            Crater other = again.find(past, from);
-            System.out.println("CAMPO con el primero ya generado: " + (other == null ? null : other.center.toShortString()) + ", " + again.report());
-            if (other == null || other.far(crater.center.getX(), crater.center.getZ()) < TitanSites.REACH) {
-                wrong.add("Eligió una zona ya generada");
+            wrong.forEach(one -> System.out.println("CAMPO ERROR " + crater.center.toShortString() + " " + one));
+            all.addAll(wrong);
+            if (round < 3) {
+                round(helper, past, from, round + 1, done, all);
+                return;
             }
-            wrong.forEach(one -> System.out.println("CAMPO ERROR " + one));
-            helper.assertTrue(wrong.isEmpty(), wrong.toString());
+            TitanSites.get(past);
+            helper.assertTrue(all.isEmpty(), all.toString());
             helper.succeed();
         });
     }

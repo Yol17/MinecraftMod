@@ -1410,7 +1410,7 @@ public final class Fotografo {
         FRAMES.add(new Frame(middle.add(out.scale(30.0)).add(0.0, 1.8, 0.0), middle.add(0.0, 4.0, 0.0), "adentro"));
         Vec3 trunk = Vec3.atBottomCenterOf(crater.trunks.get(5).base());
         FRAMES.add(new Frame(middle.add(trunk.subtract(middle).scale(0.55)).add(0.0, 1.8, 0.0), trunk.add(0.0, 11.0, 0.0), "tronco"));
-        FRAMES.add(new Frame(middle.add(out.scale(-12.0)).add(0.0, 1.8, 0.0), middle.add(out.scale(-46.0)).add(0.0, 6.0, 0.0), "medio"));
+        FRAMES.add(new Frame(middle.add(crater.onTrail(2, 30.0).getCenter().subtract(middle).multiply(0.45, 0.0, 0.45)).add(0.0, 1.8, 0.0), Vec3.atCenterOf(crater.onTrail(2, 46.0)).add(0.0, 6.0, 0.0), "medio"));
         FRAMES.add(new Frame(middle.add(out.scale(-20.0)).add(0.0, 26.0, 0.0), middle.add(out.scale(6.0)), "pisadas"));
     }
 

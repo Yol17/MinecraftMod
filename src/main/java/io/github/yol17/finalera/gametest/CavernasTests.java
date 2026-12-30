@@ -417,11 +417,18 @@ public class CavernasTests {
         StringBuilder where = new StringBuilder();
         for (Era era : List.of(Era.PANTANO, Era.QUEMADO)) {
             ServerLevel past = PasadoTests.past(helper, era);
+            java.util.Set<CaveSite> sites = new java.util.LinkedHashSet<>();
             for (CaveSite.Kind kind : CaveSite.Kind.values()) {
-                CaveSite site = CaveSites.nearest(past, kind, BlockPos.ZERO, 3000);
-                if (site == null) {
-                    continue;
+                // La de siempre, y otras más lejos en la corrida rápida.
+                for (int far = 0; far < Math.max(1, perKind() / 5); far++) {
+                    CaveSite site = CaveSites.nearest(past, kind, new BlockPos(far * 700 * (far % 2 == 0 ? 1 : -1), 0, 0), 3000);
+                    if (site != null) {
+                        sites.add(site);
+                    }
                 }
+            }
+            for (CaveSite site : sites) {
+                CaveSite.Kind kind = site.kind;
                 int reach = kind.reach;
                 // Primero se genera todo, con sus vecinos: recién ahí está terminado.
                 for (int cx = site.mouth.getX() - reach >> 4; cx <= site.mouth.getX() + reach >> 4; cx++) {

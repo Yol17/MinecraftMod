@@ -122,12 +122,13 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
     private static void settle(WorldGenLevel level, CaveSite site, int startX, int startZ, boolean edge) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int low = site.bottom() - 2;
-        int high = site.top() + 2;
         for (int x = startX - 1; x <= startX + 16; x++) {
             for (int z = startZ - 1; z <= startZ + 16; z++) {
                 if (edge && x >= startX && x < startX + 16 && z >= startZ && z < startZ + 16) {
                     continue;
                 }
+                // Hasta la superficie: la ladera de una mina cambia la tierra por roca, y ahí el vecino pudo haber plantado algo.
+                int high = Math.max(site.top() + 2, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) + 1);
                 // De arriba para abajo caen las que cuelgan, y de abajo para arriba las que crecen del piso.
                 for (int i = 0; i <= (high - low) * 2; i++) {
                     pos.set(x, i <= high - low ? high - i : low + i - (high - low), z);

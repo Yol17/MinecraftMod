@@ -208,6 +208,7 @@
   "finalera.configuration.alcance_rayo": "Alcance del rayo (jugador)",
   "finalera.configuration.alcance_rayo_titan": "Alcance del rayo (titán)",
   "finalera.configuration.aturdida": "Tiempo aturdida",
+  "finalera.configuration.caida": "Lo máximo que lastima caerse",
   "finalera.configuration.entre_corcoveos": "Tiempo entre corcoveos",
   "item.finalera.raw_meat": "Carne cruda",
   "item.finalera.cooked_meat": "Carne asada",

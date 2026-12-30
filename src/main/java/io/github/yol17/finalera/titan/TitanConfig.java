@@ -58,6 +58,7 @@ public final class TitanConfig {
     public static final ModConfigSpec.DoubleValue SKY_LURE;
     public static final ModConfigSpec.IntValue SKY_STUN;
     public static final ModConfigSpec.IntValue SKY_CALM;
+    public static final ModConfigSpec.DoubleValue SKY_FALL;
 
     static {
         ModConfigSpec.Builder all = new ModConfigSpec.Builder();
@@ -117,6 +118,7 @@ public final class TitanConfig {
         SKY_BOLT_REACH = number(all, "alcance_rayo", "A cuantos bloques de la punta lastima al jugador", 3.5, 0.5, 16.0);
         SKY_LURE = number(all, "alcance_rayo_titan", "A cuantos bloques de la punta la alcanza a ella", 9.0, 1.0, 32.0);
         SKY_STUN = number(all, "aturdida", "Cuanto queda aturdida por el rayo", 220, 20, 1200);
+        SKY_FALL = number(all, "caida", "Lo maximo que lastima caerse del arbol durante la pelea", 8.0, 0.0, 1000.0);
         SKY_CALM = number(all, "entre_corcoveos", "Cuanto pasa entre corcoveo y corcoveo", 50, 10, 400);
         all.pop();
         SPEC = all.build();

@@ -315,7 +315,7 @@ public abstract class Titan extends Mob implements Wildlife {
         return found;
     }
 
-    private boolean fights(Player player) {
+    boolean fights(Player player) {
         double dx = player.getX() - home().getX() - 0.5;
         double dz = player.getZ() - home().getZ() - 0.5;
         double reach = radius + 6.0;

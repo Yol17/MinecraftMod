@@ -13,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
@@ -103,6 +104,15 @@ public final class TitanWatch {
             }
         }
         return false;
+    }
+
+    /** Peleando en el árbol, caerse duele pero no mata: siempre se puede volver a subir. */
+    @SubscribeEvent
+    public static void onFall(LivingFallEvent event) {
+        if (event.getEntity() instanceof Player player && !player.level().isClientSide && !player.level().getEntitiesOfClass(TitanMeganeura.class, player.getBoundingBox().inflate(130.0),
+                titan -> !titan.isAsleep() && titan.fights(player)).isEmpty()) {
+            event.setDistance(Math.min(event.getDistance(), 3.0F + TitanConfig.SKY_FALL.get().floatValue()));
+        }
     }
 
     /** El que está agarrado no se baja agachándose. */

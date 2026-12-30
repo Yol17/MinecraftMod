@@ -98,7 +98,7 @@ public class TitanMegaTests {
                 helper.assertTrue(phases.size() == 3, "Se salteó una fase: " + phases);
                 helper.assertTrue(acts.getOrDefault(Act.STUNNED, 0) > 0 && acts.getOrDefault(Act.REST, 0) > 0 && acts.getOrDefault(Act.BUCK, 0) > 0, "Faltó un truco: " + acts);
                 helper.assertTrue(phases.values().stream().mapToInt(Integer::intValue).sum() < 9000, "Tardó demasiado: " + phases);
-                helper.assertTrue(logs(stage) == logs, "Rompió el árbol");
+                helper.assertTrue(logs(stage) == logs, "Cambió el árbol: de " + logs + " a " + logs(stage) + " bloques");
                 helper.assertTrue(stage.site.isBeaten(), "El campo no quedó ganado");
                 int wings = stage.level.getEntitiesOfClass(ItemEntity.class, new AABB(stage.center).inflate(20.0), item -> item.getItem().is(ModItems.MEGANEURA_WING.get())).stream().mapToInt(item -> item.getItem().getCount()).sum();
                 helper.assertTrue(wings == 4, "Dejó " + wings + " alas");
@@ -115,7 +115,7 @@ public class TitanMegaTests {
     private static int logs(Stage stage) {
         int found = 0;
         for (BlockPos pos : BlockPos.betweenClosed(stage.center.offset(-30, 0, -30), stage.center.offset(30, 88, 30))) {
-            found += stage.level.isEmptyBlock(pos) ? 0 : 1;
+            found += stage.level.isEmptyBlock(pos) || stage.level.getBlockState(pos).is(ModBlocks.TITAN_RIFT.get()) ? 0 : 1;
         }
         return found;
     }
@@ -208,6 +208,23 @@ public class TitanMegaTests {
             helper.assertTrue(stage.titan.isAsleep() && stage.titan.getHealth() == stage.titan.getMaxHealth() && stage.titan.position().distanceTo(Vec3.atBottomCenterOf(stage.center)) < 1.0,
                     "Está " + stage.titan.act() + " en " + stage.titan.position());
             TitanGround.clear(stage.level, stage.site);
+        });
+    }
+
+    /** Caerse desde lo más alto duele, pero no mata. Con ella dormida, es una caída cualquiera. */
+    @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 200)
+    public static void caerseDelArbolNoMata(GameTestHelper helper) {
+        Stage stage = stage(helper, 4);
+        stage.bot.setPos(Vec3.atBottomCenterOf(stage.center.offset(0, 0, -34)));
+        helper.runAfterDelay(20, () -> {
+            stage.titan.skipTo(1);
+            stage.bot.causeFallDamage(70.0F, 1.0F, stage.level.damageSources().fall());
+            helper.assertTrue(stage.bot.getHealth() == 12.0F, "Despierta, quedó con " + stage.bot.getHealth());
+            stage.titan.act(Act.SLEEP);
+            stage.bot.invulnerableTime = 0;
+            stage.bot.causeFallDamage(70.0F, 1.0F, stage.level.damageSources().fall());
+            helper.assertTrue(stage.bot.getHealth() <= 0.0F, "Dormida, quedó con " + stage.bot.getHealth());
+            done(helper, stage);
         });
     }
 

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.RawAnimation;
 
@@ -272,7 +274,7 @@ public class TitanMeganeura extends Titan {
 
     /** Da vueltas alrededor del árbol, a la altura del jugador. */
     private void circle() {
-        orbit(27.0, TitanConfig.SKY_SPEED.get());
+        orbit(27.0, TitanConfig.SKY_SPEED.get(), prey == null ? 24.0 : prey.getY() - home().getY() + 6.0);
         if (prey == null || stateTicks < TitanConfig.SKY_CIRCLE.get()) {
             return;
         }
@@ -294,9 +296,8 @@ public class TitanMeganeura extends Titan {
         }
     }
 
-    private void orbit(double radius, double pace) {
+    private void orbit(double radius, double pace, double high) {
         angle += pace / radius;
-        double high = prey == null ? 24.0 : prey.getY() - home().getY() + 6.0;
         Vec3 goal = middle().add(Math.cos(angle + 0.25) * radius, Mth.clamp(high, 12.0, 74.0), Math.sin(angle + 0.25) * radius);
         fly(goal, pace, 0.12);
     }
@@ -502,7 +503,14 @@ public class TitanMeganeura extends Titan {
             float hurry = 1.0F - (float) fuse / total;
             show(ParticleTypes.ELECTRIC_SPARK, spot.add(0.0, 0.5, 0.0), 4 + (int) (hurry * 16.0F), 0.6, 0.12);
             show(ParticleTypes.END_ROD, spot.add(0.0, 0.5, 0.0), 1 + (int) (hurry * 3.0F), 0.4, 0.03);
+            // Una columna de luz, para verla desde cualquier plataforma.
+            DustParticleOptions light = new DustParticleOptions(new Vector3f(0.55F, 0.85F, 1.0F), 4.0F);
+            for (int i = 0; i < 5; i++) {
+                show(light, spot.add(0.0, 0.5 + random.nextDouble() * (3.0 + hurry * 9.0), 0.0), 1, 0.12, 0.0);
+            }
             // El círculo de lo que va a alcanzar.
+            double turn = fuse * 0.9;
+            show(light, spot.add(Math.cos(turn) * TitanConfig.SKY_BOLT_REACH.get(), 0.2, Math.sin(turn) * TitanConfig.SKY_BOLT_REACH.get()), 1, 0.05, 0.0);
             double way = fuse * 0.5;
             show(ParticleTypes.ELECTRIC_SPARK, spot.add(Math.cos(way) * TitanConfig.SKY_BOLT_REACH.get(), 0.1, Math.sin(way) * TitanConfig.SKY_BOLT_REACH.get()), 2, 0.1, 0.0);
             if (fuse % Math.max(3, fuse / 5) == 0) {
@@ -623,7 +631,8 @@ public class TitanMeganeura extends Titan {
             act(Act.CIRCLE);
             return;
         }
-        orbit(22.0, TitanConfig.SKY_SPEED.get() * 0.8);
+        // Por afuera de las ramas, para no llevarse puesto al jinete.
+        orbit(35.0, TitanConfig.SKY_SPEED.get() * 0.9, 40.0);
         if (stateTicks >= TitanConfig.SKY_CALM.get()) {
             sound(SoundEvents.PHANTOM_DEATH, 4.0F, 0.8F);
             passengers("message.finalera.titan_sky_grip");
@@ -637,7 +646,7 @@ public class TitanMeganeura extends Titan {
             act(Act.CIRCLE);
             return;
         }
-        orbit(22.0, TitanConfig.SKY_SPEED.get() * 0.5);
+        orbit(35.0, TitanConfig.SKY_SPEED.get() * 0.6, 40.0);
         if (stateTicks < GRIP_WARNING) {
             show(ParticleTypes.ANGRY_VILLAGER, position().add(0.0, 4.5, 0.0), 1, 0.8, 0.0);
             return;

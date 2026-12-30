@@ -4,7 +4,7 @@ Rama `titanes-0.44`, sale de `estructuras-0.43`. No se une a main sin que Dai lo
 
 - [x] **Etapa 1:** lo común y el Arthropleura.
 - [ ] **Etapa 2:** el Pholiderpeton. Hecha; falta el visto bueno de Dai y que elija el premio.
-- [ ] **Etapa 3:** la Meganeura.
+- [x] **Etapa 3:** la Meganeura (0.49.0; falta el visto bueno de Dai).
 
 ## Para el chat «Refinar Carbonífero»: cómo marcar un campo de batalla
 
@@ -96,7 +96,7 @@ La panza tiene que brillar mucho más que el resto en `exposed`: es donde hay qu
 
 - Las costras valen la primera mitad de la vida y los golpes de la fase 3, la segunda. Con más jugadores, 60% más de vida por cada uno.
 - La grieta de titán es de todo el mundo, porque hay un solo titán de cada uno. El ámbar se gasta y queda anotado en `TitanRifts`; no es un objeto que se pueda perder.
-- `pide_grietas` está apagado: recién se prende cuando estén las tres peleas, para no trabar los mundos ya empezados.
+- Desde la 0.49 el Triásico pide las tres grietas (`pide_las_tres_grietas`, prendido). Al que ya llegó más lejos no se le pide.
 - **Para el chat de la forja:** la quitina negra necesita unos 19 puntos de armadura y 4 de dureza en total para aguantar 9 o 10 golpes. La placa es `arthropleura_plate` y deja cuatro por jugador.
 - El fuego del titán es `titan_fire`: no se propaga ni quema bloques.
 
@@ -110,6 +110,16 @@ La panza tiene que brillar mucho más que el resto en `exposed`: es donde hay qu
 - Las costras del Pholiderpeton no protegen: se le caen a medida que pierde vida.
 - `flood_mud` se borra solo si no hay un titán peleando, así que cerrar el juego en el medio no deja la laguna crecida para siempre.
 - Deja 5 `pholiderpeton_hide` por jugador. Con eso, las botas de quitina y 4 de resina, en el taller se hacen las **botas de barro** (`mud_boots`, elegidas por Dai): se camina arriba de `swamp_mud`, se nada más rápido y siguen contando como quitina. La brea no: ahí se hunde uno igual.
+
+## Cosas decididas en la etapa 3
+
+- `TitanMeganeura`. Da vueltas, hace dos pasadas y después se posa: en todas las fases hay un momento para pegarle.
+- El rayo de la pelea es de mentira para el mundo (no prende fuego); el daño lo hace el titán. Con la quitina completa no hace nada, y sin ella mata.
+- La alcanza el rayo solo si está a menos de 9 bloques de la punta. Cae en el `posadero` más cercano que tenga abajo.
+- Subirse: usar el gancho mientras te lleva, o apuntándole desde 32 bloques en la fase 3. En el corcoveo hay que tener apretado el gancho.
+- Mientras está despierta, caerse saca como mucho 8 de vida (`caida`). Dormida, es una caída cualquiera.
+- Deja 4 `meganeura_wing` por jugador. Con 4 alas, 4 de quitina y 4 de resina, en el taller se hace el **planeador** (`glider`): en cualquier mano, se cae planeando; agachado se cierra.
+- `/finalera titan meganeura` arma el mismo `StormTree` en el aire (`world/TestTree`).
 
 ## Los campos de verdad (rama arenas-0.45)
 

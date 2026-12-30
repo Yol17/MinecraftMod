@@ -208,6 +208,7 @@
   "finalera.configuration.alcance_rayo": "Lightning reach (player)",
   "finalera.configuration.alcance_rayo_titan": "Lightning reach (titan)",
   "finalera.configuration.aturdida": "Stunned time",
+  "finalera.configuration.caida": "Most a fall can hurt",
   "finalera.configuration.entre_corcoveos": "Time between bucks",
   "item.finalera.raw_meat": "Raw Meat",
   "item.finalera.cooked_meat": "Cooked Meat",

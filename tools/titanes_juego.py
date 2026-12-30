@@ -68,7 +68,7 @@ OPCIONES = {
 "meganeura": ("Meganeura", "Meganeura"), "viento": ("Wind strength", "Fuerza del viento"), "velocidad_volando": ("Flying speed", "Velocidad volando"), "velocidad_pasada": ("Dive speed", "Velocidad de la pasada"),
 "vueltas": ("Time circling", "Tiempo dando vueltas"), "aviso_pasada": ("Dive warning", "Aviso de la pasada"), "descanso_posada": ("Time landed", "Tiempo posada"), "aviso_rayo": ("Lightning warning", "Aviso del rayo"),
 "golpe_rayo": ("Lightning damage", "Daño del rayo"), "alcance_rayo": ("Lightning reach (player)", "Alcance del rayo (jugador)"), "alcance_rayo_titan": ("Lightning reach (titan)", "Alcance del rayo (titán)"),
-"aturdida": ("Stunned time", "Tiempo aturdida"), "entre_corcoveos": ("Time between bucks", "Tiempo entre corcoveos"),
+"aturdida": ("Stunned time", "Tiempo aturdida"), "caida": ("Most a fall can hurt", "Lo máximo que lastima caerse"), "entre_corcoveos": ("Time between bucks", "Tiempo entre corcoveos"),
 }
 
 
@@ -170,7 +170,7 @@ def generar(g):
     arma = [madera([7.4, 14.2, -2], [8.6, 15.2, 17]), madera([4, 6, 7.4], [4.8, 14.6, 8.2]), madera([11.2, 6, 7.4], [12, 14.6, 8.2]), madera([3, 5.4, 7.2], [13, 6.4, 8.4])]
     fuera = lambda rot, tr, esc: {"rotation": rot, "translation": tr, "scale": [esc] * 3}
     js(g.ASSETS / "models/item/glider_open.json", {"render_type": "minecraft:translucent", "ambientocclusion": False, "textures": {"a": m("item/glider_wings"), "particle": m("item/glider_wings")}, "elements": alas + arma,
-        "display": {"thirdperson_righthand": fuera([0, 0, 0], [6, 14, -2], 1.6), "thirdperson_lefthand": fuera([0, 0, 0], [6, 14, -2], 1.6), "firstperson_righthand": fuera([0, 0, 0], [-9, 9, -2], 1.3), "firstperson_lefthand": fuera([0, 0, 0], [-9, 9, -2], 1.3)}})
+        "display": {"thirdperson_righthand": fuera([0, 0, 0], [6, 14, -2], 1.6), "thirdperson_lefthand": fuera([0, 0, 0], [6, 14, -2], 1.6), "firstperson_righthand": fuera([0, 0, 0], [-9, 5, -8], 1.3), "firstperson_lefthand": fuera([0, 0, 0], [-9, 5, -8], 1.3)}})
     js(g.ASSETS / "models/item/glider.json", {"parent": "minecraft:item/generated", "textures": {"layer0": m("item/glider")}, "overrides": [{"predicate": {m("gliding"): 1}, "model": m("item/glider_open")}]})
     # Botas de barro: cuero moteado, escudos de hueso en la punta y dedos anchos, como la pata del bicho.
     def cuero(x, y, hueso=False):

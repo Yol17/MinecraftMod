@@ -124,7 +124,10 @@ final class FotosMega {
             });
         }
         if (now.equals("g_se_lo_lleva")) {
-            Fotografo.onServer(mc, player -> FotosTitan.look(player, titan.position().add(9.0, 3.0, 9.0), titan.position().add(0.0, 1.5, 0.0)));
+            Fotografo.onServer(mc, player -> {
+                puppet.setPos(bot.position());
+                FotosTitan.look(player, titan.position().add(9.0, 1.0, 9.0), titan.position().add(0.0, 1.0, 0.0));
+            });
         }
         if (now.equals("h_en_el_lomo")) {
             real(mc);
@@ -173,12 +176,13 @@ final class FotosMega {
             case "g_se_lo_lleva" -> {
                 titan.skipTo(3);
                 titan.setPos(spot(26, 40, 0));
-                puppet.startRiding(titan, true);
+                bot.startRiding(titan, true);
                 titan.act(Act.CARRY);
             }
             case "h_en_el_lomo" -> {
                 // Un jugador de verdad, con el gancho, contra una que está quieta en el aire.
-                puppet.stopRiding();
+                bot.stopRiding();
+                titan.free(false);
                 titan.skipTo(3);
                 titan.setPos(spot(30, 40, 0));
                 bot.setPos(spot(30, 34, -24));
@@ -231,8 +235,7 @@ final class FotosMega {
         }
         if (since == 32) {
             System.out.println("FOTO después del golpe " + titan.getHealth());
-            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            mc.player.setXRot(25.0F);
+            mc.player.setXRot(20.0F);
         }
     }
 

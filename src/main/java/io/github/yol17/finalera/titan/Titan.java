@@ -671,6 +671,12 @@ public abstract class Titan extends Mob implements Wildlife {
         return true;
     }
 
+    /** La luz se mide arriba del lomo: medio hundido en el piso, se vería negro. */
+    @Override
+    public Vec3 getLightProbePosition(float partialTick) {
+        return getPosition(partialTick).add(0.0, 3.3, 0.0);
+    }
+
     @Override
     public AABB getBoundingBoxForCulling() {
         return super.getBoundingBoxForCulling().inflate(12.0);

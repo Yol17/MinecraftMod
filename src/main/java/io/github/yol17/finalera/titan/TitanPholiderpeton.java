@@ -446,7 +446,7 @@ public class TitanPholiderpeton extends Titan {
         double far = flat(prey.position().subtract(position())).length();
         if (stateTicks > 16 && off < 24.0F && flat(prey.position().subtract(mouth())).length() < 2.8) {
             act(Act.BITE);
-        } else if (stateTicks > 16 && off > 80.0F && far < 7.5) {
+        } else if (stateTicks > 30 && off > 40.0F && far < 7.5) {
             act(Act.SWEEP);
         } else if (far > 5.0) {
             crawl(TitanConfig.MUD_CRAWL.get());
@@ -478,9 +478,9 @@ public class TitanPholiderpeton extends Titan {
             sound(SoundEvents.RAVAGER_STEP, 2.5F, 0.4F);
         }
         if (stateTicks < 20) {
-            // La media vuelta de atrás es todo lo que barre.
+            // Barre todo menos lo que tiene justo adelante.
             for (int i = 0; i < 6; i++) {
-                float yaw = getYRot() + 180.0F + random.nextInt(170) - 85;
+                float yaw = getYRot() + 180.0F + random.nextInt(270) - 135;
                 Vec3 spot = position().add(heading(yaw).scale(7.0));
                 sparkle(ParticleTypes.CRIT, new Vec3(spot.x, getY() + 0.3, spot.z), 1, 0.2, 0.0);
             }
@@ -488,7 +488,7 @@ public class TitanPholiderpeton extends Titan {
             sound(SoundEvents.PLAYER_ATTACK_SWEEP, 3.0F, 0.4F);
             for (LivingEntity victim : victims(getBoundingBox().inflate(7.0, 1.0, 7.0))) {
                 Vec3 way = flat(victim.position().subtract(position()));
-                if (way.length() < 7.5 && way.normalize().dot(heading(getYRot())) < 0.1) {
+                if (way.length() < 7.5 && way.normalize().dot(heading(getYRot())) < 0.72) {
                     strike(victim, TitanConfig.MUD_DAMAGE.get(), way.normalize().scale(1.1).add(0.0, 0.4, 0.0));
                 }
             }

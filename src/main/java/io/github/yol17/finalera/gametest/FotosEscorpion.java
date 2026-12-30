@@ -161,10 +161,11 @@ final class FotosEscorpion {
                     BlockPos base = (BlockPos) read(wrapped.getGoal(), "base");
                     Direction side = (Direction) read(wrapped.getGoal(), "side");
                     double far = one.position().distanceTo(Vec3.atBottomCenterOf(base));
-                    if ((double) read(wrapped.getGoal(), "height") - base.getY() < 1.9 || far < 1.0 || far > 3.5) {
+                    double tall = (double) read(wrapped.getGoal(), "height") - base.getY();
+                    if (tall < 1.3 || tall > 2.5 || far < 1.0 || far > 3.5) {
                         continue;
                     }
-                    if (look(player, Vec3.atBottomCenterOf(base).add(side.getStepX() * 0.3, 1.2, side.getStepZ() * 0.3), side.toYRot(), 3.4) && seen(player, base, side, (double) read(wrapped.getGoal(), "height"))) {
+                    if (look(player, Vec3.atBottomCenterOf(base).add(side.getStepX() * 0.3, 1.25, side.getStepZ() * 0.3), side.toYRot(), 3.9) && seen(player, base, side, (double) read(wrapped.getGoal(), "height"))) {
                         star = one;
                         act = wrapped.getGoal();
                         filming = true;
@@ -188,6 +189,10 @@ final class FotosEscorpion {
         over = after > 45;
     }
 
+    private static boolean filmingSoon() {
+        return since >= WATCH || SHOWN.size() >= 4;
+    }
+
     /** Que desde ahí se vea la pared entera, no un pedazo. */
     private static boolean seen(ServerPlayer player, BlockPos base, Direction side, double top) {
         for (double y = base.getY() + 0.2; y <= top + 0.3; y += 0.4) {
@@ -202,7 +207,7 @@ final class FotosEscorpion {
     /** Se para a esa distancia, de costado, en algún lugar desde donde se vea. */
     private static boolean look(ServerPlayer player, Vec3 at, float yaw, double away) {
         ServerLevel level = player.serverLevel();
-        for (double angle : new double[] {80, -80, 60, -60, 100, -100, 125, -125, 150, -150, 180}) {
+        for (double angle : filmingSoon() ? new double[] {112, -112, 125, -125, 100, -100, 140, -140} : new double[] {80, -80, 60, -60, 100, -100, 125, -125, 150, -150, 180}) {
             for (double up : new double[] {0.5, 0.1, 1.0}) {
                 double turn = Math.toRadians(yaw + angle);
                 Vec3 eye = at.add(-Math.sin(turn) * away, up, Math.cos(turn) * away);

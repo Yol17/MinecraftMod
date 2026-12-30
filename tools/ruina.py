@@ -122,7 +122,7 @@ def generar(g):
             pieza = amonite.concha(letra, ruina); pal, celdas = [], []; boca = sorted(k for k, v in pieza.items() if v in ("puerta", "grieta"))
             for (x, y, z), mat in sorted(pieza.items(), key=lambda c: (c[0][1], c[0][2], c[0][0])):
                 if mat == "grieta": continue
-                b = nombres[mat]
+                b = m("fossil_seam") if ruina and mat == "hueco" else nombres[mat]
                 if b not in pal: pal.append(b)
                 celdas += [x, y, z, pal.index(b)]
             f = G.DATA / f"shell/{'ruin' if ruina else 'shell'}_{letra.lower()}.nbt"; f.parent.mkdir(parents=True, exist_ok=True)

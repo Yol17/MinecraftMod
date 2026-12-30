@@ -129,10 +129,11 @@ public final class StormCloud {
         long slot = ticks / EVERY;
         float since = bolt(ticks % EVERY + partial, slot);
         float day = Mth.clamp(Mth.cos(mc.level.getTimeOfDay(partial) * Mth.TWO_PI) * 2.0F + 0.5F, 0.0F, 1.0F);
+        // A esta altura el juego ya giró la cámara: alcanza con ubicarla.
         // Más allá de lo que se dibuja, se la acerca y se la achica en la misma proporción: se ve igual.
         double limit = Math.max(48.0, mc.options.getEffectiveRenderDistance() * 16.0 * 1.6);
         float scale = (float) Math.min(1.0, limit / Math.max(1.0, way.length()));
-        Matrix4f pose = new Matrix4f(event.getModelViewMatrix()).scale(scale).translate((float) way.x, (float) way.y, (float) way.z);
+        Matrix4f pose = new Matrix4f().scale(scale).translate((float) way.x, (float) way.y, (float) way.z);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableDepthTest();

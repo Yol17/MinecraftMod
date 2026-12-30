@@ -97,10 +97,11 @@ public class Ruin extends SavedData {
         return generator.getBaseHeight(pos.getX(), pos.getZ(), type, level, noise);
     }
 
-    /** Cuánto sube y baja el terreno, o menos uno si hay agua. */
+    /** Cuánto sube y baja el terreno, y cuánto lo tapa el bosque; o menos uno si hay agua. */
     private static int rough(ServerLevel level, BlockPos center) {
         int low = Integer.MAX_VALUE;
         int high = Integer.MIN_VALUE;
+        int covered = 0;
         for (int[] step : new int[][] {{0, 0}, {5, 0}, {-22, 0}, {-8, 14}, {-8, -14}}) {
             BlockPos pos = center.offset(step[0], 0, step[1]);
             int floor = height(level, pos, Heightmap.Types.OCEAN_FLOOR_WG);
@@ -108,10 +109,12 @@ public class Ruin extends SavedData {
             if (floor != height(level, pos, Heightmap.Types.WORLD_SURFACE_WG) || biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_BEACH)) {
                 return -1;
             }
+            // Entre árboles altos no se vería.
+            covered += biome.is(BiomeTags.IS_JUNGLE) ? 4 : biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.HAS_SWAMP_HUT) ? 2 : 0;
             low = Math.min(low, floor);
             high = Math.max(high, floor);
         }
-        return high - low;
+        return high - low + covered;
     }
 
     /** La arma ya mismo, generando lo que falte. Devuelve dónde quedó. */

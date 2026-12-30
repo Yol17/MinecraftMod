@@ -32,8 +32,8 @@ public class RiftTearRenderer implements BlockEntityRenderer<RiftTearBlockEntity
         for (int row = 0; row <= ROWS; row++) {
             double k = row / (double) ROWS;
             float belly = (float) Math.pow(Math.sin(Math.PI * k), 0.62);
-            LEFT[row] = belly * (0.82F + random.nextFloat() * 0.42F);
-            RIGHT[row] = belly * (0.82F + random.nextFloat() * 0.42F);
+            LEFT[row] = belly * (0.82F + random.nextFloat() * 0.34F);
+            RIGHT[row] = belly * (0.82F + random.nextFloat() * 0.34F);
             BEND[row] = (random.nextFloat() - 0.5F) * 0.26F + (float) Math.sin(k * 5.0) * 0.12F;
         }
     }
@@ -121,10 +121,18 @@ public class RiftTearRenderer implements BlockEntityRenderer<RiftTearBlockEntity
         int[] tones = {0xFFE9B0, 0xFF9A24};
         for (int i = 0; i < 2; i++) {
             float alpha = (i == 0 ? 0.95F : 0.7F) * pulse;
-            light(glow, pose, x, y0, edge[row], tones[i], alpha);
-            light(glow, pose, x, y0, edge[row] + out * widths[i], tones[i], i == 0 ? alpha : 0.0F);
-            light(glow, pose, x, y1, edge[row + 1] + out * widths[i], tones[i], i == 0 ? alpha : 0.0F);
-            light(glow, pose, x, y1, edge[row + 1], tones[i], alpha);
+            float soft = i == 0 ? alpha : 0.0F;
+            // De los dos lados: este dibujo no muestra las caras que dan la espalda.
+            for (int face = 0; face < 2; face++) {
+                float near = face == 0 ? 0.0F : out * widths[i];
+                float far = face == 0 ? out * widths[i] : 0.0F;
+                float nearAlpha = face == 0 ? alpha : soft;
+                float farAlpha = face == 0 ? soft : alpha;
+                light(glow, pose, x, y0, edge[row] + near, tones[i], nearAlpha);
+                light(glow, pose, x, y0, edge[row] + far, tones[i], farAlpha);
+                light(glow, pose, x, y1, edge[row + 1] + far, tones[i], farAlpha);
+                light(glow, pose, x, y1, edge[row + 1] + near, tones[i], nearAlpha);
+            }
         }
     }
 
@@ -144,10 +152,12 @@ public class RiftTearRenderer implements BlockEntityRenderer<RiftTearBlockEntity
                 float nextZ = z + out * Mth.cos(angle) * length;
                 float thick = 0.026F * (1.0F - step / 3.0F);
                 float thin = 0.026F * (1.0F - (step + 1) / 3.0F);
-                light(glow, pose, x, y - thick, z, 0xFFC060, 0.9F * pulse);
-                light(glow, pose, x, y + thick, z, 0xFFC060, 0.9F * pulse);
-                light(glow, pose, x, nextY + thin, nextZ, 0xFF9A24, 0.6F * pulse);
-                light(glow, pose, x, nextY - thin, nextZ, 0xFF9A24, 0.6F * pulse);
+                for (int face = -1; face <= 1; face += 2) {
+                    light(glow, pose, x, y - thick * face, z, 0xFFC060, 0.9F * pulse);
+                    light(glow, pose, x, y + thick * face, z, 0xFFC060, 0.9F * pulse);
+                    light(glow, pose, x, nextY + thin * face, nextZ, 0xFF9A24, 0.6F * pulse);
+                    light(glow, pose, x, nextY - thin * face, nextZ, 0xFF9A24, 0.6F * pulse);
+                }
                 y = nextY;
                 z = nextZ;
                 angle += (random.nextFloat() - 0.5F) * 1.8F;

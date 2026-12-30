@@ -136,13 +136,13 @@ public class RuinaTests {
         double from = close;
         for (int i = 0; i < 40; i++) {
             // La cuenta del juego: roce del piso 0,546 y paso de 0,098.
-            walking = (walking + 0.098 - RiftTearBlockEntity.pull(from)) * 0.546;
+            walking = walking * 0.546 + 0.098 - RiftTearBlockEntity.pull(from);
             from += walking;
         }
         helper.assertTrue(from > RiftTearBlockEntity.REACH, "Caminando no se escapa: llega a " + from);
         double at = 3.0;
         for (int i = 0; i < 400; i++) {
-            still = (still + RiftTearBlockEntity.pull(at)) * 0.546;
+            still = still * 0.546 + RiftTearBlockEntity.pull(at);
             at -= still;
         }
         helper.assertTrue(at < 0.0, "No atrae: queda a " + at);

@@ -83,7 +83,8 @@ public class ViajeTests {
         form.blocks().forEach((offset, state) -> {
             BlockState found = level.getBlockState(core.offset(offset));
             boolean soil = state.is(Blocks.DIRT) || state.is(Blocks.GRASS_BLOCK);
-            helper.assertTrue(soil || found.is(state.getBlock()), "La concha está incompleta en " + where + ": " + found + " en " + offset.toShortString());
+            // El mundo de las pruebas es plano y tiene el fondo ahí nomás.
+            helper.assertTrue(soil || core.getY() + offset.getY() < level.getMinBuildHeight() || found.is(state.getBlock()), "La concha está incompleta en " + where + ": " + found + " en " + offset.toShortString());
         });
         for (BlockPos column : form.columns()) {
             BlockPos floor = core.offset(column).below();

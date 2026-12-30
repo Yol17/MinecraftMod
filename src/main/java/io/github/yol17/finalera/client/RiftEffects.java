@@ -35,14 +35,16 @@ public final class RiftEffects {
                 TravelEffects.fall();
             }
         }
-        return Mth.clamp((float) (1.0 - (distance - 3.0) / 8.0), 0.28F, 1.0F);
+        return Mth.clamp((float) (1.0 - (distance - 4.5) / 8.0), 0.28F, 1.0F);
     }
 
     private static void leak(Level level, Vec3 heart, double distance) {
         RandomSource random = level.random;
         for (int i = 0; i < 2; i++) {
             Vec3 from = heart.add(0.1, random.nextDouble() * 2.6 - 1.0, (random.nextDouble() - 0.5) * 1.4);
-            level.addParticle(ParticleTypes.FALLING_WATER, from.x + random.nextDouble() * 0.7, from.y, from.z, 0.0, 0.0, 0.0);
+            if (random.nextInt(6) == 0) {
+                level.addParticle(ParticleTypes.FALLING_WATER, from.x + random.nextDouble() * 0.7, from.y, from.z, 0.0, 0.0, 0.0);
+            }
             if (random.nextInt(3) == 0) {
                 level.addParticle(ParticleTypes.SPLASH, from.x, from.y, from.z, 0.12 + random.nextDouble() * 0.15, 0.05, (random.nextDouble() - 0.5) * 0.1);
             }

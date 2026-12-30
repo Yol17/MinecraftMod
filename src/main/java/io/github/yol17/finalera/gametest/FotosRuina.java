@@ -21,7 +21,7 @@ final class FotosRuina {
     }
 
     private static final View[] VIEWS = {
-            new View("1_lejos", false, 95.0, 22.0, 95.0, -8.0, 34.0, 0.0, 5000L, true),
+            new View("1_lejos", false, 62.0, 16.0, 70.0, -8.0, 34.0, 0.0, 5000L, true),
             new View("2_cerca", false, 16.0, 9.0, 27.0, -9.0, 8.0, 0.0, 5000L, false),
             new View("3_boca", false, 9.0, 1.7, 1.0, -4.0, 2.2, 0.0, 5000L, false),
             new View("4_grieta", false, 1.2, 1.7, 0.4, -4.0, 1.5, 0.0, 5000L, false),
@@ -63,7 +63,6 @@ final class FotosRuina {
                 Fotografo.shoot(mc, "ruina_55_tunel");
             }
             if (mc.level.dimension() == Interior.LEVEL && mc.screen == null && ++since > 160) {
-                Fotografo.shoot(mc, "ruina_56_adentro");
                 Fotografo.onServer(mc, player -> fallen = Fleet.get(player.server).of(player.getUUID()).pos());
                 falling = false;
                 next(mc);

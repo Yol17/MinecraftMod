@@ -39,10 +39,10 @@ public final class StormCloud {
     static {
         // Tres pisos de cajas: el de abajo, ancho y parejo; arriba, más chicas y más altas.
         Random random = new Random(41L);
-        for (int i = 0; i < 64; i++) {
-            int floor = i < 34 ? 0 : i < 54 ? 1 : 2;
+        for (int i = 0; i < 120; i++) {
+            int floor = i < 66 ? 0 : i < 102 ? 1 : 2;
             double angle = random.nextDouble() * Math.PI * 2.0;
-            double far = Math.sqrt(random.nextDouble()) * new double[] {27.0, 18.0, 10.0}[floor];
+            double far = Math.sqrt(random.nextDouble()) * new double[] {42.0, 29.0, 16.0}[floor];
             float wide = 6.0F + random.nextFloat() * 7.0F - floor;
             float deep = 6.0F + random.nextFloat() * 7.0F - floor;
             float tall = 4.0F + random.nextFloat() * 3.0F + floor;
@@ -77,7 +77,7 @@ public final class StormCloud {
         Minecraft mc = Minecraft.getInstance();
         long time = mc.level == null ? 0L : mc.level.getGameTime();
         float since = bolt(time % EVERY, time / EVERY);
-        return ruin != null && since >= 0.0F && since < 2.0F;
+        return ruin != null && since >= 6.0F && since < 9.0F;
     }
 
     /** El medio de la concha, que está detrás de la boca. */
@@ -90,7 +90,7 @@ public final class StormCloud {
         Random random = new Random(slot * 31337L + 5L);
         float start = 10 + random.nextInt(EVERY - 30);
         float since = time - start;
-        return random.nextInt(5) < 3 && since >= 0.0F && since < 9.0F ? since : -1.0F;
+        return random.nextInt(5) < 3 && since >= 0.0F && since < 11.0F ? since : -1.0F;
     }
 
     private static void tick(ClientTickEvent.Post event) {
@@ -140,13 +140,13 @@ public final class StormCloud {
         RenderSystem.disableCull();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        cloud(pose, day, since >= 0.0F ? (since % 4.0F < 2.4F ? 1.0F - since / 12.0F : 0.15F) : 0.0F, time);
+        cloud(pose, day, since >= 0.0F ? (flickers(since) ? 0.15F : 1.0F - since / 14.0F) : 0.0F, time);
         RenderSystem.depthMask(false);
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         if (day < 0.8F) {
-            beam(pose, (0.8F - day) * 0.62F * (0.9F + 0.1F * Mth.sin(time * 0.06F)));
+            beam(pose, (0.8F - day) * 0.46F * (0.9F + 0.1F * Mth.sin(time * 0.06F)));
         }
-        if (since >= 0.0F && since % 4.0F < 2.4F) {
+        if (since >= 0.0F && !flickers(since)) {
             strike(pose, new Random(slot * 977L), way, 1.0F - since / 12.0F);
         }
         RenderSystem.defaultBlendFunc();
@@ -155,8 +155,13 @@ public final class StormCloud {
         RenderSystem.disableBlend();
     }
 
+    /** A mitad de camino se corta un instante, como los de verdad. */
+    private static boolean flickers(float since) {
+        return since > 2.6F && since < 3.8F;
+    }
+
     private static int gray(float light, float flash, float shade) {
-        float base = (0.05F + 0.24F * light) * shade;
+        float base = (0.045F + 0.135F * light) * shade;
         return FastColor.ARGB32.color(255, (int) (Math.min(1.0F, base * 0.94F + flash * 0.62F * shade) * 255.0F), (int) (Math.min(1.0F, base + flash * 0.66F * shade) * 255.0F),
                 (int) (Math.min(1.0F, base * 1.16F + 0.015F + flash * 0.78F * shade) * 255.0F));
     }

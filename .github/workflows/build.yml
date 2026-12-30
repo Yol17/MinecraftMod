@@ -79,7 +79,7 @@ jobs:
           - {n: 1, escena: sitio_variedad}
           - {n: 2, escena: sitio_mina}
           - {n: 3, escena: sitio_techo}
-          - {n: 4, escena: sitio_brasas}
+          - {n: 4, escena: sitio_mar}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

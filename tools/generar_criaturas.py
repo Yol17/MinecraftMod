@@ -22,9 +22,10 @@ import titanes
 import anfibios
 import escorpion
 import milpies
+import cordillera
 # Los que ya tienen versión detallada reemplazan a los de antes.
-carbonifero.FORMAS |= {"Ophiacodon": ofiacodonte.FORMA} | tetrapodos.FORMAS | artropodos.FORMAS | acuaticos.FORMAS | anfibios.FORMAS | escorpion.FORMAS | milpies.FORMAS
-carbonifero.ANIMACIONES |= {"Ophiacodon": ofiacodonte.animar} | tetrapodos.ANIMACIONES | artropodos.ANIMACIONES | acuaticos.ANIMACIONES | anfibios.ANIMACIONES | escorpion.ANIMACIONES | milpies.ANIMACIONES
+carbonifero.FORMAS |= {"Ophiacodon": ofiacodonte.FORMA} | tetrapodos.FORMAS | artropodos.FORMAS | acuaticos.FORMAS | anfibios.FORMAS | escorpion.FORMAS | milpies.FORMAS | cordillera.FORMAS
+carbonifero.ANIMACIONES |= {"Ophiacodon": ofiacodonte.animar} | tetrapodos.ANIMACIONES | artropodos.ANIMACIONES | acuaticos.ANIMACIONES | anfibios.ANIMACIONES | escorpion.ANIMACIONES | milpies.ANIMACIONES | cordillera.ANIMACIONES
 ANIMACIONES |= carbonifero.ANIMACIONES
 
 # parte: (padre, pivote, rotación en x, [cajas (x, y, z, ancho, alto, largo)], zona)
@@ -198,7 +199,7 @@ def concuerda(nombre, c, anims):
         tam = float(re.search(r'"carnotaurus", \w+, \w+, ([\d.]+)F', (J / "entity/Species.java").read_text())[1]); juego = (J / "entity/Carnotaurus.java").read_text()
         for a in ("walk", "run", "charge"): v = float(re.search(rf"{a.upper()}_PACE = ([\d.]+) \*", juego)[1]); assert tam == c["escala"] and abs(v / anims[a]["velocidad"] - 1) < .01, f"Carnotaurus: {a} va a {v} en el juego y acá a {anims[a]['velocidad']:.2f}"
         return
-    if nombre in cretacico.FORMAS:
+    if nombre in cretacico.FORMAS or nombre == "Archaeothyris":
         ancient = nombre in ("Vincelestes", "Patagoniaemys", "Yaminuechelys"); sale = lambda a: anims[a]["velocidad"] * c["escala"] / 320
         tam, a, b = map(float, re.search(rf'"{nombre.lower()}", ([\d.]+)F', (J / "client/FinalEraClient.java").read_text()).groups() + re.search(rf"{nombre.upper()}.get\(\) \? new Motion\(this, ([\d.]+), ([\d.]+)", (J / "entity/AncientAnimal.java").read_text()).groups()) if ancient else \
             map(float, re.search(rf'"{nombre.lower()}", \w+, \w+, ([\d.]+)F', (J / "entity/Species.java").read_text()).groups() + re.search(r"super\(type, level, ([\d.]+), ([\d.]+)", (J / f"entity/{nombre}.java").read_text()).groups())

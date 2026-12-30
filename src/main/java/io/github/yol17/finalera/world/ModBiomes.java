@@ -62,6 +62,7 @@ public final class ModBiomes {
             case PATAGOTITAN, GASPARINISAURA -> WET_FOREST;
             case BUITRERAPTOR -> KOKORKOM;
             case CARNOTAURUS, PATAGOPELTA -> KAWAS_COAST;
+            case ARCHAEOTHYRIS -> PANGEA_RANGE_305;
         };
     }
 

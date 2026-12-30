@@ -65,6 +65,11 @@ public class FinalEraClient {
         event.registerEntityRenderer(ModEntities.ARTHROPLEURA.get(), context -> new WildlifeRenderer<>(context, "arthropleura", 0.36F, 0.5F, 180.0F));
         event.registerEntityRenderer(ModEntities.MAZOTHAIROS.get(), context -> new WildlifeRenderer<>(context, "mazothairos", 0.3F, 0.2F, 180.0F));
         event.registerEntityRenderer(ModEntities.ACANTHERPESTES.get(), context -> new WildlifeRenderer<>(context, "acantherpestes", 0.16F, 0.2F, 180.0F));
+        event.registerEntityRenderer(ModEntities.ARCHAEOTHYRIS.get(), context -> new GeoDinosaurRenderer<>(context, Species.ARCHAEOTHYRIS, 0.8F));
+        event.registerEntityRenderer(ModEntities.ELONICHTHYS.get(), context -> new WildlifeRenderer<>(context, "elonichthys", 0.21F, 0.12F, 90.0F));
+        event.registerEntityRenderer(ModEntities.RHABDODERMA.get(), context -> new WildlifeRenderer<>(context, "rhabdoderma", 0.22F, 0.15F, 90.0F));
+        event.registerEntityRenderer(ModEntities.MEGALICHTHYS.get(), context -> new WildlifeRenderer<>(context, "megalichthys", 0.4F, 0.5F, 90.0F));
+        event.registerEntityRenderer(ModEntities.GNATHORHIZA.get(), context -> new WildlifeRenderer<>(context, "gnathorhiza", 0.25F, 0.15F, 90.0F));
         event.registerEntityRenderer(ModEntities.EOSCORPIUS.get(), context -> new WildlifeRenderer<>(context, "eoscorpius", 0.16F, 0.25F, 180.0F));
         event.registerEntityRenderer(ModEntities.ARTHROLYCOSA.get(), context -> new WildlifeRenderer<>(context, "arthrolycosa", 0.3F, 0.22F, 180.0F));
         event.registerEntityRenderer(ModEntities.EOPHRYNUS.get(), context -> new WildlifeRenderer<>(context, "eophrynus", 0.26F, 0.15F, 180.0F));

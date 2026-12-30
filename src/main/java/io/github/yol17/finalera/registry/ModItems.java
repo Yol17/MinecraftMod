@@ -117,6 +117,8 @@ public final class ModItems {
     public static final DeferredItem<BolasItem> BOLAS = ITEMS.registerItem("bolas", BolasItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> CHITIN = ITEMS.registerSimpleItem("chitin");
     public static final DeferredItem<Item> MILLIPEDE_SPINE = ITEMS.registerSimpleItem("millipede_spine");
+    /** Escama en rombo del Megalichthys, dura como un hueso. */
+    public static final DeferredItem<Item> HARD_SCALE = ITEMS.registerSimpleItem("hard_scale");
     public static final DeferredItem<Item> NACRE_SHELL = ITEMS.registerSimpleItem("nacre_shell");
     public static final DeferredItem<DiverHelmetItem> DIVER_HELMET = ITEMS.registerItem("diver_helmet", properties -> new DiverHelmetItem(ModArmor.NACRE, properties),
             new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(20)));
@@ -239,6 +241,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SIGILLARIA_PLANKS = ITEMS.registerSimpleBlockItem(ModBlocks.SIGILLARIA_PLANKS);
     public static final DeferredItem<BlockItem> SIGILLARIA_LEAVES = ITEMS.registerSimpleBlockItem(ModBlocks.SIGILLARIA_LEAVES);
     public static final DeferredItem<BlockItem> SIGILLARIA_WOOD = ITEMS.registerSimpleBlockItem(ModBlocks.SIGILLARIA_WOOD);
+    public static final DeferredItem<BlockItem> HOLLOW_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.HOLLOW_LOG);
     public static final DeferredItem<BlockItem> CORDAITES_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.CORDAITES_LOG);
     public static final DeferredItem<BlockItem> CORDAITES_PLANKS = ITEMS.registerSimpleBlockItem(ModBlocks.CORDAITES_PLANKS);
     public static final DeferredItem<BlockItem> CORDAITES_LEAVES = ITEMS.registerSimpleBlockItem(ModBlocks.CORDAITES_LEAVES);
@@ -273,6 +276,14 @@ public final class ModItems {
             properties -> new DeferredSpawnEggItem(ModEntities.MAZOTHAIROS, 0x8E5828, 0xEED8A4, properties));
     public static final DeferredItem<DeferredSpawnEggItem> ACANTHERPESTES_SPAWN_EGG = ITEMS.registerItem("acantherpestes_spawn_egg",
             properties -> new DeferredSpawnEggItem(ModEntities.ACANTHERPESTES, 0x5C2C28, 0xF0D696, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> ELONICHTHYS_SPAWN_EGG = ITEMS.registerItem("elonichthys_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.ELONICHTHYS, 0x969E80, 0xC48E52, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> RHABDODERMA_SPAWN_EGG = ITEMS.registerItem("rhabdoderma_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.RHABDODERMA, 0x46687A, 0xE8E0C4, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> MEGALICHTHYS_SPAWN_EGG = ITEMS.registerItem("megalichthys_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.MEGALICHTHYS, 0x3E483E, 0x7E8868, properties));
+    public static final DeferredItem<DeferredSpawnEggItem> GNATHORHIZA_SPAWN_EGG = ITEMS.registerItem("gnathorhiza_spawn_egg",
+            properties -> new DeferredSpawnEggItem(ModEntities.GNATHORHIZA, 0x7C6242, 0xD4B460, properties));
     public static final DeferredItem<DeferredSpawnEggItem> EOSCORPIUS_SPAWN_EGG = ITEMS.registerItem("eoscorpius_spawn_egg",
             properties -> new DeferredSpawnEggItem(ModEntities.EOSCORPIUS, 0x704224, 0xCE9448, properties));
     public static final DeferredItem<DeferredSpawnEggItem> ARTHROLYCOSA_SPAWN_EGG = ITEMS.registerItem("arthrolycosa_spawn_egg",

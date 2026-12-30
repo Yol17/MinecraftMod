@@ -1,6 +1,7 @@
 package io.github.yol17.finalera.registry;
 
 import io.github.yol17.finalera.block.entity.RiftCellBlockEntity;
+import io.github.yol17.finalera.block.entity.RiftTearBlockEntity;
 import io.github.yol17.finalera.block.entity.EraChestBlockEntity;
 import io.github.yol17.finalera.block.entity.HotStoneOvenBlockEntity;
 import io.github.yol17.finalera.block.entity.EraFurnaceBlockEntity;
@@ -25,6 +26,8 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TimeMachineBlockEntity>> TIME_MACHINE = TYPES.register("time_machine",
             () -> BlockEntityType.Builder.of(TimeMachineBlockEntity::new, ModBlocks.TIME_MACHINE.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RiftTearBlockEntity>> RIFT_TEAR = TYPES.register("rift_tear",
+            () -> BlockEntityType.Builder.of(RiftTearBlockEntity::new, ModBlocks.RIFT_TEAR.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RoomConsoleBlockEntity>> ROOM_CONSOLE = TYPES.register("room_console",
             () -> BlockEntityType.Builder.of(RoomConsoleBlockEntity::new, ModBlocks.ROOM_CONSOLE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EraFurnaceBlockEntity>> ERA_FURNACE = TYPES.register("era_furnace",

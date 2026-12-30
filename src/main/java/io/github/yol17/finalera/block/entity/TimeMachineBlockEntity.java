@@ -16,7 +16,6 @@ import io.github.yol17.finalera.client.TravelEffects;
 import io.github.yol17.finalera.entity.Dinosaur;
 import io.github.yol17.finalera.registry.ModBlockEntities;
 import io.github.yol17.finalera.rift.RiftTravel;
-import io.github.yol17.finalera.ship.Bubble;
 import io.github.yol17.finalera.ship.Fleet;
 import io.github.yol17.finalera.ship.Landing;
 import io.github.yol17.finalera.ship.Shell;
@@ -106,6 +105,8 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     private boolean dressed;
     /** Las de antes no conocían las celdas: hay que darle las primeras. */
     private boolean equipped = true;
+    /** Ya se fijó si la concha chica de una versión anterior podía pasar a la grande. */
+    private boolean stretched;
     private final Lookout lookout = new Lookout();
 
     public TimeMachineBlockEntity(BlockPos pos, BlockState state) {
@@ -478,11 +479,12 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
 
     /** Clava el amonite en el lugar de la caída y arma lo de adentro. Devuelve dónde quedó, afuera. */
     public static BlockPos settle(ServerLevel past, BlockPos near, UUID id, BlockPos origin) {
-        BlockPos outside = Landing.find(past, near, Shell.HALF, id);
-        Landing.clear(past, new Bubble(outside, Shell.HALF));
-        Shell.build(past, outside);
+        BlockPos outside = Landing.site(past, near, id);
+        int shape = Shell.shapeOf(past.getServer());
+        Shell.settle(past, outside, shape, false);
         Fleet fleet = Fleet.get(past.getServer());
         fleet.moved(id, past.dimension(), outside);
+        fleet.reshape(id, shape);
         Era era = Era.of(past.dimension());
         Interior.build(Interior.level(past.getServer()), Interior.center(fleet.slot(id))).launch(id, era, era == null ? 0 : era.ordinal(), false, origin, outside);
         return outside;
@@ -530,6 +532,10 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         if (inside.getGameTime() % 40L == 0L) {
             Lookout.keep(outside, place.pos());
             EraWeather.follow(outside);
+            if (!stretched && transit == 0 && charge == 0 && Landing.isLoaded(outside, place.pos())) {
+                stretched = true;
+                Shell.stretch(outside, place.pos(), ship);
+            }
         }
         // Sobre el final de la cuenta, el paisaje se deshace.
         if (charge > 0 && charge < 55) {
@@ -558,16 +564,20 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         int stop = target == null ? PLACES - 1 : target.ordinal();
         // Donde ya estuvo no se empareja nada: puede haber algo construido alrededor.
         boolean known = places[stop] == arrival.asLong() && (stop < PLACES - 1 || free);
-        BlockPos outside = known ? arrival : Landing.find(there, arrival, Shell.HALF, ship);
-        if (known) {
+        BlockPos outside = known ? arrival : Landing.site(there, arrival, ship);
+        int worn = fleet.shape(ship);
+        int shape = Shell.shapeOf(inside.getServer());
+        if (known && !Shell.fits(there, outside, shape, Shell.SMALL)) {
+            // Alrededor hay algo de alguien: ahí se achica, como antes.
+            shape = Shell.SMALL;
             Shell.free(there, outside);
+            Shell.build(there, outside, shape);
         } else {
-            Landing.clear(there, new Bubble(outside, Shell.HALF));
+            Shell.settle(there, outside, shape, known);
         }
-        Shell.build(there, outside);
         if (before != null) {
             before.getChunk(old.pos());
-            Shell.remove(before, old.pos());
+            Shell.remove(before, old.pos(), worn);
             for (ServerPlayer left : before.players()) {
                 if (fleet.belongs(left.getUUID(), ship)) {
                     left.sendSystemMessage(Component.translatable("message.finalera.left_behind"));
@@ -575,6 +585,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             }
         }
         fleet.moved(ship, there.dimension(), outside);
+        fleet.reshape(ship, shape);
         places[stop] = outside.asLong();
         leaving = era == null ? 0 : showsEnding() ? Ending.of(era).millions() : era.millions;
         if (forward) {

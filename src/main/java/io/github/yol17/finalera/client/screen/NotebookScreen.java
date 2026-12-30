@@ -3,7 +3,6 @@ package io.github.yol17.finalera.client.screen;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.notebook.FieldNotes;
 import io.github.yol17.finalera.notebook.Page;
-import io.github.yol17.finalera.registry.ModItems;
 import io.github.yol17.finalera.world.Era;
 import io.github.yol17.finalera.world.Period;
 import java.util.ArrayList;
@@ -20,8 +19,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -37,9 +34,9 @@ public class NotebookScreen extends Screen {
     private static final int RUST = 0xFFA6481E;
     private static final int CELL = 24;
     /** Hojas del capítulo 1. */
-    private static final int SHEETS = 10;
+    private static final int SHEETS = 8;
     /** Las que ya están escritas antes de la caída. */
-    private static final int BEFORE_FALL = 6;
+    private static final int BEFORE_FALL = 4;
 
     private final Map<Page, LivingEntity> models = new HashMap<>();
     private final List<Link> links = new ArrayList<>();
@@ -176,29 +173,7 @@ public class NotebookScreen extends Screen {
     private void renderSheet(GuiGraphics graphics, int number, int x, int top) {
         graphics.drawString(font, Component.translatable("notebook.finalera.sheet" + number), x, top, RUST, false);
         graphics.fill(x, top + 11, x + COLUMN, top + 12, FADED);
-        int y = text(graphics, Component.translatable("notebook.finalera.sheet" + number + ".text"), x, top + 17, INK);
-        if (number == 3) {
-            // La receta, dibujada.
-            for (int i = 0; i < 9; i++) {
-                int cellX = x + 6 + i % 3 * 20;
-                int cellY = y + 4 + i / 3 * 20;
-                graphics.blit(TEXTURE, cellX, cellY, 20, 20, 0, 208, 22, 22, 512, 256);
-                graphics.renderItem(recipe(i), cellX + 2, cellY + 2);
-            }
-            graphics.drawString(font, "=", x + 74, y + 30, INK, false);
-            graphics.renderItem(ModItems.TIME_MACHINE.toStack(), x + 90, y + 26);
-        }
-    }
-
-    /** La misma de los datos; la prueba laRecetaDelCuadernoSirve usa este orden. */
-    public static ItemStack recipe(int slot) {
-        return switch (slot) {
-            case 0, 2, 6, 8 -> new ItemStack(Items.COPPER_BLOCK);
-            case 4 -> ItemStack.EMPTY;
-            case 1 -> new ItemStack(Items.CLOCK);
-            case 7 -> new ItemStack(Items.IRON_BLOCK);
-            default -> new ItemStack(Items.REDSTONE_BLOCK);
-        };
+        text(graphics, Component.translatable("notebook.finalera.sheet" + number + ".text"), x, top + 17, INK);
     }
 
     private void renderEpisode(GuiGraphics graphics, FieldNotes notes, int left, int right, int top, int mouseX, int mouseY) {

@@ -25,6 +25,8 @@ import io.github.yol17.finalera.registry.ModFeatures;
 import io.github.yol17.finalera.registry.ModFluids;
 import io.github.yol17.finalera.registry.ModItems;
 import io.github.yol17.finalera.ship.Interior;
+import io.github.yol17.finalera.ship.Ruin;
+import io.github.yol17.finalera.network.RuinPayload;
 import io.github.yol17.finalera.ship.Shell;
 import io.github.yol17.finalera.world.EraWeather;
 import io.github.yol17.finalera.registry.ModSounds;
@@ -73,6 +75,9 @@ public class FinalEra {
         NeoForge.EVENT_BUS.addListener(Shell::onBreak);
         NeoForge.EVENT_BUS.addListener(Shell::onExplosion);
         NeoForge.EVENT_BUS.addListener(Interior::onServerTick);
+        NeoForge.EVENT_BUS.addListener(Ruin::onServerTick);
+        NeoForge.EVENT_BUS.addListener(Ruin::onJoin);
+        modBus.addListener(RuinPayload::register);
         NeoForge.EVENT_BUS.addListener(Sources::onServerTick);
         NeoForge.EVENT_BUS.addListener(Interior::onSpawns);
         NeoForge.EVENT_BUS.addListener(Interior::onJoin);

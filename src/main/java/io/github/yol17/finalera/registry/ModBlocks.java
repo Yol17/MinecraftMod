@@ -14,6 +14,7 @@ import io.github.yol17.finalera.block.DecorBlock;
 import io.github.yol17.finalera.block.StationBlock;
 import io.github.yol17.finalera.block.ChargeLightBlock;
 import io.github.yol17.finalera.block.RiftCellBlock;
+import io.github.yol17.finalera.block.RiftTearBlock;
 import net.minecraft.world.level.block.TransparentBlock;
 import io.github.yol17.finalera.block.EraChestBlock;
 import io.github.yol17.finalera.block.HotStoneOvenBlock;
@@ -264,6 +265,35 @@ public final class ModBlocks {
             inner(MapColor.NONE).sound(SoundType.GLASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
     public static final DeferredBlock<ShellDoorBlock> SHELL_DOOR = BLOCKS.registerBlock("shell_door", ShellDoorBlock::new,
             inner(MapColor.COLOR_PINK).noCollission().noOcclusion().lightLevel(state -> 10).sound(SoundType.AMETHYST));
+    /** La concha por fuera, viva y hecha piedra. Las formas y las texturas salen de tools/amonite.py. */
+    public static final DeferredBlock<Block> OLD_SHELL = BLOCKS.registerSimpleBlock("old_shell", shell(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<Block> WEATHERED_SHELL = BLOCKS.registerSimpleBlock("weathered_shell", shell(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<Block> SHELL_SEAM = BLOCKS.registerSimpleBlock("shell_seam", shell(MapColor.COLOR_BLACK));
+    public static final DeferredBlock<Block> OLD_RIB = BLOCKS.registerSimpleBlock("old_rib", shell(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<Block> WORN_RIB = BLOCKS.registerSimpleBlock("worn_rib", shell(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<Block> MOSSY_OLD_SHELL = BLOCKS.registerSimpleBlock("mossy_old_shell", shell(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<Block> MOSSY_OLD_RIB = BLOCKS.registerSimpleBlock("mossy_old_rib", shell(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<Block> IRIDESCENT_SHELL = BLOCKS.registerSimpleBlock("iridescent_shell", shell(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<Block> DULL_NACRE = BLOCKS.registerSimpleBlock("dull_nacre", shell(MapColor.QUARTZ));
+    public static final DeferredBlock<Block> SHELL_HOLLOW = BLOCKS.registerSimpleBlock("shell_hollow", shell(MapColor.COLOR_BLACK));
+    public static final DeferredBlock<Block> COPPER_HOOP = BLOCKS.registerSimpleBlock("copper_hoop", shell(MapColor.COLOR_ORANGE).sound(SoundType.COPPER));
+    public static final DeferredBlock<Block> GLOWING_SEAM_AMBER = BLOCKS.registerSimpleBlock("glowing_seam_amber", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 7));
+    public static final DeferredBlock<Block> GLOWING_RIB_AMBER = BLOCKS.registerSimpleBlock("glowing_rib_amber", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 7));
+    public static final DeferredBlock<Block> RIFT_GLOW_AMBER = BLOCKS.registerSimpleBlock("rift_glow_amber", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 13));
+    public static final DeferredBlock<Block> GLOWING_SEAM_EMBER = BLOCKS.registerSimpleBlock("glowing_seam_ember", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 7));
+    public static final DeferredBlock<Block> GLOWING_RIB_EMBER = BLOCKS.registerSimpleBlock("glowing_rib_ember", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 7));
+    public static final DeferredBlock<Block> RIFT_GLOW_EMBER = BLOCKS.registerSimpleBlock("rift_glow_ember", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 13));
+    public static final DeferredBlock<Block> GLOWING_SEAM_STORM = BLOCKS.registerSimpleBlock("glowing_seam_storm", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 7));
+    public static final DeferredBlock<Block> GLOWING_RIB_STORM = BLOCKS.registerSimpleBlock("glowing_rib_storm", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 7));
+    public static final DeferredBlock<Block> RIFT_GLOW_STORM = BLOCKS.registerSimpleBlock("rift_glow_storm", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 13));
+    public static final DeferredBlock<Block> FOSSIL_SHELL = BLOCKS.registerSimpleBlock("fossil_shell", shell(MapColor.STONE).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> DARK_FOSSIL_SHELL = BLOCKS.registerSimpleBlock("dark_fossil_shell", shell(MapColor.STONE).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> FOSSIL_SEAM = BLOCKS.registerSimpleBlock("fossil_seam", shell(MapColor.STONE).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> FOSSIL_RIB = BLOCKS.registerSimpleBlock("fossil_rib", shell(MapColor.STONE).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> MOSSY_FOSSIL_SHELL = BLOCKS.registerSimpleBlock("mossy_fossil_shell", shell(MapColor.STONE).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> MOSSY_FOSSIL_RIB = BLOCKS.registerSimpleBlock("mossy_fossil_rib", shell(MapColor.STONE).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<RiftTearBlock> RIFT_TEAR = BLOCKS.registerBlock("rift_tear", RiftTearBlock::new,
+            inner(MapColor.COLOR_ORANGE).noCollission().noOcclusion().lightLevel(state -> 11).sound(SoundType.AMETHYST));
     public static final DeferredBlock<RoomConsoleBlock> ROOM_CONSOLE = BLOCKS.registerBlock("room_console", RoomConsoleBlock::new, inner(MapColor.COLOR_ORANGE).lightLevel(state -> 6).sound(SoundType.COPPER));
 
     public static final DeferredBlock<EraFurnaceBlock> PEAT_FURNACE = BLOCKS.registerBlock("peat_furnace", properties -> new EraFurnaceBlock(properties, false),

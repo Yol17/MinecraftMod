@@ -346,7 +346,7 @@ def pholiderpeton(p, P, con_patas, recoge, cosas):
     # --- aviso del salto: se junta como un resorte. El lomo arqueado bien alto, la cola en zigzag y la cabeza metida para atrás
     T = .9
     def resorte(f):
-        t = f * T; k = suave(t / .55); u = sube_(t, .6, T); q = s(TAU * 13 * t) * sube_(t, .4, .7); z = [0, -.34, .5, -.62, .7, -.7, .5, -.3]
+        t = f * T; k = suave(t / .4); u = sube_(t, .6, T); q = s(TAU * 13 * t) * sube_(t, .4, .7); z = [0, -.34, .5, -.62, .7, -.7, .5, -.3]
         r = {"body.p": (.7 * q, -17 * k + 3 * u, (28 + 8 * u) * k), "body.r": (.46 * k, 0, .02 * q), "f1.r": (-.4 * k, 0, 0), "head.r": (-.5 * k, 0, .03 * q), "jaw.r": (.05 * k, 0, 0)}
         for i, (x, y) in enumerate(zip((-.26, -.6, -.4, .22, .22, .12, .1, .08), z)): r[f"b{i + 1}.r"] = (x * k, y * k * (1 + .1 * u) + .02 * q, 0); r[f"b{i + 1}.p"] = (0, 0, -4 * k)
         return {**r, **patas_(lambda h, g, j: (-.5 * k if h.endswith("arm") else .55 * k, .35 * k, .3 * k)), **cosas(f, 9, .12 * k)}
@@ -381,7 +381,7 @@ def pholiderpeton(p, P, con_patas, recoge, cosas):
     T = .8
     carga = {"body.p": (0, -8, 14), "body.r": (-.2, 0, 0), "f1.r": (-.42, 0, 0), "head.r": (-.5, 0, 0), "b1.r": (.12, 0, 0), "b2.r": (.08, 0, 0)}
     def junta(f):
-        t = f * T; k = suave(t / .4); g = sube_(t, .15, .62); q = s(TAU * 12 * t) * sube_(t, .5, .7); glu = max(0, s(TAU * 3.5 * t)) * .12
+        t = f * T; k = suave(t / .26); g = sube_(t, .08, .48); q = s(TAU * 12 * t) * sube_(t, .5, .7); glu = max(0, s(TAU * 3.5 * t)) * .12
         r = {h: tuple(e * k for e in v) for h, v in carga.items()}; r["head.r"] = (-.5 * k, .03 * q, .03 * q)
         return {**r, **infla(min(1.1, g * (1 + glu))), "throat.p": (0, 6 * g, 0), "jaw.r": (0, 0, 0), "lids.p": (0, -2.5 * g, 0), **ondea(t, .2, 1.2), **cosas(f, 5, .12)}
     A["spit_warn"] = en_barro(T, False, junta, 32)
@@ -396,7 +396,7 @@ def pholiderpeton(p, P, con_patas, recoge, cosas):
     # --- aviso del coletazo: de espaldas, la cola sube como un mástil y se dobla para un costado
     T = .8
     def mastil(f):
-        t = f * T; k = suave(t / .5); u = sube_(t, .35, T); q = s(TAU * 11 * t) * sube_(t, .45, .65)
+        t = f * T; k = suave(t / .32); u = sube_(t, .25, .62); q = s(TAU * 11 * t) * sube_(t, .45, .65)
         r = {"body.p": (0, 3 * k, -4 * k), "body.r": (.04 * k, .1 * u, 0), "f1.r": (0, -.1 * u, 0), "head.r": (.05 * k, -.25 * u, 0)}
         for i, x in enumerate((.02, .12, .3, .36, .36, .24, .05, 0)): r[f"b{i + 1}.r"] = (x * k, .02 * q * (i > 2), 0)
         # Doblada, la punta mira al costado del que va a venir el golpe.
@@ -521,11 +521,11 @@ def meganeura(p, ps):
 
     # ---------------- los ataques nuevos (0.50)
     # --- aviso de la descarga, posada: parada en puntas de pie, las cuatro alas juntas para arriba como una mariposa, y todo erizado
-    T = 1.0; parada = lambda f: 10 * suave(f * T / .35)
+    T = 1.0; parada = lambda f: 10 * suave(f * T / .28)
     def eriza(k, t, q):
         r = suma(alas(1.42 * k + .05 * q, -.05 * k, -.5 * k, .02 * k + .03 * q, 1.36 * k - .05 * q, .02 * q), {f"{h}.r": (((.16 if i % 2 else -.1) + .01 * i) * k + .02 * q * (-1) ** i, 0, 0) for i, h in enumerate(abd)}, muerde(.75 * k))
         return suma(r, {"body.r": (.1 * k, 0, .03 * q), "head.r": (.35 * k, 0, .05 * q)})
-    def carga(f): t = f * T; k = suave(t / .35); return {**eriza(k, t, s(TAU * (6 * t + 7 * t * t)) * (.4 + .9 * f)), "body.p": (.8 * s(TAU * 17 * t) * f, -parada(f), 0)}
+    def carga(f): t = f * T; k = suave(t / .28); return {**eriza(k, t, s(TAU * (6 * t + 7 * t * t)) * (.4 + .9 * f)), "body.p": (.8 * s(TAU * 17 * t) * f, -parada(f), 0)}
     A["charge_up"] = en_aire(T, False, carga, lambda f, q, x, z: (x * .9, z * .92, 0), 50)
     # --- y suelta todo de golpe: las alas en cruz, las patas estiradas
     T = .5

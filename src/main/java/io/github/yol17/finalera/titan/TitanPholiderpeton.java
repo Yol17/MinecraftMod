@@ -1604,6 +1604,11 @@ public class TitanPholiderpeton extends Titan {
         roll = Mth.approach(roll, act == Act.BLOWN || act == Act.BEACHED ? 1.0F : 0.0F, 0.06F);
     }
 
+    /** Cuánto lleva girando en el remolino, de 0 a 1. Solo para el dibujo. */
+    public float whirl(float partialTick) {
+        return act() == Act.WHIRL ? Mth.clamp(stateTime(partialTick) / 10.0F, 0.0F, 1.0F) : 0.0F;
+    }
+
     /** Cuánto está panza arriba, de 0 a 1. */
     public float roll(float partialTick) {
         return Mth.lerp(partialTick, rollBefore, roll);

@@ -93,7 +93,6 @@ jobs:
           - {n: 1, escena: titan_extra_arthropleura}
           - {n: 2, escena: titan_extra_pholiderpeton}
           - {n: 3, escena: titan_extra_meganeura}
-          - {n: 4, escena: titan_libro}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

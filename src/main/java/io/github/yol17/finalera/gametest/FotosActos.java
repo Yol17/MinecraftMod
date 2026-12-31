@@ -73,7 +73,7 @@ final class FotosActos {
         Take now = TAKES.get(take);
         int t = since++;
         Fotografo.onServer(mc, player -> frame(player, now, t));
-        if (t > 6 && t % 2 == 0) {
+        if (t > 6) {
             mc.options.fov().set(55);
             Fotografo.shoot(mc, String.format("v%02d_%05d", take, total));
         }
@@ -100,6 +100,8 @@ final class FotosActos {
 
     private static void cast(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
+        // En cámara lenta, para que la computadora de las fotos llegue a dibujar cada tick.
+        player.server.tickRateManager().setTickRate(5.0F);
         Titan found = (Titan) level.getEntity(TitanArenas.get(level).all().getFirst().guard());
         if (found instanceof TitanArthropleura one) {
             bot = new TitanBot(level, spot(0, 0, 25), one);
@@ -360,7 +362,7 @@ final class FotosActos {
                 bot.setPos(spot(Math.sin(t * 0.03) * 12.0, 0, 8 + Math.cos(t * 0.03) * 12.0));
             }
         })));
-        TAKES.add(new Take("pozo", 170, new Vec3(-10, 4, 13), tell.andThen(t -> {
+        TAKES.add(new Take("pozo", 120, new Vec3(-14, 6, 14), tell.andThen(t -> {
             if (t == 0 && !one.pits().isEmpty()) {
                 Vec3 pit = Vec3.atBottomCenterOf(one.pits().getLast());
                 Vec3 way = spot(0, 0, 0).subtract(pit).multiply(1.0, 0.0, 1.0);
@@ -392,7 +394,8 @@ final class FotosActos {
         TAKES.add(new Take(name, ticks, eye, tell.andThen(t -> {
             if (t == 0) {
                 one.skipTo(phase);
-                one.moveTo(spot(0, -2.2, -2), 0.0F, 0.0F);
+                // Con la cola ya empieza de espaldas, que es como avisa.
+                one.moveTo(spot(0, -2.2, -2), name.equals("cola") ? 180.0F : 0.0F, 0.0F);
                 bot.setPos(spot(0, 0, far));
             }
             play.accept(t);
@@ -409,11 +412,6 @@ final class FotosActos {
                 bot.setPos(spot(7, 0, 24));
             } else if (one.act() == TitanPholiderpeton.Act.SWEEP) {
                 one.act(TitanPholiderpeton.Act.STRANDED, 60);
-            }
-        });
-        inMud(one, tell, "ola", 50, 1, new Vec3(-12, 4, 11), 26, t -> {
-            if (t == 0) {
-                one.force(TitanMove.WAVE);
             }
         });
         inMud(one, tell, "escupida", 50, 3, new Vec3(-8, 3, 15), 24, t -> {
@@ -439,6 +437,11 @@ final class FotosActos {
         inMud(one, tell, "remolino", 110, 3, new Vec3(-13, 14, 9), 30, t -> {
             if (t == 0) {
                 one.force(TitanMove.WHIRLPOOL);
+            }
+        });
+        inMud(one, tell, "ola", 50, 1, new Vec3(-12, 4, 11), 26, t -> {
+            if (t == 0) {
+                one.force(TitanMove.WAVE);
             }
         });
     }

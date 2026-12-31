@@ -11,6 +11,8 @@
     "minecraft:sandstone",
     "finalera:coquina",
     "minecraft:granite",
-    "minecraft:calcite"
+    "minecraft:calcite",
+    "finalera:rippled_sand",
+    "finalera:cracked_mud"
   ]
 }

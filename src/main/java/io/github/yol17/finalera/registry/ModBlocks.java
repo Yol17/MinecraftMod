@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.block.GroundLayerBlock;
 import io.github.yol17.finalera.block.SeabedBlock;
 import io.github.yol17.finalera.block.AnthraciteBlock;
 import io.github.yol17.finalera.block.ColumnBlock;
@@ -375,6 +376,20 @@ public final class ModBlocks {
     public static final DeferredBlock<FormationBlock> RUST_STAIN = BLOCKS.registerBlock("rust_stain", properties -> new FormationBlock(properties, 16, 1, false), stain(MapColor.COLOR_ORANGE));
     /** Fondo de río, con las ondas que dejó la corriente. */
     public static final DeferredBlock<Block> RIPPLED_SANDSTONE = BLOCKS.registerSimpleBlock("rippled_sandstone", BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.SANDSTONE));
+    /** Las ondas que deja el agua playa en la arena. */
+    public static final DeferredBlock<Block> RIPPLED_SAND = BLOCKS.registerSimpleBlock("rippled_sand", BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.5F).sound(SoundType.SAND));
+    /** Barro que se secó al sol y se rajó. */
+    public static final DeferredBlock<Block> CRACKED_MUD = BLOCKS.registerSimpleBlock("cracked_mud", BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.PACKED_MUD));
+    /** Algas que trajo la marea. */
+    public static final DeferredBlock<net.minecraft.world.level.block.CarpetBlock> SEAWEED_WRACK = BLOCKS.registerBlock("seaweed_wrack", net.minecraft.world.level.block.CarpetBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().replaceable().instabreak().sound(SoundType.WET_GRASS).pushReaction(PushReaction.DESTROY));
+    /** Capas finas para los desniveles de un bloque. */
+    public static final DeferredBlock<GroundLayerBlock> PEAT_LAYER = layer("peat_layer", MapColor.COLOR_BLACK, SoundType.MUD);
+    public static final DeferredBlock<GroundLayerBlock> MUD_LAYER = layer("mud_layer", MapColor.TERRACOTTA_CYAN, SoundType.MUD);
+    public static final DeferredBlock<GroundLayerBlock> DRY_MUD_LAYER = layer("dry_mud_layer", MapColor.DIRT, SoundType.PACKED_MUD);
+    public static final DeferredBlock<GroundLayerBlock> LITTER_LAYER = layer("litter_layer", MapColor.PODZOL, SoundType.AZALEA_LEAVES);
+    public static final DeferredBlock<GroundLayerBlock> SAND_LAYER = layer("sand_layer", MapColor.SAND, SoundType.SAND);
+    public static final DeferredBlock<GroundLayerBlock> ASH_LAYER = layer("ash_layer", MapColor.COLOR_LIGHT_GRAY, SoundType.SAND);
     /** El suelo donde crecían los árboles del carbón, atravesado por sus raicillas. */
     public static final DeferredBlock<Block> ROOTED_CLAY = BLOCKS.registerSimpleBlock("rooted_clay", BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.CLAY));
     public static final DeferredBlock<Block> FERN_SHALE = BLOCKS.registerSimpleBlock("fern_shale",
@@ -445,5 +460,9 @@ public final class ModBlocks {
     }
 
     private ModBlocks() {
+    }
+
+    private static DeferredBlock<GroundLayerBlock> layer(String name, MapColor color, SoundType sound) {
+        return BLOCKS.registerBlock(name, GroundLayerBlock::new, BlockBehaviour.Properties.of().mapColor(color).strength(0.2F).sound(sound).replaceable().pushReaction(PushReaction.DESTROY));
     }
 }

@@ -97,6 +97,12 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
             tidy(level, startX, startZ);
             weed(level, startX, startZ);
         }
+        if (pass == Pass.SIGN) {
+            io.github.yol17.finalera.world.relief.Relief relief = ReliefTerrain.of(level.getLevel());
+            if (relief != null) {
+                ReliefGround.finish(level, relief, startX, startZ, context.random());
+            }
+        }
         return any;
     }
 

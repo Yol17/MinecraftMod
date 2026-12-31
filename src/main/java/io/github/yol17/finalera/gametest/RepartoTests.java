@@ -51,6 +51,7 @@ public class RepartoTests {
             ModBiomes.LAST_REFUGE, Set.of("petrolacosaurus 12 2-3", "megarachne 10 1-2", "limnoscelis 7 1-1", "arthropleura 7 1-1", "ophiacodon 4 1-1", "stenodictya 14 1-3", "actiobates 8 1-2", "diplocaulus 10 1-2"),
             ModBiomes.PANGEA_RANGE_305, Set.of("desmatodon 8 1-2", "petrolacosaurus 8 1-2", "archaeothyris 8 1-1", "gnathorhiza 10 1-2"),
             ModBiomes.CRINOID_SEA, Set.of("iniopteryx 10 3-6", "goniatite 10 3-6", "trilobite 14 2-5", "dracopristis 10 1-1", "listracanthus 6 1-1", "edestus 3 1-1", "orthocone 9 1-2"),
+            ModBiomes.TIDAL_SHORE, Set.of("hibbertopterus 8 1-1", "eophrynus 6 1-1", "amphicentrum 8 2-4"),
             ModBiomes.PANTHALASSA, Set.of("goniatite 14 4-8", "iniopteryx 6 2-4", "stethacanthus 10 1-2", "orthocone 6 1-2", "edestus 4 1-1", "listracanthus 3 1-1"));
 
     private static String name(EntityType<?> type) {

@@ -1,0 +1,98 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.9,
+  "downfall": 0.7,
+  "effects": {
+    "sky_color": 11060404,
+    "fog_color": 12372136,
+    "water_color": 4879464,
+    "water_fog_color": 1985096,
+    "grass_color": 8032074,
+    "foliage_color": 8032074,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    }
+  },
+  "spawners": {
+    "monster": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "misc": [],
+    "ambient": [
+      {
+        "type": "finalera:eophrynus",
+        "weight": 6,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "water_creature": [],
+    "water_ambient": [
+      {
+        "type": "finalera:amphicentrum",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      }
+    ],
+    "creature": [
+      {
+        "type": "finalera:hibbertopterus",
+        "weight": 8,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "creature_spawn_probability": 0.12,
+  "carvers": {
+    "air": [
+      "minecraft:cave",
+      "minecraft:cave_extra_underground"
+    ]
+  },
+  "features": [
+    [
+      "finalera:past_surface",
+      "finalera:cave_site_dig"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper"
+    ],
+    [
+      "finalera:cave_dressing",
+      "finalera:cave_filling",
+      "finalera:cave_site_dress"
+    ],
+    [],
+    [
+      "finalera:fern_sparse",
+      "finalera:horsetail_patch"
+    ],
+    [
+      "finalera:cave_site_sign",
+      "minecraft:freeze_top_layer"
+    ]
+  ]
+}

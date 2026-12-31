@@ -7,6 +7,7 @@ import io.github.yol17.finalera.network.ArenaMoodPayload;
 import io.github.yol17.finalera.titan.Titan;
 import io.github.yol17.finalera.titan.TitanArenas;
 import io.github.yol17.finalera.titan.TitanKind;
+import io.github.yol17.finalera.world.relief.Relief;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -147,6 +148,10 @@ public final class TitanSites extends SavedData {
     }
 
     private static int height(ServerLevel level, double x, double z) {
+        Relief relief = ReliefTerrain.of(level);
+        if (relief != null) {
+            return relief.at(Mth.floor(x), Mth.floor(z)).feet();
+        }
         return level.getChunkSource().getGenerator().getBaseHeight(Mth.floor(x), Mth.floor(z), Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState());
     }
 
@@ -224,6 +229,10 @@ public final class TitanSites extends SavedData {
                 return null;
             }
         }
+        if (isCrossed(level, field)) {
+            no[3]++;
+            return null;
+        }
         // Y que los caminos no terminen adentro del agua.
         for (int trail = 0; trail < 3; trail++) {
             for (double along = 74.0; along < field.trail - 6.0; along += 9.0) {
@@ -257,6 +266,30 @@ public final class TitanSites extends SavedData {
                     return true;
                 }
                 last = ground;
+            }
+        }
+        return false;
+    }
+
+    /** Si un río pasa por el campo o corta un camino: el campo taparía el agua. */
+    private static boolean isCrossed(ServerLevel level, TitanField field) {
+        Relief relief = ReliefTerrain.of(level);
+        if (relief == null) {
+            return false;
+        }
+        for (int dx = -(int) field.end(); dx <= field.end(); dx += 5) {
+            for (int dz = -(int) field.end(); dz <= field.end(); dz += 5) {
+                if (Math.hypot(dx, dz) < field.end() && relief.at(field.center.getX() + dx, field.center.getZ() + dz).river < 3.0) {
+                    return true;
+                }
+            }
+        }
+        for (int trail = 0; trail < 3; trail++) {
+            for (double along = field.end(); along < field.trail; along += 3.0) {
+                BlockPos here = field.onTrail(trail, along);
+                if (relief.at(here.getX(), here.getZ()).river < 3.5) {
+                    return true;
+                }
             }
         }
         return false;

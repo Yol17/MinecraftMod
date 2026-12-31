@@ -20,7 +20,7 @@ public final class BasinRocks {
     /** El pantano, el mar playo que lo tapaba y lo que quedó cinco millones de años después. */
     static boolean isBasin(Holder<Biome> biome) {
         return biome.is(ModBiomes.COAL_SWAMP) || biome.is(ModBiomes.CALAMITES_MARSH) || biome.is(ModBiomes.COAL_LAGOON) || biome.is(ModBiomes.CRINOID_SEA)
-                || biome.is(ModBiomes.BURNT_UPLAND) || biome.is(ModBiomes.LAST_REFUGE);
+                || biome.is(ModBiomes.BURNT_UPLAND) || biome.is(ModBiomes.LAST_REFUGE) || biome.is(ModBiomes.TIDAL_SHORE);
     }
 
     /** Cuánto suben o bajan las capas en ese lugar. */
@@ -96,6 +96,11 @@ public final class BasinRocks {
             case 11, 12 -> Blocks.GRANITE;
             default -> Blocks.STONE;
         }).defaultBlockState();
+    }
+
+    /** En el relieve nuevo, además, las capas suben hacia las cumbres: las empujó el choque. */
+    static BlockState folded(int x, int y, int z, double spine) {
+        return folded(x, y - (int) Math.round((Math.abs(spine) + Dunes.noise(x / 70.0, z / 70.0 + 40.0) * 22.0) * -0.62), z);
     }
 
     /** Viste la roca que asoma, también en las paredes. */

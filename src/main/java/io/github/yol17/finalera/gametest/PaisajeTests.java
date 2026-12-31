@@ -52,7 +52,7 @@ public class PaisajeTests {
                     heights.append((char) ('0' + Math.clamp((height - 20) / 4, 0, 70)));
                     highest = Math.max(highest, height);
                     // De z = 1300 para el norte hay un corte completo.
-                    if (z <= 1000 && z >= -1500) {
+                    if (z <= 2300 && z >= -2500) {
                         double[] sum = where.computeIfAbsent(index < 0 ? "?" : era.biomes.get(index).location().getPath(), name -> new double[3]);
                         sum[0]++;
                         sum[1] += z;

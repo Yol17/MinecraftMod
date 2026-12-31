@@ -77,6 +77,10 @@ public final class CaveSites {
     }
 
     private static int height(ServerLevel level, int x, int z) {
+        io.github.yol17.finalera.world.relief.Relief relief = ReliefTerrain.of(level);
+        if (relief != null) {
+            return relief.at(x, z).feet();
+        }
         return level.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState());
     }
 
@@ -101,6 +105,17 @@ public final class CaveSites {
     /** Tierra firme y pareja, sin agua alrededor. Devuelve la altura del primer bloque libre, o cero. */
     private static int firm(ServerLevel level, int x, int z, int least, int most) {
         int middle = height(level, x, z);
+        io.github.yol17.finalera.world.relief.Relief relief = ReliefTerrain.of(level);
+        if (relief != null) {
+            // La llanura nueva es más baja: alcanza con que esté seco.
+            least = 64;
+            for (int side = 0; side < 16; side++) {
+                io.github.yol17.finalera.world.relief.Spot spot = relief.at(x + (int) (Math.cos(side * 0.3927) * (side % 2 == 0 ? 7 : 13)), z + (int) (Math.sin(side * 0.3927) * (side % 2 == 0 ? 7 : 13)));
+                if (spot.water > 0 || spot.river < 3.0) {
+                    return 0;
+                }
+            }
+        }
         if (middle < least || middle > most) {
             return 0;
         }
@@ -261,6 +276,10 @@ public final class CaveSites {
         if (TitanSites.isCleared(level.getLevel(), pos)) {
             return true;
         }
+        io.github.yol17.finalera.world.relief.Relief relief = ReliefTerrain.of(level.getLevel());
+        if (relief != null && ReliefGround.isOpen(relief, pos)) {
+            return true;
+        }
         for (CaveSite site : touching(level.getLevel(), pos.getX() & ~15, pos.getZ() & ~15)) {
             if (site.kind == CaveSite.Kind.SKYLIGHT && Math.hypot(pos.getX() - site.heart.getX(), pos.getZ() - site.heart.getZ()) < 17.0) {
                 return true;
@@ -330,7 +349,7 @@ public final class CaveSites {
         }
         for (int[] step : new int[][] {{20, 0}, {-20, 0}, {0, 20}, {0, -20}}) {
             int side = height(level, x + step[0], z + step[1]);
-            if (side < Math.max(64, ground - 3) || side > ground + 9) {
+            if (side < Math.max(63, ground - 3) || side > ground + 9) {
                 return null;
             }
         }

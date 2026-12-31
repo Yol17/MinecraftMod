@@ -45,7 +45,7 @@ public class CavernasTests {
     private static final int TALL = 40;
     private static final int LOW = -58;
     private static final int X0 = -384;
-    private static final int Z0 = 1050 - PaleoMap.PERIOD;
+    private static final int Z0 = -704;
 
     /** Una caverna: lo que se puede recorrer con una caja libre de 20 x 12 x 20 bloques. */
     record Cavern(int volume, int long_, int tall, int y, String kind, String where) {

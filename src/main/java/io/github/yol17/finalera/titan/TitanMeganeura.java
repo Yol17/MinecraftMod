@@ -1087,7 +1087,7 @@ public class TitanMeganeura extends Titan {
         letGo = true;
         player.resetFallDistance();
         // Cada vez que se le suben, menos paciencia: se saltea lo que ya no le funcionó.
-        bucks = Math.min(2, rides++);
+        bucks = rides++ == 0 ? 1 : 2;
         combo = 0;
         drop(TitanMove.PASS);
         finish(TitanMove.CHASER);

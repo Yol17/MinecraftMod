@@ -345,6 +345,7 @@ public class TitanMegaTests {
             } else if (step[0] == 3 && titan.act() == Act.RIDDEN) {
                 helper.assertTrue(bot.getVehicle() == titan, "Agarrado, igual lo tiró");
                 bot.stopUsingItem();
+                titan.force(TitanMove.BUCK);
                 step[0] = 4;
             } else if (step[0] == 4 && bot.getVehicle() == null) {
                 helper.assertTrue(titan.act() == Act.AIM && !titan.isSteady(), "Lo tiró y se quedó dando vueltas: " + titan.act());

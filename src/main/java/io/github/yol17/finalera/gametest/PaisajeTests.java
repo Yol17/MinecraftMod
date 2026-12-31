@@ -52,7 +52,7 @@ public class PaisajeTests {
                     heights.append((char) ('0' + Math.clamp((height - 20) / 4, 0, 70)));
                     highest = Math.max(highest, height);
                     // De z = 1300 para el norte hay un corte completo.
-                    if (z <= 1000 && z >= -1500) {
+                    if (z <= 2300 && z >= -2500) {
                         double[] sum = where.computeIfAbsent(index < 0 ? "?" : era.biomes.get(index).location().getPath(), name -> new double[3]);
                         sum[0]++;
                         sum[1] += z;
@@ -133,7 +133,7 @@ public class PaisajeTests {
                 }
             }
             Map<Block, Integer> count = count(past, center, range, 96, 62);
-            check(helper, range.location().getPath() + " " + center.toShortString(), count, 40, ModBlocks.CORDAITES_LOG.get(), ModBlocks.WALCHIA_LOG.get(), Blocks.TUFF, Blocks.GRANITE, Blocks.CALCITE);
+            check(helper, range.location().getPath() + " " + center.toShortString(), count, 40, ModBlocks.CORDAITES_LOG.get(), ModBlocks.WALCHIA_LOG.get(), Blocks.TUFF, Blocks.ANDESITE);
             helper.assertTrue(count.getOrDefault(ModBlocks.LEPIDODENDRON_LOG.get(), 0) < 30 && count.getOrDefault(Blocks.GRASS_BLOCK, 0) < 40, "Árboles de pantano o pasto en la montaña");
         }
         helper.succeed();

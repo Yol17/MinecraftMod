@@ -195,6 +195,20 @@ public class PasadoTests {
         Pair<BlockPos, Holder<Biome>> found = past.findClosestBiome3d(biome -> biome.is(key), new BlockPos(0, 80, 0), 6400, 64, 64);
         helper.assertTrue(found != null, "No aparece " + key.location());
         BlockPos center = found.getFirst();
+        // En el relieve nuevo, un lugar típico: la ladera con bosque, el mar ya hondo o el océano abierto.
+        var relief = io.github.yol17.finalera.world.ReliefTerrain.of(past);
+        boolean range = ModBiomes.isRange(found.getSecond());
+        if (relief != null && (range || key == ModBiomes.CRINOID_SEA || key == ModBiomes.PANTHALASSA)) {
+            for (int i = 0; i < 40000; i++) {
+                int x = (int) (Math.cos(i * 2.4) * Math.sqrt(i) * 30.0);
+                int z = (int) (Math.sin(i * 2.4) * Math.sqrt(i) * 30.0);
+                var spot = relief.at(x, z);
+                if (range ? spot.base > 104.0 && spot.base < 118.0 && spot.water == 0 && relief.at(x + 90, z).base > 92.0 && relief.at(x - 90, z).base > 92.0 && relief.at(x, z + 90).base > 92.0 && relief.at(x, z - 90).base > 92.0
+                        : key == ModBiomes.CRINOID_SEA ? Math.abs(spot.coast + 280.0) < 30.0 : spot.coast < -780.0 && spot.coast > -900.0) {
+                    return new BlockPos(x, 80, z);
+                }
+            }
+        }
         // Un poco hacia adentro, para no medir el borde del bioma.
         for (int[] step : new int[][] {{96, 0}, {-96, 0}, {0, 96}, {0, -96}}) {
             BlockPos moved = center.offset(step[0], 0, step[1]);

@@ -20,7 +20,7 @@ public final class BasinRocks {
     /** El pantano, el mar playo que lo tapaba y lo que quedó cinco millones de años después. */
     static boolean isBasin(Holder<Biome> biome) {
         return biome.is(ModBiomes.COAL_SWAMP) || biome.is(ModBiomes.CALAMITES_MARSH) || biome.is(ModBiomes.COAL_LAGOON) || biome.is(ModBiomes.CRINOID_SEA)
-                || biome.is(ModBiomes.BURNT_UPLAND) || biome.is(ModBiomes.LAST_REFUGE);
+                || biome.is(ModBiomes.BURNT_UPLAND) || biome.is(ModBiomes.LAST_REFUGE) || biome.is(ModBiomes.TIDAL_SHORE);
     }
 
     /** Cuánto suben o bajan las capas en ese lugar. */
@@ -96,6 +96,19 @@ public final class BasinRocks {
             case 11, 12 -> Blocks.GRANITE;
             default -> Blocks.STONE;
         }).defaultBlockState();
+    }
+
+    /** En el relieve nuevo son bancos gruesos, inclinados todos para el mismo lado y con pliegues anchos: los empujó el choque. */
+    static BlockState folded(int x, int y, int z, double spine) {
+        double dip = y * 0.75 + spine * 0.62 + x * 0.17 + Dunes.noise(x / 95.0, z / 95.0 + 40.0) * 24.0 + Dunes.noise(x / 31.0 + 9.0, z / 31.0) * 4.0;
+        // El límite entre un banco y otro no es una raya.
+        double at = dip + (Math.floorMod(x * 31 + y * 17 + z * 57, 7) - 3) * 0.35;
+        double part = at * 1.3 - Math.floor(at * 1.3 / 58.0) * 58.0;
+        // Las vetas de cuarzo y calcita aparecen y se cortan.
+        if (part > 27.0 && part < 28.4 && Dunes.noise(x / 13.0 + 70.0, z / 13.0 + y / 9.0) > 0.12) {
+            return Blocks.CALCITE.defaultBlockState();
+        }
+        return (part < 11.0 ? Blocks.TUFF : part < 24.0 ? Blocks.STONE : part < 34.0 ? Blocks.ANDESITE : part < 47.0 ? Blocks.STONE : part < 51.0 ? Blocks.GRANITE : Blocks.COBBLED_DEEPSLATE).defaultBlockState();
     }
 
     /** Viste la roca que asoma, también en las paredes. */

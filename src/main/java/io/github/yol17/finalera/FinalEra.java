@@ -59,6 +59,7 @@ public class FinalEra {
         ModArmor.MATERIALS.register(modBus);
         modBus.addListener(CraftPayload::register);
         modBus.addListener(io.github.yol17.finalera.network.ArenaMoodPayload::register);
+        modBus.addListener(io.github.yol17.finalera.network.ReliefPayload::register);
         NeoForge.EVENT_BUS.addListener(SetArmorItem::onDamage);
         NeoForge.EVENT_BUS.addListener(Interior::onBreak);
         ModFeatures.FEATURES.register(modBus);
@@ -85,6 +86,7 @@ public class FinalEra {
         NeoForge.EVENT_BUS.addListener(Interior::onJoin);
         NeoForge.EVENT_BUS.addListener(EraWeather::onLoad);
         NeoForge.EVENT_BUS.addListener(EraTerrain::onLoad);
+        NeoForge.EVENT_BUS.addListener(EraTerrain::onLevelTick);
         NeoForge.EVENT_BUS.addListener(EraWeather::onWake);
         NeoForge.EVENT_BUS.addListener(EraWeather::onJoin);
         LOGGER.info("Final Era cargado");

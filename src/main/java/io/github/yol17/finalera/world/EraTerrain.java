@@ -1,9 +1,11 @@
 package io.github.yol17.finalera.world;
 
+import io.github.yol17.finalera.world.relief.Relief;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ChunkMap;
@@ -23,6 +25,9 @@ public final class EraTerrain {
     /** Lo mismo, para las que además siguen el mapa de su época. */
     private static final String MAP_MARK = "finalera_mapa.txt";
 
+    /** Y para las que nacieron con el relieve hecho por el agua: ver {@link ReliefTerrain}. */
+    private static final String RIVER_MARK = "finalera_rios.txt";
+
     /** Sale de la semilla del mundo, para que dos mundos con la misma semilla sigan siendo iguales. */
     public static long seed(long world, Era era) {
         return RandomSupport.mixStafford13(world + era.millions * RandomSupport.GOLDEN_RATIO_64);
@@ -34,8 +39,24 @@ public final class EraTerrain {
             Path folder = DimensionType.getStorageFolder(level.dimension(), level.getServer().getWorldPath(LevelResource.ROOT));
             Era era = Era.of(level.dimension());
             boolean mapped = PaleoMap.covers(era) && isFresh(folder, MAP_MARK);
+            boolean rivers = PaleoMap.covers(era) && isFresh(folder, RIVER_MARK);
             if (isFresh(folder) || mapped) {
-                apply(level, era, mapped);
+                apply(level, era, mapped, rivers);
+            }
+        }
+    }
+
+    /** Le cuenta a cada jugador qué relieve tiene alrededor, para que vea la cordillera a lo lejos. */
+    public static void onLevelTick(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel level && level.getGameTime() % 100 == 0 && !level.players().isEmpty()) {
+            Era era = Era.of(level.dimension());
+            if (era != null && PaleoMap.covers(era) && ReliefTerrain.of(level) != null) {
+                var payload = new io.github.yol17.finalera.network.ReliefPayload(era == Era.QUEMADO, seed(level.getSeed(), era));
+                for (var player : level.players()) {
+                    if (player.connection.hasChannel(io.github.yol17.finalera.network.ReliefPayload.TYPE)) {
+                        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, payload);
+                    }
+                }
             }
         }
     }
@@ -67,15 +88,25 @@ public final class EraTerrain {
     }
 
     public static void apply(ServerLevel level, Era era) {
-        apply(level, era, PaleoMap.covers(era));
+        apply(level, era, PaleoMap.covers(era), PaleoMap.covers(era));
     }
 
-    private static void apply(ServerLevel level, Era era, boolean mapped) {
+    /** El relieve anterior del Carbonífero, el de los mundos que ya lo habían explorado. */
+    public static void applyOld(ServerLevel level, Era era) {
+        apply(level, era, PaleoMap.covers(era), false);
+    }
+
+    private static void apply(ServerLevel level, Era era, boolean mapped, boolean rivers) {
         if (level.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator generator) {
             ChunkMap chunks = level.getChunkSource().chunkMap;
             long seed = seed(level.getSeed(), era);
-            NoiseGeneratorSettings settings = mapped ? PaleoMap.redraw(generator.generatorSettings().value(), era, seed) : generator.generatorSettings().value();
+            CompletableFuture<Relief> relief = rivers ? ReliefTerrain.prepare(era, seed) : null;
+            NoiseGeneratorSettings base = generator.generatorSettings().value();
+            NoiseGeneratorSettings settings = rivers ? ReliefTerrain.redraw(base, relief) : mapped ? PaleoMap.redraw(base, era, seed) : base;
             chunks.randomState = RandomState.create(PaleoMap.covers(era) ? PaleoMap.calmCaverns(PaleoMap.withoutIron(settings), PaleoMap.CALM) : settings, level.registryAccess().lookupOrThrow(Registries.NOISE), seed);
+            if (rivers) {
+                ReliefTerrain.remember(chunks.randomState, relief);
+            }
             chunks.chunkGeneratorState = generator.createState(level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET), chunks.randomState, seed);
         }
     }
@@ -84,7 +115,7 @@ public final class EraTerrain {
     public static RandomState withCaverns(ServerLevel level, Era era, double amount) {
         long seed = seed(level.getSeed(), era);
         NoiseGeneratorSettings base = ((NoiseBasedChunkGenerator) level.getChunkSource().getGenerator()).generatorSettings().value();
-        return RandomState.create(PaleoMap.calmCaverns(PaleoMap.withoutIron(PaleoMap.redraw(base, era, seed)), amount), level.registryAccess().lookupOrThrow(Registries.NOISE), seed);
+        return RandomState.create(PaleoMap.calmCaverns(PaleoMap.withoutIron(ReliefTerrain.redraw(base, ReliefTerrain.prepare(era, seed))), amount), level.registryAccess().lookupOrThrow(Registries.NOISE), seed);
     }
 
     private EraTerrain() {

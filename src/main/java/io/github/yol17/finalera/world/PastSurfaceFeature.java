@@ -27,6 +27,11 @@ public class PastSurfaceFeature extends Feature<NoneFeatureConfiguration> {
         RandomSource random = context.random();
         int startX = context.origin().getX() & ~15;
         int startZ = context.origin().getZ() & ~15;
+        io.github.yol17.finalera.world.relief.Relief relief = ReliefTerrain.of(level.getLevel());
+        if (relief != null) {
+            ReliefGround.place(level, relief, startX, startZ, random);
+            return true;
+        }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         Dunes dunes = new Dunes(level, startX, startZ);
         for (int x = startX; x < startX + 16; x++) {

@@ -190,6 +190,15 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> PYRITE_SUN = ITEMS.registerSimpleBlockItem(ModBlocks.PYRITE_SUN);
     public static final DeferredItem<BlockItem> CAVE_PEARLS = ITEMS.registerSimpleBlockItem(ModBlocks.CAVE_PEARLS);
     public static final DeferredItem<BlockItem> DEAD_BOUGHS = ITEMS.registerSimpleBlockItem(ModBlocks.DEAD_BOUGHS);
+    public static final DeferredItem<BlockItem> RIPPLED_SAND = ITEMS.registerSimpleBlockItem(ModBlocks.RIPPLED_SAND);
+    public static final DeferredItem<BlockItem> CRACKED_MUD = ITEMS.registerSimpleBlockItem(ModBlocks.CRACKED_MUD);
+    public static final DeferredItem<BlockItem> SEAWEED_WRACK = ITEMS.registerSimpleBlockItem(ModBlocks.SEAWEED_WRACK);
+    public static final DeferredItem<BlockItem> PEAT_LAYER = ITEMS.registerSimpleBlockItem(ModBlocks.PEAT_LAYER);
+    public static final DeferredItem<BlockItem> MUD_LAYER = ITEMS.registerSimpleBlockItem(ModBlocks.MUD_LAYER);
+    public static final DeferredItem<BlockItem> DRY_MUD_LAYER = ITEMS.registerSimpleBlockItem(ModBlocks.DRY_MUD_LAYER);
+    public static final DeferredItem<BlockItem> LITTER_LAYER = ITEMS.registerSimpleBlockItem(ModBlocks.LITTER_LAYER);
+    public static final DeferredItem<BlockItem> SAND_LAYER = ITEMS.registerSimpleBlockItem(ModBlocks.SAND_LAYER);
+    public static final DeferredItem<BlockItem> ASH_LAYER = ITEMS.registerSimpleBlockItem(ModBlocks.ASH_LAYER);
     public static final DeferredItem<BlockItem> CRUSHED_REEDS = ITEMS.registerSimpleBlockItem(ModBlocks.CRUSHED_REEDS);
     public static final DeferredItem<BlockItem> SULFUR_CRUST = ITEMS.registerSimpleBlockItem(ModBlocks.SULFUR_CRUST);
     public static final DeferredItem<BlockItem> SAL_AMMONIAC = ITEMS.registerSimpleBlockItem(ModBlocks.SAL_AMMONIAC);

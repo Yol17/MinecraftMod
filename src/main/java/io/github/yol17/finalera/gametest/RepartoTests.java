@@ -51,6 +51,7 @@ public class RepartoTests {
             ModBiomes.LAST_REFUGE, Set.of("petrolacosaurus 12 2-3", "megarachne 10 1-2", "limnoscelis 7 1-1", "arthropleura 7 1-1", "ophiacodon 4 1-1", "stenodictya 14 1-3", "actiobates 8 1-2", "diplocaulus 10 1-2"),
             ModBiomes.PANGEA_RANGE_305, Set.of("desmatodon 8 1-2", "petrolacosaurus 8 1-2", "archaeothyris 8 1-1", "gnathorhiza 10 1-2"),
             ModBiomes.CRINOID_SEA, Set.of("iniopteryx 10 3-6", "goniatite 10 3-6", "trilobite 14 2-5", "dracopristis 10 1-1", "listracanthus 6 1-1", "edestus 3 1-1", "orthocone 9 1-2"),
+            ModBiomes.TIDAL_SHORE, Set.of("hibbertopterus 8 1-1", "eophrynus 6 1-1", "amphicentrum 8 2-4"),
             ModBiomes.PANTHALASSA, Set.of("goniatite 14 4-8", "iniopteryx 6 2-4", "stethacanthus 10 1-2", "orthocone 6 1-2", "edestus 4 1-1", "listracanthus 3 1-1"));
 
     private static String name(EntityType<?> type) {
@@ -111,6 +112,18 @@ public class RepartoTests {
                 Pair<BlockPos, Holder<Biome>> found = past.findClosestBiome3d(biome -> biome.is(key), new BlockPos(place * 5000, 80, 0), 6400, 64, 64);
                 helper.assertTrue(found != null, "No aparece " + key.location());
                 BlockPos center = found.getFirst();
+                var relief = io.github.yol17.finalera.world.ReliefTerrain.of(past);
+                if (relief != null && ModBiomes.isRange(found.getSecond())) {
+                    // La cordillera de verdad, no la primera loma suelta.
+                    for (int i = 0; i < 20000; i++) {
+                        int x = place * 5000 + (int) (Math.cos(i * 2.4) * Math.sqrt(i) * 30.0);
+                        int z = (int) (Math.sin(i * 2.4) * Math.sqrt(i) * 30.0);
+                        if (relief.at(x, z).base > 104.0 && relief.at(x + 90, z).base > 92.0 && relief.at(x - 90, z).base > 92.0 && relief.at(x, z + 90).base > 92.0 && relief.at(x, z - 90).base > 92.0) {
+                            center = new BlockPos(x, 80, z);
+                            break;
+                        }
+                    }
+                }
                 // Hacia adentro, si se puede: en el borde se mezclan los del bioma de al lado.
                 for (int[] step : new int[][] {{0, 160}, {0, -160}, {160, 0}, {-160, 0}, {0, 80}, {0, -80}, {80, 0}, {-80, 0}}) {
                     if (past.getBiome(center.offset(step[0], 0, step[1])).is(key) && past.getBiome(center.offset(step[0] * 3 / 2, 0, step[1] * 3 / 2)).is(key)) {

@@ -79,7 +79,7 @@ public final class Fotografo {
                 mc.options.pauseOnLostFocus = false;
                 mc.options.gamma().set(1.0);
                 mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
-                mc.options.renderDistance().set(SCENE.equals("carnotaurus") ? 6 : 10);
+                mc.options.renderDistance().set(SCENE.equals("carnotaurus") ? 6 : SCENE.startsWith("sitio_altura") ? 16 : 10);
                 LevelSettings settings = new LevelSettings("foto", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT);
                 mc.createWorldOpenFlows().createFreshLevel("foto", settings, new WorldOptions(1L, false, false),
                         registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
@@ -1288,16 +1288,43 @@ public final class Fotografo {
         if (ticks > 60 && mc.screen != null) {
             mc.setScreen(null);
         }
-        if (looked && mc.level.dimension() == (SCENE.equals("sitio_brasas") || SCENE.startsWith("sitio_arbol") ? Era.QUEMADO : Era.PANTANO).dimension) {
+        if (looked && mc.level.dimension() == (SCENE.equals("sitio_brasas") || SCENE.startsWith("sitio_arbol") || SCENE.startsWith("sitio_altura_305") ? Era.QUEMADO : Era.PANTANO).dimension) {
             shootFrames(mc);
+        }
+    }
+
+    /** Desde lo alto, la niebla de la época no deja ver el relieve: en esas fotos se la corre. La del horizonte es como se ve jugando. */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST, receiveCanceled = true)
+    public static void onFog(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog event) {
+        int shot = arrived < 1100 ? 0 : 1 + (arrived - 1100) / 800;
+        if (ON && SCENE.startsWith("sitio_altura") && shot < FRAMES.size() && !FRAMES.get(shot).name.equals("horizonte")) {
+            event.setNearPlaneDistance(170.0F);
+            event.setFarPlaneDistance(265.0F);
+            event.setCanceled(true);
         }
     }
 
     private static void shootFrames(Minecraft mc) throws Exception {
         arrived++;
         // La primera espera más: hay que cargar el lugar.
-        int shot = arrived < 700 ? 0 : 1 + (arrived - 700) / 240;
-        int since = arrived < 700 ? arrived : (arrived - 700) % 240;
+        boolean wide = SCENE.startsWith("sitio_altura");
+        int first = wide ? 1100 : 700;
+        int each = wide ? 800 : 240;
+        if (wide && arrived % 20 == 0) {
+            // Con sol: si va a llover, se adelanta el reloj hasta que pare.
+            Era now = SCENE.startsWith("sitio_altura_305") ? Era.QUEMADO : Era.PANTANO;
+            onServer(mc, player -> {
+                long time = player.serverLevel().getGameTime();
+                if (io.github.yol17.finalera.world.EraWeather.rains(now, time) || io.github.yol17.finalera.world.EraWeather.rains(now, time + 200)) {
+                    while (io.github.yol17.finalera.world.EraWeather.rains(now, time) || io.github.yol17.finalera.world.EraWeather.rains(now, time + 200)) {
+                        time += 100;
+                    }
+                    player.server.getWorldData().overworldData().setGameTime(time);
+                }
+            });
+        }
+        int shot = arrived < first ? 0 : 1 + (arrived - first) / each;
+        int since = arrived < first ? arrived : (arrived - first) % each;
         if (shot >= FRAMES.size()) {
             System.out.println("FOTO listo");
             mc.stop();
@@ -1316,7 +1343,7 @@ public final class Fotografo {
         if (frame.name.equals("derrumbe") && since == 180) {
             onServer(mc, player -> io.github.yol17.finalera.block.CrackedRockBlock.shake(player.serverLevel(), BlockPos.containing(frame.target)));
         }
-        if (since == (shot == 0 ? 690 : 225)) {
+        if (since == (shot == 0 ? first - 10 : each - 15)) {
             shoot(mc, SCENE + "_" + (char) ('a' + shot) + "_" + frame.name);
         }
     }
@@ -1407,6 +1434,102 @@ public final class Fotografo {
 
     private static double top(ServerLevel past, Vec3 at) {
         return past.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(at.x), (int) Math.floor(at.z));
+    }
+
+    /** Desde lo alto de cada bioma: busca el lugar que mejor lo muestra y mira hacia donde hay más para ver. */
+    private static void heights(ServerLevel past, ServerPlayer player) {
+        var relief = io.github.yol17.finalera.world.ReliefTerrain.of(past);
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        past.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, player.server);
+        String[] wanted = switch (SCENE.charAt(SCENE.length() - 1)) {
+            case 'a' -> new String[] {"llanura", "canaveral", "horizonte", "lomas"};
+            case 'b' -> new String[] {"cumbres", "valle", "falda"};
+            default -> new String[] {"arena", "barro", "piedra", "laguna", "mar"};
+        };
+        for (String name : wanted) {
+            BlockPos best = null;
+            double most = -1.0E9;
+            for (int x = -2600; x <= 2600; x += 26) {
+                for (int z = -2700; z <= 3400; z += 26) {
+                    var spot = relief.at(x, z);
+                    var shore = io.github.yol17.finalera.world.relief.Spot.Shore.valueOf(name.equals("barro") ? "MUD" : name.equals("piedra") ? "ROCK" : "SAND");
+                    boolean plain = spot.base < 66.5 && spot.coast > 260.0;
+                    double score = switch (name) {
+                        case "llanura" -> plain && !spot.reedy && (relief.isDry() || relief.at(x, z - 60).reedy) ? -Math.abs(spot.river - 6.0) + Math.min(24.0, spot.wide) * 2.0 : -1.0E9;
+                        case "canaveral" -> plain && (spot.reedy || relief.isDry() && spot.river < 14.0) ? spot.wet * 40.0 - Math.max(0.0, 12.0 - spot.river) + (relief.isDry() ? spot.wide : 0.0) : -1.0E9;
+                        case "laguna" -> !relief.isDry() && Math.abs(spot.coast + 60.0) < 12.0 && spot.shore == io.github.yol17.finalera.world.relief.Spot.Shore.MUD ? 0.0 : -1.0E9;
+                        case "mar" -> -Math.abs(spot.coast + 90.0) - (spot.shore == shore ? 0.0 : 500.0);
+                        case "arena", "barro", "piedra" -> spot.water == 0 && spot.river > 40.0 && spot.shore == shore && Math.abs(spot.coast - 30.0) < 14.0 && relief.at(x + 60, z).shore == shore && relief.at(x - 60, z).shore == shore && relief.at(x + 60, z).coast > -20.0 ? 50.0 - Math.abs(relief.at(x + 60, z).coast - 30.0) : -1.0E9;
+                        case "lomas" -> spot.base > 72.0 && spot.base < 84.0 && spot.spine > 0.0 ? spot.height - spot.base : -1.0E9;
+                        case "cumbres" -> spot.height;
+                        case "valle" -> spot.water > 84 && spot.water < 112 && spot.river < 0.0 ? spot.wide * 9.0 + relief.at(x + 70, z).height + relief.at(x - 70, z).height - spot.height * 2.0 : -1.0E9;
+                        case "falda" -> spot.height > 112.0 && spot.height < 125.0 && spot.spine > 0.0 ? relief.at(x + (int) (spot.upX * 8.0), z + (int) (spot.upZ * 8.0)).height : -1.0E9;
+                        default -> spot.base > 68.0 && spot.base < 71.0 && spot.spine > 1100.0 ? spot.height : -1.0E9;
+                    };
+                    if (score > most) {
+                        most = score;
+                        best = new BlockPos(x, spot.feet(), z);
+                    }
+                }
+            }
+            if (best == null) {
+                continue;
+            }
+            BlockPos peak = best;
+            if (name.equals("cumbres")) {
+                // Desde el valle de al lado, a media altura.
+                for (int i = 0; i < 24; i++) {
+                    BlockPos away = peak.offset((int) (Math.cos(i * Math.PI / 12.0) * 150.0), 0, (int) (Math.sin(i * Math.PI / 12.0) * 150.0));
+                    if (relief.at(away.getX(), away.getZ()).height < relief.at(best.getX(), best.getZ()).height) {
+                        best = away;
+                    }
+                }
+            }
+            double turn = 0.0;
+            double seen = -1.0E9;
+            for (int i = 0; i < 16; i++) {
+                double angle = i * Math.PI / 8.0;
+                double sum = 0.0;
+                for (int far = 30; far < 150; far += 12) {
+                    var spot = relief.at(best.getX() + (int) (Math.cos(angle) * far), best.getZ() + (int) (Math.sin(angle) * far));
+                    sum += switch (name) {
+                        case "llanura", "canaveral" -> spot.water > 0 ? 1.0 : 0.0;
+                        case "arena", "barro", "piedra" -> spot.beach > 0.6 && spot.coast > 0.0 ? 1.0 : 0.0;
+                        case "horizonte" -> Math.sin(angle);
+                        case "laguna", "mar" -> spot.coast > 0.0 ? 1.0 : 0.0;
+                        case "valle" -> spot.river < 5.0 && spot.water > 0 ? 1.0 : 0.0;
+                        default -> spot.height / 100.0;
+                    };
+                }
+                if (sum > seen) {
+                    seen = sum;
+                    turn = angle;
+                }
+            }
+            double up = switch (name) {
+                case "cumbres" -> 24.0;
+                case "valle" -> 44.0;
+                case "falda" -> 34.0;
+                case "horizonte" -> 40.0;
+                case "arena", "barro", "piedra" -> 20.0;
+                case "llanura", "canaveral" -> 62.0;
+                default -> 40.0;
+            };
+            Vec3 eye = Vec3.atBottomCenterOf(best).add(0.0, up, 0.0);
+            double down = name.equals("horizonte") ? 4.0 : name.equals("valle") ? 28.0 : name.equals("falda") ? 12.0 : up * 1.1;
+            if (name.equals("cumbres")) {
+                eye = new Vec3(eye.x, Math.max(eye.y, peak.getY() - 15.0), eye.z);
+                Vec3 to = Vec3.atCenterOf(peak).add(0.0, -45.0, 0.0);
+                FRAMES.add(new Frame(eye, to, name));
+                System.out.println("FOTO " + name + " en " + peak.toShortString());
+                continue;
+            }
+            FRAMES.add(new Frame(eye, eye.add(Math.cos(turn) * 100.0, -down, Math.sin(turn) * 100.0), name));
+            System.out.println("FOTO " + name + " en " + best.toShortString());
+        }
+        Vec3 first = FRAMES.getFirst().eye;
+        player.teleportTo(past, first.x, first.y, first.z, 0.0F, 20.0F);
     }
 
     /** El árbol de los rayos: de lejos, o desde adentro. */
@@ -1516,12 +1639,16 @@ public final class Fotografo {
     }
 
     private static void tour(ServerPlayer player) {
-        ServerLevel past = player.server.getLevel((SCENE.equals("sitio_brasas") || SCENE.startsWith("sitio_arbol") ? Era.QUEMADO : Era.PANTANO).dimension);
+        ServerLevel past = player.server.getLevel((SCENE.equals("sitio_brasas") || SCENE.startsWith("sitio_arbol") || SCENE.startsWith("sitio_altura_305") ? Era.QUEMADO : Era.PANTANO).dimension);
         past.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
         past.setDayTime(5000);
         player.server.getWorldData().overworldData().setGameTime(13000L);
         if (SCENE.equals("sitio_variedad")) {
             variety(past, player);
+            return;
+        }
+        if (SCENE.startsWith("sitio_altura")) {
+            heights(past, player);
             return;
         }
         if (SCENE.startsWith("sitio_arbol")) {

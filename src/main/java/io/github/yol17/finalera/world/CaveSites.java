@@ -77,6 +77,10 @@ public final class CaveSites {
     }
 
     private static int height(ServerLevel level, int x, int z) {
+        io.github.yol17.finalera.world.relief.Relief relief = ReliefTerrain.of(level);
+        if (relief != null) {
+            return relief.at(x, z).feet();
+        }
         return level.getChunkSource().getGenerator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState());
     }
 
@@ -101,6 +105,17 @@ public final class CaveSites {
     /** Tierra firme y pareja, sin agua alrededor. Devuelve la altura del primer bloque libre, o cero. */
     private static int firm(ServerLevel level, int x, int z, int least, int most) {
         int middle = height(level, x, z);
+        io.github.yol17.finalera.world.relief.Relief relief = ReliefTerrain.of(level);
+        if (relief != null) {
+            // La llanura nueva es más baja: alcanza con que esté seco.
+            least = 64;
+            for (int side = 0; side < 16; side++) {
+                io.github.yol17.finalera.world.relief.Spot spot = relief.at(x + (int) (Math.cos(side * 0.3927) * (side % 2 == 0 ? 7 : 13)), z + (int) (Math.sin(side * 0.3927) * (side % 2 == 0 ? 7 : 13)));
+                if (spot.water > 0 || spot.river < 3.0) {
+                    return 0;
+                }
+            }
+        }
         if (middle < least || middle > most) {
             return 0;
         }
@@ -114,6 +129,10 @@ public final class CaveSites {
     }
 
     private static CaveSite roots(ServerLevel level, SingleThreadedRandomSource random, int x0, int z0, int cell, long seed) {
+        // La llanura nueva tiene mucho más lugar seco: no va una en cada casilla.
+        if (ReliefTerrain.of(level) != null && random.nextInt(100) < 45) {
+            return null;
+        }
         for (int i = 0; i < 8; i++) {
             int x = x0 + random.nextInt(cell);
             int z = z0 + random.nextInt(cell);
@@ -135,6 +154,9 @@ public final class CaveSites {
     }
 
     private static CaveSite gas(ServerLevel level, SingleThreadedRandomSource random, int x0, int z0, int cell, long seed) {
+        if (ReliefTerrain.of(level) != null && random.nextInt(100) < 35) {
+            return null;
+        }
         for (int i = 0; i < 8; i++) {
             int x = x0 + random.nextInt(cell);
             int z = z0 + random.nextInt(cell);
@@ -161,14 +183,21 @@ public final class CaveSites {
         if (random.nextInt(4) == 0) {
             return null;
         }
-        for (int i = 0; i < 2; i++) {
+        io.github.yol17.finalera.world.relief.Relief relief = ReliefTerrain.of(level);
+        for (int i = 0; i < (relief == null ? 2 : 5); i++) {
             int x = x0 + random.nextInt(cell);
             // De sur a norte, hasta donde termina la tierra. El norte es para donde baja z.
             for (int z = z0 + cell - 1; z >= z0; z -= 6) {
                 if (!isSea(biome(level, x, z - 26)) || isSea(biome(level, x, z + 40)) || !BasinRocks.isBasin(biome(level, x, z + 40))) {
                     continue;
                 }
-                if (height(level, x, z) < 62 || height(level, x, z - 9) > 60 || height(level, x, z - 18) > 59 || height(level, x, z + 20) < 62) {
+                if (relief != null) {
+                    // La costa nueva baja muy de a poco: la boca queda en un peñasco, con el agua playa adelante.
+                    var spot = relief.at(x, z);
+                    if (spot.coast < 0.0 || spot.coast > 7.0 || spot.river < 20.0 || spot.mud > 0.7 || relief.at(x, z - 12).coast > -3.0 || relief.at(x, z + 25).coast < 15.0) {
+                        continue;
+                    }
+                } else if (height(level, x, z) < 62 || height(level, x, z - 9) > 60 || height(level, x, z - 18) > 59 || height(level, x, z + 20) < 62) {
                     continue;
                 }
                 int shore = z;
@@ -261,6 +290,10 @@ public final class CaveSites {
         if (TitanSites.isCleared(level.getLevel(), pos)) {
             return true;
         }
+        io.github.yol17.finalera.world.relief.Relief relief = ReliefTerrain.of(level.getLevel());
+        if (relief != null && ReliefGround.isOpen(relief, pos)) {
+            return true;
+        }
         for (CaveSite site : touching(level.getLevel(), pos.getX() & ~15, pos.getZ() & ~15)) {
             if (site.kind == CaveSite.Kind.SKYLIGHT && Math.hypot(pos.getX() - site.heart.getX(), pos.getZ() - site.heart.getZ()) < 17.0) {
                 return true;
@@ -330,7 +363,7 @@ public final class CaveSites {
         }
         for (int[] step : new int[][] {{20, 0}, {-20, 0}, {0, 20}, {0, -20}}) {
             int side = height(level, x + step[0], z + step[1]);
-            if (side < Math.max(64, ground - 3) || side > ground + 9) {
+            if (side < Math.max(63, ground - 3) || side > ground + 9) {
                 return null;
             }
         }

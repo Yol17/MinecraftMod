@@ -290,7 +290,11 @@ public class CamposTests {
                     }
                 }
                 for (int down = pool ? 7 : 2; down <= 10; down++) {
-                    hollow += past.getBlockState(lagoon.center.offset(dx, -down, dz)).blocksMotion() ? 0 : 1;
+                    BlockPos under = lagoon.center.offset(dx, -down, dz);
+                    if (!past.getBlockState(under).blocksMotion()) {
+                        hollow++;
+                        where = under.toShortString() + " " + past.getBlockState(under) + " sobre " + past.getBlockState(under.below()) + ", a " + (int) far + " del centro, pileta " + pool;
+                    }
                 }
                 for (int up = 3; up <= 9; up++) {
                     cluttered += past.isEmptyBlock(at.above(up)) ? 0 : 1;

@@ -35,7 +35,7 @@ public class SeaGardenFeature extends Feature<NoneFeatureConfiguration> {
         RandomSource random = context.random();
         BlockPos center = context.origin();
         BlockPos floor = floor(level, center.getX(), center.getZ());
-        if (depth(level, floor) < 5) {
+        if (depth(level, floor) < 3) {
             return false;
         }
         int down = level.getSeaLevel() - floor.getY();
@@ -43,7 +43,7 @@ public class SeaGardenFeature extends Feature<NoneFeatureConfiguration> {
         boolean abyss = down > ABYSS;
         // Cada fondo ocupa una zona entera, con el borde mezclado: un arrecife, una pradera de lirios o un banco de conchas.
         double zone = Dunes.noise(center.getX() / 44.0 + 230.0, center.getZ() / 44.0) + (random.nextDouble() - 0.5) * 0.5;
-        boolean reef = !dark && zone > 0.22;
+        boolean reef = !dark && zone > 0.22 && down > 5;
         boolean shells = !reef && zone < -0.18;
         int reach = reef ? 5 + random.nextInt(4) : 4 + random.nextInt(3);
         if (reef) {

@@ -52,7 +52,7 @@ public final class StormTree extends TitanField {
     }
 
     @Override
-    double end() {
+    public double end() {
         return END;
     }
 

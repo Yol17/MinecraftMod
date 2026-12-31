@@ -6,7 +6,6 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.Holder;
 import io.github.yol17.finalera.FinalEra;
-import io.github.yol17.finalera.registry.ModTags;
 import java.util.EnumSet;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
@@ -443,11 +442,11 @@ public abstract class Dinosaur extends TamableAnimal {
 
     @Override
     public float getWalkTargetValue(BlockPos pos, LevelReader level) {
-        return level.getBlockState(pos.below()).is(ModTags.PAST_GROUND) ? 10.0F : super.getWalkTargetValue(pos, level);
+        return io.github.yol17.finalera.block.GroundLayerBlock.isPastGround(level.getBlockState(pos.below())) ? 10.0F : super.getWalkTargetValue(pos, level);
     }
 
     public static boolean canSpawn(EntityType<? extends Dinosaur> type, LevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        return level.getBlockState(pos.below()).is(ModTags.PAST_GROUND);
+        return io.github.yol17.finalera.block.GroundLayerBlock.isPastGround(level.getBlockState(pos.below()));
     }
 
     // --- vida diaria ---

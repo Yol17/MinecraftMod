@@ -1718,14 +1718,15 @@ ABISMO, SOMERO = [-2.0, -.52], [-.52, -.19]; MAR = [-2.0, -0.19]; ORILLA = [-0.1
 # Cañaveral: los bajos planos y húmedos cerca del agua. Refugio: las dos orillas de los ríos, donde todavía hay humedad.
 # El bioma que los rodea va en pedazos, para que no se pisen.
 BAJO, PLANO, CERCA = [-.16, .25], [.55, 2.0], [-.14, .14]
+# La costa de mareas ocupa un casillero que el relieve viejo no toca: sale solo en el nuevo (ReliefTerrain.java).
 CANAVERAL = [dict(cont=BAJO, ero=PLANO, hum=[-.05, 2.0])]
 # Cordillera: lo más lejos del mar. PaleoMap.java acomoda el relieve para que quede toda en una franja.
-ALTO = .30; CORDILLERA = [ALTO, 2.0]; CUENCA = [-.19, ALTO]; LAGUNA, PLAYO = [-.31, -.19], [-.52, -.31]
+ALTO = .30; CORDILLERA = [ALTO, 1.9]; COSTA_MAREAS = [1.95, 2.0]; CUENCA = [-.19, ALTO]; LAGUNA, PLAYO = [-.31, -.19], [-.52, -.31]
 RESTO_310 = [dict(cont=CUENCA, ero=[-2.0, .55]), dict(cont=[-.19, -.16], ero=PLANO), dict(cont=[.25, ALTO], ero=PLANO), dict(cont=BAJO, ero=PLANO, hum=[-2.0, -.05])]
 REFUGIO = [dict(cont=[0.0, ALTO], rara=CERCA, hum=[-.1, 2.0])]
 RESTO_305 = [dict(cont=CUENCA, rara=[-2.0, -.14]), dict(cont=CUENCA, rara=[.14, 2.0]), dict(cont=[-.19, 0.0], rara=CERCA), dict(cont=[0.0, ALTO], rara=CERCA, hum=[-2.0, -.1])]
-EPOCAS = {"carboniferous_310": {"panthalassa": ABISMO, "crinoid_sea": PLAYO, "coal_lagoon": LAGUNA, "coal_swamp": RESTO_310, "calamites_marsh": CANAVERAL, "pangea_range": CORDILLERA},
-          "carboniferous_305": {"panthalassa": ABISMO, "crinoid_sea": SOMERO, "burnt_upland": RESTO_305, "last_refuge": REFUGIO, "pangea_range_305": CORDILLERA},
+EPOCAS = {"carboniferous_310": {"panthalassa": ABISMO, "crinoid_sea": PLAYO, "coal_lagoon": LAGUNA, "coal_swamp": RESTO_310, "calamites_marsh": CANAVERAL, "pangea_range": CORDILLERA, "tidal_shore": COSTA_MAREAS},
+          "carboniferous_305": {"panthalassa": ABISMO, "crinoid_sea": SOMERO, "burnt_upland": RESTO_305, "last_refuge": REFUGIO, "pangea_range_305": CORDILLERA, "tidal_shore": COSTA_MAREAS},
           "triassic_230": {"primeval_sea": MAR, "ash_valley": TIERRA},
           "triassic_205": {"primeval_sea": MAR, "gypsum_flats": TIERRA},
           "jurassic_190": {"primeval_sea": MAR, "polar_forest": TIERRA},
@@ -1781,7 +1782,7 @@ rasgo("cave_filling", [])
 rasgo("buried_bones", [{"type": "minecraft:rarity_filter", "chance": 9}])
 for paso in ("dig", "dress", "sign"): rasgo(f"cave_site_{paso}", [])
 # Los biomas que puede pisar una de las tres cuevas del Carbonífero.
-CON_CUEVAS = ("coal_swamp", "calamites_marsh", "coal_lagoon", "crinoid_sea", "burnt_upland", "last_refuge", "pangea_range", "pangea_range_305")
+CON_CUEVAS = ("coal_swamp", "calamites_marsh", "coal_lagoon", "crinoid_sea", "burnt_upland", "last_refuge", "pangea_range", "pangea_range_305", "tidal_shore")
 rasgo("lagoon", esparcir(uno_cada=4, mapa="WORLD_SURFACE_WG"))
 variante("lagoon_common", "lagoon", esparcir(uno_cada=2, mapa="WORLD_SURFACE_WG"))
 variante("lagoon_rare", "lagoon", esparcir(uno_cada=14, mapa="WORLD_SURFACE_WG"))
@@ -1875,6 +1876,8 @@ REPARTO = {
     "calamites_marsh": [("amphibamus", 14, 3, 5), ("phlegethontia", 12, 1, 2), ("hibbertopterus", 10, 1, 2), ("pholiderpeton", 10, 1, 1), ("mazothairos", 6, 1, 2),
                         ("amphicentrum", 5, 2, 4), ("tullimonstrum", 4, 1, 3)],
     "coal_lagoon": [("orthacanthus", 10, 1, 1), ("strepsodus", 8, 1, 1), ("tullimonstrum", 10, 2, 5), ("amphicentrum", 9, 3, 6), ("bandringa", 8, 1, 3)],
+    # En la playa: lo que baja del pantano a comer lo que dejó la marea, y peces de agua playa.
+    "tidal_shore": [("hibbertopterus", 8, 1, 1), ("eophrynus", 6, 1, 1), ("amphicentrum", 8, 2, 4)],
     "pangea_range": [("carbonodraco", 10, 1, 2), ("acantherpestes", 10, 1, 2), ("arthrolycosa", 10, 1, 2),
                      ("elonichthys", 12, 4, 8), ("rhabdoderma", 5, 1, 1), ("megalichthys", 8, 1, 1)],
     # 305 millones de años
@@ -1906,7 +1909,8 @@ def bioma(nombre, cielo, niebla, agua, pasto, fauna, vegetacion, temperatura=.7,
         "spawners": {**{k: [] for k in ("monster", "axolotls", "underground_water_creature", "misc")}, "ambient": lista(bichos), "water_creature": lista(agua_grandes),
                      "water_ambient": pez + lista(agua_chicos), "creature": cria},
         "spawn_costs": {}, "creature_spawn_probability": vida,
-        "carvers": {"air": ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"]},
+        # En el Carbonífero los barrancos son solo de la cordillera.
+        "carvers": {"air": ["minecraft:cave", "minecraft:cave_extra_underground"] + (["minecraft:canyon"] if nombre not in CARBONIFERO_310_305 or "range" in nombre else [])},
         "features": [[f"{MOD}:past_surface"] + ([f"{MOD}:cave_site_dig"] if nombre in CON_CUEVAS else []), [f"{MOD}:{lagunas}"] if lagunas else [], [], [], [], [],
                      VETAS_CARBONIFERO if nombre in CARBONIFERO_310_305 else VETAS, ([f"{MOD}:cave_dressing", f"{MOD}:cave_filling"] + ([f"{MOD}:cave_site_dress"] if nombre in CON_CUEVAS else []) + ([f"{MOD}:buried_bones"] if nombre == "coal_swamp" else [])) if nombre in CARBONIFERO_310_305 else [], ["minecraft:spring_water"] if manantiales else [],
                      [f"minecraft:{v}" for v in mar] + [f"{MOD}:{v}" for v in ORDEN if v in vegetacion], ([f"{MOD}:cave_site_sign"] if nombre in CON_CUEVAS else []) + ["minecraft:freeze_top_layer"]]})
@@ -1983,7 +1987,7 @@ bioma("coal_swamp", "9db8a4", "a9b894", "4c5a34", "5f7f3a", [],
       "lagoon_common", polvo={"type": "minecraft:spore_blossom_air"}, vida=.3)
 bioma("calamites_marsh", "93ab98", "a3b494", "5a6238", "6f8f3c", [],
       ["calamites_thicket", "psaronius", "medullosa_patch", "horsetail_patch", "clubmoss_patch", "exuvia_patch"], .95, 1.0,
-      polvo={"type": "minecraft:spore_blossom_air"}, vida=.4)  # más que en los otros: casi todo es agua, y los de tierra solo nacen en la orilla
+      polvo={"type": "minecraft:spore_blossom_air"}, vida=.3)  # más que en los otros: la mitad es agua, y los de tierra solo nacen en lo seco
 # Ladera de Cordaites y de las primeras coníferas; arriba, roca plegada. Es la misma en las dos paradas del Carbonífero; solo cambian los animales.
 for cordillera in ("pangea_range", "pangea_range_305"):
     bioma(cordillera, "a4bcc4", "b9c4bc", "3f6a66", "6d8a48", [],
@@ -2012,6 +2016,7 @@ bioma("fern_savanna", "86c4ec", "dfe4cc", "4f8f8a", "a4a650", [],
        "cycad_sparse", "horsetail_patch"], 1.0, .4, "lagoon")
 bioma("primeval_sea", "92c8e2", "d8e4dc", "3c8a86", "8a9c5a", [], ["fern_sparse"], .8, .5, peces=1)
 bioma("coal_lagoon", "9db8a4", "a9b894", "46553a", "5f7f3a", [], ["fern_sparse"], .9, .95)
+bioma("tidal_shore", "a8c4b4", "bcc8a8", "4a7468", "7a8f4a", [], ["fern_sparse", "horsetail_patch"], .9, .7, vida=.12, hondo="1e4a48")
 bioma("red_plain", "9ecbe0", "f0d4ac", "6a8c70", "b8a452", [MAMIFERO],
       ["boulder", "araucaria_grove", "cheirolepis", "ginkgo", "ginkgo_sparse", "carcass", "tar_pit", "nest_colony", "bennettite_patch", "dry_fern_patch",
        "cycad_sparse", "herd_plain"], 1.2, .2, "lagoon_rare")
@@ -2080,6 +2085,8 @@ import interior; interior.generar(globals())
 import salas; salas.generar(globals())
 mar.generar(globals()); TEXTOS |= mar.TEXTOS
 paisaje.generar(globals()); TEXTOS |= paisaje.TEXTOS
+import relieve
+relieve.generar(globals()); TEXTOS |= relieve.TEXTOS
 import cuevas
 cuevas.generar(globals()); TEXTOS |= cuevas.TEXTOS
 from textos_cuaderno import TEXTOS as TEXTOS_CUADERNO

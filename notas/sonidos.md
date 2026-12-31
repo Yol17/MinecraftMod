@@ -20,4 +20,5 @@ Los avisos se apuran con el tono cuando el ataque avisa menos tiempo, así termi
 `tools/sonidos/musica.py` hace tres capas por titán, del mismo largo. `client/TitanMusic` las arranca juntas y la fase decide cuáles se oyen. Va por el volumen de Música.
 Baja al 42% cuando suena cualquier `titan_*..._warn` o `breathe`. Antes de arrancar carga los archivos en silencio, para que las capas no queden corridas entre sí.
 
-Cada tema tiene que decir contra qué se pelea y dónde (pedido de Dai): el del Pholiderpeton, aprobado, suena a pantano y a algo pesado. El primero del Arthropleura era una marcha épica y no servía; ahora son olas de patas, algo que repta y turba encendida.
+Cada tema tiene que decir contra qué se pelea y dónde (pedido de Dai): el del Pholiderpeton, aprobado, suena a pantano y a algo pesado. El primero del Arthropleura era una marcha épica y no servía; ahora son olas de patas, algo que repta y turba encendida (aprobado). El de la Meganeura se rehízo igual: dos pares de alas a destiempo, el árbol que silba, corridas y caídas.
+Los dos primeros quedaron guardados para un tráiler en `tools/sonidos/guardadas`.

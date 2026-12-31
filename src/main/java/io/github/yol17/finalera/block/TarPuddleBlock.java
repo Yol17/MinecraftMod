@@ -27,6 +27,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -50,7 +51,7 @@ public class TarPuddleBlock extends Block {
 
     public TarPuddleBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(LIT, false).setValue(AGE, 0));
+        registerDefaultState(stateDefinition.any().setValue(LIT, false).setValue(AGE, 0).setValue(PipeBlock.NORTH, false).setValue(PipeBlock.EAST, false).setValue(PipeBlock.SOUTH, false).setValue(PipeBlock.WEST, false));
     }
 
     /** Lo desparrama alrededor de ese lugar, siguiendo el suelo. Devuelve cuántos bloques cubrió. */
@@ -69,7 +70,7 @@ public class TarPuddleBlock extends Block {
                     BlockPos pos = center.offset(dx, dy, dz);
                     BlockState there = level.getBlockState(pos);
                     if ((there.isAir() || there.canBeReplaced()) && there.getFluidState().isEmpty() && !there.is(Blocks.FIRE) && puddle.canSurvive(level, pos)) {
-                        level.setBlockAndUpdate(pos, puddle);
+                        level.setBlockAndUpdate(pos, Block.updateFromNeighbourShapes(puddle, level, pos));
                         covered++;
                         break;
                     }
@@ -90,7 +91,7 @@ public class TarPuddleBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(LIT, AGE);
+        builder.add(LIT, AGE, PipeBlock.NORTH, PipeBlock.EAST, PipeBlock.SOUTH, PipeBlock.WEST);
     }
 
     @Override
@@ -105,7 +106,11 @@ public class TarPuddleBlock extends Block {
 
     @Override
     protected BlockState updateShape(BlockState state, Direction side, BlockState other, LevelAccessor level, BlockPos pos, BlockPos from) {
-        return canSurvive(state, level, pos) ? super.updateShape(state, side, other, level, pos, from) : Blocks.AIR.defaultBlockState();
+        if (!canSurvive(state, level, pos)) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        // De cada lado: si sigue la brea, se junta; si no, el borde es irregular.
+        return side.getAxis().isHorizontal() ? state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), other.is(this)) : state;
     }
 
     @Override

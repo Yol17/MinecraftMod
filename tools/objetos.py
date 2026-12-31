@@ -465,9 +465,15 @@ def puesta_musgo():
     return im
 
 def charco(sem=5):
-    c=Lienzo(); n=ruido(5,sem)+.5*ruido(2.2,sem+1); c.cara([(0,0),(32,0),(32,32),(0,32)],BREA,np.clip(.1+(n-.6)*.7,0,1)); c.n+=1
-    for x,y,k in ((9,8,2.4),(22,13,3),(13,23,2.6),(26,26,1.8)): c.pon(np.sqrt(np.clip(k*k-(X-x)**2-(Y-y)**2,0,None))*.7,(X-x)**2+(Y-y)**2<k*k,BREA,z=2,brillo=.9)
-    return c.sale(32,contorno=False)
+    """El centro, con borde irregular, y la tira que lo une con el charco de al norte."""
+    c=Lienzo(); n=ruido(6,sem)+.5*ruido(2.6,sem+1); c.cara([(0,0),(32,0),(32,32),(0,32)],BREA,np.clip(.16+(n-.7)*.5,0,1)); c.n+=1
+    for x,y,k in ((11,12,2.6),(21,20,2)): c.pon(np.sqrt(np.clip(k*k-(X-x)**2-(Y-y)**2,0,None))*.6,(X-x)**2+(Y-y)**2<k*k,BREA,z=2,brillo=.5)
+    im=c.sale(32,contorno=False); centro,tira=im.copy(),im.copy(); f=lambda t,q:3.2+1.7*sin(t*tau/32*2+q)+1.1*sin(t*tau/32*5+q*2)
+    for y in range(32):
+        for x in range(32):
+            if x<f(y,0) or 31-x<f(y,2) or y<f(x,4) or 31-y<f(x,1): centro.putpixel((x,y),(0,0,0,0))
+            if y>7 or x<f(y+20,0)*(.35+.65*y/8) or 31-x<f(y+20,2)*(.35+.65*y/8): tira.putpixel((x,y),(0,0,0,0))
+    return centro,tira
 
 def lamina_escudo():
     """64 x 64: a la izquierda el frente (24 x 44), al lado el dorso, y abajo el cobre."""
@@ -508,10 +514,11 @@ def generar(g):
     js(g.ASSETS/"models/item/bone_whistle.json",{"parent":"minecraft:item/handheld","textures":{"layer0":m("item/bone_whistle")}})
     vacia=Image.new("RGBA",(64,32)); g.save(puesta_helecho(),"models/armor/fern_layer_1"); g.save(vacia,"models/armor/fern_layer_2"); g.save(puesta_musgo(),"models/armor/moss_layer_1"); g.save(vacia,"models/armor/moss_layer_2")
     # Charco de brea: una lámina en el piso, y prendido, las mismas llamas que el fuego que avanza.
-    g.save(charco(),"block/tar_puddle")
-    js(g.ASSETS/"models/block/tar_puddle.json",{"ambientocclusion":False,"textures":{"t":m("block/tar_puddle"),"particle":m("block/tar_puddle")},"elements":[{"from":[0,0,0],"to":[16,.7,16],"faces":{"up":{"uv":[0,0,16,16],"texture":"#t"},**{k:{"uv":[0,0,16,1],"texture":"#t"} for k in ("north","south","east","west")}}}]})
+    for n,im,h in zip(("tar_puddle","tar_puddle_side"),charco(),(.5,.4)):
+        g.save(im,f"block/{n}")
+        js(g.ASSETS/f"models/block/{n}.json",{"ambientocclusion":False,"render_type":"minecraft:cutout","textures":{"t":m(f"block/{n}"),"particle":m("block/tar_puddle")},"elements":[{"from":[0,h,0],"to":[16,h,16],"faces":{"up":{"uv":[0,0,16,16],"texture":"#t"}}}]})
     llama=lambda *ps,**giro:[{"model":m(f"block/wildfire_{p}{i}"),**giro} for p in ps for i in (0,1)]
-    js(g.ASSETS/"blockstates/tar_puddle.json",{"multipart":[{"apply":[{"model":m("block/tar_puddle"),**({"y":a} if a else {})} for a in (0,90,180,270)]},{"when":{"lit":"true"},"apply":llama("floor")},*({"when":{"lit":"true"},"apply":llama("side","side_alt",**({"y":a} if a else {}))} for a in (0,90,180,270))]})
+    js(g.ASSETS/"blockstates/tar_puddle.json",{"multipart":[{"apply":[{"model":m("block/tar_puddle"),**({"y":a} if a else {})} for a in (0,90,180,270)]},*({"when":{l:"true"},"apply":{"model":m("block/tar_puddle_side"),**({"y":a} if a else {})}} for l,a in (("north",0),("east",90),("south",180),("west",270))),{"when":{"lit":"true"},"apply":llama("floor")},*({"when":{"lit":"true"},"apply":llama("side","side_alt",**({"y":a} if a else {}))} for a in (0,90,180,270))]})
     # El escudo: en la mano es un modelo, puesto en el mismo lugar que el del juego; en el inventario, el dibujo.
     g.save(lamina_escudo(),"item/scale_shield_plate")
     def caja(a,b,cob=False):

@@ -21,6 +21,41 @@
     },
     {
       "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "finalera:block/tar_puddle_side"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "finalera:block/tar_puddle_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "finalera:block/tar_puddle_side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "finalera:block/tar_puddle_side",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "lit": "true"
       },
       "apply": [

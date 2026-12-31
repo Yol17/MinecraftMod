@@ -32,7 +32,7 @@ final class FotosObjetos {
         }
         switch (ticks) {
             case 200 -> Fotografo.shoot(mc, "objetos_1_pared");
-            case 205 -> Fotografo.onServer(mc, player -> FotosTitan.look(player, new Vec3(30.5, -58.2, 4.4), new Vec3(30.5, -58.9, 0.5)));
+            case 205 -> Fotografo.onServer(mc, player -> FotosTitan.look(player, new Vec3(31.6, -58.3, 3.0), new Vec3(31.6, -58.8, 0.5)));
             case 260 -> Fotografo.shoot(mc, "objetos_2_capa_y_mascara");
             case 262 -> Fotografo.onServer(mc, player -> {
                 splash(player.serverLevel());
@@ -41,7 +41,7 @@ final class FotosObjetos {
             case 300 -> Fotografo.shoot(mc, "objetos_3_brea");
             case 301 -> Fotografo.onServer(mc, player -> io.github.yol17.finalera.block.TarPuddleBlock.light(player.serverLevel(), new BlockPos(47, -60, 1)));
             case 345 -> Fotografo.shoot(mc, "objetos_4_brea_prendida");
-            case 350 -> Fotografo.onServer(mc, player -> FotosTitan.look(player, new Vec3(70.5, -57.6, 7.0), new Vec3(70.5, -59.6, 0.5)));
+            case 350 -> Fotografo.onServer(mc, player -> FotosTitan.look(player, new Vec3(70.5, -58.0, 3.6), new Vec3(70.5, -59.6, 0.5)));
             case 470 -> Fotografo.shoot(mc, "objetos_5_carnada");
             case 475 -> {
                 System.out.println("FOTO listo");
@@ -55,6 +55,8 @@ final class FotosObjetos {
     private static void build(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         level.setDayTime(5000);
+        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, player.server);
+        level.getEntitiesOfClass(net.minecraft.world.entity.monster.Slime.class, new net.minecraft.world.phys.AABB(HOME).inflate(160.0)).forEach(net.minecraft.world.entity.Entity::discard);
         List<Item> items = BuiltInRegistries.ITEM.stream().filter(item -> {
             var key = BuiltInRegistries.ITEM.getKey(item);
             String name = key.getPath();

@@ -36,9 +36,24 @@ final class ReliefGround {
     static void place(WorldGenLevel level, Relief relief, int startX, int startZ, RandomSource random) {
         ReliefGround ground = new ReliefGround(level, relief, random);
         ChunkAccess chunk = level.getChunk(startX >> 4, startZ >> 4);
+        bury(chunk);
         for (int x = startX; x < startX + 16; x++) {
             for (int z = startZ; z < startZ + 16; z++) {
                 ground.column(chunk, x, z);
+            }
+        }
+    }
+
+    /** El pasto que el juego deja en el piso de las cuevas que cree a cielo abierto: todavía no existía. */
+    private static void bury(ChunkAccess chunk) {
+        for (var section : chunk.getSections()) {
+            if (section.hasOnlyAir() || !section.maybeHas(state -> state.is(Blocks.GRASS_BLOCK))) {
+                continue;
+            }
+            for (int i = 0; i < 4096; i++) {
+                if (section.getBlockState(i & 15, i >> 8, i >> 4 & 15).is(Blocks.GRASS_BLOCK)) {
+                    section.setBlockState(i & 15, i >> 8, i >> 4 & 15, Blocks.ROOTED_DIRT.defaultBlockState(), false);
+                }
             }
         }
     }
@@ -87,14 +102,6 @@ final class ReliefGround {
             BasinRocks.anthracite(level, x, top - 1, z, random);
         } else {
             BasinRocks.layers(level, biome, x, top - 1, z, random);
-        }
-        if (spot.base > 72.0) {
-            // El pasto que el juego deja en el piso de un hueco: todavía no existía.
-            for (int y = top; y > top - 26; y--) {
-                if (level.getBlockState(pos.set(x, y, z)).is(Blocks.GRASS_BLOCK)) {
-                    level.setBlock(pos, Blocks.ROOTED_DIRT.defaultBlockState(), 2);
-                }
-            }
         }
         if (spot.water > 0) {
             bed(spot, biome, x, top, z, fuzz);

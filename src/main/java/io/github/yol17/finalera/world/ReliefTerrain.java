@@ -142,7 +142,7 @@ public final class ReliefTerrain {
                 case GUARD -> {
                     Spot spot = map.at(x, z);
                     // Una cueva nunca queda con un techo finito ni socava una ladera: cuanto más empinado, más adentro empieza.
-                    double cover = spot.firm ? 11.0 : 9.0 + Math.min(30.0, spot.slope * 18.0);
+                    double cover = spot.firm ? 14.0 : 9.0 + Math.min(30.0, spot.slope * 18.0);
                     yield context.blockY() > spot.feet() - cover ? 8.0 : 0.0;
                 }
                 case NEAR -> (map.at(x, z).height - context.blockY()) * 0.1;

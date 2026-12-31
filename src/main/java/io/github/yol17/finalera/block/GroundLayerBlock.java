@@ -47,7 +47,8 @@ public class GroundLayerBlock extends Block {
 
     @Override
     protected boolean isPathfindable(BlockState state, PathComputationType type) {
-        return type == PathComputationType.LAND;
+        // Como una losa: se pisa arriba, no se atraviesa. Si no, los animales nacerían metidos adentro y el juego los descarta.
+        return false;
     }
 
     @Override

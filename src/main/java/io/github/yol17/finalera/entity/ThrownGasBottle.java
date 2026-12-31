@@ -18,6 +18,7 @@ import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Un frasco de gas por el aire. Contra algo duro se rompe y suelta el gas; en el barro o el agua se hunde, burbujea y revienta. */
@@ -25,6 +26,11 @@ public class ThrownGasBottle extends ThrowableItemProjectile {
     /** Lo que tarda en reventar desde que se hunde, en ticks. */
     public static final int FUSE = 26;
     private int sunk;
+    /** Lo devolvió un titán: vuela derecho y revienta al llegar. */
+    private Vec3 aim;
+    private TitanPholiderpeton sender;
+    private int back;
+    private boolean noticed;
 
     public ThrownGasBottle(EntityType<? extends ThrownGasBottle> type, Level level) {
         super(type, level);
@@ -39,8 +45,59 @@ public class ThrownGasBottle extends ThrowableItemProjectile {
         return ModItems.GAS_BOTTLE.get();
     }
 
+    /** De vuelta para el que lo tiró. */
+    public void sendBack(TitanPholiderpeton titan, Vec3 goal) {
+        sender = titan;
+        aim = goal;
+        sunk = 0;
+        back = 0;
+        setPos(getX(), titan.home().getY() + 1.8, getZ());
+    }
+
+    /** Lo que hace cerca del Pholiderpeton: le entra en la boca, o él lo ve venir. */
+    private boolean meets() {
+        for (TitanPholiderpeton titan : level().getEntitiesOfClass(TitanPholiderpeton.class, getBoundingBox().inflate(14.0))) {
+            if (titan.swallows(position())) {
+                discard();
+                titan.blowUp();
+                return true;
+            }
+            if (!noticed && titan.position().subtract(position()).horizontalDistance() < 9.0 && getY() < titan.home().getY() + 5.0) {
+                noticed = true;
+                titan.onBottle(this);
+            }
+        }
+        return false;
+    }
+
+    private void flyBack() {
+        baseTick();
+        Vec3 way = aim.subtract(position());
+        double far = way.length();
+        setPos(far < 1.0 ? aim : position().add(way.scale(1.0 / far)).add(0.0, far > 5.0 ? 0.12 : 0.0, 0.0));
+        ((ServerLevel) level()).sendParticles(ParticleTypes.WHITE_SMOKE, getX(), getY(), getZ(), 2, 0.1, 0.1, 0.1, 0.01);
+        if (far < 1.0 || ++back > 60) {
+            discard();
+            playSound(SoundEvents.GLASS_BREAK, 1.5F, 1.0F);
+            ((ServerLevel) level()).sendParticles(ParticleTypes.EXPLOSION, getX(), getY(), getZ(), 3, 0.6, 0.4, 0.6, 0.0);
+            playSound(SoundEvents.GENERIC_EXPLODE.value(), 2.0F, 1.1F);
+            for (LivingEntity victim : sender.caught(new AABB(position(), position()).inflate(2.6))) {
+                sender.onReturned(victim);
+            }
+        }
+    }
+
     @Override
     public void tick() {
+        if (!level().isClientSide) {
+            if (aim != null) {
+                flyBack();
+                return;
+            }
+            if (meets()) {
+                return;
+            }
+        }
         if (sunk == 0 && level().getFluidState(blockPosition()).isEmpty()) {
             super.tick();
             return;

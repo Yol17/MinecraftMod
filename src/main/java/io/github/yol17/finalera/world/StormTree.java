@@ -9,6 +9,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -39,6 +40,7 @@ public final class StormTree extends TitanField {
     private final List<BlockPos> hooks = new ArrayList<>();
     private final List<BlockPos> tips = new ArrayList<>();
     private final List<BlockPos> mats = new ArrayList<>();
+    private final List<BlockPos> hollows = new ArrayList<>();
     /** Hacia el frente, y hacia el costado de la mitad alta. */
     private final double ux;
     private final double uz;
@@ -80,6 +82,39 @@ public final class StormTree extends TitanField {
     public List<BlockPos> mats() {
         ready();
         return mats;
+    }
+
+    /** El piso de cada hueco del tronco. Ahí no llegan los rayos de la Meganeura. */
+    public List<BlockPos> hollows() {
+        ready();
+        return hollows;
+    }
+
+    /** Si ese bloque es de un hueco: el aire de adentro y el nudo que lo rodea. */
+    private boolean isHollow(BlockPos pos) {
+        return hollows.stream().anyMatch(hollow -> hollow.distSqr(pos) < 30.0);
+    }
+
+    /** Agrega los huecos a un árbol que se generó cuando todavía no los tenía. No toca lo que haya puesto un jugador. */
+    static void hollowOut(ServerLevel level, BlockPos center) {
+        for (TitanField field : TitanSites.fields(level)) {
+            if (field instanceof StormTree tree && field.center.equals(center)) {
+                tree.ready();
+                for (BlockPos hollow : tree.hollows) {
+                    for (BlockPos pos : BlockPos.betweenClosed(hollow.offset(-5, -2, -5), hollow.offset(5, 6, 5))) {
+                        BlockState now = level.getBlockState(pos);
+                        boolean ours = now.isAir() || now.is(net.minecraft.tags.BlockTags.LOGS) || now.is(ModBlocks.COAL_EMBERS.get());
+                        if (ours && tree.isHollow(pos)) {
+                            BlockState wanted = tree.at(pos);
+                            if (!wanted.isAir() || !now.isAir()) {
+                                level.setBlock(pos, wanted, 2 | 16);
+                            }
+                        }
+                    }
+                }
+                TitanArena.at(TitanKind.MEGANEURA, center, RADIUS).with(TitanArena.HOLLOW, tree.hollows).register(level);
+            }
+        }
     }
 
     @Override
@@ -156,6 +191,12 @@ public final class StormTree extends TitanField {
         spike(1, 38, -9.0, 27.0, 53);
         spike(-1, 29, 4.0, -26.0, 44);
         spike(-1, 41, -11.0, -21.0, 58);
+        // En cada plataforma, donde la rama sale del tronco, un nudo hueco: entra uno parado.
+        for (int[] at : new int[][] {{1, 11, 1}, {-1, 19, 1}, {1, 28, -1}, {-1, 37, -1}, {1, 46, 1}, {1, 57, -1}, {1, 67, 1}}) {
+            hollow(at[0], at[1], at[2]);
+        }
+        den(1);
+        den(-1);
         double[] turns = {25, -25, 64, -64, 155, -155, 116, -116};
         for (int i = 0; i < turns.length; i++) {
             mat(Math.toRadians(turns[i]), 17.5 + i % 3, 7 + i % 3);
@@ -323,6 +364,66 @@ public final class StormTree extends TitanField {
         Vec3 middle = at(face * 11.0, half * (8.0 + y * 0.03), y);
         limb(core.add(0.0, -5.0, 0.0), middle.add(0.0, -1.0, 0.0), 1.9, 1.2);
         floor(pos(middle), wide, perch);
+    }
+
+    /** Un nudo del tronco, abierto hacia la plataforma y a su misma altura. */
+    private void hollow(int half, int y, int face) {
+        Vec3 core = core(half, y);
+        Vec3 deck = at(face * 11.0, half * (8.0 + y * 0.03), y);
+        Vec3 way = deck.subtract(core).multiply(1.0, 0.0, 1.0);
+        double far = way.length();
+        way = way.normalize();
+        // Pegado al borde de la plataforma, del lado del tronco.
+        Vec3 heart = core.add(way.scale(Math.max(thick(half, y) * 0.5, far - 7.2)));
+        cave(pos(heart), way, 3.7);
+        // El umbral: de la boca del nudo hasta la plataforma se camina derecho.
+        for (double step = 1.0; step < far - (Math.max(thick(half, y) * 0.5, far - 7.2)) - 2.0; step += 0.5) {
+            for (double side = -1.0; side <= 1.0; side += 0.5) {
+                BlockPos floor = pos(heart.add(way.scale(step)).add(-way.z * side, 0.0, way.x * side));
+                if (!isBuilt(floor)) {
+                    put(floor, wood(floor, Direction.Axis.Y));
+                }
+                for (int up = 1; up <= 3; up++) {
+                    remove(floor.above(up));
+                }
+            }
+        }
+    }
+
+    /** Uno en la base de cada mitad, que da al tajo. */
+    private void den(int half) {
+        cave(pos(at(0.0, half * 10.6, -1.0)), at(0.0, -half, 0.0).subtract(at(0.0, 0.0, 0.0)), 4.2);
+        Vec3 heart = at(0.0, half * 10.6, -1.0);
+        for (double out = 1.0; out < 7.5; out += 0.5) {
+            for (double side = -1.0; side <= 1.0; side += 0.5) {
+                BlockPos floor = pos(heart.add(at(side, -half * out, 0.0).subtract(at(0.0, 0.0, 0.0))));
+                for (int up = 1; up <= 3; up++) {
+                    remove(floor.above(up));
+                }
+            }
+        }
+    }
+
+    /** Una bola de madera con lugar adentro para dos, techo, y la boca para un solo lado. "floor" es el bloque del piso. */
+    private void cave(BlockPos floor, Vec3 way, double wide) {
+        int reach = (int) Math.ceil(wide) + 1;
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
+                for (int dy = -2; dy <= 5; dy++) {
+                    BlockPos pos = floor.offset(dx, dy, dz);
+                    double along = dx * way.x + dz * way.z;
+                    double across = Math.abs(-dx * way.z + dz * way.x);
+                    double ball = Math.sqrt(dx * dx + dz * dz + Math.pow((dy - 1.6) * 1.05, 2.0)) + Dunes.noise(pos.getX() / 2.0 + shift, pos.getZ() / 2.0 + pos.getY()) * 0.35;
+                    boolean room = dy >= 1 && dy <= 3 && (Math.hypot(dx, dz) < 1.75 || along > 0.0 && across < 1.1 && along < wide + 1.0);
+                    if (room) {
+                        remove(pos);
+                    } else if (ball < wide && along < wide - 0.9) {
+                        put(pos, wood(pos, Direction.Axis.Y));
+                    }
+                }
+            }
+        }
+        hollows.add(floor.above());
     }
 
     private void floor(BlockPos middle, double wide, boolean perch) {
@@ -523,7 +624,8 @@ public final class StormTree extends TitanField {
                 .with(TitanArena.CLIMB, mine(hooks, startX, startZ))
                 .with(TitanArena.TIP, mine(tips, startX, startZ))
                 .with(TitanArena.PERCH, mine(decks.stream().filter(Deck::perch).map(Deck::feet).toList(), startX, startZ))
-                .with(TitanArena.BRANCH, mine(mats, startX, startZ));
+                .with(TitanArena.BRANCH, mine(mats, startX, startZ))
+                .with(TitanArena.HOLLOW, mine(hollows, startX, startZ));
         if (arena.points().values().stream().anyMatch(points -> !points.isEmpty())) {
             arena.register(level);
         }

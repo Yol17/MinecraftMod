@@ -50,6 +50,10 @@ public final class TitanGround {
             for (BlockPos log : BlockPos.betweenClosed(tree, tree.offset(2, TALL - 1, 2))) {
                 set(level, log, ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState());
             }
+            // Una raíz de cada lado, para poder treparse.
+            for (BlockPos root : List.of(tree.offset(1, 0, -1), tree.offset(1, 0, 3), tree.offset(-1, 0, 1), tree.offset(3, 0, 1))) {
+                set(level, root, ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState());
+            }
         }
         TitanArenas all = TitanArenas.get(level);
         TitanArenas.Site site = all.add(TitanArena.at(titan, center, RADIUS).with(TitanArena.TREE, trees));

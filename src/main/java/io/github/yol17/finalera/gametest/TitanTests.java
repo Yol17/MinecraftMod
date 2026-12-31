@@ -93,7 +93,7 @@ public class TitanTests {
         helper.succeed();
     }
 
-    /** Con lo común de la época se aguantan 6 o 7 golpes; con el equipo fuerte (19 de armadura y 4 de dureza), 9 o 10. */
+    /** Con la quitina común se muere a los 5 golpes. Con el equipo fuerte (19 de armadura y 4 de dureza) se aguantan más. */
     @GameTest(template = "prueba_vacia", batch = BATCH)
     public static void losGolpesQueSeAguantan(GameTestHelper helper) {
         TitanArthropleura titan = ModEntities.TITAN_ARTHROPLEURA.get().create(helper.getLevel());
@@ -103,12 +103,12 @@ public class TitanTests {
             armor += ((ArmorItem) item.get()).getDefense();
             tough += ((ArmorItem) item.get()).getToughness();
         }
-        for (double damage : new double[] {TitanConfig.DAMAGE.get(), TitanConfig.ROLL_DAMAGE.get()}) {
+        for (double damage : new double[] {TitanConfig.DAMAGE.get(), TitanConfig.ROLL_DAMAGE.get(), TitanConfig.MUD_DAMAGE.get(), TitanConfig.SKY_DAMAGE.get()}) {
             int common = blows(helper, titan, damage, armor, tough);
             int strong = blows(helper, titan, damage, 19, 4);
             FinalEra.LOGGER.info("TITAN golpes: sin nada {}, quitina ({} y {}) {}, equipo fuerte {}", blows(helper, titan, damage, 0, 0), armor, tough, common, strong);
-            helper.assertTrue(common >= 6 && common <= 7, "Con quitina muere al golpe " + common);
-            helper.assertTrue(strong >= 9 && strong <= 10, "Con el equipo fuerte muere al golpe " + strong);
+            helper.assertTrue(common == 5, "Con quitina muere al golpe " + common);
+            helper.assertTrue(strong >= 7 && strong <= 9, "Con el equipo fuerte muere al golpe " + strong);
         }
         helper.succeed();
     }
@@ -157,6 +157,7 @@ public class TitanTests {
         for (BlockPos wall : BlockPos.betweenClosed(house, house.offset(2, 0, 2))) {
             stage.level.setBlockAndUpdate(wall, Blocks.OAK_PLANKS.defaultBlockState());
         }
+        int peat = count(stage, ModBlocks.PEAT.get().defaultBlockState());
         int logs = count(stage, ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState());
         int[] end = {0};
         helper.onEachTick(() -> {
@@ -167,7 +168,10 @@ public class TitanTests {
                     acts.merge(before[0], 1, Integer::sum);
                 }
                 bot.play();
-                if (titan.stateTime(0.0F) > 230.0F && !titan.isAsleep()) {
+                if (titan.tickCount % 2500 == 0) {
+                    FinalEra.LOGGER.info("TITAN tierra va por la fase {} con {} de vida, {} golpes dados y {} recibidos {}", titan.phase(), titan.getHealth(), bot.hitsGiven, bot.hitsTaken, acts);
+                }
+                if (titan.stateTime(0.0F) > 260.0F && !titan.isAsleep()) {
                     helper.fail("Se trabó en " + titan.act() + " en " + titan.position().subtract(Vec3.atBottomCenterOf(stage.center)) + ", el bot en " + bot.position().subtract(Vec3.atBottomCenterOf(stage.center)) + " " + acts);
                 }
                 if (!bot.isAlive()) {
@@ -177,9 +181,11 @@ public class TitanTests {
             }
             if (++end[0] == 110) {
                 FinalEra.LOGGER.info("TITAN ganado: fases {}, actos {}, frascos {}, golpes dados {}, recibidos {}", phases, acts, bot.bottles, bot.hitsGiven, bot.hitsTaken);
-                helper.assertTrue(phases.values().stream().mapToInt(Integer::intValue).sum() < 5000, "Tardó demasiado: " + phases + acts);
+                helper.assertTrue(phases.values().stream().mapToInt(Integer::intValue).sum() < 8500, "Tardó demasiado: " + phases + acts);
                 helper.assertTrue(phases.size() == 3, "Se salteó una fase: " + phases);
-                helper.assertTrue(count(stage, ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState()) == logs && count(stage, Blocks.OAK_PLANKS.defaultBlockState()) == 9, "Rompió algo");
+                helper.assertTrue(count(stage, ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState()) == logs && count(stage, Blocks.OAK_PLANKS.defaultBlockState()) == 9, "Rompió algo: " + count(stage, ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState()) + " troncos de " + logs);
+                helper.assertTrue(count(stage, ModBlocks.PEAT.get().defaultBlockState()) == peat && count(stage, ModBlocks.TITAN_FIRE.get().defaultBlockState()) < 200 && stage.site.scars.isEmpty(), "El piso no volvió: " + count(stage, ModBlocks.PEAT.get().defaultBlockState()) + " de " + peat);
+                helper.assertTrue(acts.getOrDefault(Act.OPEN, 0) > 1 && acts.getOrDefault(Act.BLAZE, 0) > 0 && acts.getOrDefault(Act.BREACH, 0) > 3, "Faltó algo: " + acts);
                 helper.assertTrue(stage.site.isBeaten(), "El campo no quedó ganado");
                 BlockPos rift = find(stage, ModBlocks.TITAN_RIFT.get().defaultBlockState());
                 helper.assertTrue(rift != null, "No dejó la grieta");
@@ -189,6 +195,19 @@ public class TitanTests {
                 done(helper, stage);
             }
         });
+    }
+
+    /** El gas de un frasco, adentro de un pozo y rodeado de turba, explota sin romper el piso. */
+    @GameTest(template = "prueba_vacia", batch = BATCH)
+    public static void elGasNoRompeElCampo(GameTestHelper helper) {
+        Stage stage = stage(helper, 11);
+        BlockPos hole = stage.center.offset(4, -1, 4);
+        stage.level.setBlock(hole, ModBlocks.SWAMP_GAS.get().defaultBlockState(), 2);
+        int peat = count(stage, ModBlocks.PEAT.get().defaultBlockState());
+        io.github.yol17.finalera.gas.GasPocket.ignite(stage.level, hole);
+        helper.assertTrue(stage.level.isEmptyBlock(hole), "No explotó");
+        helper.assertTrue(count(stage, ModBlocks.PEAT.get().defaultBlockState()) == peat, "Rompió el piso del campo");
+        done(helper, stage);
     }
 
     private static void catchRift(GameTestHelper helper, Stage stage, BlockPos rift) {
@@ -305,14 +324,14 @@ public class TitanTests {
             titan.act(Act.DIG);
         });
         helper.runAfterDelay(60, () -> {
-            helper.assertTrue(titan.act() == Act.TUNNEL, "Tendría que estar enterrado: " + titan.act());
+            helper.assertTrue(titan.isBuried(), "Tendría que estar enterrado: " + titan.act());
             CompoundTag tag = new CompoundTag();
             helper.assertTrue(titan.saveAsPassenger(tag), "No se guarda");
             int crusts = titan.crusts();
             float health = titan.getHealth();
             titan.discard();
             TitanArthropleura back = (TitanArthropleura) net.minecraft.world.entity.EntityType.create(tag, stage.level).orElseThrow();
-            helper.assertTrue(back.act() == Act.TUNNEL && back.crusts() == crusts && back.phase() == 2 && back.getHealth() == health, "Volvió " + back.act() + ", " + back.crusts() + " costras, " + back.getHealth());
+            helper.assertTrue(back.act() == titan.act() && back.crusts() == crusts && back.phase() == 2 && back.getHealth() == health, "Volvió " + back.act() + ", " + back.crusts() + " costras, " + back.getHealth());
             helper.assertTrue(back.home().equals(stage.center) && back.getUUID().equals(stage.site.guard()), "No se acuerda de su campo");
             back.guests.add(stage.bot);
             stage.level.addFreshEntity(back);
@@ -354,6 +373,80 @@ public class TitanTests {
             helper.assertBlockPresent(Blocks.OAK_PLANKS, fire.east());
             helper.assertBlockPresent(Blocks.WHITE_WOOL, fire.west());
             helper.succeed();
+        });
+    }
+
+    /** El que no sabe ningún truco se muere, y sin sacarlo de la primera fase. */
+    @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 6000)
+    public static void elNovatoNoGana(GameTestHelper helper) {
+        Stage stage = stage(helper, 8);
+        stage.titan.guests.clear();
+        NovatoTests.lose(helper, stage.titan, Vec3.atBottomCenterOf(stage.center.offset(0, 0, -20)), () -> done(helper, stage));
+    }
+
+    /** Cada pozo la traba una vez, y los troncos ya no la frenan: quedan los tocones, y al final vuelve todo. */
+    @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 900)
+    public static void soloUnPozoTrabaLaRueda(GameTestHelper helper) {
+        Stage stage = stage(helper, 9);
+        TitanArthropleura titan = stage.titan;
+        stage.bot.setInvulnerable(true);
+        int logs = count(stage, ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState());
+        BlockPos tree = TitanGround.trees(stage.center).get(1);
+        int[] step = {0};
+        helper.runAfterDelay(20, () -> {
+            titan.skipTo(3);
+            // Derecho a un tronco, con el jugador atrás.
+            Vec3 way = Vec3.atBottomCenterOf(tree.offset(1, 0, 1)).subtract(Vec3.atBottomCenterOf(stage.center)).normalize();
+            titan.setPos(Vec3.atBottomCenterOf(stage.center).add(way.scale(12.0)));
+            stage.bot.setPos(Vec3.atBottomCenterOf(stage.center).add(way.scale(32.0)));
+            titan.setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
+            titan.act(Act.ROLL);
+            step[0] = 1;
+        });
+        helper.onEachTick(() -> {
+            if (step[0] == 1) {
+                helper.assertTrue(titan.act() == Act.ROLL, "Se frenó contra el tronco: " + titan.act());
+                int left = count(stage, ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState());
+                if (left < logs - 60) {
+                    helper.assertTrue(stage.level.getBlockState(tree.offset(1, 1, 1)).is(ModBlocks.LEPIDODENDRON_LOG.get()) && stage.level.isEmptyBlock(tree.offset(1, 2, 1)), "No quedó el tocón");
+                    step[0] = 2;
+                    titan.act(Act.RUMBLE, 1);
+                }
+            } else if (step[0] == 2 && !titan.pits().isEmpty()) {
+                BlockPos pit = titan.pits().getFirst();
+                helper.assertTrue(stage.level.isEmptyBlock(pit) && stage.level.isEmptyBlock(pit.above()), "El pozo no es un pozo");
+                titan.setPos(pit.getX() + 0.5, stage.center.getY(), pit.getZ() - 6.0);
+                titan.setYRot(0.0F);
+                stage.bot.setPos(pit.getX() + 0.5, stage.center.getY(), pit.getZ() + 9.0);
+                titan.act(Act.ROLL);
+                step[0] = 3;
+            } else if (step[0] == 3 && titan.act() == Act.OPEN) {
+                helper.assertTrue(titan.pits().isEmpty(), "El pozo quedó para otra vez");
+                helper.assertTrue(stab(stage, 1), "Trabada en el pozo no se la lastima");
+                step[0] = 4;
+            } else if (step[0] == 4 && titan.act() != Act.OPEN) {
+                titan.reset();
+                helper.assertTrue(count(stage, ModBlocks.LEPIDODENDRON_LOG.get().defaultBlockState()) == logs && stage.site.scars.isEmpty(), "El campo no volvió a como estaba");
+                done(helper, stage);
+            }
+        });
+    }
+
+    /** Arde todo: en el piso se muere uno, arriba de la madera no pasa nada. */
+    @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 500)
+    public static void delIncendioSalvaLaMadera(GameTestHelper helper) {
+        Stage stage = stage(helper, 10);
+        TitanBot safe = new TitanBot(stage.level, Vec3.atBottomCenterOf(TitanGround.trees(stage.center).get(0).offset(1, 1, -1)), stage.titan);
+        TitanBot burnt = stage.bot;
+        burnt.getAttribute(Attributes.ARMOR).setBaseValue(15.0);
+        helper.runAfterDelay(20, () -> {
+            stage.titan.skipTo(3);
+            stage.titan.force(io.github.yol17.finalera.titan.TitanMove.WILDFIRE);
+        });
+        helper.runAfterDelay(20 + TitanConfig.BLAZE_WARNING.get() + TitanConfig.BLAZE_TIME.get() + 5, () -> {
+            helper.assertTrue(!burnt.isAlive(), "En el piso quedó con " + burnt.getHealth());
+            helper.assertTrue(safe.getHealth() == safe.getMaxHealth(), "Arriba de la raíz quedó con " + safe.getHealth());
+            done(helper, stage);
         });
     }
 

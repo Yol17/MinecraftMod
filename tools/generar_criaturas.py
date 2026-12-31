@@ -221,6 +221,7 @@ if __name__ == "__main__":
         if nombre in titanes.FORMAS:      # alfa 254: lo que brilla va también a la textura encendida
             a = np.array(img); luz = a.copy(); luz[a[..., 3] != 254] = 0; luz[luz[..., 3] == 254, 3] = 255; a[a[..., 3] == 254, 3] = 255
             img = Image.fromarray(a); Image.fromarray(luz).save(p.with_name(p.stem + "_glowmask.png"))
+            if nombre in titanes.EXPUESTO: titanes.EXPUESTO[nombre](c, uv, luz, caras).save(p.with_name(p.stem + "_exposed.png"))
         img.save(p)
         if nombre in ANIMACIONES:
             anims = ANIMACIONES[nombre](c["partes"]); carpeta = RAIZ / "src/main/resources/assets/finalera"

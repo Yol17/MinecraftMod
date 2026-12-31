@@ -9,12 +9,14 @@ Lo que se pinta con brillo() sale además en <nombre>_glowmask.png, que GeckoLib
 Todos van a escala 1: un píxel del modelo es un píxel de bloque.
 """
 import math, random
+from PIL import Image
 import anatomia as N_, artropodos as B_, acuaticos as A_
 from animaciones import RECTO, SUAVE, SALE, ENTRA, REBOTE, TAU
 from carbonifero import golpe
 from anatomia import ruido, armazon
 from acuaticos import par, onda, ciclo, cadena
 from tetrapodos import curva, saltos
+import titanes_ataques
 
 s, c = math.sin, math.cos
 m0 = (0, 0, 0)
@@ -198,7 +200,7 @@ def anim_pholi(p, P):
         t = f * 2.8; r = {k: valor(v, t) for k, v in caer.items()}
         for i, h in enumerate(tras): r[f"{h}.r"] = (0, .08 * i * .4 * f * (1 if i % 3 else -1) + .12 * s(TAU * f) * (1 - f) * (i > 2), 0)
         return r
-    A["death"] = N_.mover(p, P, 2.8, False, muere, None, 48); return A
+    A["death"] = N_.mover(p, P, 2.8, False, muere, None, 48); return A | titanes_ataques.pholiderpeton(p, P, con_patas, recoge, cosas)
 
 
 with pie_grande(): _p, _P = pholiderpeton()
@@ -297,7 +299,7 @@ def anim_arthro(p, ps):
     ola = lambda q: .9 + .06 * ORDEN.index(q.split("_")[2][:-1])
     A["death"] = golpe(2.6, {"body.p": [(0, m0), (.7, (0, -16, 0), SALE), (1.25, (0, 6, 0), ENTRA), (1.4, (0, 4, 0)), (1.55, (0, 6, 0))], "body.r": [(0, m0), (.35, (0, 0, -.15)), (1.25, (0, 0, math.pi), ENTRA)], **{f"{n}.r": [(0, m0), (.4, (0, .14 * (-1) ** (i // 2), 0)), (.8, (0, -.14 * (-1) ** (i // 2), 0)), (1.8, (0, .05 * (-1) ** (i // 3), 0))] for i, n in enumerate(ORDEN) if n != "body"},
         **{f"{q}.r": [(0, m0), (ola(q), (0, 0, (.5 if q[0] == "r" else -.5))), (ola(q) + .5, (0, 0, (.2 if q[0] == "r" else -.2)))] for q in ps}, **{f"{q}b.r": [(0, m0), (ola(q), m0), (ola(q) + .6, (0, 0, (-1.1 if q[0] == "r" else 1.1)))] for q in ps}, **{f"{l}_antenna.r": [(0, m0), (1.4, (.6, g * .5, 0))] for l, g in LADOS}})
-    return A
+    return A | titanes_ataques.arthropleura(p, ps)
 
 
 _pa, _qa = arthropleura()
@@ -422,8 +424,40 @@ def anim_mega(p, ps):
     for i, h in enumerate(cola): K[f"{h}.r"] = [(0, m0), (.4, (-.05, 0, 0)), (1.0, (.0, .06, 0)), (2.0, (-.012, .07, 0))]
     for l, v in g.items():
         for i in (1, 2, 3): K[f"{l}_leg{i}.r"] = [(0, m0), (.4, m0), (.9, (0, 0, v * .75)), (2.0, (0, v * -.2, v * .7))]; K[f"{l}_leg{i}b.r"] = [(0, m0), (.9, (0, 0, v * -.55)), (2.2, (0, 0, v * -1.1))]
-    A["death"] = golpe(2.4, K); return A
+    A["death"] = golpe(2.4, K); return A | titanes_ataques.meganeura(p, ps)
 
 
 _pm, _qm = meganeura()
 guardar("Titan_Meganeura", (1024, 512), _pm, piel_mega, lambda p: anim_mega(p, _qm))
+
+
+# ================================================================ lo que hay que pegarle
+# Una textura aparte que el juego suma encima, latiendo, solo mientras se lo puede lastimar.
+def _panza(c, uv, luz, caras):
+    """La parte de abajo del tercio de adelante, al rojo vivo."""
+    W, H = c["tam"]; im = Image.new("RGBA", (W, H))
+    for h in ("f1", "f2", "f3", "f4", "f5"):
+        for i, b in enumerate(c["partes"][h][3]):
+            if i % 10 not in (0, 2, 3): continue
+            w, a, l = (math.ceil(v) for v in b[3:]); x0, y0, cw, ch = caras(*uv[h, i], w, a, l)["down"]
+            for y in range(ch):
+                for x in range(cw):
+                    k = ruido(x * .22 + i * 9, y * .22, ord(h[1]) * 7, 6); lejos = abs(b[0] + x) / 34; k = max(0, min(1, .35 + .9 * k - .45 * lejos)); viva = luz[y0 + y, x0 + x, 3] > 0
+                    im.putpixel((x0 + x, y0 + y), (255, 214, 96, 255) if viva else (int(90 + 150 * k), int(24 + 84 * k * k), int(6 + 18 * k), 255))
+    return im
+
+
+def _abdomen(c, uv, luz, caras):
+    """El abdomen entero, con las marcas de rayo al máximo."""
+    W, H = c["tam"]; im = Image.new("RGBA", (W, H))
+    for n in range(1, 9):
+        for i, b in enumerate(c["partes"][f"b{n}"][3]):
+            for cara, (x0, y0, cw, ch) in caras(*uv[f"b{n}", i], *(math.ceil(v) for v in b[3:])).items():
+                for y in range(ch):
+                    for x in range(cw):
+                        k = ruido(x * .3 + i * 5, y * .3, n * 4, 8); viva = luz[y0 + y, x0 + x, 3] > 0
+                        im.putpixel((x0 + x, y0 + y), (190, 246, 255, 255) if viva else (int(20 + 30 * k), int(80 + 90 * k), int(110 + 110 * k), 255))
+    return im
+
+
+EXPUESTO = {"Titan_Arthropleura": _panza, "Titan_Meganeura": _abdomen}

@@ -8,12 +8,15 @@ import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModItems;
 import io.github.yol17.finalera.titan.TitanArenas;
 import io.github.yol17.finalera.titan.TitanGround;
+import io.github.yol17.finalera.titan.TitanConfig;
 import io.github.yol17.finalera.titan.TitanKind;
+import io.github.yol17.finalera.titan.TitanMove;
 import io.github.yol17.finalera.titan.TitanPart;
 import io.github.yol17.finalera.titan.TitanPholiderpeton;
 import io.github.yol17.finalera.titan.TitanPholiderpeton.Act;
 import io.github.yol17.finalera.titan.TitanWatch;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -109,6 +112,9 @@ public class TitanPholiTests {
                     acts.merge(before[0], 1, Integer::sum);
                 }
                 bot.play();
+                if (titan.tickCount % 2500 == 0) {
+                    FinalEra.LOGGER.info("TITAN barro va por la fase {} con {} de vida, {} golpes dados y {} recibidos {}", titan.phase(), titan.getHealth(), bot.hitsGiven, bot.hitsTaken, acts);
+                }
                 if (titan.phase() == 2 && titan.tickCount % 100 == 0) {
                     most[0] = Math.max(most[0], stage.count(ModBlocks.FLOOD_MUD.get()));
                 }
@@ -122,6 +128,8 @@ public class TitanPholiTests {
             }
             if (++end[0] == 200) {
                 FinalEra.LOGGER.info("TITAN barro ganado: fases {}, actos {}, carnes {}, frascos {}, agarradas {}, dados {}, recibidos {}, crecida {}", phases, acts, bot.meats, bot.bottles, bot.grabs, bot.hitsGiven, bot.hitsTaken, most[0]);
+                helper.assertTrue(acts.getOrDefault(Act.EAT, 0) > 0 && acts.getOrDefault(Act.STRANDED, 0) > 0 && acts.getOrDefault(Act.BEACHED, 0) > 0 && acts.getOrDefault(Act.WHIRL, 0) > 0, "Faltó algo: " + acts);
+                helper.assertTrue(stage.site.scars.isEmpty(), "Quedaron lomas sin arreglar");
                 helper.assertTrue(phases.size() == 3, "Se salteó una fase: " + phases);
                 helper.assertTrue(most[0] > 300, "La laguna no creció: " + most[0]);
                 helper.assertTrue(stage.count(ModBlocks.FLOOD_MUD.get()) == 0 && stage.count(ModBlocks.SWAMP_MUD.get()) == mud, "La laguna no volvió a su tamaño");
@@ -139,29 +147,34 @@ public class TitanPholiTests {
         return ((TitanPart) stage.titan.getParts()[part]).hurt(stage.level.damageSources().playerAttack(stage.bot), 2.0F);
     }
 
-    /** Hundido rebota todo; en tierra, no. Con alguien al lado, en la fase 2 la carne no la toca. */
-    @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 1200)
-    public static void enElBarroNoSeLoLastima(GameTestHelper helper) {
+    /** Hundido rebota todo. La carne sola no alcanza: si nota a alguien no sale, y si lo ve mientras sale, se vuelve. */
+    @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 1500)
+    public static void soloSaleSiNoNotaANadie(GameTestHelper helper) {
         Stage stage = stage(helper, 2);
         TitanPholiderpeton titan = stage.titan;
-        stage.bot.setInvulnerable(true);
+        PholiBot bot = stage.bot;
+        bot.setInvulnerable(true);
+        bot.setPos(Vec3.atBottomCenterOf(stage.center.offset(12, 0, -26)));
         helper.runAfterDelay(20, () -> {
             helper.assertFalse(stab(stage, 2), "Lo lastimó hundido");
-            titan.skipTo(2);
             titan.act(Act.LURK);
-            stage.level.addFreshEntity(new ItemEntity(stage.level, stage.center.getX() + 0.5, stage.center.getY() + 0.1, stage.center.getZ() - 22.5, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BEEF), 0.0, 0.0, 0.0));
-            stage.bot.setPos(Vec3.atBottomCenterOf(stage.center.offset(3, 0, -26)));
+            stage.level.addFreshEntity(new ItemEntity(stage.level, stage.center.getX() + 5.5, stage.center.getY() - 0.8, stage.center.getZ() - 13.5, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BEEF, 4), 0.0, 0.0, 0.0));
         });
-        boolean[] sniffed = {false};
+        int[] step = {0};
+        int[] time = {0};
         helper.onEachTick(() -> {
-            if (titan.act() == Act.SNIFF) {
-                helper.assertFalse(stab(stage, 2), "Lo lastimó oliendo");
-                sniffed[0] = true;
+            if (++time[0] == 300) {
+                step[0] = 1;
             }
-            helper.assertFalse(titan.act() == Act.EAT, "Comió con el jugador al lado");
-            if (sniffed[0] && titan.act() == Act.RETURN) {
-                titan.act(Act.BEACHED);
-                helper.assertTrue(stab(stage, 2) && stab(stage, 5), "Panza arriba no se lo lastima");
+            bot.setShiftKeyDown(step[0] == 1 || step[0] == 3);
+            if (step[0] == 0) {
+                helper.assertFalse(titan.act() == Act.COME || titan.act() == Act.EAT, "Salió con alguien parado a la vista");
+            } else if (step[0] == 1 && titan.act() == Act.COME) {
+                step[0] = 2;
+            } else if (step[0] == 2 && titan.act() == Act.RETURN) {
+                step[0] = 3;
+            } else if (step[0] == 3 && titan.act() == Act.EAT) {
+                helper.assertTrue(stab(stage, 2) && stab(stage, 5), "Comiendo no se lo lastima");
                 done(helper, stage);
             }
         });
@@ -176,7 +189,8 @@ public class TitanPholiTests {
         bot.getAttribute(Attributes.ARMOR).setBaseValue(15.0);
         helper.runAfterDelay(20, () -> {
             titan.skipTo(2);
-            seize(titan, bot);
+            titan.act(Act.LURK);
+            titan.force(TitanMove.DRAG);
         });
         helper.runAfterDelay(30, () -> {
             helper.assertTrue(bot.getVehicle() == titan && titan.act() == Act.DRAG, "No lo agarró: " + titan.act());
@@ -188,7 +202,7 @@ public class TitanPholiTests {
         });
         helper.runAfterDelay(35, () -> {
             helper.assertTrue(bot.getVehicle() == null, "Con tres golpes no lo soltó");
-            seize(titan, bot);
+            titan.force(TitanMove.DRAG);
         });
         helper.runAfterDelay(50, () -> {
             helper.assertTrue(bot.getVehicle() == titan, "No lo agarró otra vez");
@@ -202,31 +216,81 @@ public class TitanPholiTests {
         });
     }
 
-    private static void seize(TitanPholiderpeton titan, PholiBot bot) {
-        bot.setPos(titan.position().add(titan.getForward().multiply(1.0, 0.0, 1.0).normalize().scale(8.6)).add(0.0, 1.0, 0.0));
-        titan.act(Act.LUNGE);
-    }
-
-    /** Un frasco tirado de verdad se hunde, revienta y lo saca a la orilla. En la fase 1, no. */
-    @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 800)
-    public static void elGasLoSacaDelBarro(GameTestHelper helper) {
+    /** El gas solo sirve en la boca abierta. Fuera de eso no le hace nada, y al segundo frasco lo devuelve. */
+    @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 900)
+    public static void elGasSoloEntraPorLaBoca(GameTestHelper helper) {
         Stage stage = stage(helper, 4);
         TitanPholiderpeton titan = stage.titan;
-        stage.bot.setInvulnerable(true);
+        PholiBot bot = stage.bot;
+        bot.getAttribute(Attributes.ARMOR).setBaseValue(15.0);
+        boolean[] blown = {false};
+        helper.onEachTick(() -> blown[0] |= titan.act() == Act.BLOWN);
         helper.runAfterDelay(20, () -> {
-            titan.act(Act.LURK);
-            toss(stage);
-        });
-        helper.runAfterDelay(80, () -> {
-            helper.assertTrue(titan.act() != Act.BLOWN && titan.act() != Act.BEACHED, "Salió en la fase 1");
             titan.skipTo(3);
-            titan.act(Act.LURK);
-            toss(stage);
+            // Entretenido, para que no ataque por su cuenta.
+            titan.act(Act.SINK);
+            toss(stage, stage.titan.position().add(0.0, 6.0, 0.0));
         });
-        helper.runAfterDelay(155, () -> {
-            helper.assertTrue(titan.act() == Act.BEACHED && !titan.isMud(titan.getX(), titan.getZ()), "No quedó en la orilla: " + titan.act() + " " + titan.position());
+        helper.runAfterDelay(64, () -> {
+            helper.assertFalse(blown[0], "Le hizo algo fuera de la boca");
+            bot.setPos(Vec3.atBottomCenterOf(stage.center.offset(0, 0, -20)));
+            bot.setHealth(20.0F);
+            titan.act(Act.SINK);
+            toss(stage, titan.position().add(0.0, 5.0, 0.0));
+        });
+        boolean[] swatted = {false};
+        helper.onEachTick(() -> swatted[0] |= titan.act() == Act.SWAT);
+        helper.runAfterDelay(125, () -> {
+            helper.assertTrue(swatted[0], "No devolvió el segundo frasco");
+            helper.assertFalse(blown[0], "Le hizo algo fuera de la boca");
+            titan.act(Act.BREATHE, TitanConfig.MUD_BREATH.get());
+        });
+        helper.runAfterDelay(135, () -> toss(stage, titan.maw().add(0.0, 1.5, 0.0)));
+        helper.runAfterDelay(185, () -> {
+            helper.assertTrue(blown[0] && titan.act() == Act.BEACHED && !titan.isMud(titan.getX(), titan.getZ()), "No quedó en la orilla: " + titan.act() + " " + titan.position());
+            helper.assertTrue(stab(stage, 2), "Panza arriba no se lo lastima");
             done(helper, stage);
         });
+    }
+
+    /** El remolino se lleva hasta al que está en la orilla. Con el gancho clavado, no. */
+    @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 500)
+    public static void delRemolinoSalvaElGancho(GameTestHelper helper) {
+        Stage stage = stage(helper, 5);
+        TitanPholiderpeton titan = stage.titan;
+        PholiBot held = stage.bot;
+        PholiBot loose = new PholiBot(stage.level, Vec3.atBottomCenterOf(stage.center.offset(26, 0, 0)), titan);
+        held.setPos(Vec3.atBottomCenterOf(stage.center.offset(0, 0, -26)));
+        for (PholiBot bot : List.of(held, loose)) {
+            bot.getAttribute(Attributes.ARMOR).setBaseValue(15.0);
+        }
+        helper.runAfterDelay(20, () -> {
+            titan.skipTo(2);
+            titan.force(TitanMove.WHIRLPOOL);
+            held.setItemInHand(InteractionHand.MAIN_HAND, ModItems.HOOK.toStack());
+            held.setXRot(80.0F);
+            ModItems.HOOK.get().use(stage.level, held, InteractionHand.MAIN_HAND);
+        });
+        helper.onEachTick(() -> {
+            if (titan.act() == Act.WHIRL) {
+                for (PholiBot bot : List.of(held, loose)) {
+                    bot.setPos(bot.position().add(bot.getDeltaMovement().multiply(1.0, 0.0, 1.0)));
+                    bot.setDeltaMovement(Vec3.ZERO);
+                }
+            }
+        });
+        helper.runAfterDelay(20 + TitanConfig.MUD_WHIRL_WARNING.get() + TitanConfig.MUD_WHIRL.get() + 5, () -> {
+            helper.assertTrue(!loose.isAlive(), "Sin gancho quedó con " + loose.getHealth() + " en " + loose.position().subtract(Vec3.atBottomCenterOf(stage.center)));
+            helper.assertTrue(held.getHealth() == held.getMaxHealth() && held.position().distanceTo(Vec3.atBottomCenterOf(stage.center.offset(0, 0, -26))) < 1.0, "Con el gancho se lo llevó: " + held.getHealth());
+            done(helper, stage);
+        });
+    }
+
+    @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 6000)
+    public static void elNovatoNoLeGanaAlPholiderpeton(GameTestHelper helper) {
+        Stage stage = stage(helper, 6);
+        stage.titan.guests.clear();
+        NovatoTests.lose(helper, stage.titan, Vec3.atBottomCenterOf(stage.center.offset(0, 0, -16)), () -> done(helper, stage));
     }
 
     /** Con las botas se camina arriba del barro y se sale a flote; agachado o sin ellas, no. Y siguen siendo de quitina. */
@@ -268,9 +332,9 @@ public class TitanPholiTests {
         });
     }
 
-    private static void toss(Stage stage) {
+    private static void toss(Stage stage, Vec3 spot) {
         ThrownGasBottle bottle = new ThrownGasBottle(stage.level, stage.bot);
-        bottle.setPos(stage.titan.getX(), stage.center.getY() + 4.0, stage.titan.getZ());
+        bottle.setPos(spot);
         stage.level.addFreshEntity(bottle);
     }
 }

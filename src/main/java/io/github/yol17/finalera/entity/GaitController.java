@@ -11,8 +11,9 @@ import software.bernie.geckolib.animation.PlayState;
  * adelanten lo que dura la transición.
  */
 public class GaitController<T extends GeoAnimatable> extends AnimationController<T> {
-    private final int blend;
-    private double phase;
+    /** Ticks que tarda en pasar de una animación a otra. */
+    protected int blend;
+    protected double phase;
     private double last;
 
     public GaitController(T animatable, String name, int blend, AnimationStateHandler<T> handler) {

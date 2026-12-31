@@ -91,6 +91,14 @@ public final class Fotografo {
         }
         ticks++;
         mc.options.hideGui = !EndingScene.isPlaying();
+        if (SCENE.equals("titan_libro")) {
+            FotosLibro.run(mc);
+            return;
+        }
+        if (SCENE.startsWith("titan_actos_")) {
+            FotosActos.run(mc, SCENE);
+            return;
+        }
         if (SCENE.startsWith("titan_m")) {
             FotosMega.run(mc, SCENE);
             return;
@@ -141,6 +149,10 @@ public final class Fotografo {
         }
         if (SCENE.startsWith("cueva_")) {
             caves(mc);
+            return;
+        }
+        if (SCENE.startsWith("escorpion")) {
+            FotosEscorpion.tick(mc, SCENE, ticks);
             return;
         }
         if (SCENE.equals("cueva")) {

@@ -102,7 +102,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # También sirven: titan_mfotos, titan_mvideo1 a 3, sitio_arbol, sitio_arbol_lejos, sitio_laguna, sitio_laguna_lejos, sitio_turba, sitio_turba_lejos, sitio_variedad, titan_fotos, titan_video1 a 3, titan_pfotos, titan_pvideo1 a 3, hueso, sitio_raices, sitio_gas, sitio_caliza, sitio_mina, sitio_brasas, sitio_lago, sitio_columnas, sitio_techo, sitio_mar, sitio_variedad, azar_pantano, azar_cordillera, azar_305, incendio, retoques, minerales, cueva_310, cueva_cordillera, cueva_305, cueva (revisa la luz en movimiento), capas, coal_swamp, pangea_range, crinoid_sea, panthalassa, cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
+        # También sirven: titan_mfotos, titan_mvideo1 a 3, titan_libro, sitio_arbol, sitio_arbol_lejos, sitio_laguna, sitio_laguna_lejos, sitio_turba, sitio_turba_lejos, sitio_variedad, titan_fotos, titan_video1 a 3, titan_pfotos, titan_pvideo1 a 3, hueso, sitio_raices, sitio_gas, sitio_caliza, sitio_mina, sitio_brasas, sitio_lago, sitio_columnas, sitio_techo, sitio_mar, sitio_variedad, azar_pantano, azar_cordillera, azar_305, incendio, retoques, minerales, cueva_310, cueva_cordillera, cueva_305, cueva (revisa la luz en movimiento), capas, coal_swamp, pangea_range, crinoid_sea, panthalassa, cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
         include:
           - {n: 1, escena: sitio_altura_310a}
           - {n: 2, escena: sitio_altura_310b}

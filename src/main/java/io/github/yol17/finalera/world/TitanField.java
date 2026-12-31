@@ -158,7 +158,7 @@ public abstract class TitanField {
     }
 
     /** De cuánto está al costado del rastro, con signo; NaN donde no hay huellas. Van por tramos: se pierden y vuelven a aparecer. */
-    private double track(double x, double z) {
+    final double track(double x, double z) {
         double along = along(x, z);
         if (along <= trail || along >= spot.length() - 60.0 || Mth.positiveModulo(along - trail, 30.0) > 19.0) {
             return Double.NaN;

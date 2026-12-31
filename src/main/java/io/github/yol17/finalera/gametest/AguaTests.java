@@ -264,5 +264,10 @@ public class AguaTests {
             }
             System.out.println("AGUAMAPA " + name + " " + z + " " + line);
         }
+        StringBuilder cut = new StringBuilder();
+        for (int z = -1100; z <= 3400; z += 3) {
+            cut.append(String.format("%02x", Math.clamp(past.getChunkSource().getGenerator().getBaseHeight(300, z, Heightmap.Types.OCEAN_FLOOR_WG, past, past.getChunkSource().randomState()), 0, 255)));
+        }
+        System.out.println("AGUACORTE " + name + " " + cut);
     }
 }

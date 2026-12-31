@@ -463,6 +463,6 @@ public final class ModBlocks {
     }
 
     private static DeferredBlock<GroundLayerBlock> layer(String name, MapColor color, SoundType sound) {
-        return BLOCKS.registerBlock(name, GroundLayerBlock::new, BlockBehaviour.Properties.of().mapColor(color).strength(0.2F).sound(sound).replaceable().pushReaction(PushReaction.DESTROY));
+        return BLOCKS.registerBlock(name, GroundLayerBlock::new, BlockBehaviour.Properties.of().mapColor(color).strength(0.2F).sound(sound).replaceable().pushReaction(PushReaction.DESTROY).isValidSpawn((state, level, pos, type) -> true));
     }
 }

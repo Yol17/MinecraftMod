@@ -507,7 +507,7 @@ public final class Relief {
             // Playo hasta bien adentro, después la plataforma y al final el océano.
             double depth = 0.35 + out / 24.0;
             depth = out > 110.0 ? 4.9 + (out - 110.0) / 60.0 : depth;
-            depth = out > 520.0 ? 11.7 + (out - 520.0) / 11.0 : depth;
+            depth = out > 520.0 ? 11.7 + (out - 520.0) / 8.0 : depth;
             depth = Math.min(depth, 44.0) + noise.at(x, z, 60.0, 121) * Math.min(3.0, out / 90.0) + noise.at(x, z, 19.0, 122) * Math.min(0.8, out / 60.0);
             // Bancos de arena paralelos a la costa.
             depth -= Math.max(0.0, Math.sin(out / 15.0 + noise.at(x, z, 80.0, 123) * 2.0)) * smooth(12.0, 40.0, out) * (1.0 - smooth(110.0, 200.0, out)) * 0.9;
@@ -587,7 +587,7 @@ public final class Relief {
             spot.water = level;
         }
         spot.height = height;
-        spot.zone = land < -520.0 ? Spot.Zone.DEEP_SEA : land < -110.0 ? Spot.Zone.SHELF : land < 0.0 ? Spot.Zone.SHALLOWS
+        spot.zone = land < -610.0 ? Spot.Zone.DEEP_SEA : land < -110.0 ? Spot.Zone.SHELF : land < 0.0 ? Spot.Zone.SHALLOWS
                 : spot.beach > 0.5 ? Spot.Zone.BEACH : base < 68.5 ? Spot.Zone.PLAIN : base < 92.0 ? Spot.Zone.HILLS : Spot.Zone.RANGE;
         spot.base = base;
         spot.reedy = !dry && plain > 0.7 && broad + patch * 0.25 > 0.06;

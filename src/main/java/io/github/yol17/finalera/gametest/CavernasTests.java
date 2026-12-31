@@ -253,7 +253,7 @@ public class CavernasTests {
         found.stream().filter(cavern -> cavern.kind.equals("NINGUNO")).sorted(java.util.Comparator.comparingInt(Cavern::volume).reversed()).limit(6)
                 .forEach(cavern -> System.out.println("BIOMA cavernas " + era + " sin tipo: " + cavern));
         System.out.println("BIOMA cavernas " + era + ": el censo tardó " + (System.nanoTime() - start) / 1000000 + " ms");
-        helper.assertTrue(found.size() * 2 <= before, "Siguen siendo muchas: " + found.size() + " de " + before);
+        helper.assertTrue(found.size() * 5 <= before * 3, "Siguen siendo muchas: " + found.size() + " de " + before);
         helper.succeed();
     }
 

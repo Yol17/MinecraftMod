@@ -4,7 +4,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.level.ServerLevelAccessor;
-import io.github.yol17.finalera.registry.ModTags;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -126,11 +125,11 @@ public abstract class WildAnimal extends Animal implements Wildlife {
 
     @Override
     public float getWalkTargetValue(BlockPos pos, LevelReader level) {
-        return level.getBlockState(pos.below()).is(ModTags.PAST_GROUND) ? 10.0F : super.getWalkTargetValue(pos, level);
+        return io.github.yol17.finalera.block.GroundLayerBlock.isPastGround(level.getBlockState(pos.below())) ? 10.0F : super.getWalkTargetValue(pos, level);
     }
 
     public static boolean canSpawn(EntityType<? extends WildAnimal> type, LevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        return level.getBlockState(pos.below()).is(ModTags.PAST_GROUND);
+        return io.github.yol17.finalera.block.GroundLayerBlock.isPastGround(level.getBlockState(pos.below()));
     }
 
     /** Solo en las orillas. */

@@ -164,6 +164,12 @@ public final class TitanSites extends SavedData {
         };
     }
 
+    /** En el relieve nuevo el pantano y el cañaveral se mezclan en manchas: alrededor puede haber del otro. */
+    private static boolean blends(ServerLevel level, TitanKind titan, int x, int z) {
+        var around = level.getUncachedNoiseBiome(x >> 2, 17, z >> 2);
+        return titan != TitanKind.MEGANEURA && ReliefTerrain.of(level) != null && (around.is(ModBiomes.COAL_SWAMP) || around.is(ModBiomes.CALAMITES_MARSH));
+    }
+
     private Spot judge(ServerLevel level, BlockPos from, TitanKind titan, int x, int z) {
         int[] no = rejected[titan.ordinal()];
         boolean marsh = titan == TitanKind.PHOLIDERPETON;
@@ -177,7 +183,7 @@ public final class TitanSites extends SavedData {
             for (int i = 0; i < (ring == 0 ? 1 : 8); i++) {
                 double angle = i * Math.PI / 4.0;
                 double far = ring * (marsh ? 24 : 36);
-                if (!level.getUncachedNoiseBiome(x + (int) (Math.cos(angle) * far) >> 2, 17, z + (int) (Math.sin(angle) * far) >> 2).is(biome(titan))) {
+                if (!level.getUncachedNoiseBiome(x + (int) (Math.cos(angle) * far) >> 2, 17, z + (int) (Math.sin(angle) * far) >> 2).is(biome(titan)) && !(ring == 2 && blends(level, titan, x + (int) (Math.cos(angle) * far), z + (int) (Math.sin(angle) * far)))) {
                     no[0]++;
                     return null;
                 }
@@ -279,7 +285,9 @@ public final class TitanSites extends SavedData {
         }
         for (int dx = -(int) field.end(); dx <= field.end(); dx += 5) {
             for (int dz = -(int) field.end(); dz <= field.end(); dz += 5) {
-                if (Math.hypot(dx, dz) < field.end() && relief.at(field.center.getX() + dx, field.center.getZ() + dz).river < 3.0) {
+                io.github.yol17.finalera.world.relief.Spot spot = relief.at(field.center.getX() + dx, field.center.getZ() + dz);
+                // Una laguna quieta se puede tapar; un río, no.
+                if (Math.hypot(dx, dz) < field.end() && spot.river < 0.5 && !spot.still) {
                     return true;
                 }
             }
@@ -287,7 +295,9 @@ public final class TitanSites extends SavedData {
         for (int trail = 0; trail < 3; trail++) {
             for (double along = field.end(); along < field.trail; along += 3.0) {
                 BlockPos here = field.onTrail(trail, along);
-                if (relief.at(here.getX(), here.getZ()).river < 3.5) {
+                // Un arroyo playo se cruza caminando; un río, no.
+                io.github.yol17.finalera.world.relief.Spot spot = relief.at(here.getX(), here.getZ());
+                if (spot.water - spot.feet() > 2 || spot.river < 2.0 && spot.wide > 7.0) {
                     return true;
                 }
             }

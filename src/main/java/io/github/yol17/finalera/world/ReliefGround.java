@@ -136,7 +136,7 @@ final class ReliefGround {
             return;
         }
         if (spot.coast > 0.0) {
-            coat(x, top, z, 3, (fuzz > 0.35 ? ModBlocks.PEAT.get() : fuzz < -0.5 ? Blocks.CLAY : Blocks.MUD).defaultBlockState());
+            coat(x, top, z, 3, (fuzz > 0.35 ? relief.isDry() ? Blocks.GRAVEL : ModBlocks.PEAT.get() : fuzz < -0.5 ? Blocks.CLAY : Blocks.MUD).defaultBlockState());
             return;
         }
         BlockState deep = BasinRocks.seabed(biome, x, z, Relief.SEA - 1 - top, fuzz);
@@ -229,7 +229,9 @@ final class ReliefGround {
         } else {
             // De lo más seco, el borde del río, a lo más mojado, la turba. Cada paso se mezcla con el siguiente.
             double wet = spot.wet - 0.42 + (Relief.SEA + 1.5 - spot.height) * 0.22 + fuzz * 0.24 + roll - (spot.river < 9.0 ? 0.3 : 0.0);
-            cover = wet > 0.34 ? ModBlocks.PEAT.get() : wet > 0.14 ? Blocks.MUD : wet > -0.1 ? Blocks.MOSS_BLOCK : wet > -0.42 ? Blocks.PODZOL : wet > -0.55 ? Blocks.ROOTED_DIRT : Blocks.MOSS_BLOCK;
+            // Islas de turba, donde los troncos caídos se fueron juntando.
+            boolean island = noise(x, z, 37.0, 203) + noise(x, z, 9.0, 204) * 0.3 + roll > 0.42 && spot.river > 6.0;
+            cover = island || wet > 0.34 ? ModBlocks.PEAT.get() : wet > 0.14 ? Blocks.MUD : wet > -0.1 ? Blocks.MOSS_BLOCK : wet > -0.42 ? Blocks.PODZOL : wet > -0.55 ? Blocks.ROOTED_DIRT : Blocks.MOSS_BLOCK;
         }
         coat(x, top, z, 1, cover.defaultBlockState());
         coat(x, top - 1, z, 2, (cover == ModBlocks.PEAT.get() ? cover : relief.isDry() ? Blocks.PACKED_MUD : Blocks.MUD).defaultBlockState());
@@ -297,7 +299,7 @@ final class ReliefGround {
             for (int z = startZ; z < startZ + 16; z++) {
                 boolean field = false;
                 for (TitanField titan : TitanSites.fields(level.getLevel())) {
-                    field |= titan.far(x, z) < titan.end() + 2.0 || titan.trail(x, z) < 5.0;
+                    field |= titan.far(x, z) < titan.end() + 2.0 || titan.trail(x, z) < 5.0 || Math.abs(titan.track(x, z)) < 7.0;
                 }
                 if (!field) {
                     ground.wrack(relief.at(x, z), x, z);

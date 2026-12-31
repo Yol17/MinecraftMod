@@ -3,7 +3,6 @@ package io.github.yol17.finalera.world;
 import io.github.yol17.finalera.block.NestBlock;
 import io.github.yol17.finalera.entity.Dinosaur;
 import io.github.yol17.finalera.registry.ModBlocks;
-import io.github.yol17.finalera.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -118,6 +117,6 @@ public class HerdFeature extends Feature<HerdConfiguration> {
 
     static BlockPos ground(WorldGenLevel level, BlockPos pos) {
         BlockPos top = new BlockPos(pos.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()), pos.getZ());
-        return level.getBlockState(top.below()).is(ModTags.PAST_GROUND) && level.getFluidState(top).isEmpty() ? top : null;
+        return io.github.yol17.finalera.block.GroundLayerBlock.isPastGround(level.getBlockState(top.below())) && level.getFluidState(top).isEmpty() ? top : null;
     }
 }

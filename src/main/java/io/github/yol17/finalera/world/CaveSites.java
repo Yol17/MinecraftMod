@@ -129,6 +129,10 @@ public final class CaveSites {
     }
 
     private static CaveSite roots(ServerLevel level, SingleThreadedRandomSource random, int x0, int z0, int cell, long seed) {
+        // La llanura nueva tiene mucho más lugar seco: no va una en cada casilla.
+        if (ReliefTerrain.of(level) != null && random.nextInt(100) < 45) {
+            return null;
+        }
         for (int i = 0; i < 8; i++) {
             int x = x0 + random.nextInt(cell);
             int z = z0 + random.nextInt(cell);
@@ -150,6 +154,9 @@ public final class CaveSites {
     }
 
     private static CaveSite gas(ServerLevel level, SingleThreadedRandomSource random, int x0, int z0, int cell, long seed) {
+        if (ReliefTerrain.of(level) != null && random.nextInt(100) < 35) {
+            return null;
+        }
         for (int i = 0; i < 8; i++) {
             int x = x0 + random.nextInt(cell);
             int z = z0 + random.nextInt(cell);
@@ -176,14 +183,21 @@ public final class CaveSites {
         if (random.nextInt(4) == 0) {
             return null;
         }
-        for (int i = 0; i < 2; i++) {
+        io.github.yol17.finalera.world.relief.Relief relief = ReliefTerrain.of(level);
+        for (int i = 0; i < (relief == null ? 2 : 5); i++) {
             int x = x0 + random.nextInt(cell);
             // De sur a norte, hasta donde termina la tierra. El norte es para donde baja z.
             for (int z = z0 + cell - 1; z >= z0; z -= 6) {
                 if (!isSea(biome(level, x, z - 26)) || isSea(biome(level, x, z + 40)) || !BasinRocks.isBasin(biome(level, x, z + 40))) {
                     continue;
                 }
-                if (height(level, x, z) < 62 || height(level, x, z - 9) > 60 || height(level, x, z - 18) > 59 || height(level, x, z + 20) < 62) {
+                if (relief != null) {
+                    // La costa nueva baja muy de a poco: la boca queda en un peñasco, con el agua playa adelante.
+                    var spot = relief.at(x, z);
+                    if (spot.coast < 0.0 || spot.coast > 7.0 || spot.river < 20.0 || spot.mud > 0.7 || relief.at(x, z - 12).coast > -3.0 || relief.at(x, z + 25).coast < 15.0) {
+                        continue;
+                    }
+                } else if (height(level, x, z) < 62 || height(level, x, z - 9) > 60 || height(level, x, z - 18) > 59 || height(level, x, z + 20) < 62) {
                     continue;
                 }
                 int shore = z;

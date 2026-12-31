@@ -30,6 +30,11 @@ public class GroundLayerBlock extends Block {
         registerDefaultState(stateDefinition.any().setValue(LAYERS, 4));
     }
 
+    /** El suelo donde viven los animales de antes, con o sin una capa fina encima. */
+    public static boolean isPastGround(BlockState state) {
+        return state.is(io.github.yol17.finalera.registry.ModTags.PAST_GROUND) || state.getBlock() instanceof GroundLayerBlock;
+    }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LAYERS);

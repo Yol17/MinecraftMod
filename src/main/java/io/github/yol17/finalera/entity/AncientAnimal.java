@@ -1,7 +1,6 @@
 package io.github.yol17.finalera.entity;
 
 import io.github.yol17.finalera.registry.ModEntities;
-import io.github.yol17.finalera.registry.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -163,11 +162,11 @@ public class AncientAnimal extends Animal implements Wildlife {
 
     @Override
     public float getWalkTargetValue(BlockPos pos, LevelReader level) {
-        return level.getBlockState(pos.below()).is(ModTags.PAST_GROUND) ? 10.0F : super.getWalkTargetValue(pos, level);
+        return io.github.yol17.finalera.block.GroundLayerBlock.isPastGround(level.getBlockState(pos.below())) ? 10.0F : super.getWalkTargetValue(pos, level);
     }
 
     public static boolean canSpawn(EntityType<AncientAnimal> type, LevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        if (!level.getBlockState(pos.below()).is(ModTags.PAST_GROUND)) {
+        if (!io.github.yol17.finalera.block.GroundLayerBlock.isPastGround(level.getBlockState(pos.below()))) {
             return false;
         }
         if (type != ModEntities.YAMINUECHELYS.get()) {

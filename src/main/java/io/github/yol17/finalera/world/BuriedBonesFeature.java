@@ -23,6 +23,11 @@ public class BuriedBonesFeature extends Feature<NoneFeatureConfiguration> {
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        for (TitanField field : TitanSites.fields(context.level().getLevel())) {
+            if (field.far(context.origin().getX(), context.origin().getZ()) < field.end() + 8.0) {
+                return false;
+            }
+        }
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
         // Unos cuantos intentos bien adentro del chunk: la turba está en manchones.

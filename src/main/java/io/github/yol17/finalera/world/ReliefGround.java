@@ -88,6 +88,14 @@ final class ReliefGround {
         } else {
             BasinRocks.layers(level, biome, x, top - 1, z, random);
         }
+        if (spot.base > 72.0) {
+            // El pasto que el juego deja en el piso de un hueco: todavía no existía.
+            for (int y = top; y > top - 26; y--) {
+                if (level.getBlockState(pos.set(x, y, z)).is(Blocks.GRASS_BLOCK)) {
+                    level.setBlock(pos, Blocks.ROOTED_DIRT.defaultBlockState(), 2);
+                }
+            }
+        }
         if (spot.water > 0) {
             bed(spot, biome, x, top, z, fuzz);
         } else if (spot.beach > 0.0 && random.nextDouble() * 0.36 + 0.32 + fuzz * 0.2 < spot.beach) {
@@ -134,13 +142,19 @@ final class ReliefGround {
         BlockState deep = BasinRocks.seabed(biome, x, z, Relief.SEA - 1 - top, fuzz);
         double near = Relief.fade(-150.0, -40.0, spot.coast + fuzz * 40.0);
         if (random.nextDouble() < near) {
-            deep = switch (spot.shore) {
+            deep = switch (shore(spot, x, z, fuzz)) {
                 case SAND -> (top >= 58 && ripple(x, z) ? ModBlocks.RIPPLED_SAND.get() : fuzz > 0.55 ? ModBlocks.FUSULINID_LIMESTONE.get() : Blocks.SAND).defaultBlockState();
                 case MUD -> (fuzz > 0.4 ? Blocks.CLAY : Blocks.MUD).defaultBlockState();
                 case ROCK -> roll < 0.5 ? BasinRocks.folded(x, top, z, spot.spine) : (roll < 0.75 ? Blocks.GRAVEL : Blocks.SAND).defaultBlockState();
             };
         }
         coat(x, top, z, 3, deep);
+    }
+
+    /** De qué es la costa en ese bloque: donde se junta la arena con el barro o la piedra, van en manchas cada vez más ralas. */
+    private Spot.Shore shore(Spot spot, int x, int z, double fuzz) {
+        double pick = 0.5 + fuzz * 0.42 + noise(x, z, 11.0, 212) * 0.2 + (random.nextDouble() - 0.5) * 0.3;
+        return spot.mud > pick ? Spot.Shore.MUD : spot.stony > pick || spot.mud + spot.stony > 0.97 && spot.stony > spot.mud ? Spot.Shore.ROCK : Spot.Shore.SAND;
     }
 
     private boolean ripple(int x, int z) {
@@ -152,14 +166,15 @@ final class ReliefGround {
     private void beach(Spot spot, int x, int top, int z, double fuzz) {
         double roll = random.nextDouble();
         double wet = 1.0 - Relief.fade(3.0, relief.isDry() ? 40.0 : 22.0, spot.coast + fuzz * 8.0);
-        BlockState cover = switch (spot.shore) {
+        Spot.Shore shore = shore(spot, x, z, fuzz);
+        BlockState cover = switch (shore) {
             case SAND -> (spot.dune > 0.8 ? Blocks.SAND : wet > 0.3 && ripple(x, z) ? ModBlocks.RIPPLED_SAND.get() : fuzz > 0.42 && roll < 0.75 ? ModBlocks.COQUINA.get() : Blocks.SAND).defaultBlockState();
             case MUD -> (relief.isDry() ? wet > 0.75 ? Blocks.MUD : fuzz > 0.5 ? Blocks.PACKED_MUD : ModBlocks.CRACKED_MUD.get()
                     : fuzz > 0.45 ? Blocks.CLAY : fuzz < -0.45 && wet < 0.4 ? ModBlocks.CRACKED_MUD.get() : Blocks.MUD).defaultBlockState();
             case ROCK -> roll < 0.12 ? Blocks.COBBLESTONE.defaultBlockState() : roll < 0.2 && wet > 0.4 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : fuzz < -0.4 ? Blocks.GRAVEL.defaultBlockState()
                     : BasinRocks.folded(x, top, z, spot.spine);
         };
-        coat(x, top, z, spot.shore == Spot.Shore.ROCK ? 3 : 4 + (int) spot.dune, cover);
+        coat(x, top, z, shore == Spot.Shore.ROCK ? 3 : 4 + (int) spot.dune, cover);
         if (cover.is(ModBlocks.CRACKED_MUD.get())) {
             coat(x, top - 1, z, 3, Blocks.PACKED_MUD.defaultBlockState());
         }
@@ -273,6 +288,11 @@ final class ReliefGround {
     /** Rellena los escalones de un bloque con capas finas, y deja en la playa lo que trajo la marea. No pisa ninguna planta. */
     static void finish(WorldGenLevel level, Relief relief, int startX, int startZ, RandomSource random) {
         ReliefGround ground = new ReliefGround(level, relief, random);
+        for (int x = startX - 3; x < startX + 19; x++) {
+            for (int z = startZ - 3; z < startZ + 19; z++) {
+                ground.settle(x, z);
+            }
+        }
         for (int x = startX; x < startX + 16; x++) {
             for (int z = startZ; z < startZ + 16; z++) {
                 boolean field = false;
@@ -283,6 +303,23 @@ final class ReliefGround {
                     ground.wrack(relief.at(x, z), x, z);
                     ground.ease(x, z);
                 }
+            }
+        }
+    }
+
+    /** Una piedra grande en una ladera queda con el borde en el aire: se le apoya abajo lo que falta. */
+    private void settle(int x, int z) {
+        Spot spot = relief.at(x, z);
+        int feet = spot.feet();
+        if (spot.slope < 0.2 || level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) <= feet + 1) {
+            return;
+        }
+        for (int y = feet + 9; y > feet; y--) {
+            if (level.getBlockState(pos.set(x, y, z)).is(Blocks.ANDESITE)) {
+                for (int down = y - 1; down >= feet && level.getBlockState(pos.set(x, down, z)).canBeReplaced(); down--) {
+                    level.setBlock(pos, Blocks.ANDESITE.defaultBlockState(), 2);
+                }
+                return;
             }
         }
     }

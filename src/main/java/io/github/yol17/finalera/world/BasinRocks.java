@@ -98,9 +98,17 @@ public final class BasinRocks {
         }).defaultBlockState();
     }
 
-    /** En el relieve nuevo, además, las capas suben hacia las cumbres: las empujó el choque. */
+    /** En el relieve nuevo son bancos gruesos, inclinados todos para el mismo lado y con pliegues anchos: los empujó el choque. */
     static BlockState folded(int x, int y, int z, double spine) {
-        return folded(x, y - (int) Math.round((Math.abs(spine) + Dunes.noise(x / 70.0, z / 70.0 + 40.0) * 22.0) * -0.62), z);
+        double dip = y * 0.75 + spine * 0.62 + x * 0.17 + Dunes.noise(x / 95.0, z / 95.0 + 40.0) * 24.0 + Dunes.noise(x / 31.0 + 9.0, z / 31.0) * 4.0;
+        // El límite entre un banco y otro no es una raya.
+        double at = dip + (Math.floorMod(x * 31 + y * 17 + z * 57, 7) - 3) * 0.35;
+        double part = at - Math.floor(at / 58.0) * 58.0;
+        // Las vetas de cuarzo y calcita aparecen y se cortan.
+        if (part > 27.0 && part < 28.4 && Dunes.noise(x / 13.0 + 70.0, z / 13.0 + y / 9.0) > 0.12) {
+            return Blocks.CALCITE.defaultBlockState();
+        }
+        return (part < 11.0 ? Blocks.TUFF : part < 24.0 ? Blocks.STONE : part < 34.0 ? Blocks.ANDESITE : part < 47.0 ? Blocks.STONE : part < 51.0 ? Blocks.GRANITE : Blocks.COBBLED_DEEPSLATE).defaultBlockState();
     }
 
     /** Viste la roca que asoma, también en las paredes. */

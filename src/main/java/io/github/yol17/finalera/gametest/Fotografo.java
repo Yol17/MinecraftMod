@@ -1412,6 +1412,18 @@ public final class Fotografo {
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
         past.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, player.server);
+        // Con sol: se adelanta el reloj hasta un rato largo sin lluvia.
+        Era now = relief.isDry() ? Era.QUEMADO : Era.PANTANO;
+        for (long time = 12000; time < 4000000; time += 1000) {
+            boolean clear = true;
+            for (long later = 0; later < 9000; later += 500) {
+                clear &= !io.github.yol17.finalera.world.EraWeather.rains(now, time + later);
+            }
+            if (clear) {
+                player.server.getWorldData().overworldData().setGameTime(time);
+                break;
+            }
+        }
         String[] wanted = switch (SCENE.charAt(SCENE.length() - 1)) {
             case 'a' -> new String[] {"llanura", "canaveral", "horizonte", "lomas"};
             case 'b' -> new String[] {"cumbres", "valle", "falda"};
@@ -1426,7 +1438,7 @@ public final class Fotografo {
                     var shore = io.github.yol17.finalera.world.relief.Spot.Shore.valueOf(name.equals("barro") ? "MUD" : name.equals("piedra") ? "ROCK" : "SAND");
                     boolean plain = spot.base < 66.5 && spot.coast > 260.0;
                     double score = switch (name) {
-                        case "llanura" -> plain && !spot.reedy ? -Math.abs(spot.river - 22.0) + Math.min(24.0, spot.wide) * 2.0 : -1.0E9;
+                        case "llanura" -> plain && !spot.reedy && relief.at(x, z - 60).reedy ? -Math.abs(spot.river - 6.0) + Math.min(24.0, spot.wide) * 2.0 : -1.0E9;
                         case "canaveral" -> plain && (spot.reedy || relief.isDry() && spot.river < 14.0) ? spot.wet * 40.0 - Math.max(0.0, 12.0 - spot.river) + (relief.isDry() ? spot.wide : 0.0) : -1.0E9;
                         case "laguna" -> !relief.isDry() && Math.abs(spot.coast + 60.0) < 12.0 && spot.shore == io.github.yol17.finalera.world.relief.Spot.Shore.MUD ? 0.0 : -1.0E9;
                         case "mar" -> -Math.abs(spot.coast + 90.0) - (spot.shore == shore ? 0.0 : 500.0);
@@ -1481,7 +1493,8 @@ public final class Fotografo {
                 case "valle", "falda" -> 34.0;
                 case "horizonte" -> 40.0;
                 case "arena", "barro", "piedra" -> 20.0;
-                default -> 36.0;
+                case "llanura", "canaveral" -> 62.0;
+                default -> 40.0;
             };
             Vec3 eye = Vec3.atBottomCenterOf(best).add(0.0, up, 0.0);
             double down = name.equals("horizonte") ? 4.0 : name.equals("valle") || name.equals("falda") ? 12.0 : up * 1.1;

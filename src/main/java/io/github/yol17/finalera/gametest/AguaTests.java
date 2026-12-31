@@ -157,7 +157,11 @@ public class AguaTests {
                         }
                         if (here.firm && !built(past, at) && !past.getBlockState(at.below()).blocksMotion()) {
                             off++;
-                            where = " hueco en " + at.toShortString() + " " + past.getBlockState(at.below());
+                            where = " hueco en " + at.toShortString();
+                            for (int y = 2; y > -6; y--) {
+                                where += " " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(past.getBlockState(at.above(y)).getBlock()).getPath();
+                            }
+                            where += " " + past.getBiome(at).unwrapKey().get().location().getPath();
                         }
                         if (here.water == 0 && here.base < 74.0) {
                             for (Direction side : Direction.Plane.HORIZONTAL) {
@@ -183,7 +187,7 @@ public class AguaTests {
     /** Ahí hay un campo de titanes o la boca de una cueva: el suelo lo hacen ellos. */
     private static boolean built(ServerLevel past, BlockPos at) {
         return io.github.yol17.finalera.world.TitanSites.fields(past).stream().anyMatch(field -> field.far(at.getX(), at.getZ()) < field.end() + 6.0 || field.trail(at.getX(), at.getZ()) < 8.0)
-                || io.github.yol17.finalera.world.CaveSites.touching(past, at.getX() & ~15, at.getZ() & ~15).stream().anyMatch(site -> site.mouth.distSqr(at) < 40.0 * 40.0);
+                || io.github.yol17.finalera.world.CaveSites.touching(past, at.getX() & ~15, at.getZ() & ~15).stream().anyMatch(site -> site.mouth.distSqr(at) < 40.0 * 40.0 || site.open(at.getX(), at.getY() - 1, at.getZ()));
     }
 
     private static BlockPos look(Relief relief, String name) {

@@ -465,23 +465,29 @@ public final class Relief {
         double mouth = 0.0;
         for (double[] at : rivers.mouths) {
             double far = Math.hypot(Rivers.wrap(x - at[0], WX), Rivers.wrap(n - at[1], WZ));
-            mouth = Math.max(mouth, 1.0 - smooth(20.0 + at[2] * 2.0, 60.0 + at[2] * 4.0, far));
+            mouth = Math.max(mouth, 1.0 - smooth(6.0 + at[2] * 2.2, 52.0 + at[2] * 5.5, far + noise.at(x, z, 70.0, 113) * 34.0 + noise.at(x, z, 23.0, 114) * 9.0));
         }
         double kind = noise.at(x, z, 380.0, 102) + noise.at(x, z, 90.0, 103) * 0.18;
-        spot.shore = mouth > 0.45 || kind < -0.5 ? Spot.Shore.MUD : kind > 0.32 || base > 68.0 ? Spot.Shore.ROCK : Spot.Shore.SAND;
+        // Cuánto hay de cada cosa. Entre una costa y la otra se mezclan de a poco.
+        double mud = Math.max(smooth(0.2, 0.75, mouth), 1.0 - smooth(-0.66, -0.34, kind));
+        double stony = Math.max(smooth(0.18, 0.46, kind), smooth(66.8, 69.2, base)) * (1.0 - mud);
+        double sandy = 1.0 - mud - stony;
+        spot.mud = mud;
+        spot.stony = stony;
+        spot.shore = mud > 0.5 ? Spot.Shore.MUD : stony > 0.5 ? Spot.Shore.ROCK : Spot.Shore.SAND;
         if (land > 0.0) {
-            double rise = SEA + 0.05 + land / (dry ? 26.0 : 17.0);
-            if (spot.shore == Spot.Shore.ROCK) {
-                rise = SEA - 0.3 + land / 11.0 + Math.max(0.0, noise.at(x, z, 13.0, 104)) * 2.2 + noise.at(x, z, 5.0, 105) * 0.5;
-            } else if (spot.shore == Spot.Shore.MUD) {
-                rise = SEA + 0.02 + land / 40.0 + noise.at(x, z, 15.0, 106) * 0.35;
+            double rise = (SEA + 0.05 + land / (dry ? 26.0 : 17.0)) * sandy;
+            if (stony > 0.0) {
+                rise += (SEA - 0.3 + land / 11.0 + Math.max(0.0, noise.at(x, z, 13.0, 104)) * 2.2 + noise.at(x, z, 5.0, 105) * 0.5) * stony;
             }
-            // Charquitos que deja la marea.
+            if (mud > 0.0) {
+                rise += (SEA + 0.02 + land / 40.0 + noise.at(x, z, 15.0, 106) * 0.35) * mud;
+            }
+            // Charquitos que deja la marea: solo en lo bajo, y con el borde tendido.
             double pool = noise.at(x, z, 8.0, 107) + noise.at(x, z, 21.0, 108) * 0.5;
-            if (land < wide * 0.8 && pool > 0.62 && land > 3.0) {
-                rise = SEA - 0.6;
+            if (rise < SEA + 1.7 && pool > 0.38 && land > 3.0) {
+                rise = Math.max(SEA - 0.6, rise - (pool - 0.38) * 7.0);
             }
-            double sandy = spot.shore == Spot.Shore.SAND ? 1.0 : 0.0;
             double ridge = Math.exp(-Math.pow((land - wide - 15.0) / 13.0, 2.0));
             spot.dune = sandy * ridge * Math.max(0.0, 2.2 + noise.at(x, z, 34.0, 109) * 2.6 + noise.at(x, z, 12.0, 110) * 0.8);
             rise = Math.min(rise, SEA + 2.4) + spot.dune;

@@ -15,6 +15,9 @@ public final class Spot {
     public Zone zone;
     /** Qué tipo de costa toca acá. */
     public Shore shore;
+    /** Cuánto de esta costa es barro y cuánto es piedra, de cero a uno. El resto es arena. */
+    public double mud;
+    public double stony;
     /** Bloques hasta la costa: positivos en tierra. */
     public double coast;
     /** Bloques hasta la línea de cumbres: positivos al norte. */

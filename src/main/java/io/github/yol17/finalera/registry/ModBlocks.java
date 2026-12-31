@@ -1,5 +1,10 @@
 package io.github.yol17.finalera.registry;
 
+import io.github.yol17.finalera.block.FoundryMouthBlock;
+import io.github.yol17.finalera.block.NoticeBlock;
+import io.github.yol17.finalera.block.LabMachineBlock;
+import io.github.yol17.finalera.block.ShowcaseBlock;
+import io.github.yol17.finalera.block.CollectionBoardBlock;
 import io.github.yol17.finalera.block.SeabedBlock;
 import io.github.yol17.finalera.block.AnthraciteBlock;
 import io.github.yol17.finalera.block.ColumnBlock;
@@ -312,6 +317,26 @@ public final class ModBlocks {
     public static final DeferredBlock<BridgeBlock> TRAVEL_LEVER = BLOCKS.registerBlock("travel_lever", properties -> new BridgeBlock(properties, true), inner(MapColor.COLOR_ORANGE).noOcclusion().sound(SoundType.COPPER));
     public static final DeferredBlock<BridgeBlock> CHART_TABLE = BLOCKS.registerBlock("chart_table", properties -> new BridgeBlock(properties, false), inner(MapColor.COLOR_ORANGE).noOcclusion().lightLevel(state -> 5).sound(SoundType.COPPER));
     public static final DeferredBlock<CellDockBlock> CELL_DOCK = BLOCKS.registerBlock("cell_dock", CellDockBlock::new, inner(MapColor.COLOR_ORANGE).noOcclusion().lightLevel(state -> 5).sound(SoundType.COPPER));
+    // El taller.
+    public static final DeferredBlock<Block> FOUNDRY_BRICK = BLOCKS.registerSimpleBlock("foundry_brick", inner(MapColor.TERRACOTTA_RED).sound(SoundType.DEEPSLATE_BRICKS));
+    public static final DeferredBlock<Block> FOUNDRY_BASALT = BLOCKS.registerSimpleBlock("foundry_basalt", inner(MapColor.COLOR_BLACK).sound(SoundType.BASALT));
+    public static final DeferredBlock<Block> FOUNDRY_BAND = BLOCKS.registerSimpleBlock("foundry_band", inner(MapColor.COLOR_ORANGE).sound(SoundType.COPPER));
+    public static final DeferredBlock<FoundryMouthBlock> FOUNDRY_MOUTH = BLOCKS.registerBlock("foundry_mouth", FoundryMouthBlock::new,
+            inner(MapColor.COLOR_BLACK).sound(SoundType.DEEPSLATE_BRICKS).lightLevel(state -> state.getValue(FoundryMouthBlock.LIT) ? 15 : 0));
+    // El laboratorio.
+    public static final DeferredBlock<Block> LAB_SHELF = BLOCKS.registerSimpleBlock("lab_shelf", inner(MapColor.QUARTZ).sound(SoundType.GLASS).lightLevel(state -> 4));
+    public static final DeferredBlock<Block> AMBER_PANEL = BLOCKS.registerSimpleBlock("amber_panel", inner(MapColor.COLOR_ORANGE).sound(SoundType.GLASS).lightLevel(state -> 13));
+    public static final DeferredBlock<TransparentBlock> AMBER_GLASS = BLOCKS.registerBlock("amber_glass", TransparentBlock::new, inner(MapColor.COLOR_ORANGE).sound(SoundType.GLASS).noOcclusion().lightLevel(state -> 10)
+            .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
+    public static final DeferredBlock<NoticeBlock> TITAN_HATCH = BLOCKS.registerBlock("titan_hatch", properties -> new NoticeBlock(properties, "message.finalera.hatch_sealed"),
+            inner(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).lightLevel(state -> 5));
+    public static final DeferredBlock<LabMachineBlock> LAB_COMPUTER = BLOCKS.registerBlock("lab_computer", LabMachineBlock::new, inner(MapColor.QUARTZ).noOcclusion().sound(SoundType.COPPER).lightLevel(state -> 8));
+    public static final DeferredBlock<LabMachineBlock> EMBRYO_TUBE = BLOCKS.registerBlock("embryo_tube", LabMachineBlock::new, inner(MapColor.COLOR_ORANGE).noOcclusion().sound(SoundType.GLASS).lightLevel(state -> 11));
+    public static final DeferredBlock<LabMachineBlock> CENTRIFUGE = BLOCKS.registerBlock("centrifuge", LabMachineBlock::new, inner(MapColor.METAL).noOcclusion().sound(SoundType.COPPER).lightLevel(state -> 5));
+    // La galería.
+    public static final DeferredBlock<ShowcaseBlock> SHOWCASE = BLOCKS.registerBlock("showcase", ShowcaseBlock::new, inner(MapColor.QUARTZ).noOcclusion().sound(SoundType.GLASS).lightLevel(state -> 9)
+            .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
+    public static final DeferredBlock<CollectionBoardBlock> COLLECTION_BOARD = BLOCKS.registerBlock("collection_board", CollectionBoardBlock::new, inner(MapColor.WOOD).noOcclusion().sound(SoundType.WOOD).lightLevel(state -> 7));
     public static final DeferredBlock<DepotMouthBlock> DEPOT_MOUTH = BLOCKS.registerBlock("depot_mouth", DepotMouthBlock::new, inner(MapColor.COLOR_PINK).lightLevel(state -> 10).sound(SoundType.AMETHYST));
     public static final DeferredBlock<NacreDrawerBlock> NACRE_DRAWER = BLOCKS.registerBlock("nacre_drawer", NacreDrawerBlock::new,
             inner(MapColor.QUARTZ).lightLevel(state -> state.getValue(NacreDrawerBlock.FILL) > 1 ? 3 + state.getValue(NacreDrawerBlock.FILL) : 0));

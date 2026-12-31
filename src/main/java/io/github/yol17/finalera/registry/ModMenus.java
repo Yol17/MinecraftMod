@@ -2,6 +2,7 @@ package io.github.yol17.finalera.registry;
 
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.menu.DepotMenu;
+import io.github.yol17.finalera.menu.FoundryMenu;
 import io.github.yol17.finalera.menu.OvenMenu;
 import io.github.yol17.finalera.menu.WideChestMenu;
 import net.minecraft.core.registries.Registries;
@@ -20,6 +21,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<DepotMenu>> DEPOT = TYPES.register("depot",
             () -> new MenuType<>(DepotMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<FoundryMenu>> FOUNDRY = TYPES.register("foundry",
+            () -> new MenuType<>(FoundryMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     private ModMenus() {
     }

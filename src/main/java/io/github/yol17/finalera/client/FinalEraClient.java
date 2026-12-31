@@ -34,6 +34,7 @@ public class FinalEraClient {
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         NeoForge.EVENT_BUS.addListener(HandLight::onTick);
+        NeoForge.EVENT_BUS.addListener(io.github.yol17.finalera.item.Rust::onTooltip);
         NeoForge.EVENT_BUS.addListener(io.github.yol17.finalera.client.screen.ClientScreens::onInit);
         modBus.addListener(FinalEraClient::registerRenderers);
         modBus.addListener(FinalEraClient::registerFluids);
@@ -45,6 +46,7 @@ public class FinalEraClient {
     private static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.WIDE_CHEST.get(), WideChestScreen::new);
         event.register(ModMenus.OVEN.get(), OvenScreen::new);
+        event.register(ModMenus.FOUNDRY.get(), io.github.yol17.finalera.client.screen.FoundryScreen::new);
         event.register(ModMenus.DEPOT.get(), io.github.yol17.finalera.client.screen.DepotScreen::new);
     }
 
@@ -53,6 +55,7 @@ public class FinalEraClient {
         event.registerBlockEntityRenderer(ModBlockEntities.CORE_RIFT.get(), context -> new CoreRiftRenderer());
         event.registerBlockEntityRenderer(ModBlockEntities.ERA_DIAL.get(), EraDialRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CELL_DOCK.get(), CellDockRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SHOWCASE.get(), ShowcaseRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.RIFT_TEAR.get(), context -> new RiftTearRenderer());
         event.registerBlockEntityRenderer(ModBlockEntities.TIME_MACHINE.get(), context -> new TimeMachineRenderer());
         event.registerEntityRenderer(ModEntities.GASPARINISAURA.get(), context -> new GeoDinosaurRenderer<>(context, Species.GASPARINISAURA, 1.0F));

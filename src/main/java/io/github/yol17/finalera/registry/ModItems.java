@@ -141,6 +141,25 @@ public final class ModItems {
             new Item.Properties().attributes(AxeItem.createAttributes(ModArmor.OBSIDIAN_TIER, 5.0F, -3.0F)).fireResistant());
     public static final DeferredItem<HookItem> HOOK = ITEMS.registerItem("hook", HookItem::new, new Item.Properties().durability(400));
     public static final DeferredItem<BolasItem> BOLAS = ITEMS.registerItem("bolas", BolasItem::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<SetArmorItem> BLACK_CHITIN_HELMET = ITEMS.registerItem("black_chitin_helmet", properties -> new SetArmorItem(ModArmor.BLACK_CHITIN, ArmorItem.Type.HELMET, properties, "chitin"),
+            new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(28)));
+    public static final DeferredItem<SetArmorItem> BLACK_CHITIN_CHESTPLATE = ITEMS.registerItem("black_chitin_chestplate", properties -> new SetArmorItem(ModArmor.BLACK_CHITIN, ArmorItem.Type.CHESTPLATE, properties, "chitin"),
+            new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(28)));
+    public static final DeferredItem<SetArmorItem> BLACK_CHITIN_LEGGINGS = ITEMS.registerItem("black_chitin_leggings", properties -> new SetArmorItem(ModArmor.BLACK_CHITIN, ArmorItem.Type.LEGGINGS, properties, "chitin"),
+            new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(28)));
+    public static final DeferredItem<SetArmorItem> BLACK_CHITIN_BOOTS = ITEMS.registerItem("black_chitin_boots", properties -> new SetArmorItem(ModArmor.BLACK_CHITIN, ArmorItem.Type.BOOTS, properties, "chitin"),
+            new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(28)));
+    public static final DeferredItem<SwordItem> BLACK_CHITIN_SPEAR = ITEMS.registerItem("black_chitin_spear", properties -> new SwordItem(ModArmor.BLACK_CHITIN_TIER, properties),
+            new Item.Properties().attributes(SwordItem.createAttributes(ModArmor.BLACK_CHITIN_TIER, 3, -2.5F).withModifierAdded(Attributes.ENTITY_INTERACTION_RANGE,
+                    new AttributeModifier(ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "spear_reach"), 1.75, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)));
+    /** Los únicos que sacan la antracita. */
+    public static final DeferredItem<net.minecraft.world.item.PickaxeItem> CHITIN_PICKAXE = ITEMS.registerItem("chitin_pickaxe", properties -> new net.minecraft.world.item.PickaxeItem(ModArmor.CHITIN_TIER, properties),
+            new Item.Properties().attributes(net.minecraft.world.item.PickaxeItem.createAttributes(ModArmor.CHITIN_TIER, 1.0F, -2.8F)));
+    public static final DeferredItem<net.minecraft.world.item.PickaxeItem> BLACK_CHITIN_PICKAXE = ITEMS.registerItem("black_chitin_pickaxe", properties -> new net.minecraft.world.item.PickaxeItem(ModArmor.BLACK_CHITIN_TIER, properties),
+            new Item.Properties().attributes(net.minecraft.world.item.PickaxeItem.createAttributes(ModArmor.BLACK_CHITIN_TIER, 1.0F, -2.8F)));
+    public static final DeferredItem<Item> BLACK_CHITIN = ITEMS.registerSimpleItem("black_chitin");
+    public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerSimpleItem("steel_ingot");
+    public static final DeferredItem<io.github.yol17.finalera.item.RustedIronItem> RUSTED_IRON = ITEMS.registerItem("rusted_iron", io.github.yol17.finalera.item.RustedIronItem::new, new Item.Properties());
     public static final DeferredItem<Item> CHITIN = ITEMS.registerSimpleItem("chitin");
     public static final DeferredItem<Item> MILLIPEDE_SPINE = ITEMS.registerSimpleItem("millipede_spine");
     /** Escama en rombo del Megalichthys, dura como un hueso. */

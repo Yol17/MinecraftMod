@@ -58,7 +58,7 @@ public class LobbyTests {
     }
 
     /** Todo lo que se alcanza caminando desde la puerta, sin saltar. */
-    private static Set<BlockPos> walk(ServerLevel level, BlockPos center) {
+    static Set<BlockPos> walk(ServerLevel level, BlockPos center) {
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> edge = new ArrayDeque<>(List.of(center.offset(6, 0, 0)));
         seen.add(edge.peek());
@@ -78,7 +78,7 @@ public class LobbyTests {
         return seen;
     }
 
-    private static boolean stands(Set<BlockPos> walked, BlockPos pos) {
+    static boolean stands(Set<BlockPos> walked, BlockPos pos) {
         return walked.stream().anyMatch(any -> any.distManhattan(pos) <= 1);
     }
 
@@ -93,6 +93,9 @@ public class LobbyTests {
         helper.assertTrue(stands(walked, center.offset(0, Lobby.FIRST, 13)) && stands(walked, center.offset(0, Lobby.FIRST, -13)), "No se recorre el primer balcón");
         helper.assertTrue(stands(walked, center.offset(0, Lobby.SECOND, 12)) && stands(walked, center.offset(-13, Lobby.SECOND, 0)) && stands(walked, center.offset(0, Lobby.SECOND, -12)), "No se recorre el segundo balcón");
         for (Room room : Room.values()) {
+            if (!room.isOpen()) {
+                continue;
+            }
             BlockPos door = center.offset((int) Math.round(room.dx * 14.5), 0, (int) Math.round(room.dz * 14.5));
             helper.assertTrue(stands(walked, door), "No se llega a la puerta de " + room);
             BlockPos console = Interior.console(center, room);
@@ -239,7 +242,7 @@ public class LobbyTests {
         for (int i = 0; i < 400 && shop.isGrowing(); i++) {
             RoomConsoleBlockEntity.serverTick(inside, shop.getBlockPos(), shop.getBlockState(), shop);
         }
-        BlockPos forge = center.offset((int) Math.round(Room.WORKSHOP.dx * 24), 0, (int) Math.round(Room.WORKSHOP.dz * 24));
+        BlockPos forge = Interior.at(center, Room.WORKSHOP, 0.0, 0.0).offset(3, 0, -4);
         oldBed(inside, center);
         // Muebles en todos los lugares libres del corazón y del pasillo, cada cofre con algo distinto adentro.
         Interior.stock(inside, center);

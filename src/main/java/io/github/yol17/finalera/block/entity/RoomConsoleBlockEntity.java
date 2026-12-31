@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -65,7 +66,7 @@ public class RoomConsoleBlockEntity extends BlockEntity implements Upgrade {
 
     /** Vacío si ya no se puede agrandar. */
     public List<Supply> needs() {
-        return stage >= room.levels() ? List.of() : room.needs(stage + 1);
+        return stage >= room.open() ? List.of() : room.needs(stage + 1);
     }
 
     @Override
@@ -86,6 +87,35 @@ public class RoomConsoleBlockEntity extends BlockEntity implements Upgrade {
     @Override
     public boolean isOpen() {
         return room.isOpen();
+    }
+
+    @Override
+    public boolean canGrow() {
+        return !growing && room.isOpen() && stage < room.open();
+    }
+
+    /** Devuelve lo que ya se había puesto para el nivel que sigue, si lo que pide cambió. */
+    public List<ItemStack> refund(boolean changed) {
+        List<ItemStack> back = new java.util.ArrayList<>();
+        if (changed && stage < 3) {
+            List<Supply> old = Room.before(room, stage + 1);
+            for (int i = 0; i < old.size() && i < loaded.length; i++) {
+                for (int left = loaded[i]; left > 0; left -= old.get(i).stack().getMaxStackSize()) {
+                    back.add(new ItemStack(old.get(i).item(), Math.min(left, old.get(i).stack().getMaxStackSize())));
+                }
+            }
+            Arrays.fill(loaded, 0);
+            sync();
+        }
+        return back;
+    }
+
+    /** La sala ya tiene la forma de su nivel, aunque estuviera a medio crecer. */
+    public void settle() {
+        growing = false;
+        dressed = true;
+        pending = null;
+        sync();
     }
 
     @Override
@@ -142,7 +172,7 @@ public class RoomConsoleBlockEntity extends BlockEntity implements Upgrade {
         int many = Math.max(20, console.pending.size() / OPENING);
         for (int i = 0; i < many && console.done < console.pending.size(); i++, console.done++) {
             Interior.Change change = console.pending.get(console.done);
-            Interior.apply(server, change);
+            Interior.apply(server, console.room, console.stage, change);
             if (console.done % 40 == 0) {
                 server.sendParticles(ParticleTypes.END_ROD, change.pos().getX() + 0.5, change.pos().getY() + 0.5, change.pos().getZ() + 0.5, 2, 0.4, 0.4, 0.4, 0.02);
             }
@@ -155,6 +185,7 @@ public class RoomConsoleBlockEntity extends BlockEntity implements Upgrade {
             console.pending = null;
             Interior.furnish(server, center, console.room, console.stage);
             Interior.dress(server, center, console.room, console.stage);
+            Interior.settleIn(server, center, console.room, console.stage);
             level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.7F, 0.8F);
             console.sync();
         }
@@ -181,7 +212,8 @@ public class RoomConsoleBlockEntity extends BlockEntity implements Upgrade {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         for (Room any : Room.values()) {
-            if (any.id.equals(tag.getString("Room"))) {
+            // Donde iba a ir la sala de titanes ahora está la galería.
+            if (any.id.equals(tag.getString("Room").equals("titans") ? "gallery" : tag.getString("Room"))) {
                 room = any;
             }
         }

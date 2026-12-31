@@ -130,6 +130,9 @@ public final class Lobby {
     private static BlockState wall(int x, int y, int z, double r, double angle) {
         if (y <= 3 && x <= 3) {
             for (Room room : Room.values()) {
+                if (!room.isOpen()) {
+                    continue;
+                }
                 double ahead = x * room.dx + z * room.dz;
                 double aside = z * room.dx - x * room.dz;
                 if (ahead > 0.0 && Math.abs(aside) < 2.6) {
@@ -304,6 +307,11 @@ public final class Lobby {
      * rampa o una columna, va a parar entero a un barril, con lo que tuviera adentro. Las salas no se tocan.
      */
     public static void renew(ServerLevel level, BlockPos center) {
+        renew(level, center, 0);
+    }
+
+    /** Desde qué forma viene: lo que solo cambió en versiones viejas no se repite. */
+    public static void renew(ServerLevel level, BlockPos center, int from) {
         for (int[] hook : new int[][] {{5, 5}, {5, -5}, {-5, 4}, {-5, -4}}) {
             for (int y = 0; y <= 11; y++) {
                 BlockPos pos = center.offset(hook[0], y, hook[1]);
@@ -318,7 +326,13 @@ public final class Lobby {
         Set<BlockPos> consoles = new java.util.HashSet<>(Set.of(center));
         for (Room room : Room.values()) {
             stages[room.ordinal()] = level.getBlockEntity(Interior.console(center, room)) instanceof io.github.yol17.finalera.block.entity.RoomConsoleBlockEntity console ? console.stage() : 0;
-            consoles.add(Interior.console(center, room));
+            // La de incubación queda solo donde la sala ya estaba hecha.
+            if (room.isOpen() || stages[room.ordinal()] > 0) {
+                consoles.add(Interior.console(center, room));
+            }
+        }
+        if (stages[Room.INCUBATOR.ordinal()] == 0 && level.getBlockEntity(Interior.console(center, Room.INCUBATOR)) instanceof io.github.yol17.finalera.block.entity.RoomConsoleBlockEntity unused && from < 4) {
+            kept.addAll(unused.refund(true));
         }
         for (BlockPos pos : BlockPos.betweenClosed(BACK, -1, Cabin.NORTH, Interior.FRONT, TOP, SIDE)) {
             BlockPos at = center.offset(pos);
@@ -348,6 +362,7 @@ public final class Lobby {
                 level.setBlock(at, air(), Voyage.QUIET);
             }
         }
+        Interior.remodel(level, center, from, kept);
         if (!moved) {
             Cabin.furnish(level, center);
             Cabin.move(level, center);
@@ -362,7 +377,7 @@ public final class Lobby {
         }
     }
 
-    private static void take(ServerLevel level, BlockPos pos, BlockState state, List<ItemStack> kept) {
+    static void take(ServerLevel level, BlockPos pos, BlockState state, List<ItemStack> kept) {
         if (level.getBlockEntity(pos) instanceof Container box) {
             for (int slot = 0; slot < box.getContainerSize(); slot++) {
                 if (!box.getItem(slot).isEmpty()) {

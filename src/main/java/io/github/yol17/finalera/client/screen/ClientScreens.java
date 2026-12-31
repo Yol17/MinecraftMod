@@ -25,6 +25,10 @@ public final class ClientScreens {
         Minecraft.getInstance().setScreen(new RoomScreen(pos));
     }
 
+    public static void openCollections(BlockPos pos) {
+        Minecraft.getInstance().setScreen(new CollectionScreen(pos));
+    }
+
     public static void touched(BlockPos pos) {
         chest = pos;
     }

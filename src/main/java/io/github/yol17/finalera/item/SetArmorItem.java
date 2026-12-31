@@ -29,9 +29,14 @@ public class SetArmorItem extends ArmorItem {
         lines.add(Component.translatable("tooltip.finalera.set_" + set).withStyle(ChatFormatting.GOLD));
     }
 
+    /** La quitina negra es quitina mejorada: conserva lo que hacía, también mezclada con piezas de la común. */
+    private static boolean counts(ArmorMaterial piece, ArmorMaterial wanted) {
+        return piece == wanted || wanted == ModArmor.CHITIN.value() && piece == ModArmor.BLACK_CHITIN.value();
+    }
+
     public static boolean wears(LivingEntity entity, Holder<ArmorMaterial> material) {
         for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
-            if (!(entity.getItemBySlot(slot).getItem() instanceof ArmorItem piece) || piece.getMaterial().value() != material.value()) {
+            if (!(entity.getItemBySlot(slot).getItem() instanceof ArmorItem piece) || !counts(piece.getMaterial().value(), material.value())) {
                 return false;
             }
         }

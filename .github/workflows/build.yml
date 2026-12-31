@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           cd src/main/java/io/github/yol17/finalera/gametest
-          for f in *Tests.java; do case $f in Ruina*|Lobby*|Deposito*|Viaje*|Cuaderno*|EcosistemaTests*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
+          for f in *Tests.java; do case $f in Ruina*|Lobby*|Deposito*|Salas*|CuevasTests*|Viaje*|Cuaderno*|EcosistemaTests*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
       - name: Revisar recursos
         shell: bash
         run: python3 tools/verificar.py 2>&1 | tee salida.log
@@ -83,7 +83,8 @@ jobs:
       matrix:
         # También sirven: lobby, salas, ruina_a, ruina_b, ruina_c, hueso, sitio_raices, sitio_gas, sitio_caliza, sitio_mina, sitio_brasas, sitio_lago, sitio_columnas, sitio_techo, sitio_mar, sitio_variedad, azar_pantano, azar_cordillera, azar_305, incendio, retoques, minerales, cueva_310, cueva_cordillera, cueva_305, cueva (revisa la luz en movimiento), capas, coal_swamp, pangea_range, crinoid_sea, panthalassa, cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
         include:
-          - {n: 1, escena: lobby}
+          - {n: 1, escena: base_a}
+          - {n: 2, escena: base_b}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

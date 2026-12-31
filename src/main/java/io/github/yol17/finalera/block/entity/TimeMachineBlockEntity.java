@@ -106,8 +106,8 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     /** Cuántos niveles de sala tiene construidos: cada uno le ahorra uno por ciento a cada viaje. */
     private int upgrades;
     private boolean dressed;
-    /** Qué forma tiene por dentro: cero, el corazón bajo con un pasillo; uno, el lobby alto; dos, además el camarote y los enchufes del puente; tres, la pared del depósito. */
-    private static final int LAYOUT = 3;
+    /** Qué forma tiene por dentro: cero, el corazón bajo con un pasillo; uno, el lobby alto; dos, además el camarote y los enchufes del puente; tres, la pared del depósito; cuatro, el taller, el laboratorio y la galería. */
+    private static final int LAYOUT = 4;
     private int layout;
     /** Qué parada marca el dial del puente, en millones de años; cero es el presente. */
     private int chosen = -1;
@@ -593,9 +593,10 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             }
             if (layout < LAYOUT && transit == 0 && charge == 0) {
                 dressed &= layout > 0;
+                int from = layout;
                 layout = LAYOUT;
                 setChanged();
-                Lobby.renew(inside, worldPosition);
+                Lobby.renew(inside, worldPosition, from);
             }
             CoreRifts.show(inside, worldPosition, era);
             if (!dressed) {

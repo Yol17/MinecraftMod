@@ -95,6 +95,10 @@ public final class Fotografo {
             screens(mc);
             return;
         }
+        if (SCENE.startsWith("base_")) {
+            FotosSalas.tick(mc, ticks, SCENE);
+            return;
+        }
         if (SCENE.equals("lobby")) {
             FotosLobby.tick(mc, ticks);
             return;
@@ -762,8 +766,11 @@ public final class Fotografo {
                 BlockPos center = Interior.center(Fleet.get(player.server).slot(id));
                 ServerLevel inside = Interior.level(player.server);
                 for (Room room : Room.values()) {
+                    if (!room.isOpen()) {
+                        continue;
+                    }
                     RoomConsoleBlockEntity console = (RoomConsoleBlockEntity) inside.getBlockEntity(Interior.console(center, room));
-                    for (int stage = 0; stage < room.levels(); stage++) {
+                    for (int stage = 0; stage < room.open(); stage++) {
                         console.grow();
                         while (console.isGrowing()) {
                             RoomConsoleBlockEntity.serverTick(inside, console.getBlockPos(), console.getBlockState(), console);

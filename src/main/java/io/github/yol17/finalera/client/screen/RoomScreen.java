@@ -1,8 +1,8 @@
 package io.github.yol17.finalera.client.screen;
 
-import io.github.yol17.finalera.block.entity.RoomConsoleBlockEntity;
 import io.github.yol17.finalera.network.TravelPayload;
 import io.github.yol17.finalera.ship.Supply;
+import io.github.yol17.finalera.ship.Upgrade;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** La consola de una sala: qué trae el nivel que sigue y qué materiales pide. */
+/** La consola de una sala, y todo lo demás que crece con materiales: qué trae el nivel que sigue y qué materiales pide. */
 public class RoomScreen extends Screen {
     private static final int PANEL = 236;
     private static final int HEIGHT = 196;
@@ -24,8 +24,8 @@ public class RoomScreen extends Screen {
         this.console = console;
     }
 
-    private RoomConsoleBlockEntity console() {
-        return minecraft.level != null && minecraft.level.getBlockEntity(console) instanceof RoomConsoleBlockEntity found ? found : null;
+    private Upgrade console() {
+        return minecraft.level != null && minecraft.level.getBlockEntity(console) instanceof Upgrade found ? found : null;
     }
 
     @Override
@@ -37,7 +37,7 @@ public class RoomScreen extends Screen {
 
     @Override
     public void tick() {
-        RoomConsoleBlockEntity room = console();
+        Upgrade room = console();
         if (room == null) {
             onClose();
             return;
@@ -58,25 +58,25 @@ public class RoomScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        RoomConsoleBlockEntity room = console();
+        Upgrade room = console();
         if (room == null) {
             return;
         }
         int left = (width - PANEL) / 2;
         int y = (height - HEIGHT) / 2 + 10;
-        graphics.drawCenteredString(font, room.room().title(), width / 2, y, 0xFFFFBE50);
+        graphics.drawCenteredString(font, room.title(), width / 2, y, 0xFFFFBE50);
         y += 13;
-        graphics.drawCenteredString(font, Component.translatable("screen.finalera.level", room.stage(), room.room().levels()), width / 2, y, 0xFFA89C90);
+        graphics.drawCenteredString(font, Component.translatable("screen.finalera.level", room.stage(), room.levels()), width / 2, y, 0xFFA89C90);
         y += 15;
-        boolean top = room.stage() >= room.room().levels();
-        Component text = !room.room().isOpen() ? Component.translatable("screen.finalera.sealed") : room.isGrowing() ? Component.translatable("screen.finalera.growing")
-                : top ? Component.translatable("screen.finalera.complete") : room.room().describe(room.stage() + 1);
+        boolean top = room.stage() >= room.levels();
+        Component text = !room.isOpen() ? Component.translatable("screen.finalera.sealed") : room.isGrowing() ? Component.translatable("screen.finalera.growing")
+                : top ? Component.translatable("screen.finalera.complete") : room.describe(room.stage() + 1);
         for (FormattedCharSequence row : font.split(text, PANEL - 24)) {
             graphics.drawCenteredString(font, row, width / 2, y, 0xFFF4EBDD);
             y += 11;
         }
-        if (room.room().isOpen()) {
-            graphics.drawCenteredString(font, Component.translatable("screen.finalera.saves"), width / 2, (height + HEIGHT) / 2 - 98, 0xFFFFBE50);
+        if (room.isOpen() && room.perk() != null) {
+            graphics.drawCenteredString(font, room.perk(), width / 2, (height + HEIGHT) / 2 - 98, 0xFFFFBE50);
         }
         if (!room.canGrow()) {
             return;

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "finalera:block/embryo_tube_lower"
+    },
+    "half=upper": {
+      "model": "finalera:block/embryo_tube_upper"
+    }
+  }
+}

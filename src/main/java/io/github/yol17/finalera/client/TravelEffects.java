@@ -37,6 +37,7 @@ public final class TravelEffects {
     private static float wanted;
     private static int time;
     private static boolean accident;
+    private static int falling;
     private static TimeMachineBlockEntity aboard;
     private static int transit;
 
@@ -56,8 +57,8 @@ public final class TravelEffects {
 
     /** Entre épocas se ve el túnel en lugar de la pantalla de carga. */
     private static void tunnels(RegisterDimensionTransitionScreenEvent event) {
-        // La puerta del amonite no es un viaje. La única vez que se cae directo adentro es en el accidente.
-        event.registerConditionalEffect(Interior.LEVEL, Level.OVERWORLD, (received, reason) -> accident ? new TimeTunnelScreen(received, reason, 0, Era.PANTANO.millions) : new DoorScreen(received, reason));
+        // La puerta del amonite no es un viaje. Directo adentro se cae solo en el accidente y por la grieta de la ruina.
+        event.registerConditionalEffect(Interior.LEVEL, Level.OVERWORLD, (received, reason) -> accident || time < falling ? new TimeTunnelScreen(received, reason, 0, Era.PANTANO.millions) : new DoorScreen(received, reason));
         event.registerIncomingEffect(Interior.LEVEL, DoorScreen::new);
         event.registerOutgoingEffect(Interior.LEVEL, DoorScreen::new);
         for (Era to : Era.values()) {
@@ -138,6 +139,18 @@ public final class TravelEffects {
     public static boolean takeAccident() {
         boolean answer = accident;
         accident = false;
+        return answer;
+    }
+
+    /** Está por caer por la grieta de la ruina: lo que sigue es un túnel y no una puerta. */
+    static void fall() {
+        falling = time + 60;
+    }
+
+    /** Si el viaje que empieza es la caída por la grieta. Se pregunta una sola vez. */
+    public static boolean takeFall() {
+        boolean answer = time < falling;
+        falling = 0;
         return answer;
     }
 

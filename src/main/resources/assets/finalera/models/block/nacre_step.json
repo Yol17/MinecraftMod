@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "finalera:block/nacre_floor",
+    "top": "finalera:block/nacre_floor",
+    "side": "finalera:block/nacre_floor"
+  }
+}

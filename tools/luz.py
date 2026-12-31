@@ -6,8 +6,8 @@ TEXTOS = {
 "item.resin": ("Resin", "Resina"),
 "block.burning_torch": ("Torch", "Antorcha"), "block.burning_wall_torch": ("Torch", "Antorcha"),
 "block.burnt_torch": ("Burnt Stick", "Palo quemado"), "block.burnt_wall_torch": ("Burnt Stick", "Palo quemado"),
-"notebook.sheet9": ("The fire", "El fuego"),
-"notebook.sheet9.text": ("In the Carboniferous a torch lasts about five minutes. The air may have held more oxygen: today it is 21%%, back then an estimated 25 to 35%%. Nobody knows exactly. Keep it off wood and peat. Coal or tar relight the burnt stick.",
+"notebook.sheet7": ("The fire", "El fuego"),
+"notebook.sheet7.text": ("In the Carboniferous a torch lasts about five minutes. The air may have held more oxygen: today it is 21%%, back then an estimated 25 to 35%%. Nobody knows exactly. Keep it off wood and peat. Coal or tar relight the burnt stick.",
     "En el Carbonífero una antorcha dura unos cinco minutos. Quizás el aire tenía más oxígeno: hoy es 21%%; entonces, se estima, de 25 a 35%%. Nadie lo sabe con exactitud. Lejos de la madera y la turba. El palo quemado prende otra vez con carbón o brea."),
 }
 # La pantalla de opciones arma sus propias claves, sin el orden de las demás.

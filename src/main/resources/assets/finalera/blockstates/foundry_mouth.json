@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "chamber=1,lit=false": {
+      "model": "finalera:block/foundry_mouth_off"
+    },
+    "chamber=1,lit=true": {
+      "model": "finalera:block/foundry_mouth_1"
+    },
+    "chamber=2,lit=false": {
+      "model": "finalera:block/foundry_mouth_off"
+    },
+    "chamber=2,lit=true": {
+      "model": "finalera:block/foundry_mouth_2"
+    },
+    "chamber=3,lit=false": {
+      "model": "finalera:block/foundry_mouth_off"
+    },
+    "chamber=3,lit=true": {
+      "model": "finalera:block/foundry_mouth_3"
+    }
+  }
+}

@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Lo que sabe hacer una forja: a la izquierda la lista, a la derecha qué es y qué pide. */
@@ -20,13 +21,13 @@ public class StationScreen extends Screen {
     private static final int HEIGHT = 204;
     private static final int LIST = 138;
     private static final int ROW = 13;
+    /** Cuántas entran en la lista; el resto, con la rueda. */
     private static final int SHOWN = 13;
     private final BlockPos pos;
     private final Room room;
     private final List<Craft> crafts;
     private int chosen;
-    /** La primera que se ve: con la rueda se baja por la lista. */
-    private int first;
+    private int scroll;
     private Button make;
 
     public StationScreen(BlockPos pos, Room room) {
@@ -63,8 +64,8 @@ public class StationScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int row = (int) Math.floor((mouseY - top() - 24) / ROW);
-        if (mouseX >= left() + 6 && mouseX < left() + LIST + 6 && row >= 0 && row < SHOWN && first + row < crafts.size()) {
-            chosen = first + row;
+        if (mouseX >= left() + 6 && mouseX < left() + LIST + 6 && row >= 0 && row < SHOWN && row + scroll < crafts.size()) {
+            chosen = row + scroll;
             tick();
             return true;
         }
@@ -72,8 +73,8 @@ public class StationScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double sideways, double up) {
-        first = Math.clamp(first - (int) Math.signum(up), 0, Math.max(0, crafts.size() - SHOWN));
+    public boolean mouseScrolled(double mouseX, double mouseY, double dx, double dy) {
+        scroll = Math.clamp(scroll - (int) Math.signum(dy), 0, Math.max(0, crafts.size() - SHOWN));
         return true;
     }
 
@@ -90,9 +91,15 @@ public class StationScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         int stage = stage();
         graphics.drawCenteredString(font, title, width / 2, top() + 8, 0xFFFFBE50);
-        for (int i = first; i < Math.min(crafts.size(), first + SHOWN); i++) {
+        if (crafts.size() > SHOWN) {
+            int tall = SHOWN * ROW;
+            int size = tall * SHOWN / crafts.size();
+            int at = top() + 23 + (tall - size) * scroll / (crafts.size() - SHOWN);
+            graphics.fill(left() + 2, at, left() + 4, at + size, 0xFFB4703C);
+        }
+        for (int i = scroll; i < Math.min(crafts.size(), scroll + SHOWN); i++) {
             Craft craft = crafts.get(i);
-            int y = top() + 24 + (i - first) * ROW;
+            int y = top() + 24 + (i - scroll) * ROW;
             boolean open = craft.stage() <= stage;
             if (i == chosen) {
                 graphics.fill(left() + 5, y - 1, left() + LIST + 6, y + ROW - 2, 0x70B4703C);
@@ -131,11 +138,15 @@ public class StationScreen extends Screen {
             }
             return;
         }
+        if (craft.from() != null && craft.base(minecraft.player) < 0) {
+            Component missing = craft.tempers() ? Component.translatable("screen.finalera.needs_hand") : Component.translatable("screen.finalera.needs_base", new ItemStack(craft.from()).getHoverName());
+            graphics.drawString(font, font.plainSubstrByWidth(missing.getString(), wide), x, y - 11, 0xFFFF8A70);
+        }
         if (craft.trait() != null && Craft.egg(minecraft.player.getInventory()) < 0) {
             graphics.drawString(font, font.plainSubstrByWidth(Component.translatable("screen.finalera.needs_egg").getString(), wide), x, y - 11, 0xFFFF8A70);
         }
         for (Supply need : craft.needs()) {
-            int has = minecraft.player.getInventory().countItem(need.item().asItem());
+            int has = Craft.count(minecraft.player, need.item());
             graphics.renderItem(need.stack(), x, y - 4);
             graphics.drawString(font, font.plainSubstrByWidth(has + "/" + need.count() + " " + need.stack().getHoverName().getString(), wide - 20), x + 20, y, has >= need.count() ? 0xFF8FCB6A : 0xFFFFE2A0);
             y += 17;

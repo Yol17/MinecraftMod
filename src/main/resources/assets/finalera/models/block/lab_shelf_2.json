@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "finalera:block/lab_shelf_2",
+    "end": "finalera:block/nacre"
+  }
+}

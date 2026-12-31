@@ -11,8 +11,8 @@ Rama `items-0.50`, sale de `titanes-animaciones` y tiene unida `titanes-0.44` (h
 - El mismo animal se pincha una vez por día. No sirve con titanes ni con clones.
 
 ## Para el chat de la forja
-- Ya existe el pico de quitina (`chitin_pickaxe`) y saca antracita. Los de hierro también la siguen sacando: cambiarlo cuando esté la forja (ver `para-la-forja.md`).
-- La quitina negra se hace en el taller, nivel 1: la pieza de quitina, 1 placa del titán, 4 antracitas y 2 resinas. Conserva los encantamientos (`Craft.inherit`). Al unir con el depósito: `inherit` mira solo lo que el jugador lleva encima.
+- El pico de quitina (`chitin_pickaxe`) y el de quitina negra son los únicos picos que sacan antracita (etiqueta `mines_anthracite`, la escribe `tools/salas_nuevas.py`).
+- La quitina negra se hace en el taller, nivel 2 (`Craft.improve`): la pieza de quitina, quitina negra, acero y 1 placa del titán. Conserva encantamientos, nombre y desgaste. Las botas de barro mejoran las de quitina de la misma forma.
 - La lista del taller ahora se mueve con la rueda (`StationScreen`).
 
 ## Para el chat de los titanes

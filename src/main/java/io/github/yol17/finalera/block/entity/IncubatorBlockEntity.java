@@ -86,7 +86,7 @@ public class IncubatorBlockEntity extends BlockEntity {
             return;
         }
         // En la sala de incubación, dos, tres y cuatro veces más rápido.
-        int speed = 1 + Interior.stage(level, pos, Room.INCUBATOR);
+        int speed = 1 + Interior.nursery(level, pos);
         machine.progress += speed;
         if (machine.progress % 20 < speed) {
             machine.setChanged();
@@ -102,7 +102,7 @@ public class IncubatorBlockEntity extends BlockEntity {
 
     private void hatch(ServerLevel level, BlockPos pos) {
         ItemStack hatching = takeEgg();
-        int stage = Interior.stage(level, pos, Room.INCUBATOR);
+        int stage = Interior.nursery(level, pos);
         hatch(level, pos, hatching, stage);
         // En la sala completa, uno de cada cuatro huevos trae mellizos.
         if (stage >= 3 && level.random.nextInt(4) == 0 && !hatching.getOrDefault(ModDataComponents.WILD.get(), false)) {

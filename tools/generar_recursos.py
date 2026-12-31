@@ -1069,9 +1069,6 @@ js(ASSETS / "blockstates/coquina.json", {"variants": {"": {"model": f"{MOD}:bloc
 js(ASSETS / "models/block/coquina.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/coquina"}})
 js(DATA / "loot_table/blocks/time_machine.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:time_machine", sobrevive),
     entrega(f"{MOD}:rift_amber", sobrevive + [{"condition": "minecraft:block_state_property", "block": f"{MOD}:time_machine", "properties": {"lit": "true"}}])]})
-js(DATA / "recipe/time_machine.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["CKC", "R R", "CIC"], "key": {
-    "C": {"item": "minecraft:copper_block"}, "K": {"item": "minecraft:clock"}, "R": {"item": "minecraft:redstone_block"}, "I": {"item": "minecraft:iron_block"}},
-    "result": {"id": f"{MOD}:time_machine"}})
 js(DATA / "recipe/field_notebook.json", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": "minecraft:book"}, {"item": "minecraft:feather"}],
     "result": {"id": f"{MOD}:field_notebook"}})
 for b in ("petrified_log", "coquina"):
@@ -2042,7 +2039,7 @@ EN |= {"block.finalera.araucaria_log": "Araucaria Log", "block.finalera.araucari
        "biome.finalera.kawas_sea": "Kawas Sea",
        "bone.finalera.skull": "skull", "bone.finalera.spine": "spine", "bone.finalera.ribs": "ribs", "bone.finalera.leg": "leg", "bone.finalera.tail": "tail",
        "message.finalera.skeleton_missing": "Still missing: %s. Use those bones on the skeleton to complete it",
-       "message.finalera.rift_open": "The complete skeleton has opened a rift. An amber could trap it", 
+       "message.finalera.rift_open": "The complete skeleton opened a rift. Touch it", 
        "message.finalera.not_in_past": "You are already in the present"}
 ES |= {"block.finalera.araucaria_log": "Tronco de araucaria", "block.finalera.araucaria_planks": "Tablas de araucaria",
        "block.finalera.araucaria_leaves": "Hojas de araucaria", "block.finalera.cycad": "Cícada", "block.finalera.horsetail": "Cola de caballo",
@@ -2051,7 +2048,7 @@ ES |= {"block.finalera.araucaria_log": "Tronco de araucaria", "block.finalera.ar
        "biome.finalera.kawas_sea": "Mar de Kawas",
        "bone.finalera.skull": "cráneo", "bone.finalera.spine": "columna", "bone.finalera.ribs": "costillas", "bone.finalera.leg": "pata", "bone.finalera.tail": "cola",
        "message.finalera.skeleton_missing": "Falta: %s. Usá esos huesos sobre el esqueleto para completarlo",
-       "message.finalera.rift_open": "El esqueleto completo abrió una grieta. Un ámbar podría atraparla", 
+       "message.finalera.rift_open": "El esqueleto completo abrió una grieta. Probá tocarla", 
        "message.finalera.not_in_past": "Ya estás en el presente"}
 FAUNA = ("vincelestes", "patagoniaemys", "yaminuechelys", *(n.lower() for n in CARBONIFERO), "diplocaulus", "actiobates", "eoscorpius", "acantherpestes", "elonichthys", "rhabdoderma", "megalichthys", "gnathorhiza")
 TEXTOS = {
@@ -2095,6 +2092,9 @@ import luz; luz.generar(globals()); TEXTOS |= luz.TEXTOS
 import fuego; fuego.generar(globals()); TEXTOS |= fuego.TEXTOS
 import titanes_juego; titanes_juego.generar(globals()); TEXTOS |= titanes_juego.TEXTOS
 import cuaderno_titanes; cuaderno_titanes.generar(globals()); TEXTOS |= cuaderno_titanes.TEXTOS
+import ruina; ruina.generar(globals()); TEXTOS |= ruina.TEXTOS
+import lobby; lobby.generar(globals()); TEXTOS |= lobby.TEXTOS
+import salas_nuevas; salas_nuevas.generar(globals()); TEXTOS |= salas_nuevas.TEXTOS
 import objetos; objetos.generar(globals()); TEXTOS |= objetos.TEXTOS     # al final: pisa los dibujos de 16 con los de 32
 for k, (en, es) in (luz.OPCIONES | titanes_juego.OPCIONES).items(): EN[f"{MOD}.configuration.{k}"] = en; ES[f"{MOD}.configuration.{k}"] = es
 for k, (en, es) in TEXTOS.items():

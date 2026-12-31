@@ -499,7 +499,7 @@ TEXTOS={
 "message.dart_wrong":("The needle is no use on this animal","La aguja no sirve con este animal"),"message.dart_titan":("The needle can't get through","La aguja no lo atraviesa"),"message.dart_clone":("It is a clone: its blood adds nothing new","Es un clon: su sangre no aporta nada nuevo"),
 "message.dart_dry":("You already took its blood today. Look for another","Hoy ya le sacaste sangre. Buscá otro"),"message.dart_done":("Blood from %s: %s%%","Sangre de %s: %s%%"),
 **{f"craft.black_chitin_{p}":("Upgrades your chitin and keeps its enchantments. Full set: burns whoever hits you.","Mejora la tuya de quitina y conserva los encantamientos. Completa, quema al que te pega.") for p in ("helmet","chestplate","leggings","boots")},
-"craft.chitin_pickaxe":("Digs like iron, anthracite too.","Pica como uno de hierro, también la antracita."),"craft.scale_shield":("Animals that hit it bounce back. Against a titan it stops half.","El animal que lo choca rebota. A un titán le frena la mitad."),
+"craft.chitin_pickaxe":("The only one that breaks anthracite out.","El único que saca la antracita."),"craft.scale_shield":("Animals that hit it bounce back. Against a titan it stops half.","El animal que lo choca rebota. A un titán le frena la mitad."),
 }
 
 def generar(g):
@@ -538,6 +538,14 @@ def generar(g):
     # Etiquetas, sumadas a las que ya escribieron los demás.
     def suma(ruta,*xs):
         p=g.DATA.parent/ruta; d=json.loads(p.read_text()) if p.exists() else {"values":[]}; d["values"]+=[x for x in xs if x not in d["values"]]; js(p,d)
+    # La lanza, el pico y la quitina negras salen de los dibujos nuevos de 32, para que hagan juego.
+    for n in ("chitin","chitin_spear","chitin_pickaxe"):
+        im=Image.open(g.ASSETS/f"textures/item/{n}.png").convert("RGBA")
+        for x in range(im.width):
+            for y in range(im.height):
+                R,V,B,a=im.getpixel((x,y))
+                if a: k=((R*.5+V*.35+B*.15)/190)**1.35; im.putpixel((x,y),(*(max(0,min(255,int(q+(w-q)*k))) for q,w in zip((20,18,28),(128,138,172))),a))
+        im.save(g.ASSETS/f"textures/item/black_{n}.png")
     for pieza,e in (("helmet","head"),("chestplate","chest"),("leggings","leg"),("boots","foot")): suma(f"minecraft/tags/item/{e}_armor.json",m(f"black_chitin_{pieza}"))
     suma("minecraft/tags/item/pickaxes.json",m("chitin_pickaxe")); suma("finalera/tags/item/mines_anthracite.json",m("chitin_pickaxe")); suma("minecraft/tags/item/enchantable/durability.json",m("scale_shield")); suma("c/tags/item/tools/shield.json",m("scale_shield"))
     suma("minecraft/tags/item/chest_armor.json",m("fern_cape")); suma("minecraft/tags/item/head_armor.json",m("moss_mask")); suma("finalera/tags/block/open_flames.json",m("tar_puddle"))

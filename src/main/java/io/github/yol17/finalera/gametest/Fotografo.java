@@ -81,8 +81,8 @@ public final class Fotografo {
                 mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                 mc.options.renderDistance().set(SCENE.equals("carnotaurus") ? 6 : SCENE.startsWith("sitio_altura") ? 16 : 10);
                 LevelSettings settings = new LevelSettings("foto", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT);
-                mc.createWorldOpenFlows().createFreshLevel("foto", settings, new WorldOptions(1L, false, false),
-                        registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
+                mc.createWorldOpenFlows().createFreshLevel("foto", settings, new WorldOptions(SCENE.startsWith("ruina_") ? FotosRuina.seed(SCENE) : 1L, false, false),
+                        registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(SCENE.startsWith("ruina_") ? WorldPresets.NORMAL : WorldPresets.FLAT).createWorldDimensions(), mc.screen);
             }
             return;
         }
@@ -118,6 +118,18 @@ public final class Fotografo {
         }
         if (SCENE.equals("maquina") || SCENE.equals("cuaderno")) {
             screens(mc);
+            return;
+        }
+        if (SCENE.startsWith("base_")) {
+            FotosSalas.tick(mc, ticks, SCENE);
+            return;
+        }
+        if (SCENE.equals("lobby")) {
+            FotosLobby.tick(mc, ticks);
+            return;
+        }
+        if (SCENE.startsWith("ruina_")) {
+            FotosRuina.tick(mc, ticks);
             return;
         }
         if (SCENE.startsWith("fuentes")) {
@@ -783,8 +795,11 @@ public final class Fotografo {
                 BlockPos center = Interior.center(Fleet.get(player.server).slot(id));
                 ServerLevel inside = Interior.level(player.server);
                 for (Room room : Room.values()) {
+                    if (!room.isOpen()) {
+                        continue;
+                    }
                     RoomConsoleBlockEntity console = (RoomConsoleBlockEntity) inside.getBlockEntity(Interior.console(center, room));
-                    for (int stage = 0; stage < room.levels(); stage++) {
+                    for (int stage = 0; stage < room.open(); stage++) {
                         console.grow();
                         while (console.isGrowing()) {
                             RoomConsoleBlockEntity.serverTick(inside, console.getBlockPos(), console.getBlockState(), console);

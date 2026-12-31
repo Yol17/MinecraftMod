@@ -83,6 +83,7 @@ public class ObjetosTests {
         for (Supply need : craft.needs()) {
             player.getInventory().add(need.stack().copyWithCount(need.count()));
         }
+        player.getInventory().add(ModItems.CHITIN_CHESTPLATE.toStack());
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             ItemStack old = player.getInventory().getItem(slot);
             if (old.is(ModItems.CHITIN_CHESTPLATE.get())) {

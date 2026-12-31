@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "finalera:block/centrifuge_lower"
+    },
+    "half=upper": {
+      "model": "finalera:block/centrifuge_upper"
+    }
+  }
+}

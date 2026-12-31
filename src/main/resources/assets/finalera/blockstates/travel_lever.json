@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "finalera:block/travel_lever"
+    },
+    "powered=true": {
+      "model": "finalera:block/travel_lever_on"
+    }
+  }
+}

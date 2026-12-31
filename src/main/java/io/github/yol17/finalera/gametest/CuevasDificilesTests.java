@@ -234,10 +234,10 @@ public class CuevasDificilesTests {
     public static void laTostadaRindeElDoble(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         for (var item : List.of(ModItems.ROASTED_SIDERITE.get(), ModItems.ROASTED_SIDERITE_NODULE.get())) {
-            var input = new SingleRecipeInput(item.getDefaultInstance());
-            var smelted = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, input, level).orElseThrow().value().assemble(input, level.registryAccess());
-            var blasted = level.getRecipeManager().getRecipeFor(RecipeType.BLASTING, input, level).orElseThrow().value().assemble(input, level.registryAccess());
-            helper.assertTrue(smelted.is(Items.IRON_INGOT) && smelted.getCount() == 2 && blasted.getCount() == 2, "La siderita tostada da " + smelted);
+            var input = item.getDefaultInstance();
+            helper.assertTrue(level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(input), level).isEmpty(), "Se funde en un horno común");
+            var smelt = io.github.yol17.finalera.ship.Smelt.find(2, input, net.minecraft.world.item.ItemStack.EMPTY);
+            helper.assertTrue(smelt != null && smelt.result().apply(input).is(Items.IRON_INGOT) && smelt.result().apply(input).getCount() == 2, "La siderita tostada no da el doble");
         }
         helper.succeed();
     }

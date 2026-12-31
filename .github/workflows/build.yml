@@ -63,6 +63,13 @@ jobs:
         run: |
           cd src/main/java/io/github/yol17/finalera/gametest
           for f in *Tests.java; do case $f in Objetos*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
+      # Con [solo ruina]: la ruina, las conchas, el viaje y el cuaderno.
+      - name: Dejar solo las pruebas de la ruina
+        if: contains(github.event.head_commit.message, '[solo ruina]')
+        shell: bash
+        run: |
+          cd src/main/java/io/github/yol17/finalera/gametest
+          for f in *Tests.java; do case $f in Ruina*|Lobby*|Deposito*|Salas*|CuevasTests*|CuevasDificiles*|Viaje*|Cuaderno*|EcosistemaTests*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
       - name: Revisar recursos
         shell: bash
         run: python3 tools/verificar.py 2>&1 | tee salida.log
@@ -159,7 +166,7 @@ jobs:
           import base64, glob, io
           from PIL import Image
           fotos = sorted(glob.glob("run/fotos/*.png"))
-          s = "|".join(f.split("/")[-1][:-4] + ":" + base64.b64encode((lambda b: (Image.open(f).convert("RGB").resize((720, 405)).save(b, "JPEG", quality=40), b.getvalue())[1])(io.BytesIO())).decode() for f in fotos)
+          s = "|".join(f.split("/")[-1][:-4] + ":" + base64.b64encode((lambda b: (Image.open(f).convert("RGB").resize((720, 405)).save(b, "JPEG", quality=34), b.getvalue())[1])(io.BytesIO())).decode() for f in fotos)
           open("foto.txt", "w").write("\n".join(s[i:i + 3900] for i in range(0, len(s), 3900)))
           EOF
       - name: Foto 1

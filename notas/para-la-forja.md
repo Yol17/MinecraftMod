@@ -1,14 +1,9 @@
-# Para el chat de la forja
+# La siderita y la antracita (hecho en `estructuras-0.43`, versión 0.49.0)
 
-Pedido de Dai del 27/12/2026. **No cambiarlo hasta que existan el pico de quitina y la forja.**
+El pedido del 27/12/2026 ya está. **Para el chat de cuevas**, al unir las ramas:
 
-1. **La siderita no tiene que fundirse en cualquier horno, sino con antracita.**
-   Hoy se funde en el horno común y en el alto horno, para que el hierro no quede imposible.
-   Cuando esté la forja: sacar `iron_from_siderite_smelting` e `iron_from_siderite_blasting` (se escriben en `tools/cuevas.py`, en «Recetas»)
-   y agregar la receta de la forja con antracita de combustible.
-   Lo mismo vale para la siderita tostada (`iron_from_roasted_siderite_*`), que da **2 lingotes** en vez de 1: que en la forja siga rindiendo el doble.
-2. **La antracita se saca con pico de quitina.**
-   Hoy sale con pico de hierro o mejor. Se cambia en un solo lugar: la etiqueta `mines_anthracite` (en `tools/cuevas.py`, en «Etiquetas»).
+1. **La siderita se funde solo en la cámara de antracita del taller.** Se sacaron de `tools/cuevas.py` las recetas `iron_from_siderite_*` e `iron_from_roasted_siderite_*`. Las nuevas están en `ship/Smelt.java`: una siderita da un hierro y la tostada, dos. También sirven las bochas enteras.
+2. **La antracita se saca con pico de quitina o de quitina negra.** La etiqueta `mines_anthracite` ahora la escribe `tools/salas_nuevas.py`. El cincel la sigue sacando, como antes.
+3. Cambiaron en `CuevasTests`: `laSideritaDaHierro` y `laAntracitaPidePicoDeQuitina`.
 
-Las dos van juntas: si la antracita pide un pico que todavía no se puede hacer, no hay hierro.
-Pruebas que hay que actualizar, en `CuevasTests`: `laSideritaDaHierro` y `laAntracitaPidePicoDeHierro`.
+El camino queda: pantano (cobre, quitina, turba) → taller nivel 1 → pico de quitina → antracita → taller nivel 2 → hierro y acero. El nivel 2 no pide hierro.

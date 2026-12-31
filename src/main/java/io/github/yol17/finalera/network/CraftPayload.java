@@ -41,5 +41,6 @@ public record CraftPayload(BlockPos station, int craft) implements CustomPacketP
         if (craft.room() == station.room && Interior.stage(player.level(), payload.station, station.room) >= craft.stage() && craft.perform(player)) {
             player.level().playSound(null, payload.station, craft.trait() != null ? SoundEvents.BREWING_STAND_BREW : SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0F, 0.9F);
         }
+        Craft.tell(player);
     }
 }

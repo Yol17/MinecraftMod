@@ -34,10 +34,13 @@ public class FinalEraClient {
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         NeoForge.EVENT_BUS.addListener(HandLight::onTick);
+        NeoForge.EVENT_BUS.addListener(io.github.yol17.finalera.item.Rust::onTooltip);
+        NeoForge.EVENT_BUS.addListener(io.github.yol17.finalera.client.screen.ClientScreens::onInit);
         modBus.addListener(FinalEraClient::registerRenderers);
         modBus.addListener(FinalEraClient::registerFluids);
         modBus.addListener(FinalEraClient::registerScreens);
         modBus.addListener(FinalEraClient::registerPoses);
+        StormCloud.register(NeoForge.EVENT_BUS);
         TravelEffects.register(modBus, NeoForge.EVENT_BUS);
     }
 
@@ -50,12 +53,19 @@ public class FinalEraClient {
     private static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.WIDE_CHEST.get(), WideChestScreen::new);
         event.register(ModMenus.OVEN.get(), OvenScreen::new);
+        event.register(ModMenus.FOUNDRY.get(), io.github.yol17.finalera.client.screen.FoundryScreen::new);
+        event.register(ModMenus.DEPOT.get(), io.github.yol17.finalera.client.screen.DepotScreen::new);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.BOLAS.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.3F, false));
         event.registerEntityRenderer(ModEntities.TAR_BOMB.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.0F, false));
         event.registerEntityRenderer(ModEntities.DNA_DART.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 0.8F, false));
+        event.registerBlockEntityRenderer(ModBlockEntities.CORE_RIFT.get(), context -> new CoreRiftRenderer());
+        event.registerBlockEntityRenderer(ModBlockEntities.ERA_DIAL.get(), EraDialRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CELL_DOCK.get(), CellDockRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SHOWCASE.get(), ShowcaseRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.RIFT_TEAR.get(), context -> new RiftTearRenderer());
         event.registerBlockEntityRenderer(ModBlockEntities.TIME_MACHINE.get(), context -> new TimeMachineRenderer());
         event.registerEntityRenderer(ModEntities.GASPARINISAURA.get(), context -> new GeoDinosaurRenderer<>(context, Species.GASPARINISAURA, 1.0F));
         event.registerEntityRenderer(ModEntities.AMARGASAURUS.get(), context -> new GeoDinosaurRenderer<>(context, Species.AMARGASAURUS, 1.6F));

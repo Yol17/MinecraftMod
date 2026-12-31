@@ -121,6 +121,10 @@ public final class GasPocket {
         float power = (float) Math.min(4.5, 1.6 + Math.sqrt(size) * 0.36);
         level.explode(null, null, ONLY_ALIVE, x / size, y / size, z / size, power, false, Level.ExplosionInteraction.NONE);
         TitanWatch.onGas(level, new Vec3(x / size, y / size, z / size));
+        // En el campo de un titán no rompe nada: lo que se rompe ahí tiene que volver, y esto no lo anota nadie.
+        if (TitanWatch.isField(level, pocket.iterator().next())) {
+            return;
+        }
         // Se descascara un poco la roca de alrededor. Lo que puso un jugador, nunca.
         Set<BlockPos> edge = new LinkedHashSet<>();
         for (BlockPos pos : pocket) {

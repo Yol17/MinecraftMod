@@ -1,6 +1,6 @@
 # Objetos
 
-Rama `items-0.50`, sale de `titanes-animaciones`. No se une a main sin que Dai lo pida.
+Rama `items-0.50`, sale de `titanes-animaciones` y tiene unida `titanes-0.44` (hasta be0c496). No se une a main sin que Dai lo pida.
 
 - **Los dibujos** están en `tools/objetos.py`, uno por función, en 32 x 32. `python3 tools/objetos.py hoja.png [filtro]` hace una hoja para mirarlos. El motor es `tools/pincel.py` (pide numpy y scipy).
 - Se generan al final de `generar_recursos.py` y pisan los viejos de 16. Para un objeto nuevo: una función y una línea en `DIBUJOS`.
@@ -18,3 +18,10 @@ Rama `items-0.50`, sale de `titanes-animaciones`. No se une a main sin que Dai l
 ## Para el chat de los titanes
 - Cualquier escudo, no solo el de escamas, le frena la mitad a un titán y queda abajo 5 segundos (`ScaleShieldItem.onBlock`).
 - La quitina negra suma 19 de armadura y 4 de dureza. Quema al que pega de cerca, menos a los inmunes al fuego.
+
+## Objetos de campo (0.51.0)
+- **Capa de helecho** (`FernCapeItem`): agacharse ya calmaba a los animales; con la capa alcanza con no correr. Lo miran `WildAnimal.scary`, `AncientAnimal`, `Archaeothyris.scares`, `Dinosaur.WarnGoal` y el evento de visibilidad. Un animal nuevo que use `scary` ya la respeta.
+- **Carnada** (`BaitItem`, `BaitGoal`): la siguen los de la etiqueta de entidades `takes_bait`. Comen 7 segundos y no vuelven a picar por un minuto. Los acuáticos solo van a la que está en el agua.
+- **Silbato** (`BoneWhistleItem`): solo a los clones propios con confianza de obedecer, a 48 bloques.
+- **Bomba de brea** (`ThrownTarBomb`, `TarPuddleBlock`): el charco dura unos 45 segundos, y prendido 8. No frena a los titanes ni sale adentro de la máquina.
+- **Máscara de musgo** (`MossMaskItem`, `SmokeBreath`): para el humo del carbón. El gas de la veta no asfixia: explota.

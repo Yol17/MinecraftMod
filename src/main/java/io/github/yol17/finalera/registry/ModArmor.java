@@ -33,9 +33,23 @@ public final class ModArmor {
     public static final Tier CHITIN_TIER = new SimpleTier(BlockTags.INCORRECT_FOR_IRON_TOOL, 420, 6.0F, 2.0F, 12, () -> Ingredient.of(ModItems.CHITIN.get()));
     public static final Tier OBSIDIAN_TIER = new SimpleTier(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 900, 8.0F, 3.5F, 10, () -> Ingredient.of(Items.OBSIDIAN));
 
+    /** La capa de helecho y la máscara de musgo casi no protegen: sirven para otra cosa. */
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> FERN = register("fern", 1, 1, 2, 1, 8, SoundEvents.ARMOR_EQUIP_GENERIC, 0.0F, 0.0F);
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> MOSS = register("moss", 1, 1, 1, 1, 8, SoundEvents.ARMOR_EQUIP_GENERIC, 0.0F, 0.0F);
+
+    private static Ingredient repair(String name) {
+        return Ingredient.of(switch (name) {
+            case "chitin", "black_chitin" -> ModItems.CHITIN.get();
+            case "nacre" -> ModItems.NACRE_SHELL.get();
+            case "fern" -> ModItems.TREE_FERN.get();
+            case "moss" -> ModItems.CLUBMOSS.get();
+            default -> Items.BONE;
+        });
+    }
+
     private static DeferredHolder<ArmorMaterial, ArmorMaterial> register(String name, int head, int legs, int chest, int feet, int magic, Holder<SoundEvent> sound, float tough, float firm) {
         return MATERIALS.register(name, () -> new ArmorMaterial(Map.of(ArmorItem.Type.HELMET, head, ArmorItem.Type.LEGGINGS, legs, ArmorItem.Type.CHESTPLATE, chest, ArmorItem.Type.BOOTS, feet,
-                ArmorItem.Type.BODY, chest), magic, sound, () -> Ingredient.of(name.endsWith("chitin") ? ModItems.CHITIN.get() : name.equals("nacre") ? ModItems.NACRE_SHELL.get() : Items.BONE),
+                ArmorItem.Type.BODY, chest), magic, sound, () -> repair(name),
                 List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, name))), tough, firm));
     }
 

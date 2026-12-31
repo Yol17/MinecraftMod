@@ -365,10 +365,49 @@ def botas_barro():
         for d in (-3,0,3): c.tira([(x+d,25.4),(x+d*1.3,29.4)],[1.3,1.1],CUER_P,z=4,tono=.05)
     return c
 
+HELE=rampa('0e1c0a','1c3412','30521c','47742a','66983c','90bc58','c6e08e')
+MUSG=rampa('161e0a','2a3812','42561c','5e762a','80983c','a8bc5c','d4e094')
+def hoja(c,a,b,ancho,z=0,tono=0,n=7):
+    """una fronda de helecho: el tallo y foliolos que se achican hacia la punta"""
+    a,b=np.array(a,float),np.array(b,float); d=(b-a)/hypot(*(b-a)); q=np.array([-d[1],d[0]])
+    for k in range(n):
+        t=.1+.86*k/n; o=a+(b-a)*t; l=ancho*sin(pi*min(1,.3+.72*t))**.8*(1-.45*t)
+        for s in (1,-1): c.tira([tuple(o),tuple(o+q*s*l+d*l*.55)],[1.25*(1-.35*t),.45],HELE,z=z+k*.02,tono=tono+(.08 if s<0 else -.05),brillo=.25)
+    c.tira([tuple(a),tuple(b)],[.75,.4],HELE,z=z+1.2,tono=tono-.18)
+def capa_helecho():
+    c=Lienzo(); c.poli([(9,6),(23,6),(27,24),(16,28),(5,24)],HELE,borde=6,alto=3,tono=grano(2,3,.3)-.2)
+    for x0,x1,y,t in ((10,2.6,27,-.12),(22,29.4,27,-.14),(12.4,7.4,30,-.02),(19.6,24.6,30,-.04),(16,16,31,.06)): hoja(c,(x0,8),(x1,y),4.2,z=3+(t+.2)*4,tono=t)
+    for x0,x1,y in ((11,4,12.6),(21,28,12.6)): hoja(c,(x0,6.6),(x1,y+2),3.4,z=6,tono=.05,n=5)
+    c.tira([(8.6,6.4),(12,3.6),(16,2.8),(20,3.6),(23.4,6.4)],[1.7]*5,MUSG,z=8,tono=grano(1.4,2,.3)); bola(c,16,7.6,1.9,AMB,z=11,brillo=.7); return c
+def mascara():
+    c=Lienzo(); c.tira([(2.6,9.4),(8,12.6)],[1.4,1.4],CUER,z=0); c.tira([(29.4,9.4),(24,12.6)],[1.4,1.4],CUER,z=0); c.tira([(3.4,20.6),(8,18.6)],[1.2,1.2],CUER,z=0,tono=-.08); c.tira([(28.6,20.6),(24,18.6)],[1.2,1.2],CUER,z=0,tono=-.08)
+    c.poli([(8,9.4),(13,7.4),(16,5),(19,7.4),(24,9.4),(26,16),(23.6,24),(16,29),(8.4,24),(6,16)],MUSG,borde=7,alto=6,tono=grano(1.3,4,.5)-.02,brillo=.2)
+    bola(c,16,20.4,6.4,COBR,z=6,brillo=.4); bola(c,16,20.4,4.8,CARB,z=10,brillo=.2,tono=grano(1.2,6,.4)-.05)
+    for dx,dy in ((-2,-1.6),(0,-2.4),(2,-1.6),(-2.4,.8),(2.4,.8),(0,0),(-1,2.6),(1.2,2.6)): grietas(c,CARB,[(16+dx,20.4+dy),(16+dx+.1,20.4+dy)],.62,1.)
+    c.tira([(16,8),(16,15)],[1.1,1.5],MUSG,z=7,tono=.1); return c
+def carnada():
+    c=Lienzo(); c.poli([(5,13),(9.6,6.4),(17,4.6),(24.6,7.4),(28,14),(26,22),(19,26.4),(10,25),(5,19.6)],CARN,borde=8,alto=7,tono=grano(2.4,5,.36),brillo=.4)
+    for a in (((8,11),(13,15),(12,22)),((15,7),(19.6,11),(24.6,11.4))): grietas(c,rampa('e8a89a','f4c8ba','fce6dc'),a,.7,.6)
+    # resina que chorrea y una cuerda que la ata
+    c.tira([(9.6,8.4),(16,6),(23,8.6)],[2.2,2.8,2.2],RES,z=6,brillo=.8,tono=.04)
+    for x,y in ((10.4,17),(15.6,13.6),(20.4,19.4),(24,13)): c.tira([(x,8.4),(x,y)],[1.5,1.15],RES,z=6.4,brillo=.7,tono=.04)
+    c.tira([(4.6,17.4),(16,20.6),(28,17)],[1.1]*3,CUER,z=9,tono=.08*np.sin(X*2.4)); c.tira([(16,20.4),(14,25.4),(15.4,30)],[1.1,.9,.6],CUER,z=9); c.tira([(16.4,20.4),(19.6,25),(19,28.6)],[1.1,.9,.6],CUER,z=9); return c
+def silbato():
+    c=Lienzo(); c.tira([(5.4,24.4),(14,17),(25.4,8)],[3.4,3,2.9],HUES,tono=grano(1.6,4,.18),brillo=.3); bola(c,3.8,23,2.6,HUES,z=.6); bola(c,6.4,27.2,2.6,HUES,z=.5)
+    c.poli([(23,5.4),(27.4,3.4),(30,6),(28,10.6)],HUES,borde=2.4,alto=2.2,z=1.4,tono=.06)
+    for t in (.3,.46,.62): x,y=5.4+20*t,24.4-16.4*t; grietas(c,BREA,[(x,y),(x+.1,y)],1.3,.2)
+    grietas(c,BREA,[(22.8,8.4),(25,11.2)],.95,.2); ataduras(c,11.6,19.6,2,CUER,2.6,4); c.tira([(9.6,22.4),(12.4,27),(17.6,28.6),(22,26.4)],[.75,.7,.7,.6],CUER,z=1); hoja(c,(21.6,26),(28.6,28.4),2.4,z=2,n=4); return c
+def bomba():
+    c=Lienzo(); V=rampa('2a120a','4c2414','743a20','9c5430','c27446','de9c6a','f6cca0')
+    c.capsula((15.4,19),(16.6,19),10.2,10.2,V,tono=grano(2.4,4,.22)-.02,brillo=.5); c.tira([(6.4,15.4),(16,17.6),(25.6,15.4)],[.9]*3,V,z=9.6,tono=-.24)
+    c.capsula((11.4,9.4),(20.6,9.4),2.6,2.6,V,z=6,brillo=.4,tono=.04); c.capsula((12,8.6),(20,8.6),1.7,1.7,BREA,z=9.4,brillo=.9)
+    for x,y,r in ((11.6,19.4,1.9),(20.4,22.6,1.7),(16,14.6,1.5)): c.tira([(x,9),(x,y)],[r,r*.8],BREA,z=11,brillo=.95)
+    hoja(c,(17,8),(25.4,1.6),2.6,z=12,n=5,tono=.04); bola(c,26,1.9,1.5,BRAS,z=15,brillo=.6); return c
+
 DIBUJOS={"amber":ambar,"rift_amber":ambar_grieta,"resin":lingote_resina,"chitin":quitina,"hook":gancho,"chitin_spear":lanza,"bolas":boleadoras,"siderite":siderita,"roasted_siderite":siderita_tostada,"pyrite":pirita,"tar":brea,
 "tar_bucket":balde_brea,"anthracite":antracita,"meganeura_wing":ala,"raw_meat":carne_cruda,"cooked_meat":carne_asada,"bone_fragment":pedacitos,"cave_pearls":perlas,"stalactite":estalactitas,"footprints":huellas,"gastrolith":gastrolitos,
 "millipede_spine":puas,"hard_scale":escama,"nacre_shell":concha,"plaster":yeso,"plastered_fossil":enyesado,"perfect_fossil":bochon,"pholiderpeton_hide":cuero_pholi,"arthropleura_plate":placa,"gas_bottle":frasco_gas,"growth_serum":suero,
-"ancient_dna":tubo_adn,"chisel":cincel,"diver_helmet":escafandra,"field_notebook":cuaderno,"volcanic_axe":hacha,"chitin_pickaxe":pico,"dna_dart":lambda:dardo(False),"blood_dart":lambda:dardo(True),"glider":planeador,"scale_shield":escudo_escamas,"mud_boots":botas_barro,
+"ancient_dna":tubo_adn,"chisel":cincel,"diver_helmet":escafandra,"field_notebook":cuaderno,"volcanic_axe":hacha,"chitin_pickaxe":pico,"dna_dart":lambda:dardo(False),"blood_dart":lambda:dardo(True),"glider":planeador,"scale_shield":escudo_escamas,"fern_cape":capa_helecho,"moss_mask":mascara,"bait":carnada,"bone_whistle":silbato,"tar_bomb":bomba,"mud_boots":botas_barro,
 **{f"{t}_{n}":(lambda f=f,t=t:f(t)) for t in ARM for n,f in (("helmet",casco),("chestplate",peto),("leggings",grebas),("boots",botas))}}
 
 
@@ -397,6 +436,39 @@ def puesta(t):
         capas.append(im)
     return capas
 
+def puesta_helecho():
+    """Tres hileras de frondas sobre el pecho, la espalda y los brazos, con los bordes calados."""
+    from random import Random
+    r=Random(12); im=Image.new("RGBA",(128,64))
+    for x0,y0,x1,y1 in ((16,20,40,32),(20,16,36,20),(40,20,56,27),(44,16,52,20)):
+        for y in range(y0*2,y1*2):
+            for x in range(x0*2,x1*2):
+                k=(y-y0*2)%8; u=(x+(y-y0*2)//8*4)%8; tallo=u in (3,4); punta=abs(u-3.5)*1.6>8.5-k
+                if y>=y1*2-4 and y1>=27 and punta: continue
+                i=1 if tallo else 5 if k==0 else 4 if (u+k)%3 else 3; i-=punta and not tallo; i+=(r.random()<.12)-(r.random()<.2)
+                im.putpixel((x,y),(*(int(v*r.uniform(.94,1.05)) for v in HELE[max(0,min(6,i))]),255))
+    return im
+
+def puesta_musgo():
+    """Solo la mitad de abajo de la cara, con los dos filtros, y la correa alrededor."""
+    from random import Random
+    r=Random(31); im=Image.new("RGBA",(128,64)); p=lambda x,y,m,i:im.putpixel((x,y),(*(int(v*r.uniform(.93,1.05)) for v in m[i]),255))
+    for y in range(24,32):
+        for x in range(64):
+            frente=16<=x<32
+            if frente and (y>24 or 21<=x<27): p(x,y,MUSG,r.choice((2,3,3,4,4,5)))
+            elif not frente and y in (26,27): p(x,y,CUER,3 if y==26 else 2)
+            elif not frente and (12<=x<16 or 32<=x<36) and y>25: p(x,y,MUSG,r.choice((2,3,4)))
+    for y in range(26,32):
+        for x in range(21,27):
+            borde=x in (21,26) or y in (26,31); p(x,y,COBR if borde else CARB,4 if borde else 1 if (x+y)%2 else 3)
+    return im
+
+def charco(sem=5):
+    c=Lienzo(); n=ruido(5,sem)+.5*ruido(2.2,sem+1); c.cara([(0,0),(32,0),(32,32),(0,32)],BREA,np.clip(.1+(n-.6)*.7,0,1)); c.n+=1
+    for x,y,k in ((9,8,2.4),(22,13,3),(13,23,2.6),(26,26,1.8)): c.pon(np.sqrt(np.clip(k*k-(X-x)**2-(Y-y)**2,0,None))*.7,(X-x)**2+(Y-y)**2<k*k,BREA,z=2,brillo=.9)
+    return c.sale(32,contorno=False)
+
 def lamina_escudo():
     """64 x 64: a la izquierda el frente (24 x 44), al lado el dorso, y abajo el cobre."""
     im=Image.new("RGBA",(64,64)); c=Lienzo()
@@ -406,6 +478,13 @@ def lamina_escudo():
     d=Lienzo(); d.cara([(0,0),(32,0),(32,32),(0,32)],COBR,.6+grano(2,4,.3)); im.paste(d.sale(32,contorno=False).crop((0,0,16,16)).resize((64,20),0),(0,44)); return im
 
 TEXTOS={
+"item.fern_cape":("Fern Cape","Capa de helecho"),"item.moss_mask":("Moss Mask","Máscara de musgo"),"item.bait":("Bait","Carnada"),"item.bone_whistle":("Bone Whistle","Silbato de hueso"),"item.tar_bomb":("Tar Bomb","Bomba de brea"),"entity.tar_bomb":("Tar Bomb","Bomba de brea"),"block.tar_puddle":("Tar Puddle","Charco de brea"),
+"tooltip.fern_cape":("Walk among animals as if you were crouching. It doesn't work if you run, and it burns easily.","Caminás entre los animales como si fueras agachado. Corriendo no sirve, y se quema fácil."),
+"tooltip.moss_mask":("In cave smoke, air lasts eight times longer. It wears out as it filters.","En el humo de las cuevas el aire dura ocho veces más. Se gasta mientras filtra."),
+"tooltip.bait":("Throw it: hunters go and eat it, and pay attention to nothing else.","Tirala: los cazadores van a comerla y no le prestan atención a nada más."),
+"tooltip.bone_whistle":("Your clones that obey come to you. Crouching, they stay where they are.","Tus clones que obedecen vienen. Agachado, se quedan donde están."),
+"tooltip.tar_bomb":("Leaves a sticky puddle. With a flame nearby, it catches fire.","Deja un charco pegajoso. Con una llama cerca, se prende fuego."),
+"message.whistle_none":("No clone that obeys you hears it","No te oye ningún clon que te obedezca"),"message.whistle_come":("Coming to you: %s","Vienen con vos: %s"),"message.whistle_stay":("Staying put: %s","Se quedan quietos: %s"),
 "item.black_chitin_helmet":("Black Chitin Helmet","Casco de quitina negra"),"item.black_chitin_chestplate":("Black Chitin Chestplate","Peto de quitina negra"),"item.black_chitin_leggings":("Black Chitin Leggings","Grebas de quitina negra"),"item.black_chitin_boots":("Black Chitin Boots","Botas de quitina negra"),
 "item.chitin_pickaxe":("Chitin Pickaxe","Pico de quitina"),"item.scale_shield":("Scale Shield","Escudo de escamas"),"item.dna_dart":("DNA Dart","Dardo de ADN"),"item.blood_dart":("Dart with Blood","Dardo con sangre"),"entity.dna_dart":("DNA Dart","Dardo de ADN"),
 "tooltip.set_black_chitin":("Like chitin, and whoever hits you up close catches fire.","Lo mismo que la quitina, y el que te pega de cerca se prende fuego."),
@@ -425,6 +504,14 @@ def generar(g):
     js(g.ASSETS/"models/item/chitin_pickaxe.json",{"parent":"minecraft:item/handheld","textures":{"layer0":m("item/chitin_pickaxe")}})
     for t in ARM:
         for i,im in enumerate(puesta(t)): g.save(im,f"models/armor/{t}_layer_{i+1}")
+    for n in ("fern_cape","moss_mask","bait","tar_bomb"): js(g.ASSETS/f"models/item/{n}.json",{"parent":"minecraft:item/generated","textures":{"layer0":m(f"item/{n}")}})
+    js(g.ASSETS/"models/item/bone_whistle.json",{"parent":"minecraft:item/handheld","textures":{"layer0":m("item/bone_whistle")}})
+    vacia=Image.new("RGBA",(64,32)); g.save(puesta_helecho(),"models/armor/fern_layer_1"); g.save(vacia,"models/armor/fern_layer_2"); g.save(puesta_musgo(),"models/armor/moss_layer_1"); g.save(vacia,"models/armor/moss_layer_2")
+    # Charco de brea: una lámina en el piso, y prendido, las mismas llamas que el fuego que avanza.
+    g.save(charco(),"block/tar_puddle")
+    js(g.ASSETS/"models/block/tar_puddle.json",{"ambientocclusion":False,"textures":{"t":m("block/tar_puddle"),"particle":m("block/tar_puddle")},"elements":[{"from":[0,0,0],"to":[16,.7,16],"faces":{"up":{"uv":[0,0,16,16],"texture":"#t"},**{k:{"uv":[0,0,16,1],"texture":"#t"} for k in ("north","south","east","west")}}}]})
+    llama=lambda *ps,**giro:[{"model":m(f"block/wildfire_{p}{i}"),**giro} for p in ps for i in (0,1)]
+    js(g.ASSETS/"blockstates/tar_puddle.json",{"multipart":[{"apply":[{"model":m("block/tar_puddle"),**({"y":a} if a else {})} for a in (0,90,180,270)]},{"when":{"lit":"true"},"apply":llama("floor")},*({"when":{"lit":"true"},"apply":llama("side","side_alt",**({"y":a} if a else {}))} for a in (0,90,180,270))]})
     # El escudo: en la mano es un modelo, puesto en el mismo lugar que el del juego; en el inventario, el dibujo.
     g.save(lamina_escudo(),"item/scale_shield_plate")
     def caja(a,b,cob=False):
@@ -446,6 +533,11 @@ def generar(g):
         p=g.DATA.parent/ruta; d=json.loads(p.read_text()) if p.exists() else {"values":[]}; d["values"]+=[x for x in xs if x not in d["values"]]; js(p,d)
     for pieza,e in (("helmet","head"),("chestplate","chest"),("leggings","leg"),("boots","foot")): suma(f"minecraft/tags/item/{e}_armor.json",m(f"black_chitin_{pieza}"))
     suma("minecraft/tags/item/pickaxes.json",m("chitin_pickaxe")); suma("finalera/tags/item/mines_anthracite.json",m("chitin_pickaxe")); suma("minecraft/tags/item/enchantable/durability.json",m("scale_shield")); suma("c/tags/item/tools/shield.json",m("scale_shield"))
+    suma("minecraft/tags/item/chest_armor.json",m("fern_cape")); suma("minecraft/tags/item/head_armor.json",m("moss_mask")); suma("finalera/tags/block/open_flames.json",m("tar_puddle"))
+    js(g.DATA/"tags/entity_type/takes_bait.json",{"values":[m(n) for n in ("ophiacodon","limnoscelis","carbonodraco","ianthodon","archaeothyris","pholiderpeton","orthacanthus","strepsodus","megalichthys","edestus","dracopristis","carnotaurus","buitreraptor")]})
+    def mesa(n,cuantos,patron,**k): js(g.DATA/f"recipe/{n}.json",{"type":"minecraft:crafting_shaped","category":"equipment","pattern":patron,"key":{a:{"item":b if ":" in b else m(b)} for a,b in k.items()},"result":{"id":m(n),"count":cuantos}})
+    mesa("fern_cape",1,["F F","FRF","FFF"],F="tree_fern",R="resin"); mesa("moss_mask",1,["MMM","CRC"],M="clubmoss",C="minecraft:charcoal",R="resin")
+    mesa("bait",2,["R","M"],R="resin",M="raw_meat"); mesa("bone_whistle",1,["BB","R "],B="bone_fragment",R="resin"); mesa("tar_bomb",2,[" F ","CTC"," C "],F="dry_fern",C="minecraft:clay_ball",T="tar")
     js(g.DATA/"recipe/dna_dart.json",{"type":"minecraft:crafting_shaped","category":"equipment","pattern":["P","F","C"],"key":{"P":{"item":m("millipede_spine")},"F":{"item":"minecraft:glass_bottle"},"C":{"item":m("calamites")}},"result":{"id":m("dna_dart"),"count":2}})
 
 if __name__=="__main__":     # hoja para mirarlos todos juntos

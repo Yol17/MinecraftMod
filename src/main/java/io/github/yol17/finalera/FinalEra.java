@@ -17,6 +17,7 @@ import io.github.yol17.finalera.fossil.BrushHandler;
 import io.github.yol17.finalera.network.TravelPayload;
 import io.github.yol17.finalera.notebook.Observer;
 import io.github.yol17.finalera.registry.ModAttachments;
+import io.github.yol17.finalera.registry.ModEffects;
 import io.github.yol17.finalera.registry.ModBlockEntities;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModCreativeTabs;
@@ -44,7 +45,7 @@ public class FinalEra {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public FinalEra(IEventBus modBus, ModContainer container) {
-        container.registerConfig(ModConfig.Type.COMMON, TitanConfig.SPEC, "finalera-titanes.toml");
+        container.registerConfig(ModConfig.Type.COMMON, TitanConfig.SPEC, "finalera-titanes-v2.toml");
         ModDataComponents.COMPONENTS.register(modBus);
         ModFluids.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
@@ -63,6 +64,7 @@ public class FinalEra {
         ModFeatures.FEATURES.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModAttachments.TYPES.register(modBus);
+        ModEffects.EFFECTS.register(modBus);
         modBus.addListener(ModEntities::registerSpawns);
         modBus.addListener(TravelPayload::register);
         NeoForge.EVENT_BUS.addListener(Observer::onTick);

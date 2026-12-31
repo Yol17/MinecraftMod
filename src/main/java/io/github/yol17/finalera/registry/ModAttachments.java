@@ -1,7 +1,11 @@
 package io.github.yol17.finalera.registry;
 
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.item.HookItem;
 import io.github.yol17.finalera.notebook.FieldNotes;
+import io.github.yol17.finalera.notebook.TitanLore;
+import java.util.Optional;
+import net.minecraft.world.phys.Vec3;
 import com.mojang.serialization.Codec;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -16,6 +20,14 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<FieldNotes>> FIELD_NOTES = TYPES.register("field_notes",
             () -> AttachmentType.builder(() -> FieldNotes.EMPTY).serialize(FieldNotes.CODEC).copyOnDeath()
                     .sync((holder, to) -> holder == to, FieldNotes.STREAM_CODEC).build());
+
+    /** Lo aprendido de los titanes. También es del jugador. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<TitanLore>> TITAN_LORE = TYPES.register("titan_lore",
+            () -> AttachmentType.builder(() -> TitanLore.EMPTY).serialize(TitanLore.CODEC).copyOnDeath()
+                    .sync((holder, to) -> holder == to, TitanLore.STREAM_CODEC).build());
+    /** Hasta dónde llega la soga del gancho en este momento. La ven todos. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Optional<Vec3>>> ROPE = TYPES.register("rope",
+            () -> AttachmentType.<Optional<Vec3>>builder(() -> Optional.empty()).sync(ByteBufCodecs.optional(HookItem.SPOT)).build());
 
     /** Cuánto lleva ardiendo la antorcha de la mano, en ticks. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> TORCH_SPENT = TYPES.register("torch_spent",

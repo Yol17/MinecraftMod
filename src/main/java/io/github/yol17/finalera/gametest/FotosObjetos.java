@@ -1,17 +1,13 @@
 package io.github.yol17.finalera.gametest;
 
-import io.github.yol17.finalera.client.screen.StationScreen;
 import io.github.yol17.finalera.registry.ModItems;
-import io.github.yol17.finalera.ship.Room;
 import java.util.List;
-import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -19,7 +15,6 @@ import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -38,35 +33,17 @@ final class FotosObjetos {
         switch (ticks) {
             case 200 -> Fotografo.shoot(mc, "objetos_1_pared");
             case 205 -> Fotografo.onServer(mc, player -> FotosTitan.look(player, new Vec3(30.5, -58.2, 4.4), new Vec3(30.5, -58.9, 0.5)));
-            case 260 -> Fotografo.shoot(mc, "objetos_2_armaduras");
-            case 265 -> Fotografo.onServer(mc, player -> {
-                player.setGameMode(GameType.SURVIVAL);
-                player.getAbilities().flying = false;
-                player.onUpdateAbilities();
-                player.connection.teleport(30.5, -60.0, 12.5, 0.0F, 5.0F);
-                player.setItemInHand(InteractionHand.MAIN_HAND, ModItems.CHITIN_PICKAXE.toStack());
-                player.setItemInHand(InteractionHand.OFF_HAND, ModItems.SCALE_SHIELD.toStack());
-                player.setItemSlot(EquipmentSlot.HEAD, ModItems.BLACK_CHITIN_HELMET.toStack());
-                player.setItemSlot(EquipmentSlot.CHEST, ModItems.BLACK_CHITIN_CHESTPLATE.toStack());
-                player.setItemSlot(EquipmentSlot.LEGS, ModItems.BLACK_CHITIN_LEGGINGS.toStack());
-                player.setItemSlot(EquipmentSlot.FEET, ModItems.BLACK_CHITIN_BOOTS.toStack());
+            case 260 -> Fotografo.shoot(mc, "objetos_2_capa_y_mascara");
+            case 262 -> Fotografo.onServer(mc, player -> {
+                splash(player.serverLevel());
+                FotosTitan.look(player, new Vec3(50.5, -56.4, 7.5), new Vec3(50.5, -59.8, 1.5));
             });
-            case 300 -> Fotografo.shoot(mc, "objetos_3_en_mano");
-            case 302 -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-            case 312 -> Fotografo.shoot(mc, "objetos_4_de_frente");
-            case 313 -> mc.options.keyUse.setDown(true);
-            case 330 -> Fotografo.shoot(mc, "objetos_5_escudo_arriba");
-            case 331 -> mc.options.setCameraType(CameraType.FIRST_PERSON);
-            case 340 -> Fotografo.shoot(mc, "objetos_6_escudo_arriba_yo");
-            case 341 -> {
-                mc.options.keyUse.setDown(false);
-                mc.setScreen(new StationScreen(HOME, Room.WORKSHOP));
-            }
-            case 350 -> Fotografo.shoot(mc, "objetos_7_taller");
-            case 351 -> mc.screen.mouseScrolled(0.0, 0.0, 0.0, -1.0);
-            case 352, 353, 354, 355, 356, 357, 358, 359, 360 -> mc.screen.mouseScrolled(0.0, 0.0, 0.0, -1.0);
-            case 365 -> {
-                Fotografo.shoot(mc, "objetos_8_taller_abajo");
+            case 300 -> Fotografo.shoot(mc, "objetos_3_brea");
+            case 301 -> Fotografo.onServer(mc, player -> io.github.yol17.finalera.block.TarPuddleBlock.light(player.serverLevel(), new BlockPos(47, -60, 1)));
+            case 345 -> Fotografo.shoot(mc, "objetos_4_brea_prendida");
+            case 350 -> Fotografo.onServer(mc, player -> FotosTitan.look(player, new Vec3(70.5, -57.6, 7.0), new Vec3(70.5, -59.6, 0.5)));
+            case 470 -> Fotografo.shoot(mc, "objetos_5_carnada");
+            case 475 -> {
                 System.out.println("FOTO listo");
                 mc.stop();
             }
@@ -97,7 +74,7 @@ final class FotosObjetos {
         }
         var sets = List.of(List.of(ModItems.CHITIN_HELMET, ModItems.CHITIN_CHESTPLATE, ModItems.CHITIN_LEGGINGS, ModItems.CHITIN_BOOTS),
                 List.of(ModItems.BLACK_CHITIN_HELMET, ModItems.BLACK_CHITIN_CHESTPLATE, ModItems.BLACK_CHITIN_LEGGINGS, ModItems.BLACK_CHITIN_BOOTS),
-                List.of(ModItems.VOLCANIC_HELMET, ModItems.VOLCANIC_CHESTPLATE, ModItems.VOLCANIC_LEGGINGS, ModItems.VOLCANIC_BOOTS));
+                List.of(ModItems.MOSS_MASK, ModItems.FERN_CAPE, ModItems.CHITIN_LEGGINGS, ModItems.CHITIN_BOOTS));
         for (int i = 0; i < 3; i++) {
             ArmorStand stand = EntityType.ARMOR_STAND.create(level);
             stand.setPos(28.7 + i * 1.8, -60.0, 0.5);
@@ -108,8 +85,26 @@ final class FotosObjetos {
             }
             level.addFreshEntity(stand);
         }
+        // Un cazador suelto y una carnada a unos pasos.
+        var hunter = io.github.yol17.finalera.registry.ModEntities.OPHIACODON.get().create(level);
+        hunter.setPersistenceRequired();
+        hunter.moveTo(76.5, -60.0, 0.5, 90.0F, 0.0F);
+        for (int x = 60; x <= 82; x++) {
+            for (int z = -6; z <= 5; z++) {
+                if (x == 60 || x == 82 || z == -6 || z == 5) {
+                    level.setBlockAndUpdate(new BlockPos(x, -60, z), Blocks.OAK_FENCE.defaultBlockState());
+                }
+            }
+        }
+        level.addFreshEntity(hunter);
         double middle = WIDE / 2.0;
         FotosTitan.look(player, new Vec3(middle, HOME.getY() + rows / 2.0, 5.0), new Vec3(middle, HOME.getY() + rows / 2.0, 1.0));
+    }
+
+    private static void splash(ServerLevel level) {
+        io.github.yol17.finalera.block.TarPuddleBlock.splash(level, new BlockPos(47, -60, 1), false);
+        io.github.yol17.finalera.block.TarPuddleBlock.splash(level, new BlockPos(54, -60, 1), false);
+        level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, 70.5, -59.8, 0.5, ModItems.BAIT.toStack(), 0.0, 0.0, 0.0));
     }
 
     private FotosObjetos() {

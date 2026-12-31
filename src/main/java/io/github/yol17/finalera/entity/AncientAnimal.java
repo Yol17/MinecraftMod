@@ -123,7 +123,7 @@ public class AncientAnimal extends Animal implements Wildlife {
             }
         });
         goalSelector.addGoal(2, new AvoidEntityGoal<>(this, LivingEntity.class, 7.0F, 1.0, 1.4,
-                other -> !isTurtle() && (other instanceof Player player && !player.isCrouching() || other instanceof Dinosaur)));
+                other -> !isTurtle() && (other instanceof Player player && !player.isCrouching() && !io.github.yol17.finalera.item.FernCapeItem.hides(player) || other instanceof Dinosaur)));
     }
 
     @Override

@@ -3,6 +3,7 @@ package io.github.yol17.finalera.titan;
 import io.github.yol17.finalera.block.TitanFireBlock;
 import io.github.yol17.finalera.entity.Motion;
 import io.github.yol17.finalera.entity.Wildlife;
+import io.github.yol17.finalera.notebook.TitanNotes;
 import io.github.yol17.finalera.registry.ModBlocks;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -56,6 +57,8 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  */
 public abstract class Titan extends Mob implements Wildlife {
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(Titan.class, EntityDataSerializers.INT);
+    /** Cuánto dura lo que está haciendo, si es un aviso. */
+    private static final EntityDataAccessor<Integer> SPAN = SynchedEntityData.defineId(Titan.class, EntityDataSerializers.INT);
     /** Un bit por costra que le queda. */
     private static final EntityDataAccessor<Integer> CRUSTS = SynchedEntityData.defineId(Titan.class, EntityDataSerializers.INT);
     /** Lo que dura la muerte, en ticks. */
@@ -76,6 +79,12 @@ public abstract class Titan extends Mob implements Wildlife {
     private int alone;
     private int strength = 1;
     private int bounced;
+    /** Los ataques que están pasando, y quiénes se están salvando de cada uno. */
+    private final java.util.Map<TitanMove, Set<UUID>> running = new java.util.EnumMap<>(TitanMove.class);
+    private final java.util.Map<UUID, Blame> blames = new java.util.HashMap<>();
+    private final java.util.Map<UUID, Vec3> spots = new java.util.HashMap<>();
+    private final java.util.Map<UUID, Vec3> paces = new java.util.HashMap<>();
+    private final TitanScars ownScars = new TitanScars();
     /** Quiénes pelearon, para el premio. */
     private final Set<UUID> fought = new HashSet<>();
     /** Los que no están en la lista de jugadores del mundo. Lo usan las pruebas. */
@@ -121,6 +130,9 @@ public abstract class Titan extends Mob implements Wildlife {
         return isBuried();
     }
 
+    /** Empieza ese ataque ya mismo, contra el que tenga más cerca. Para las pruebas y los videos. */
+    public abstract void force(TitanMove move);
+
     /** Para probar una fase sin jugar las anteriores. */
     public abstract void skipTo(int phase);
 
@@ -132,11 +144,6 @@ public abstract class Titan extends Mob implements Wildlife {
     /** Cuántas costras muestra la barra; 0 si no son una coraza. */
     protected int barCrusts() {
         return allCrusts();
-    }
-
-    /** Lo que se le dice al que le pega en vano. */
-    protected String bounceHint() {
-        return crusts() > 0 ? "message.finalera.titan_bounce_crust" : "message.finalera.titan_bounce_glow";
     }
 
     /** Un jugador lo lastimó de verdad. */
@@ -179,6 +186,7 @@ public abstract class Titan extends Mob implements Wildlife {
         super.defineSynchedData(builder);
         builder.define(STATE, 0);
         builder.define(CRUSTS, 0);
+        builder.define(SPAN, 1);
     }
 
     protected int state() {
@@ -228,6 +236,12 @@ public abstract class Titan extends Mob implements Wildlife {
     public void reset() {
         strength = 1;
         alone = 0;
+        if (level() instanceof ServerLevel) {
+            mend();
+            level().players().stream().filter(player -> fought.contains(player.getUUID()) && player.isAlive()).forEach(TitanNotes::announce);
+        }
+        running.clear();
+        blames.clear();
         fought.clear();
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(baseHealth());
         restore();
@@ -236,7 +250,7 @@ public abstract class Titan extends Mob implements Wildlife {
     }
 
     public TitanArena arena() {
-        TitanArenas.Site site = level() instanceof ServerLevel server ? TitanArenas.get(server).find(kind(), home()) : null;
+        TitanArenas.Site site = site();
         return site == null ? TitanArena.at(kind(), home(), radius) : site.arena();
     }
 
@@ -300,6 +314,7 @@ public abstract class Titan extends Mob implements Wildlife {
             grow(fighters.size());
             fighters.forEach(player -> fought.add(player.getUUID()));
         }
+        measure(fighters);
         fight(fighters);
         if (tickCount % 5 == 0) {
             updateBar(fighters);
@@ -323,10 +338,20 @@ public abstract class Titan extends Mob implements Wildlife {
     }
 
     boolean fights(Player player) {
+        return player.isAlive() && !player.isCreative() && !player.isSpectator() && isInside(player);
+    }
+
+    /** Si está en plena pelea: nada de carteles. */
+    public static boolean isFighting(Player player) {
+        return !player.level().getEntitiesOfClass(Titan.class, player.getBoundingBox().inflate(60.0, 120.0, 60.0), titan -> titan.isAlive() && !titan.isAsleep() && titan.fights(player)).isEmpty();
+    }
+
+    /** Adentro del campo, vivo o no. */
+    public boolean isInside(Player player) {
         double dx = player.getX() - home().getX() - 0.5;
         double dz = player.getZ() - home().getZ() - 0.5;
         double reach = radius + 6.0;
-        return player.isAlive() && !player.isCreative() && !player.isSpectator() && dx * dx + dz * dz < reach * reach && Math.abs(player.getY() - home().getY()) < tall();
+        return dx * dx + dz * dz < reach * reach && Math.abs(player.getY() - home().getY()) < tall();
     }
 
     /** Hasta qué altura se pelea. */
@@ -438,15 +463,162 @@ public abstract class Titan extends Mob implements Wildlife {
             player.knockback(0.45, getX() - player.getX(), getZ() - player.getZ());
             player.hurtMarked = true;
         }
-        player.displayClientMessage(Component.translatable(bounceHint()), true);
     }
 
-    /** Un ataque fuerte: pega y tira. */
-    protected void strike(LivingEntity victim, double damage, Vec3 push) {
-        if (victim.hurt(damageSources().mobAttack(this), (float) damage)) {
+    /** Un ataque fuerte: pega y tira. Un escudo lo para una vez, y queda abajo un rato. */
+    protected boolean strike(TitanMove move, LivingEntity victim, double damage, Vec3 push) {
+        boolean shielded = victim.isBlocking();
+        boolean hit = victim.hurt(damageSources().mobAttack(this), (float) damage);
+        if (hit || shielded) {
+            landed(move, victim);
             victim.setDeltaMovement(victim.getDeltaMovement().scale(0.3).add(push));
             victim.hurtMarked = true;
         }
+        if (shielded && victim instanceof Player player) {
+            player.getCooldowns().addCooldown(player.getUseItem().getItem(), 100);
+            player.stopUsingItem();
+        }
+        return hit;
+    }
+
+    // --- lo que se anota en el cuaderno ---
+
+    /** Empieza un ataque: lo ven todos los que pelean. "aimed" son los que tienen que hacer algo para salvarse. */
+    protected void begin(TitanMove move, java.util.Collection<? extends Player> aimed) {
+        fighters().forEach(player -> TitanNotes.seen(player, move));
+        Set<UUID> names = running.computeIfAbsent(move, key -> new HashSet<>());
+        aimed.forEach(player -> names.add(player.getUUID()));
+    }
+
+    protected void begin(TitanMove move, Player aimed) {
+        begin(move, aimed == null ? List.of() : List.of(aimed));
+    }
+
+    /** Le dio. */
+    protected void landed(TitanMove move, LivingEntity victim) {
+        if (victim instanceof Player) {
+            running.getOrDefault(move, new HashSet<>()).remove(victim.getUUID());
+            blames.put(victim.getUUID(), new Blame(move, tickCount));
+        }
+    }
+
+    /** Terminó: el que estaba en peligro y no recibió nada, lo esquivó. */
+    protected void finish(TitanMove move) {
+        Set<UUID> saved = running.remove(move);
+        if (saved != null) {
+            fighters().stream().filter(player -> saved.contains(player.getUUID())).forEach(player -> TitanNotes.dodged(player, move));
+        }
+    }
+
+    /** Se cortó antes: no le enseña nada a nadie. */
+    protected void drop(TitanMove move) {
+        running.remove(move);
+    }
+
+    protected void discover() {
+        fighters().forEach(player -> TitanNotes.found(player, TitanSecret.of(kind(), phase())));
+    }
+
+    /** Con qué lo mató: lo último que le pegó hace poco, o si no, el ataque del que se estaba salvando. */
+    public TitanMove blame(Player player) {
+        Blame last = blames.get(player.getUUID());
+        if (last != null && tickCount - last.tick < 200) {
+            return last.move;
+        }
+        return running.entrySet().stream().filter(one -> one.getValue().contains(player.getUUID())).map(java.util.Map.Entry::getKey).findFirst().orElse(null);
+    }
+
+    private record Blame(TitanMove move, int tick) {
+    }
+
+    // --- el campo ---
+
+    /** Lo que rompe de su campo. Sin campo, se acuerda él. */
+    public TitanScars scars() {
+        TitanArenas.Site site = site();
+        if (site == null) {
+            return ownScars;
+        }
+        TitanArenas.get((ServerLevel) level()).setDirty();
+        return site.scars;
+    }
+
+    private TitanArenas.Site site() {
+        return level() instanceof ServerLevel server ? TitanArenas.get(server).find(kind(), home()) : null;
+    }
+
+    /** Deja el campo como estaba, y corre a los que hayan quedado en el medio. */
+    protected void mend() {
+        ServerLevel level = (ServerLevel) level();
+        scars().healAll(level);
+        List<Player> all = new ArrayList<>(level.players());
+        all.addAll(guests);
+        all.stream().filter(this::isInside).forEach(this::unstick);
+    }
+
+    /** Si quedó adentro de un bloque, lo pone en el lugar libre más cercano. */
+    protected void unstick(Player player) {
+        if (player.isSpectator() || level().noBlockCollision(player, player.getBoundingBox())) {
+            return;
+        }
+        for (BlockPos pos : BlockPos.withinManhattan(player.blockPosition(), 8, 6, 8)) {
+            AABB box = player.getDimensions(player.getPose()).makeBoundingBox(Vec3.atBottomCenterOf(pos));
+            if (level().noBlockCollision(player, box) && !level().getBlockState(pos.below()).getCollisionShape(level(), pos.below()).isEmpty()) {
+                player.teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+                return;
+            }
+        }
+    }
+
+    /** Para dónde va cada jugador, en bloques por tick. */
+    protected Vec3 pace(Player player) {
+        return player == null ? Vec3.ZERO : paces.getOrDefault(player.getUUID(), Vec3.ZERO);
+    }
+
+    private void measure(List<Player> fighters) {
+        for (Player player : fighters) {
+            Vec3 last = spots.put(player.getUUID(), player.position());
+            Vec3 step = last == null || last.distanceTo(player.position()) > 3.0 ? Vec3.ZERO : player.position().subtract(last);
+            paces.merge(player.getUUID(), step, (before, now) -> before.lerp(now, 0.35));
+        }
+    }
+
+    /** Uno al azar, distinto del último ataque. Cada nombre repetido pesa más. */
+    @SafeVarargs
+    protected final <T> T pick(T last, T... all) {
+        T found = last;
+        for (int i = 0; i < 12 && found == last; i++) {
+            found = all[random.nextInt(all.length)];
+        }
+        return found;
+    }
+
+    /** Cuánto se apura en cada fase. */
+    protected double hurry() {
+        return switch (phase()) {
+            case 1 -> 1.0;
+            case 2 -> 0.86;
+            default -> 0.74;
+        };
+    }
+
+    protected int hurried(int ticks) {
+        return Math.max(6, (int) Math.round(ticks * hurry()));
+    }
+
+    /** Un estado con su duración: el cliente la necesita para que el gesto termine justo cuando pega. */
+    protected void setState(int state, int span) {
+        setState(state);
+        entityData.set(SPAN, span);
+    }
+
+    /** Lo que dura el aviso de ahora. */
+    public int warning() {
+        return span();
+    }
+
+    protected int span() {
+        return Math.max(1, entityData.get(SPAN));
     }
 
     /** A quién se puede llevar por delante. Los animales también. */
@@ -570,6 +742,13 @@ public abstract class Titan extends Mob implements Wildlife {
 
     /** Deja la grieta y, para cada uno que peleó, su premio. */
     private void leave(ServerLevel level) {
+        mend();
+        List<Player> winners = new ArrayList<>(level.players());
+        winners.addAll(guests);
+        winners.stream().filter(player -> fought.contains(player.getUUID()) && player.isAlive()).forEach(player -> {
+            TitanNotes.won(player, kind());
+            TitanNotes.announce(player);
+        });
         Vec3 spot = riftSpot();
         BlockPos rift = TitanRifts.place(level, kind(), BlockPos.containing(spot));
         for (int i = 0; i < Math.max(1, fought.size()); i++) {
@@ -603,6 +782,10 @@ public abstract class Titan extends Mob implements Wildlife {
         tag.putInt("TitanRadius", radius);
         tag.putBoolean("Posted", posted);
         tag.putInt("Strength", strength);
+        tag.putInt("Span", span());
+        if (!ownScars.isEmpty()) {
+            tag.put("Scars", ownScars.save());
+        }
         ListTag names = new ListTag();
         fought.forEach(id -> names.add(NbtUtils.createUUID(id)));
         tag.put("Fought", names);
@@ -621,6 +804,8 @@ public abstract class Titan extends Mob implements Wildlife {
         setCrustMask(tag.getInt("Crusts"));
         setState(tag.getInt("TitanState"));
         stateTicks = tag.getInt("StateTicks");
+        entityData.set(SPAN, Math.max(1, tag.getInt("Span")));
+        ownScars.load(tag.getCompound("Scars"));
         fought.clear();
         for (Tag id : tag.getList("Fought", Tag.TAG_INT_ARRAY)) {
             fought.add(NbtUtils.loadUUID(id));

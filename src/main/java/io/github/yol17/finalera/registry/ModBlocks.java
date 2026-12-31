@@ -302,6 +302,9 @@ public final class ModBlocks {
     public static final DeferredBlock<FloodMudBlock> FLOOD_MUD = BLOCKS.registerBlock("flood_mud", FloodMudBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(100.0F).noCollission().replaceable().liquid().noLootTable().sound(SoundType.EMPTY).pushReaction(PushReaction.DESTROY));
     /** Lo que deja prendido un titán, y la grieta que deja al morir. */
+    public static final DeferredBlock<io.github.yol17.finalera.block.TarPuddleBlock> TAR_PUDDLE = BLOCKS.registerBlock("tar_puddle", io.github.yol17.finalera.block.TarPuddleBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).noCollission().strength(0.4F).noLootTable().noOcclusion().sound(SoundType.SLIME_BLOCK).pushReaction(PushReaction.DESTROY)
+                    .lightLevel(state -> state.getValue(io.github.yol17.finalera.block.TarPuddleBlock.LIT) ? 13 : 0));
     public static final DeferredBlock<TitanFireBlock> TITAN_FIRE = BLOCKS.registerBlock("titan_fire", TitanFireBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.FIRE).noCollission().replaceable().instabreak().noLootTable().lightLevel(state -> state.getValue(TitanFireBlock.TALL) ? 13 : 7)
                     .sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY));

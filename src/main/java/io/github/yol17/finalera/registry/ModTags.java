@@ -40,6 +40,9 @@ public final class ModTags {
     /** Con qué se vuelve a prender un palo quemado. */
     public static final TagKey<Item> TORCH_FUEL = TagKey.create(Registries.ITEM, id("torch_fuel"));
 
+    /** Los cazadores que van a la carnada. */
+    public static final TagKey<net.minecraft.world.entity.EntityType<?>> TAKES_BAIT = TagKey.create(Registries.ENTITY_TYPE, id("takes_bait"));
+
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, path);
     }

@@ -1,7 +1,12 @@
 package io.github.yol17.finalera.gametest;
 
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.block.TarPuddleBlock;
+import io.github.yol17.finalera.entity.BaitGoal;
 import io.github.yol17.finalera.entity.ThrownDart;
+import io.github.yol17.finalera.entity.ThrownTarBomb;
+import io.github.yol17.finalera.item.BoneWhistleItem;
+import io.github.yol17.finalera.item.FernCapeItem;
 import io.github.yol17.finalera.item.DnaDartItem;
 import io.github.yol17.finalera.item.SetArmorItem;
 import io.github.yol17.finalera.registry.ModArmor;
@@ -19,10 +24,14 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
@@ -33,6 +42,8 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -188,6 +199,187 @@ public class ObjetosTests {
     public static void todosLosObjetosNuevosEstanEnElTaller(GameTestHelper helper) {
         for (var item : List.of(ModItems.BLACK_CHITIN_HELMET, ModItems.BLACK_CHITIN_LEGGINGS, ModItems.BLACK_CHITIN_BOOTS, ModItems.CHITIN_PICKAXE, ModItems.SCALE_SHIELD)) {
             helper.assertTrue(Craft.all().stream().anyMatch(craft -> craft.item().asItem() == item.get().asItem()), "Falta " + item.getId());
+        }
+        helper.succeed();
+    }
+
+    // ---------- capa, carnada, silbato, bomba y máscara ----------
+
+    @GameTest(template = "prueba_vacia")
+    public static void conLaCapaSeVeDeMasCerca(GameTestHelper helper) {
+        Zombie walker = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new BlockPos(1, 2, 1));
+        double before = walker.getVisibilityPercent(null);
+        walker.setItemSlot(EquipmentSlot.CHEST, ModItems.FERN_CAPE.toStack());
+        helper.assertTrue(FernCapeItem.hides(walker) && walker.getVisibilityPercent(null) < before * 0.7, "La capa no lo esconde");
+        walker.setSprinting(true);
+        helper.assertTrue(!FernCapeItem.hides(walker) && Math.abs(walker.getVisibilityPercent(null) - before) < 0.01, "Corriendo no tiene que servir");
+        helper.succeed();
+    }
+
+    private static BaitGoal baitGoal(Mob hunter) {
+        return hunter.goalSelector.getAvailableGoals().stream().map(WrappedGoal::getGoal).filter(BaitGoal.class::isInstance).map(BaitGoal.class::cast).findFirst().orElse(null);
+    }
+
+    /** En una plataforma propia, lejos: cada cazador deja de mirar a su presa, va hasta la carnada y se la come. */
+    private static void eats(GameTestHelper helper, int number, EntityType<? extends PathfinderMob> type) {
+        ServerLevel level = helper.getLevel();
+        BlockPos center = new BlockPos(41000 + number * 96, 120, 41000);
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                level.setChunkForced((center.getX() >> 4) + x, (center.getZ() >> 4) + z, true);
+            }
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-12, -1, -12), center.offset(12, -1, 12))) {
+            level.setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.defaultBlockState());
+        }
+        PathfinderMob hunter = type.create(level);
+        hunter.setPersistenceRequired();
+        hunter.moveTo(center.getX() - 7.5, center.getY(), center.getZ() + 0.5, 0.0F, 0.0F);
+        level.addFreshEntity(hunter);
+        ItemEntity bait = new ItemEntity(level, center.getX() + 5.5, center.getY() + 0.3, center.getZ() + 0.5, ModItems.BAIT.toStack(), 0.0, 0.0, 0.0);
+        level.addFreshEntity(bait);
+        boolean[] ate = new boolean[1];
+        helper.onEachTick(() -> ate[0] |= baitGoal(hunter) != null && baitGoal(hunter).isEating());
+        helper.succeedWhen(() -> {
+            helper.assertTrue(baitGoal(hunter) != null, "No conoce la carnada");
+            helper.assertTrue(ate[0], "No llegó a la carnada: está a " + Math.sqrt(hunter.distanceToSqr(bait)));
+            helper.assertTrue(!bait.isAlive(), "Todavía no la terminó");
+            hunter.discard();
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    level.setChunkForced((center.getX() >> 4) + x, (center.getZ() >> 4) + z, false);
+                }
+            }
+        });
+    }
+
+    @GameTest(template = "prueba_vacia", timeoutTicks = 900)
+    public static void elOphiacodonVaALaCarnada(GameTestHelper helper) {
+        eats(helper, 0, ModEntities.OPHIACODON.get());
+    }
+
+    @GameTest(template = "prueba_vacia", timeoutTicks = 900)
+    public static void elLimnoscelisVaALaCarnada(GameTestHelper helper) {
+        eats(helper, 1, ModEntities.LIMNOSCELIS.get());
+    }
+
+    @GameTest(template = "prueba_vacia", timeoutTicks = 900)
+    public static void elPholiderpetonVaALaCarnada(GameTestHelper helper) {
+        eats(helper, 2, ModEntities.PHOLIDERPETON.get());
+    }
+
+    @GameTest(template = "prueba_vacia", timeoutTicks = 900)
+    public static void elCarnotaurusVaALaCarnada(GameTestHelper helper) {
+        eats(helper, 3, ModEntities.CARNOTAURUS.get());
+    }
+
+    @GameTest(template = "prueba_vacia", timeoutTicks = 900)
+    public static void elIanthodonVaALaCarnada(GameTestHelper helper) {
+        eats(helper, 4, ModEntities.IANTHODON.get());
+    }
+
+    @GameTest(template = "prueba_vacia", timeoutTicks = 900)
+    public static void elOrthacanthusVaALaCarnadaEnElAgua(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos corner = new BlockPos(41600, 120, 41000);
+        level.setChunkForced(corner.getX() >> 4, corner.getZ() >> 4, true);
+        for (BlockPos pos : BlockPos.betweenClosed(corner.offset(0, 0, 4), corner.offset(15, 5, 12))) {
+            boolean wall = pos.getX() == corner.getX() || pos.getX() == corner.getX() + 15 || pos.getZ() == corner.getZ() + 4 || pos.getZ() == corner.getZ() + 12 || pos.getY() == corner.getY();
+            level.setBlock(pos, wall ? Blocks.STONE.defaultBlockState() : Blocks.WATER.defaultBlockState(), 2);
+        }
+        var shark = ModEntities.ORTHACANTHUS.get().create(level);
+        shark.setPersistenceRequired();
+        shark.moveTo(corner.getX() + 3.5, corner.getY() + 2.0, corner.getZ() + 8.5, 0.0F, 0.0F);
+        level.addFreshEntity(shark);
+        ItemEntity bait = new ItemEntity(level, corner.getX() + 12.5, corner.getY() + 2.0, corner.getZ() + 8.5, ModItems.BAIT.toStack(), 0.0, 0.0, 0.0);
+        level.addFreshEntity(bait);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(!bait.isAlive(), "No se la comió: está a " + Math.sqrt(shark.distanceToSqr(bait)));
+            shark.discard();
+            level.setChunkForced(corner.getX() >> 4, corner.getZ() >> 4, false);
+        });
+    }
+
+    @GameTest(template = "prueba_vacia")
+    public static void elSilbatoLlamaSoloALosQueObedecen(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.moveTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 2, 1))));
+        var good = helper.spawnWithNoFreeWill(ModEntities.GASPARINISAURA.get(), new BlockPos(2, 2, 2));
+        var young = helper.spawnWithNoFreeWill(ModEntities.GASPARINISAURA.get(), new BlockPos(1, 2, 2));
+        var wild = helper.spawnWithNoFreeWill(ModEntities.GASPARINISAURA.get(), new BlockPos(2, 2, 1));
+        for (var clone : List.of(good, young)) {
+            clone.becomeClone(100);
+            clone.imprint(player);
+        }
+        good.addTrust(100);
+        helper.assertTrue(BoneWhistleItem.call(player, true) == 1 && good.isOrderedToSit() && !young.isOrderedToSit() && !wild.isOrderedToSit(), "No se quedó el que tenía que quedarse");
+        helper.assertTrue(BoneWhistleItem.call(player, false) == 1 && !good.isOrderedToSit(), "No se levantó para venir");
+        helper.succeed();
+    }
+
+    @GameTest(template = "prueba_vacia", timeoutTicks = 400)
+    public static void laBreaFrenaYSePrende(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos center = new BlockPos(41800, 120, 41000);
+        level.setChunkForced(center.getX() >> 4, center.getZ() >> 4, true);
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-4, -1, -4), center.offset(4, -1, 4))) {
+            level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        }
+        int covered = TarPuddleBlock.splash(level, center, false);
+        helper.assertTrue(covered == 21, "Cubrió " + covered + " bloques, tenían que ser 21");
+        TarPuddleBlock.light(level, center);
+        int[] lit = new int[1];
+        helper.onEachTick(() -> lit[0] = Math.max(lit[0], (int) BlockPos.betweenClosedStream(center.offset(-3, 0, -3), center.offset(3, 0, 3))
+                .filter(pos -> level.getBlockState(pos).is(ModBlocks.TAR_PUDDLE.get()) && level.getBlockState(pos).getValue(TarPuddleBlock.LIT)).count()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(lit[0] >= 19, "El fuego no pasó de un charco al otro: " + lit[0]);
+            helper.assertTrue(BlockPos.betweenClosedStream(center.offset(-3, 0, -3), center.offset(3, 0, 3)).noneMatch(pos -> level.getBlockState(pos).is(ModBlocks.TAR_PUDDLE.get())), "Todavía queda brea");
+            level.setChunkForced(center.getX() >> 4, center.getZ() >> 4, false);
+        });
+    }
+
+    @GameTest(template = "prueba_vacia", timeoutTicks = 200)
+    public static void laBombaDejaElCharco(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(2, 1, 2);
+        helper.setBlock(floor, Blocks.STONE);
+        ThrownTarBomb bomb = new ThrownTarBomb(ModEntities.TAR_BOMB.get(), helper.getLevel());
+        bomb.setPos(Vec3.atCenterOf(helper.absolutePos(floor.above(3))));
+        bomb.setDeltaMovement(0.0, -0.6, 0.0);
+        helper.getLevel().addFreshEntity(bomb);
+        helper.succeedWhen(() -> helper.assertBlockPresent(ModBlocks.TAR_PUDDLE.get(), floor.above()));
+    }
+
+    /** Cuánto aire pierde en un segundo adentro del humo. */
+    private static int breathes(GameTestHelper helper, ItemStack head) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.moveTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 2, 1))));
+        player.setItemSlot(EquipmentSlot.HEAD, head);
+        int before = player.getAirSupply();
+        for (int i = 0; i < 40; i++) {
+            player.tickCount++;
+            player.baseTick();
+        }
+        return before - player.getAirSupply();
+    }
+
+    @GameTest(template = "prueba_vacia")
+    public static void laMascaraHaceDurarElAire(GameTestHelper helper) {
+        for (int y = 2; y <= 3; y++) {
+            helper.setBlock(new BlockPos(1, y, 1), ModBlocks.COAL_SMOKE.get());
+        }
+        ItemStack mask = ModItems.MOSS_MASK.toStack();
+        int bare = breathes(helper, ItemStack.EMPTY);
+        int masked = breathes(helper, mask);
+        helper.assertTrue(bare >= 70 && masked >= 5 && masked <= 12, "Sin máscara perdió " + bare + " y con ella " + masked);
+        helper.assertTrue(mask.getDamageValue() == 1, "No se gastó: " + mask.getDamageValue());
+        helper.succeed();
+    }
+
+    @GameTest(template = "prueba_vacia")
+    public static void losObjetosDeCampoSeFabrican(GameTestHelper helper) {
+        for (var item : List.of(ModItems.FERN_CAPE, ModItems.MOSS_MASK, ModItems.BAIT, ModItems.BONE_WHISTLE, ModItems.TAR_BOMB)) {
+            var recipe = helper.getLevel().getRecipeManager().byKey(item.getId());
+            helper.assertTrue(recipe.isPresent() && recipe.get().value().getResultItem(helper.getLevel().registryAccess()).is(item.get().asItem()), "No hay receta de " + item.getId());
         }
         helper.succeed();
     }

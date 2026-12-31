@@ -21,6 +21,7 @@ public class TitanBot extends Player {
     private final TitanArthropleura titan;
     private Vec3 tree;
     private Vec3 escape;
+    private Vec3 perch;
     private Act last = Act.SLEEP;
     private int swing;
     private boolean bottled;
@@ -67,7 +68,11 @@ public class TitanBot extends Player {
             case WINDUP, CHARGE -> dodge(act);
             case TUNNEL -> bait();
             case RUMBLE, ERUPT -> away(6.0);
-            case CURL, ROLL -> sidestep();
+            case CURL, ROLL -> lure();
+            case STALK, SHAKE, BREACH -> survive(act);
+            case KINDLE, BLAZE -> climb();
+            case THRASH -> away(14.0);
+            case UNCURL -> away(9.0);
             case OPEN -> hit();
             default -> {
             }
@@ -82,6 +87,7 @@ public class TitanBot extends Player {
             bottled = false;
         }
         escape = null;
+        perch = null;
     }
 
     /** El tronco más cercano que le deje carrera al titán. */
@@ -105,7 +111,7 @@ public class TitanBot extends Player {
     }
 
     private void dodge(Act act) {
-        if (act == Act.WINDUP && titan.stateTime(0.0F) < TitanConfig.CHARGE_WARNING.get() - 9) {
+        if (act == Act.WINDUP && titan.stateTime(0.0F) < titan.warning() - 9) {
             return;
         }
         Vec3 way = titan.getForward().multiply(1.0, 0.0, 1.0).normalize();
@@ -139,6 +145,56 @@ public class TitanBot extends Player {
         }
     }
 
+    /** Corre, y cuando tiembla abajo se vuelve por donde vino. */
+    private void survive(Act act) {
+        if (act == Act.SHAKE) {
+            away(6.0);
+            return;
+        }
+        Vec3 out = position().subtract(Vec3.atBottomCenterOf(titan.home())).multiply(1.0, 0.0, 1.0);
+        // En ronda, a media distancia del borde.
+        Vec3 round = new Vec3(-out.z, 0.0, out.x).normalize().scale(5.0).add(out.normalize().scale(17.0 - out.length()));
+        go(position().add(round));
+    }
+
+    /** Arriba de la raíz más cercana hasta que se apague. */
+    private void climb() {
+        if (perch == null) {
+            for (BlockPos corner : titan.arena().points(TitanArena.TREE)) {
+                for (BlockPos root : BlockPos.betweenClosed(corner.offset(-4, 0, -4), corner.offset(6, 0, 6))) {
+                    if (level().getBlockState(root).is(net.minecraft.tags.BlockTags.LOGS) && level().isEmptyBlock(root.above()) && level().isEmptyBlock(root.above(2))) {
+                        Vec3 spot = Vec3.atBottomCenterOf(root.above());
+                        if (perch == null || spot.distanceTo(position()) < perch.distanceTo(position())) {
+                            perch = spot;
+                        }
+                    }
+                }
+            }
+        }
+        if (perch == null) {
+            return;
+        }
+        if (flat(perch) < 0.35) {
+            setPos(perch);
+        } else {
+            go(perch);
+        }
+    }
+
+    /** Se para atrás de un pozo, y si se le viene encima igual, se corre. */
+    private void lure() {
+        BlockPos pit = titan.pits().stream().min(java.util.Comparator.comparingDouble(one -> flat(Vec3.atCenterOf(one)))).orElse(null);
+        if (pit == null || titan.act() == Act.ROLL && flat(titan.position()) < 7.0) {
+            sidestep();
+            return;
+        }
+        Vec3 middle = new Vec3(pit.getX() + 0.5, getY(), pit.getZ() + 0.5);
+        Vec3 line = middle.subtract(titan.position()).multiply(1.0, 0.0, 1.0);
+        Vec3 spot = middle.add(line.normalize().scale(8.0));
+        Vec3 out = spot.subtract(Vec3.atBottomCenterOf(titan.home())).multiply(1.0, 0.0, 1.0);
+        go(out.length() > titan.radius() - 2.0 ? middle.add(line.normalize().scale(4.5)) : spot);
+    }
+
     private void sidestep() {
         Vec3 way = titan.getForward().multiply(1.0, 0.0, 1.0).normalize();
         Vec3 to = position().subtract(titan.position());
@@ -155,6 +211,11 @@ public class TitanBot extends Player {
     }
 
     private void hit() {
+        // Se va antes de que se sacuda.
+        if (titan.stateTime(0.0F) > TitanConfig.DIZZY.get() - 14) {
+            away(14.0);
+            return;
+        }
         TitanPart belly = (TitanPart) titan.getParts()[2];
         Vec3 way = titan.getForward().multiply(1.0, 0.0, 1.0).normalize();
         Vec3 spot = titan.position().add(way.scale(4.0)).add(new Vec3(-way.z, 0.0, way.x).scale(2.6));
@@ -165,6 +226,15 @@ public class TitanBot extends Player {
                 hitsGiven++;
             }
         }
+    }
+
+    /** A qué altura se camina: los pozos también. */
+    private double feet(Vec3 spot) {
+        double y = titan.home().getY();
+        for (int down = 0; down < 2 && level().getBlockState(BlockPos.containing(spot.x, y - 0.5, spot.z)).getCollisionShape(level(), BlockPos.containing(spot.x, y - 0.5, spot.z)).isEmpty(); down++) {
+            y--;
+        }
+        return y;
     }
 
     private double flat(Vec3 spot) {
@@ -184,7 +254,7 @@ public class TitanBot extends Player {
         if (out.length() > edge) {
             next = Vec3.atBottomCenterOf(titan.home()).add(out.normalize().scale(edge));
         }
-        setPos(next.x, titan.home().getY(), next.z);
+        setPos(next.x, feet(next), next.z);
         setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
     }
 }

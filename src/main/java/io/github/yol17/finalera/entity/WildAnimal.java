@@ -73,9 +73,9 @@ public abstract class WildAnimal extends Animal implements Wildlife {
         return super.isNoGravity() || isClinging();
     }
 
-    /** Un jugador que lo asustaría: agachado se puede acercar. */
+    /** Un jugador que lo asustaría: agachado, o caminando con la capa de helecho, se puede acercar. */
     protected static boolean scary(LivingEntity entity) {
-        return entity instanceof Player player && !player.getAbilities().instabuild && !player.isSpectator() && !player.isCrouching();
+        return entity instanceof Player player && !player.getAbilities().instabuild && !player.isSpectator() && !player.isCrouching() && !io.github.yol17.finalera.item.FernCapeItem.hides(player);
     }
 
     @Override

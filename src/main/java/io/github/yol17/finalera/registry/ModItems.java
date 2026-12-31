@@ -13,7 +13,12 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.ArmorItem;
+import io.github.yol17.finalera.item.BaitItem;
 import io.github.yol17.finalera.item.BloodDartItem;
+import io.github.yol17.finalera.item.BoneWhistleItem;
+import io.github.yol17.finalera.item.FernCapeItem;
+import io.github.yol17.finalera.item.MossMaskItem;
+import io.github.yol17.finalera.item.TarBombItem;
 import io.github.yol17.finalera.item.BolasItem;
 import io.github.yol17.finalera.item.DnaDartItem;
 import io.github.yol17.finalera.item.ScaleShieldItem;
@@ -144,6 +149,11 @@ public final class ModItems {
     public static final DeferredItem<ScaleShieldItem> SCALE_SHIELD = ITEMS.registerItem("scale_shield", ScaleShieldItem::new, new Item.Properties().durability(480));
     public static final DeferredItem<DnaDartItem> DNA_DART = ITEMS.registerItem("dna_dart", DnaDartItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<BloodDartItem> BLOOD_DART = ITEMS.registerItem("blood_dart", BloodDartItem::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<FernCapeItem> FERN_CAPE = ITEMS.registerItem("fern_cape", properties -> new FernCapeItem(ModArmor.FERN, properties), new Item.Properties().durability(160));
+    public static final DeferredItem<MossMaskItem> MOSS_MASK = ITEMS.registerItem("moss_mask", properties -> new MossMaskItem(ModArmor.MOSS, properties), new Item.Properties().durability(150));
+    public static final DeferredItem<BaitItem> BAIT = ITEMS.registerItem("bait", BaitItem::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<BoneWhistleItem> BONE_WHISTLE = ITEMS.registerItem("bone_whistle", BoneWhistleItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<TarBombItem> TAR_BOMB = ITEMS.registerItem("tar_bomb", TarBombItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> MILLIPEDE_SPINE = ITEMS.registerSimpleItem("millipede_spine");
     /** Escama en rombo del Megalichthys, dura como un hueso. */
     public static final DeferredItem<Item> HARD_SCALE = ITEMS.registerSimpleItem("hard_scale");

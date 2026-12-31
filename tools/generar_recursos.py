@@ -2087,6 +2087,7 @@ TEXTOS |= TEXTOS_CUADERNO
 import luz; luz.generar(globals()); TEXTOS |= luz.TEXTOS
 import fuego; fuego.generar(globals()); TEXTOS |= fuego.TEXTOS
 import titanes_juego; titanes_juego.generar(globals()); TEXTOS |= titanes_juego.TEXTOS
+import cuaderno_titanes; cuaderno_titanes.generar(globals()); TEXTOS |= cuaderno_titanes.TEXTOS
 import objetos; objetos.generar(globals()); TEXTOS |= objetos.TEXTOS     # al final: pisa los dibujos de 16 con los de 32
 for k, (en, es) in (luz.OPCIONES | titanes_juego.OPCIONES).items(): EN[f"{MOD}.configuration.{k}"] = en; ES[f"{MOD}.configuration.{k}"] = es
 for k, (en, es) in TEXTOS.items():

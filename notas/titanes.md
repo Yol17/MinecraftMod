@@ -29,6 +29,7 @@ TitanArena.at(TitanKind.ARTHROPLEURA, centro, 36)
 | `CLIMB` («trepar») | Dónde clavar el gancho para subir | Meganeura |
 | `TIP` («punta») | Puntas donde cae el rayo | Meganeura |
 | `PERCH` («posadero») | Donde se posa a descansar | Meganeura |
+| `HOLLOW` («hueco») | Huecos del tronco donde no llega la tempestad | Meganeura |
 | `BRANCH` («rama») | Ramas y copas que frenan la caída | Meganeura |
 
 **Cráter de turba:** los troncos tienen que ser de bloques de la etiqueta `minecraft:logs`. Entre tronco y tronco, 12 bloques libres o más, para que pueda embestir. El piso, parejo: escalones de 1 bloque.
@@ -45,7 +46,7 @@ TitanArena.at(TitanKind.ARTHROPLEURA, centro, 36)
 Están todas, con estos nombres, y ya reemplazan a las provisorias. «Golpe» es el momento en que el juego hace el daño. Las que dicen «bucle» se repiten; las demás se quedan en el último cuadro.
 
 - Se hacen en `tools/titanes_ataques.py`. Cada titán elige la suya en `clip()`, según lo que esté haciendo.
-- **No se tocó ningún tiempo de la pelea ni de la configuración.** Donde el juego y la lista no coinciden, la animación se estira o se apura sola para que su golpe caiga en el del juego (`TitanClip.hit`). Si se cambia un aviso en `config/finalera-titanes.toml`, la animación lo sigue.
+- **No se tocó ningún tiempo de la pelea ni de la configuración.** Donde el juego y la lista no coinciden, la animación se estira o se apura sola para que su golpe caiga en el del juego (`TitanClip.hit`). Si se cambia un aviso en `config/finalera-titanes-v2.toml`, la animación lo sigue.
 - Van a otra velocidad que la de la tabla: `bite` (golpe a los 0,9 s), `tail_sweep` (1 s), `gust` (1,3 s), `lunge` (0,55 s), `eat` (2 s), `shocked` (0,7 s) y `drag` (una sacudida cada 1,5 s, que es cuando duele).
 - Hay tres de más, porque esos avisos no tenían animación: `lunge_warn` (Pholiderpeton, 1,5 s: saca la cabeza del barro y abre la boca), `dive_warn` (Meganeura, 1,6 s: se para en el aire con las patas abiertas) y `buck_warn` (Meganeura, 1,1 s: se sacude antes de corcovear).
 - La panza del Arthropleura y el abdomen de la Meganeura tienen una capa de luz aparte (`titan_*_exposed.png`, `TitanGlowLayer`) que late solo cuando hay que pegarles ahí.
@@ -98,6 +99,50 @@ La panza tiene que brillar mucho más que el resto en `exposed`: es donde hay qu
 | `carry` | 0.4 s, bucle | | Vuela con algo entre las patas |
 | `buck` | 1.2 s, bucle | | Corcovea para sacarse de encima al que tiene enganchado |
 
+## Lo que falta: animaciones de los ataques nuevos (0.50)
+
+Todo se juega ya, con las animaciones que había, estiradas o combinadas en `clip()`. Estas son las propias que harían falta. En los avisos, la duración la manda
+el juego (`span()`): con más fase se acortan, así que conviene hacerlas para poder apurarlas.
+
+**Ahora los ataques se leen solo por el cuerpo y el sonido: no hay carteles ni rayas en el piso. La pose del aviso es lo más importante de cada una, y tiene que ser distinta de las demás.** Los dibujos del cuaderno se hacen con esas mismas poses (`tools/cuaderno_titanes.py`): si cambia una, se rehacen solos al correr `generar_recursos.py`.
+
+### Titan_Arthropleura
+| Nombre | Dura | Golpe | Qué se ve | Hoy usa |
+|---|---|---|---|---|
+| `breach` | 1.1 s | 0.1 s | Asoma el tercio de adelante, muerde el aire y se vuelve a meter de cabeza | `emerge` apurada y `dig` |
+| `hiss` | 0.6 s | | Aviso de la sacudida: se arquea, siseando, y le tiembla todo | `stunned` al triple |
+| `thrash` | 0.6 s | 0.0 s | Latigazo de punta a punta, para los dos lados | `crash` |
+| `kindle` | 3.2 s | | Se para sobre la mitad de atrás y las grietas se le encienden de abajo hacia arriba | `exposed` |
+| `blaze` | 1.5 s, bucle | todo el tiempo | Erguida, abierta, echando fuego por las grietas | `exposed` rápida |
+| `snared` | 3.0 s, bucle | | Trabada en el pozo: medio cuerpo abajo, las patas de adelante pataleando en el aire | `exposed` |
+
+### Titan_Pholiderpeton
+| Nombre | Dura | Golpe | Qué se ve | Hoy usa |
+|---|---|---|---|---|
+| `coil` | 0.9 s | | Aviso del salto: se junta como un resorte, el lomo arqueado y los ojos encendidos | `lunge_warn` a medias |
+| `leap` | 0.85 s | 0.85 s | En el aire, las patas abiertas; cae de pecho | `lunge` |
+| `stranded` | 1.2 s, bucle | | Panza en el barro seco, patina con las cuatro patas sin avanzar | `run` |
+| `heave` | 1.2 s | 1.2 s | Se para, infla el cuello y cae de panza (sale la ola) | principio de `roar` |
+| `spit_warn` | 0.8 s | | La cabeza para atrás, los cachetes llenos, la boca cerrada: que no se confunda con el mordisco | `lunge_warn` |
+| `spit` | 0.35 s | 0.05 s | La cabeza va para adelante y escupe. Se repite hasta tres veces | mitad de `bite` |
+| `tail_warn` | 0.8 s | | De espaldas en el barro, la cola se levanta y se dobla | principio de `tail_sweep` |
+| `breathe` | 1.8 s | | Saca la cabeza derecha para arriba, la boca bien abierta, y la garganta late tragando aire | `lunge_warn` |
+| `swat` | 0.7 s | 0.25 s | Coletazo cortito, como quien devuelve una pelota | `tail_sweep` |
+| `whirl` | 1.0 s, bucle | | Nada en círculo cerrado, el cuerpo curvado como una medialuna | `swim` rápida |
+
+### Titan_Meganeura
+| Nombre | Dura | Golpe | Qué se ve | Hoy usa |
+|---|---|---|---|---|
+| `charge_up` | 1.0 s | | Aviso de la descarga, posada: se eriza, las alas para arriba y juntas, el abdomen titila cada vez más rápido | `stunned` |
+| `discharge` | 0.5 s | 0.0 s | Abre todo de golpe | `shocked` |
+| `swerve` | 1.2 s | 0.5 s | Se vuelca de costado y dobla casi en el lugar | `fly` inclinada por el juego |
+| `chase` | 0.4 s, bucle | | Vuela con el abdomen doblado hacia abajo, apuntando los rayos | `fly` |
+| `summon` | 4.2 s | | Arriba de todo, las cuatro alas en cruz, el abdomen para arriba juntando la tormenta | `hover` rápida |
+| `tempest` | 1.0 s, bucle | todo el tiempo | Lo mismo, sacudiéndose con cada rayo | `hover` rápida |
+| `buck_roll` | 1.0 s | | El segundo corcoveo: un giro entero sobre sí misma | `buck` |
+
+`sniff` y `eat` de la carne quedan; `sniff` ya no se usa.
+
 ## Cosas decididas en la etapa 1
 
 - Las costras valen la primera mitad de la vida y los golpes de la fase 3, la segunda. Con más jugadores, 60% más de vida por cada uno.
@@ -126,6 +171,23 @@ La panza tiene que brillar mucho más que el resto en `exposed`: es donde hay qu
 - Mientras está despierta, caerse saca como mucho 8 de vida (`caida`). Dormida, es una caída cualquiera.
 - Deja 4 `meganeura_wing` por jugador. Con 4 alas, 4 de quitina y 4 de resina, en el taller se hace el **planeador** (`glider`): en cualquier mano, se cae planeando; agachado se cierra.
 - `/finalera titan meganeura` arma el mismo `StormTree` en el aire (`world/TestTree`).
+
+## Las peleas difíciles (0.50)
+
+Dai probó las tres y eran fáciles. Lo que cambió, además de lo que dice cada etapa de arriba (si se contradicen, vale esto):
+
+- **Sin carteles.** Se sacaron todos los mensajes de la pelea, las rayas del piso y el aviso del juego al subirse a algo. Lo que haya que explicar va en el cuaderno. `Titan.isFighting(jugador)` dice si está en una.
+- La configuración pasó a `config/finalera-titanes-v2.toml`, para que los valores viejos guardados no tapen los nuevos.
+- 8 de daño: con la quitina común, cinco golpes matan. Un escudo para uno solo y queda abajo cinco segundos.
+- `TitanMove` es la lista de los ataques y `TitanSecret` la de los puntos débiles. Cada ataque se anuncia con `begin`, `landed` y `finish`: con eso el cuaderno sabe qué se vio, qué pegó, qué se esquivó y qué mató. **Un ataque nuevo se suma ahí, en `force()` y en `tools/cuaderno_titanes.py`** (texto en dos idiomas y dibujo); `TitanLibroTests` falla si falta algo.
+- `TitanScars` guarda en el mundo lo que rompe cada pelea y lo devuelve al terminar, al irse todos, o al volver a cargar. Lo que puso un jugador encima se respeta.
+- **Arthropleura:** rodando rompe los troncos (queda el tocón) y solo la traba un pozo de los que deja al salir. Hasta 5 pozos; cada uno sirve una vez. Al que se le pega al costado más de un segundo, le tira una sacudida, en todas las fases. El incendio solo respeta la madera: parado o saltando arriba de un tronco, tocón o raíz.
+- **Pholiderpeton:** hecho de nuevo. Las lomas las encuentra solo, mirando lo seco adentro del desborde. El gas sirve únicamente a 3 bloques de la boca mientras respira. El remolino mira `HookItem.isHooked`.
+- **Meganeura:** el rayo de una punta carga al que tenga las cuatro piezas de quitina (`ModEffects.CHARGED`). Los rayos que persiguen y la tempestad son de ella, no del cielo: la quitina no los para.
+- **Los huecos del árbol** (para «Refinar Carbonífero»): `world/StormTree` ahora hace un nudo hueco al lado de cada plataforma y uno en la base de cada mitad. Se anotan como puntos `hueco`. A los árboles que ya estaban generados se los agrega `TitanWatch` cuando alguien se acerca. Valen tres paredes y techo: cualquier otro lugar así también protege.
+- **El gancho:** la soga viaja, se clava y arrastra; la ven todos (`ModAttachments.ROPE`). A la Meganeura se corta si hay un bloque en el medio o si pega un volantazo.
+- **El cuaderno:** lo aprendido va en `ModAttachments.TITAN_LORE`, por jugador, con nombres y números: no se pierde al morir ni al cambiar de versión. El cuaderno ya no se cae al morir. La letra es Caveat (licencia OFL, en `assets/finalera/font`).
+- Bots: `TitanBot`, `PholiBot` y `MegaBot` saben los trucos y ganan; `NovatoBot` no sabe ninguno y no pasa de ahí.
 
 ## Los campos de verdad (rama arenas-0.45)
 

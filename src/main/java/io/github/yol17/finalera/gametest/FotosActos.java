@@ -20,7 +20,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Cada ataque de cada titán, de cerca y con un blanco quieto: actos_arthropleura, actos_pholiderpeton y actos_meganeura. */
@@ -36,6 +38,7 @@ final class FotosActos {
     private static ArmorStand puppet;
     private static Vec3 camera;
     private static Vec3 aim;
+    private static int corner;
     private static int step;
     private static int take;
     private static int since;
@@ -108,6 +111,8 @@ final class FotosActos {
         puppet = EntityType.ARMOR_STAND.create(level);
         puppet.setNoGravity(true);
         puppet.setInvulnerable(true);
+        // Un marcador: se ve, pero los golpes le llegan al bot.
+        puppet.getEntityData().set(ArmorStand.DATA_CLIENT_FLAGS, (byte) ArmorStand.CLIENT_FLAG_MARKER);
         puppet.setItemSlot(EquipmentSlot.HEAD, ModItems.CHITIN_HELMET.toStack());
         puppet.setItemSlot(EquipmentSlot.CHEST, ModItems.CHITIN_CHESTPLATE.toStack());
         puppet.setItemSlot(EquipmentSlot.LEGS, ModItems.CHITIN_LEGGINGS.toStack());
@@ -120,16 +125,36 @@ final class FotosActos {
     private static void frame(ServerPlayer player, Take now, int t) {
         now.play.accept(t);
         puppet.moveTo(bot.getX(), bot.getY(), bot.getZ(), titan.getYRot() + 180.0F, 0.0F);
-        Vec3 ahead = Vec3.directionFromRotation(0.0F, titan.getYRot());
-        Vec3 middle = titan.position().add(0.0, titan.isBuried() ? 6.0 : 1.5, 0.0);
-        Vec3 wanted = middle.add(new Vec3(-ahead.z, 0.0, ahead.x).scale(now.eye.x)).add(0.0, now.eye.y, 0.0).add(ahead.scale(now.eye.z));
-        camera = t == 0 ? wanted : camera.lerp(wanted, 0.09);
-        aim = t == 0 ? middle : aim.lerp(middle, 0.3);
+        Vec3 middle = titan.position().add(0.0, titan.isBuried() ? 6.0 : 1.8, 0.0);
+        if (t == 0 || !clear(player, middle, eye(middle, now, corner))) {
+            // Si algo tapa, se cambia a otro lado de una vez.
+            for (int i = 0; i < 8; i++) {
+                if (clear(player, middle, eye(middle, now, i))) {
+                    camera = t > 0 && i == corner ? camera : eye(middle, now, i);
+                    corner = i;
+                    break;
+                }
+            }
+        }
+        camera = camera == null ? eye(middle, now, corner) : camera.lerp(eye(middle, now, corner), titan instanceof TitanMeganeura ? 0.3 : 0.12);
+        aim = t == 0 ? middle : aim.lerp(middle, 0.4);
         FotosTitan.look(player, camera, aim);
         if (!act.equals(told) || t == 0) {
             told = act;
             System.out.println("FOTO " + total + " " + act + " " + now.name + " " + titan.position().subtract(spot(0, 0, 0)));
         }
+    }
+
+    /** Los ocho lugares desde donde mirar: un costado o el otro, de adelante o de atrás, bajo o alto. */
+    private static Vec3 eye(Vec3 middle, Take now, int corner) {
+        Vec3 ahead = Vec3.directionFromRotation(0.0F, titan.getYRot());
+        double side = (corner & 1) == 0 ? now.eye.x : -now.eye.x;
+        double front = (corner & 4) == 0 ? now.eye.z : -now.eye.z;
+        return middle.add(new Vec3(-ahead.z, 0.0, ahead.x).scale(side)).add(0.0, now.eye.y + ((corner & 2) == 0 ? 0.0 : 7.0), 0.0).add(ahead.scale(front));
+    }
+
+    private static boolean clear(ServerPlayer player, Vec3 from, Vec3 to) {
+        return player.serverLevel().isEmptyBlock(BlockPos.containing(to)) && player.serverLevel().clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS;
     }
 
     private static void arthropleura(TitanArthropleura one) {
@@ -148,9 +173,22 @@ final class FotosActos {
         })));
         TAKES.add(new Take("choque", 120, new Vec3(-14, 5, 10), tell.andThen(t -> {
             if (t == 0) {
-                Vec3 tree = Vec3.atBottomCenterOf(one.arena().points(TitanArena.TREE).getFirst()).add(0.5, 0.0, 0.5);
+                // El primer tronco con el camino libre desde el medio.
+                ServerLevel level = (ServerLevel) one.level();
+                Vec3 tree = one.arena().points(TitanArena.TREE).stream().map(pos -> Vec3.atBottomCenterOf(pos).add(0.5, 0.0, 0.5)).filter(pos -> {
+                    Vec3 way = pos.subtract(spot(0, 0, 0)).multiply(1.0, 0.0, 1.0).normalize();
+                    for (double far = -12.0; far < 17.0; far += 1.0) {
+                        for (int lane = -3; lane <= 3; lane++) {
+                            if (!level.isEmptyBlock(BlockPos.containing(pos.subtract(way.scale(3.5 + far + 12.0)).add(-way.z * lane, 1.0, way.x * lane)))) {
+                                return false;
+                            }
+                        }
+                    }
+                    return true;
+                }).findFirst().orElse(spot(0, 0, 18));
                 Vec3 out = tree.subtract(spot(0, 0, 0)).multiply(1.0, 0.0, 1.0).normalize();
-                Vec3 from = tree.subtract(out.scale(22.0));
+                Vec3 from = tree.subtract(out.scale(20.0));
+                System.out.println("FOTO tronco en " + tree.subtract(spot(0, 0, 0)));
                 one.skipTo(1);
                 one.moveTo(from.x, center.getY(), from.z, (float) Math.toDegrees(Math.atan2(-out.x, out.z)), 0.0F);
                 bot.setPos(tree.add(out.scale(4.0)));
@@ -168,11 +206,22 @@ final class FotosActos {
                 bot.setPos(spot(0, 0, 22));
             }
         })));
-        TAKES.add(new Take("rueda", 300, new Vec3(-13, 3, 10), tell.andThen(t -> {
+        TAKES.add(new Take("panza", 90, new Vec3(-5, 0.5, 16), tell.andThen(t -> {
+            if (t == 0) {
+                one.skipTo(3);
+                one.moveTo(spot(0, 0, -6), 0.0F, 0.0F);
+                bot.setPos(spot(0, 0, 34));
+                one.act(TitanArthropleura.Act.ROLL);
+            }
+            if (t == 14) {
+                one.act(TitanArthropleura.Act.OPEN);
+            }
+        })));
+        TAKES.add(new Take("rueda", 190, new Vec3(-13, 3, 10), tell.andThen(t -> {
             if (t == 0) {
                 one.skipTo(3);
                 one.moveTo(spot(0, 0, -20), 0.0F, 0.0F);
-                bot.setPos(spot(0, 0, 60));
+                bot.setPos(spot(0, 0, 34));
                 one.act(TitanArthropleura.Act.CURL);
             }
             bot.setPos(one.act() == TitanArthropleura.Act.ROLL ? one.position().add(Vec3.directionFromRotation(0.0F, one.getYRot() + 6.0F).scale(12.0)) : bot.position());
@@ -183,7 +232,7 @@ final class FotosActos {
         IntConsumer tell = t -> act = one.act().name();
         for (int phase = 1; phase <= 2; phase++) {
             int now = phase;
-            TAKES.add(new Take(phase == 1 ? "salto" : "agarre", phase == 1 ? 95 : 150, new Vec3(-12, 3, 8), tell.andThen(t -> {
+            TAKES.add(new Take(phase == 1 ? "salto" : "agarre", phase == 1 ? 95 : 150, new Vec3(-10, 5, 9), tell.andThen(t -> {
                 if (t == 0) {
                     one.skipTo(now);
                     one.moveTo(spot(0, -2.2, -4), 0.0F, 0.0F);
@@ -241,7 +290,7 @@ final class FotosActos {
             if (t == 0) {
                 one.skipTo(1);
                 one.setPos(perch.add(out.scale(8.0)).add(0.0, 8.0, 0.0));
-                bot.setPos(perch.add(out.scale(40.0)));
+                bot.setPos(perch.add(out.scale(20.0)));
                 one.land(perch);
             }
             if (t == 95) {
@@ -255,7 +304,7 @@ final class FotosActos {
             if (t == 0) {
                 one.skipTo(2);
                 one.setPos(perch.add(out.scale(7.0)).add(0.0, 13.0, 0.0));
-                bot.setPos(perch.add(out.scale(40.0)));
+                bot.setPos(perch.add(out.scale(20.0)));
                 one.threaten();
             }
             if (t == 14) {
@@ -269,10 +318,10 @@ final class FotosActos {
                 bot.setPos(perch.add(out.scale(3.0)));
                 one.threaten();
             }
-            if (one.act() == TitanMeganeura.Act.CARRY && t > 100) {
+            if (one.act() == TitanMeganeura.Act.CARRY && t > 95) {
                 one.mount(bot);
             }
-            if (t == 125) {
+            if (t == 122) {
                 one.act(TitanMeganeura.Act.BUCK);
             }
         })));

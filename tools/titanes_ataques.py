@@ -77,7 +77,7 @@ def arthropleura(p, ps):
 
     # --- aviso de la embestida: baja la cabeza, raspa y se encoge
     T = 1.5
-    JOROBA = {"f1": .06, "f2": .09, "f3": .07, "f4": .0, "f5": -.03, "b1": -.07, "b2": -.09, "b3": -.05, "b4": .02, "b5": .12, "b6": .22, "b7": .26, "b8": .24}
+    JOROBA = {"f1": .06, "f2": .09, "f3": .07, "f4": .0, "f5": -.03, "b1": -.07, "b2": -.09, "b3": -.05, "b4": .02, "b5": .13, "b6": .3, "b7": .36, "b8": .34}
     alzada = lambda q: tramo(q) in ("b6", "b7", "b8")      # la cola queda en el aire: es lo que se ve de lejos
     def encoge(f):
         t = f * T; k = sube_(t, .05, 1.2); rasca = sum(pico(t, e, .16) for e in (.45, .8, 1.15)); vibra = sube_(t, 1.0, 1.35) * s(TAU * 14 * t)

@@ -394,4 +394,45 @@ public class ObjetosTests {
         }
         helper.succeed();
     }
+
+    @GameTest(template = "prueba_vacia", batch = "medir", timeoutTicks = 1200)
+    public static void medirCarnotaurusDeNoche(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        level.setDayTime(18000);
+        List<PathfinderMob> hunters = new java.util.ArrayList<>();
+        List<ItemEntity> baits = new java.util.ArrayList<>();
+        for (int n = 0; n < 40; n++) {
+            BlockPos center = new BlockPos(45000 + n * 96, 120, 45000);
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    level.setChunkForced((center.getX() >> 4) + x, (center.getZ() >> 4) + z, true);
+                }
+            }
+            for (BlockPos pos : BlockPos.betweenClosed(center.offset(-12, -1, -12), center.offset(12, -1, 12))) {
+                level.setBlockAndUpdate(pos, Blocks.GRASS_BLOCK.defaultBlockState());
+            }
+            PathfinderMob hunter = ModEntities.CARNOTAURUS.get().create(level);
+            hunter.setPersistenceRequired();
+            hunter.moveTo(center.getX() - 7.5, center.getY(), center.getZ() + 0.5, 0.0F, 0.0F);
+            if (n % 2 == 0) {
+                hunter.goalSelector.removeAllGoals(goal -> goal.getClass().getSimpleName().equals("SleepGoal"));
+            }
+            level.addFreshEntity(hunter);
+            ItemEntity bait = new ItemEntity(level, center.getX() + 5.5, center.getY() + 0.3, center.getZ() + 0.5, ModItems.BAIT.toStack(), 0.0, 0.0, 0.0);
+            level.addFreshEntity(bait);
+            hunters.add(hunter);
+            baits.add(bait);
+        }
+        helper.runAfterDelay(900, () -> {
+            int[] ate = new int[2];
+            int[] asleep = new int[2];
+            for (int n = 0; n < 40; n++) {
+                ate[n % 2] += baits.get(n).isAlive() ? 0 : 1;
+                asleep[n % 2] += baits.get(n).isAlive() && hunters.get(n).isSleeping() ? 1 : 0;
+                hunters.get(n).discard();
+            }
+            FinalEra.LOGGER.info("MEDIDA sin sueño: comieron {} de 20, dormidos {}. Con sueño: comieron {} de 20, dormidos {}", ate[0], asleep[0], ate[1], asleep[1]);
+            helper.succeed();
+        });
+    }
 }

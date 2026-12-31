@@ -37,7 +37,7 @@ final class FotosObjetos {
         }
         switch (ticks) {
             case 200 -> Fotografo.shoot(mc, "objetos_1_pared");
-            case 205 -> Fotografo.onServer(mc, player -> FotosTitan.look(player, new Vec3(30.5, -58.2, 5.6), new Vec3(30.5, -58.9, 0.5)));
+            case 205 -> Fotografo.onServer(mc, player -> FotosTitan.look(player, new Vec3(30.5, -58.2, 4.4), new Vec3(30.5, -58.9, 0.5)));
             case 260 -> Fotografo.shoot(mc, "objetos_2_armaduras");
             case 265 -> Fotografo.onServer(mc, player -> {
                 player.setGameMode(GameType.SURVIVAL);
@@ -51,10 +51,7 @@ final class FotosObjetos {
                 player.setItemSlot(EquipmentSlot.LEGS, ModItems.BLACK_CHITIN_LEGGINGS.toStack());
                 player.setItemSlot(EquipmentSlot.FEET, ModItems.BLACK_CHITIN_BOOTS.toStack());
             });
-            case 300 -> {
-                mc.options.hideGui = false;
-                Fotografo.shoot(mc, "objetos_3_en_mano");
-            }
+            case 300 -> Fotografo.shoot(mc, "objetos_3_en_mano");
             case 302 -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
             case 312 -> Fotografo.shoot(mc, "objetos_4_de_frente");
             case 313 -> mc.options.keyUse.setDown(true);
@@ -100,11 +97,11 @@ final class FotosObjetos {
         }
         var sets = List.of(List.of(ModItems.CHITIN_HELMET, ModItems.CHITIN_CHESTPLATE, ModItems.CHITIN_LEGGINGS, ModItems.CHITIN_BOOTS),
                 List.of(ModItems.BLACK_CHITIN_HELMET, ModItems.BLACK_CHITIN_CHESTPLATE, ModItems.BLACK_CHITIN_LEGGINGS, ModItems.BLACK_CHITIN_BOOTS),
-                List.of(ModItems.BLACK_CHITIN_HELMET, ModItems.BLACK_CHITIN_CHESTPLATE, ModItems.BLACK_CHITIN_LEGGINGS, ModItems.BLACK_CHITIN_BOOTS));
+                List.of(ModItems.VOLCANIC_HELMET, ModItems.VOLCANIC_CHESTPLATE, ModItems.VOLCANIC_LEGGINGS, ModItems.VOLCANIC_BOOTS));
         for (int i = 0; i < 3; i++) {
             ArmorStand stand = EntityType.ARMOR_STAND.create(level);
             stand.setPos(28.7 + i * 1.8, -60.0, 0.5);
-            stand.setYRot(i == 2 ? 180.0F : 0.0F);
+            stand.setYRot(0.0F);
             EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
             for (int k = 0; k < 4; k++) {
                 stand.setItemSlot(slots[k], sets.get(i).get(k).toStack());
@@ -112,7 +109,7 @@ final class FotosObjetos {
             level.addFreshEntity(stand);
         }
         double middle = WIDE / 2.0;
-        FotosTitan.look(player, new Vec3(middle, HOME.getY() + rows / 2.0, 6.4), new Vec3(middle, HOME.getY() + rows / 2.0, 1.0));
+        FotosTitan.look(player, new Vec3(middle, HOME.getY() + rows / 2.0, 5.0), new Vec3(middle, HOME.getY() + rows / 2.0, 1.0));
     }
 
     private FotosObjetos() {

@@ -92,6 +92,7 @@ public final class Fotografo {
         ticks++;
         mc.options.hideGui = !EndingScene.isPlaying();
         if (SCENE.equals("objetos")) {
+            mc.options.hideGui = ticks < 265;
             FotosObjetos.run(mc, ticks);
             return;
         }

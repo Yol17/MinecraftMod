@@ -16,9 +16,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Lo que sabe hacer una forja: a la izquierda la lista, a la derecha qué es y qué pide. */
 public class StationScreen extends Screen {
-    private static final int WIDTH = 270;
+    private static final int WIDTH = 296;
     private static final int HEIGHT = 204;
-    private static final int LIST = 116;
+    private static final int LIST = 138;
     private static final int ROW = 13;
     private static final int SHOWN = 13;
     private final BlockPos pos;

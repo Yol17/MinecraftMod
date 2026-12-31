@@ -4,7 +4,7 @@ Rama `items-0.50`, sale de `titanes-animaciones`. No se une a main sin que Dai l
 
 - **Los dibujos** están en `tools/objetos.py`, uno por función, en 32 x 32. `python3 tools/objetos.py hoja.png [filtro]` hace una hoja para mirarlos. El motor es `tools/pincel.py` (pide numpy y scipy).
 - Se generan al final de `generar_recursos.py` y pisan los viejos de 16. Para un objeto nuevo: una función y una línea en `DIBUJOS`.
-- Falta pasar a 32 los huesos, el ADN y los huevos de cada especie. Las armaduras puestas de quitina y volcánica siguen con el dibujo viejo.
+- Falta pasar a 32 los huesos, el ADN y los huevos de cada especie. Las armaduras puestas (`puesta`) van al doble de detalle; las botas de barro y la escafandra puestas siguen con el dibujo viejo.
 
 ## Para el chat de la clonación
 - `dna_dart` pincha a un animal salvaje del mod y da `blood_dart`, que guarda `ANIMAL` (qué animal) y `GENOME` (cuánta sangre: 40 a mano, 15 tirado; están en `DnaDartItem`). Todavía no se usa en ninguna máquina: eso es de la clonación.

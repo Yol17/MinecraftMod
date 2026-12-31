@@ -372,14 +372,14 @@ DIBUJOS={"amber":ambar,"rift_amber":ambar_grieta,"resin":lingote_resina,"chitin"
 **{f"{t}_{n}":(lambda f=f,t=t:f(t)) for t in ARM for n,f in (("helmet",casco),("chestplate",peto),("leggings",grebas),("boots",botas))}}
 
 
-def puesta():
-    """La quitina negra puesta, al doble de detalle: placas encimadas con brasas en las juntas."""
+def puesta(t):
+    """Una armadura puesta, al doble de detalle: placas encimadas, o ceniza con costillas de hueso la volcánica. Con brasas, si lleva."""
     from random import Random
-    r=Random(77); capas=[]
+    r=Random(77); capas=[]; m=ARM[t][0]; cuantas=0 if ARM[t][1] is None else 46 if t=="black_chitin" else 26
     zonas=([(0,8,32,16),(8,0,16,8),(16,20,40,32),(20,16,28,20),(40,20,56,27),(44,16,48,20),(0,26,16,32),(8,16,12,20)],[(0,20,16,30),(4,16,8,20),(16,27,40,32)])
     for n,zs in enumerate(zonas):
         im=Image.new("RGBA",(128,64)); brasa={}
-        for _ in range(46):     # rajaduras que caminan
+        for _ in range(cuantas):     # rajaduras que caminan
             x,y=r.randrange(128),r.randrange(64)
             for _ in range(r.randint(4,9)): brasa[(x,y)]=r.random(); x+=r.choice((-1,0,1)); y+=r.choice((0,1,1))
         for x0,y0,x1,y1 in zs:
@@ -388,7 +388,10 @@ def puesta():
                     if n==0 and 16<=y<32 and x<64:      # el casco: abierto en la cara
                         if 18<=x<30 and 23<=y<32 or y>=30 and not 32<=x<64 and 16<=x<32: continue
                         if y>=30: continue
-                    f=y%8; i=5 if f==0 else 4 if f==1 else 3 if f<4 else 2 if f<6 else 1; i+=(x%16 in (5,6,7) and f<3)-(x%16 in (0,15)); c=NEGR[max(1,min(6,i))]*r.uniform(.94,1.06)
+                    f=y%8; i=5 if f==0 else 4 if f==1 else 3 if f<4 else 2 if f<6 else 1; i+=(x%16 in (5,6,7) and f<3)-(x%16 in (0,15)); c=m[max(1,min(6,i))]*r.uniform(.94,1.06)
+                    if t=="volcanic":
+                        i=2+(r.random()<.45)+(r.random()<.25); c=m[i]*r.uniform(.94,1.06)
+                        if y%10 in (2,3,4) and x%16 not in (0,15) and y%10!=2+(x%16 in (7,8)): c=HUES[5 if y%10==2 else 4 if y%10==3 else 2]*r.uniform(.95,1.05)
                     if (x,y) in brasa: c=BRAS[2+int(brasa[(x,y)]*3)]
                     im.putpixel((x,y),(*(int(min(255,v)) for v in c),255))
         capas.append(im)
@@ -420,7 +423,8 @@ def generar(g):
     for n,f in DIBUJOS.items(): g.save(f().sale(32),f"item/{n}")
     for n in ("black_chitin_helmet","black_chitin_chestplate","black_chitin_leggings","black_chitin_boots","dna_dart","blood_dart"): js(g.ASSETS/f"models/item/{n}.json",{"parent":"minecraft:item/generated","textures":{"layer0":m(f"item/{n}")}})
     js(g.ASSETS/"models/item/chitin_pickaxe.json",{"parent":"minecraft:item/handheld","textures":{"layer0":m("item/chitin_pickaxe")}})
-    for i,im in enumerate(puesta()): g.save(im,f"models/armor/black_chitin_layer_{i+1}")
+    for t in ARM:
+        for i,im in enumerate(puesta(t)): g.save(im,f"models/armor/{t}_layer_{i+1}")
     # El escudo: en la mano es un modelo, puesto en el mismo lugar que el del juego; en el inventario, el dibujo.
     g.save(lamina_escudo(),"item/scale_shield_plate")
     def caja(a,b,cob=False):

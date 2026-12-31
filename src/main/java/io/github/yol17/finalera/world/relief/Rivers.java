@@ -188,6 +188,16 @@ final class Rivers {
             moveN[at] = bentN[i] - n[i];
         }
         double along = 0.0;
+        double[] mouthW = w;
+        if (toSea && !relief.first) {
+            // Antes de llegar al mar el río se abre: se tiene que notar que termina ahí.
+            w = w.clone();
+            double left = 0.0;
+            for (int i = 0; i < count; i++) {
+                left += i == 0 ? 0.0 : Math.hypot(bentX[i] - bentX[i - 1], bentN[i] - bentN[i - 1]);
+                w[i] *= 1.0 + 1.1 * (1.0 - Relief.smooth(20.0, 210.0, left)) * Relief.smooth(2.5, 9.0, w[i]);
+            }
+        }
         for (int i = 1; i < count; i++) {
             int steps = Math.max(1, (int) Math.ceil(Math.hypot(bentX[i] - bentX[i - 1], bentN[i] - bentN[i - 1]) / 7.0));
             double lx = bentX[i - 1];
@@ -203,9 +213,14 @@ final class Rivers {
                 ln = sn;
             }
         }
+        w = mouthW;
         crescents(bentX, bentN, x, n, w, top, swing);
         if (toSea && w[1] > 9.0) {
-            mouths.add(new double[] {bentX[0], bentN[0], w[1]});
+            int back = Math.min(count - 1, 10);
+            double outX = bentX[0] - bentX[back];
+            double outN = bentN[0] - bentN[back];
+            double out = Math.max(1.0E-6, Math.hypot(outX, outN));
+            mouths.add(new double[] {bentX[0], bentN[0], w[1], outX / out, outN / out});
             delta(bentX, bentN, w, top);
         }
     }
@@ -292,7 +307,7 @@ final class Rivers {
                 lx = sx;
                 ln = sn;
                 if (relief.coastAt(sx, sn) < -25.0) {
-                    mouths.add(new double[] {sx, sn, thin});
+                    mouths.add(new double[] {sx, sn, thin, Math.cos(bend), Math.sin(bend)});
                     break;
                 }
             }

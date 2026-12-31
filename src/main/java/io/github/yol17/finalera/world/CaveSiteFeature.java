@@ -648,28 +648,71 @@ public class CaveSiteFeature extends Feature<NoneFeatureConfiguration> {
     private static void ridge(WorldGenLevel level, CaveSite site, int startX, int startZ) {
         for (int x = startX; x < startX + 16; x++) {
             for (int z = startZ; z < startZ + 16; z++) {
-                double along = Math.clamp(z - site.mouth.getZ(), 4.0, 56.0);
-                double from = Math.hypot(x - site.mouth.getX() - along / 28.0, z - site.mouth.getZ() - along) + Dunes.noise(x / 9.0 + site.shift, z / 9.0) * 2.2;
-                // Del lado del mar cae a pique.
-                boolean cliff = z < site.mouth.getZ() + 4;
-                if (from > 17.0 || cliff && from > 9.0 + Dunes.noise(x / 5.0, z / 5.0) * 2.6) {
-                    continue;
-                }
-                double slope = cliff ? 1.0 : Math.min(1.0, (17.0 - from) / 9.0);
-                int height = 62 + (int) Math.round(slope * slope * (3.0 - 2.0 * slope) * (12.0 + Dunes.noise(x / 13.0, z / 13.0 + site.shift) * 2.0) - (cliff ? Math.max(0.0, from - 5.0) * 0.8 : 0.0) + Dunes.noise(x / 3.5 + site.shift, z / 3.5) * 1.4);
+                double worn = worn(site, x, z);
                 int ground = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
-                if (height <= ground && !cliff) {
+                if (worn < 0.0) {
+                    // Pedazos que se desprendieron, medio enterrados alrededor.
+                    int loose = crumb(site, x, z);
+                    for (int y = ground - 1; loose > 0 && y < ground + loose; y++) {
+                        set(level, new BlockPos(x, y, z), ModBlocks.FUSULINID_LIMESTONE.get().defaultBlockState());
+                    }
                     continue;
                 }
-                // Arriba junta tierra donde no es tan empinado; el resto es roca pelada.
-                boolean soil = z > site.mouth.getZ() - 1 && slope > 0.45 && Dunes.noise(x / 7.0, z / 7.0 + site.shift) > -0.25 || !cliff && slope < 0.3;
+                int height = 62 + (int) Math.round(worn);
+                if (height <= ground) {
+                    continue;
+                }
+                // El musgo y la tierra se juntan solo donde es casi plano y a la sombra; en las paredes no hay nada.
+                double drop = Math.max(Math.max(worn - worn(site, x + 1, z), worn - worn(site, x - 1, z)), Math.max(worn - worn(site, x, z + 1), worn - worn(site, x, z - 1)));
+                boolean soil = drop < 0.9 && worn > 2.5 && Dunes.noise(x / 9.0, z / 9.0 + site.shift) > 0.02;
                 BlockState cover = (level.getBiome(new BlockPos(x, 64, z)).is(ModBiomes.BURNT_UPLAND) ? Blocks.COARSE_DIRT : Blocks.MOSS_BLOCK).defaultBlockState();
+                // Del lado del mar las olas le comieron el pie: queda un alero.
+                boolean notch = z < site.mouth.getZ() + 3 && worn > 5.0 && Math.min(Math.min(worn(site, x + 1, z), worn(site, x - 1, z)), worn(site, x, z - 1)) < 1.0;
                 for (int y = Math.min(ground, 58); y <= height; y++) {
                     BlockPos pos = new BlockPos(x, y, z);
+                    if (notch && (y == 63 || y == 64)) {
+                        continue;
+                    }
                     set(level, pos, soil && y == height ? cover : ModBlocks.FUSULINID_LIMESTONE.get().defaultBlockState());
                 }
             }
         }
+    }
+
+    /** Cuánto sale del agua el peñón en esa columna, o menos que cero si no llega. Es un lomo gastado, con tres jorobas, cornisas y surcos que hizo la lluvia. */
+    private static double worn(CaveSite site, double x, double z) {
+        double along = Math.clamp(z - site.mouth.getZ(), 3.0, 57.0);
+        double dx = x - site.mouth.getX() - along / 28.0 - Math.sin(along / 11.0 + site.shift) * 1.8;
+        double dz = z - site.mouth.getZ() - along;
+        double wide = 13.0 + Dunes.noise(x / 13.0 + site.shift, z / 13.0) * 3.6 + Dunes.noise(x / 5.0, z / 5.0 + site.shift) * 1.5;
+        // La punta del mar es más angosta y más empinada.
+        wide *= dz < 0.0 ? 0.72 : 1.0;
+        double far = Math.hypot(dx, dz) / Math.max(8.0, wide);
+        if (far >= 1.0) {
+            return -1.0;
+        }
+        // Lo más alto queda arriba de las dos salas, que necesitan techo.
+        double hump = 9.0 + 3.6 * Math.exp(-Math.pow((along - 14.0) / 9.0, 2.0)) + 5.0 * Math.exp(-Math.pow((along - 53.0) / 11.0, 2.0)) + 2.0 * Dunes.noise(along / 8.0 + site.shift, 3.0);
+        double tall = hump * Math.pow(1.0 - far * far, dz < 0.0 ? 0.42 : 0.62);
+        // Bancos de caliza: cada tanto una cornisa, inclinada y cortada.
+        double bank = (tall + x * 0.12 + z * 0.07 + Dunes.noise(x / 11.0, z / 11.0 + site.shift) * 1.6) / 3.6;
+        double part = bank - Math.floor(bank);
+        tall += ((part < 0.55 ? 0.0 : (part - 0.55) / 0.45) - part) * 2.7;
+        // Surcos finos por donde corre la lluvia.
+        double groove = 1.0 - Math.min(1.0, Math.abs(Dunes.noise(x / 6.0 + site.shift, z / 6.0)) * 7.0);
+        tall -= groove * 2.2 * far;
+        return Math.max(0.0, tall + Dunes.noise(x / 2.7, z / 2.7 + site.shift) * 0.9);
+    }
+
+    private static int crumb(CaveSite site, int x, int z) {
+        double along = Math.clamp(z - site.mouth.getZ(), 3.0, 57.0);
+        double from = Math.hypot(x - site.mouth.getX() - along / 28.0, z - site.mouth.getZ() - along);
+        // Adelante de la boca no: tiene que quedar libre para entrar.
+        if (from > 17.0 || z < site.mouth.getZ() + 6) {
+            return 0;
+        }
+        double lump = Dunes.noise(x / 3.6 + site.shift, z / 3.6 + 50.0);
+        return lump > 0.62 ? 2 : lump > 0.45 ? 1 : 0;
     }
 
     private static void karst(WorldGenLevel level, CaveSite site, BlockPos ceiling, BlockPos floor) {

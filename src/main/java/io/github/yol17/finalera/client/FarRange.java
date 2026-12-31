@@ -33,9 +33,17 @@ public final class FarRange {
     private static final double[][] BANDS = {{1500, 2400}, {950, 1500}, {560, 950}, {300, 560}};
     private static final float[] SHADE = {0.16F, 0.25F, 0.34F, 0.42F};
 
-    private static CompletableFuture<Relief> relief;
+    private static volatile CompletableFuture<Relief> relief;
     private static boolean dry;
     private static ClientLevel where;
+    /** Si el agua ya se dibujó sabiendo dónde está el mar. */
+    private static boolean painted;
+
+    /** El relieve de alrededor, o nulo si todavía no se sabe. Lo leen también los hilos que arman los chunks. */
+    static Relief around(ClientLevel level) {
+        CompletableFuture<Relief> known = relief;
+        return known == null || level != where || !known.isDone() || known.isCompletedExceptionally() ? null : known.join();
+    }
     /** Por franja y por dirección: la pendiente de lo más alto que se ve. */
     private static float[][] now;
     private static CompletableFuture<float[][]> next;
@@ -49,7 +57,8 @@ public final class FarRange {
                 if (relief == null || where != Minecraft.getInstance().level) {
                     where = Minecraft.getInstance().level;
                     dry = payload.dry();
-                    relief = ReliefTerrain.prepare(dry ? Era.QUEMADO : Era.PANTANO, payload.seed());
+                    relief = ReliefTerrain.prepare(dry ? Era.QUEMADO : Era.PANTANO, payload.seed(), payload.first());
+                    painted = false;
                     now = null;
                     next = null;
                 }
@@ -81,6 +90,10 @@ public final class FarRange {
         Minecraft mc = Minecraft.getInstance();
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || relief == null || mc.level != where || mc.level == null || !relief.isDone() || relief.isCompletedExceptionally()) {
             return;
+        }
+        if (!painted) {
+            painted = true;
+            mc.execute(mc.levelRenderer::allChanged);
         }
         Vec3 eye = event.getCamera().getPosition();
         if (next != null && next.isDone()) {

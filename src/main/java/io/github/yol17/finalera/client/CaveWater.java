@@ -3,6 +3,8 @@ package io.github.yol17.finalera.client;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.world.Era;
 import io.github.yol17.finalera.world.PaleoMap;
+import io.github.yol17.finalera.world.relief.Relief;
+import io.github.yol17.finalera.world.relief.Spot;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -30,8 +32,30 @@ public final class CaveWater {
         if (!state.is(FluidTags.WATER) || !covers(Minecraft.getInstance().level)) {
             return usual;
         }
+        usual = open(pos, usual);
         int sky = Math.max(level.getBrightness(LightLayer.SKY, pos), level.getBrightness(LightLayer.SKY, pos.above()));
         return sky >= 12 ? usual : FastColor.ARGB32.lerp(sky / 12.0F, pos.getY() <= io.github.yol17.finalera.world.CaveSite.LAKE_LEVEL && pos.getY() > -10 ? DARK : CLEAR, usual);
+    }
+
+    /** El agua a cielo abierto cambia de a poco: oscura en el pantano, verdosa en la orilla, clara en el mar playo y azul en lo hondo. No sigue el borde del bioma. */
+    private static int open(BlockPos pos, int usual) {
+        Relief relief = FarRange.around(Minecraft.getInstance().level);
+        if (relief == null) {
+            return usual;
+        }
+        Spot spot = relief.at(pos.getX(), pos.getZ());
+        double out = -spot.coast;
+        int land = mix(Relief.fade(70.0, 95.0, spot.base), relief.isDry() ? 0x53714F : 0x515D36, relief.isDry() ? 0x4A7A6C : 0x4F7A6A);
+        int shore = mix(spot.mud * 0.55, 0x4A7468, 0x4B5F42);
+        // Lo que trae el río enturbia el mar más lejos.
+        int color = mix(Relief.fade(-130.0, -5.0, out), land, shore);
+        color = mix(Relief.fade(-5.0 + spot.mud * 25.0, 150.0 + spot.mud * 130.0, out), color, 0x3A8C8C);
+        color = mix(Relief.fade(430.0, 720.0, out), color, 0x1F4F6E);
+        return usual & 0xFF000000 | color;
+    }
+
+    private static int mix(double t, int from, int to) {
+        return FastColor.ARGB32.lerp((float) t, 0xFF000000 | from, 0xFF000000 | to) & 0xFFFFFF;
     }
 
     private static boolean covers(ClientLevel level) {

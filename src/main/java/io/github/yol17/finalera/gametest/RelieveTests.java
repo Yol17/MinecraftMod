@@ -75,4 +75,22 @@ public class RelieveTests {
         helper.assertTrue(EraTerrain.isFresh(folder.resolve("nueva")), "Al volver a abrir el mundo se perdió el relieve propio");
         helper.succeed();
     }
+
+    /** Los mundos que ya se exploraron con la primera forma de los ríos no pueden cambiar ni un bloque. */
+    @GameTest(template = "prueba_vacia", timeoutTicks = 2000)
+    public static void laPrimeraFormaNoCambia(GameTestHelper helper) {
+        long[] known = {5172985223950940564L, 5263298411814613705L};
+        for (int era = 0; era < 2; era++) {
+            io.github.yol17.finalera.world.relief.Relief relief = new io.github.yol17.finalera.world.relief.Relief(era == 1, 7L, true);
+            long sum = 0;
+            for (int x = -3000; x < 3000; x += 37) {
+                for (int z = -1500; z < 3500; z += 31) {
+                    io.github.yol17.finalera.world.relief.Spot spot = relief.at(x, z);
+                    sum = sum * 31 + spot.feet() * 400L + spot.water;
+                }
+            }
+            helper.assertTrue(sum == known[era], "Cambió la primera forma del relieve: " + sum);
+        }
+        helper.succeed();
+    }
 }

@@ -42,6 +42,13 @@ jobs:
         run: |
           cd src/main/java/io/github/yol17/finalera/gametest
           for f in *Tests.java; do case $f in Reparto*|CuevasTests*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
+      # Con [solo forma] en el mensaje: solo la forma del relieve y los campos de titanes, que son las más rápidas del terreno.
+      - name: Dejar solo las pruebas de la forma
+        if: contains(github.event.head_commit.message, '[solo forma]')
+        shell: bash
+        run: |
+          cd src/main/java/io/github/yol17/finalera/gametest
+          for f in *Tests.java; do case $f in Relieve*|Agua*|Campos*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
       # Con [solo relieve] en el mensaje: solo las pruebas del terreno.
       - name: Dejar solo las pruebas de relieve
         if: contains(github.event.head_commit.message, '[solo relieve]')

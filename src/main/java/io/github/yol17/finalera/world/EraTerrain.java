@@ -28,6 +28,9 @@ public final class EraTerrain {
     /** Y para las que nacieron con el relieve hecho por el agua: ver {@link ReliefTerrain}. */
     private static final String RIVER_MARK = "finalera_rios.txt";
 
+    /** Y para las que nacieron con las cumbres rotas y el fondo del mar desparejo. */
+    private static final String CRAG_MARK = "finalera_rios_2.txt";
+
     /** Sale de la semilla del mundo, para que dos mundos con la misma semilla sigan siendo iguales. */
     public static long seed(long world, Era era) {
         return RandomSupport.mixStafford13(world + era.millions * RandomSupport.GOLDEN_RATIO_64);
@@ -40,8 +43,9 @@ public final class EraTerrain {
             Era era = Era.of(level.dimension());
             boolean mapped = PaleoMap.covers(era) && isFresh(folder, MAP_MARK);
             boolean rivers = PaleoMap.covers(era) && isFresh(folder, RIVER_MARK);
+            boolean crags = PaleoMap.covers(era) && isFresh(folder, CRAG_MARK);
             if (isFresh(folder) || mapped) {
-                apply(level, era, mapped, rivers);
+                apply(level, era, mapped, rivers, !crags);
             }
         }
     }
@@ -50,8 +54,9 @@ public final class EraTerrain {
     public static void onLevelTick(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel level && level.getGameTime() % 100 == 0 && !level.players().isEmpty()) {
             Era era = Era.of(level.dimension());
-            if (era != null && PaleoMap.covers(era) && ReliefTerrain.of(level) != null) {
-                var payload = new io.github.yol17.finalera.network.ReliefPayload(era == Era.QUEMADO, seed(level.getSeed(), era));
+            Relief relief = era != null && PaleoMap.covers(era) ? ReliefTerrain.of(level) : null;
+            if (relief != null) {
+                var payload = new io.github.yol17.finalera.network.ReliefPayload(era == Era.QUEMADO, seed(level.getSeed(), era), relief.isFirst());
                 for (var player : level.players()) {
                     if (player.connection.hasChannel(io.github.yol17.finalera.network.ReliefPayload.TYPE)) {
                         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, payload);
@@ -88,19 +93,24 @@ public final class EraTerrain {
     }
 
     public static void apply(ServerLevel level, Era era) {
-        apply(level, era, PaleoMap.covers(era), PaleoMap.covers(era));
+        apply(level, era, PaleoMap.covers(era), PaleoMap.covers(era), false);
     }
 
     /** El relieve anterior del Carbonífero, el de los mundos que ya lo habían explorado. */
     public static void applyOld(ServerLevel level, Era era) {
-        apply(level, era, PaleoMap.covers(era), false);
+        apply(level, era, PaleoMap.covers(era), false, false);
     }
 
-    private static void apply(ServerLevel level, Era era, boolean mapped, boolean rivers) {
+    /** El de los mundos que se exploraron con la primera forma de los ríos. */
+    public static void applyFirst(ServerLevel level, Era era) {
+        apply(level, era, true, true, true);
+    }
+
+    private static void apply(ServerLevel level, Era era, boolean mapped, boolean rivers, boolean first) {
         if (level.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator generator) {
             ChunkMap chunks = level.getChunkSource().chunkMap;
             long seed = seed(level.getSeed(), era);
-            CompletableFuture<Relief> relief = rivers ? ReliefTerrain.prepare(era, seed) : null;
+            CompletableFuture<Relief> relief = rivers ? ReliefTerrain.prepare(era, seed, first) : null;
             NoiseGeneratorSettings base = generator.generatorSettings().value();
             NoiseGeneratorSettings settings = rivers ? ReliefTerrain.redraw(base, relief) : mapped ? PaleoMap.redraw(base, era, seed) : base;
             chunks.randomState = RandomState.create(PaleoMap.covers(era) ? PaleoMap.calmCaverns(PaleoMap.withoutIron(settings), PaleoMap.CALM) : settings, level.registryAccess().lookupOrThrow(Registries.NOISE), seed);

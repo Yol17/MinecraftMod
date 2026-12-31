@@ -25,6 +25,8 @@ public final class Relief {
     final double southCoast;
 
     final boolean dry;
+    /** Los mundos que ya se exploraron con la primera forma (la 0.48) la conservan, así no quedan cortes. */
+    final boolean first;
     final long seed;
     final Noise noise;
     /** Altura del terreno sin ríos, distancia a la costa (positiva en tierra), y distancia a las cumbres (positiva al norte). */
@@ -34,7 +36,12 @@ public final class Relief {
     final Rivers rivers;
 
     public Relief(boolean dry, long seed) {
+        this(dry, seed, false);
+    }
+
+    public Relief(boolean dry, long seed, boolean first) {
         this.dry = dry;
+        this.first = first;
         this.seed = seed;
         noise = new Noise(seed);
         northCoast = dry ? 2680.0 : 2450.0;
@@ -61,6 +68,10 @@ public final class Relief {
     /** De cero a uno entre esos dos valores, sin quiebres. */
     public static double fade(double from, double to, double value) {
         return smooth(from, to, value);
+    }
+
+    public boolean isFirst() {
+        return first;
     }
 
     public boolean isDry() {
@@ -405,6 +416,12 @@ public final class Relief {
         return noise.at(x, z, size, salt);
     }
 
+    /** Igual, con los surcos rellenos hasta donde diga "worn". Los filos no se tocan. */
+    private double worn(double x, double n, double worn) {
+        double base = base(x, n);
+        return worn == 0.0 ? base : base + Math.max(0.0, sample(ground, NX, NZ, x / CELL, n / CELL) - base) * worn;
+    }
+
     private double base(double x, double n) {
         double soft = sample(ground, NX, NZ, x / CELL, n / CELL);
         // En la llanura, suave; en la montaña hay que respetar los filos.
@@ -412,13 +429,130 @@ public final class Relief {
         return keen == 0.0 ? soft : mix(keen, soft, sharp(x / CELL, n / CELL));
     }
 
+    /** El fondo no es una rampa: tiene bajos donde casi se hace pie, pozos anchos, y adelante de cada río el surco que cavó la corriente y el banco que dejó. */
+    private double seabed(double x, double z, double n, double out, double depth) {
+        double far = smooth(45.0, 150.0, out);
+        double shelf = 1.0 - smooth(500.0, 640.0, out);
+        double hole = smooth(0.12, 0.55, noise.at(x, z, 185.0, 161) + noise.at(x, z, 48.0, 162) * 0.15);
+        depth += far * shelf * hole * 9.0;
+        double shoal = smooth(0.2, 0.5, noise.at(x, z, 150.0, 163) + noise.at(x, z, 37.0, 164) * 0.2) * (1.0 - hole);
+        depth = mix(smooth(30.0, 90.0, out) * shelf * shoal, depth, 1.5 + noise.at(x, z, 29.0, 165) * 0.9);
+        for (double[] at : rivers.mouths) {
+            double px = Rivers.wrap(x - at[0], WX);
+            double pn = Rivers.wrap(n - at[1], WZ);
+            if (Math.abs(px) > 260.0 || Math.abs(pn) > 260.0) {
+                continue;
+            }
+            double along = px * at[3] + pn * at[4];
+            double across = Math.abs(px * at[4] - pn * at[3] + noise.at(x, z, 60.0, 166) * 9.0 * smooth(0.0, 60.0, along));
+            double half = at[2] * 0.6 + Math.max(0.0, along) * 0.11 + 1.0;
+            double length = 70.0 + at[2] * 4.0;
+            if (along < -40.0) {
+                continue;
+            }
+            double groove = (1.0 - smooth(0.35, 1.0, across / half)) * (1.0 - smooth(length * 0.55, length, along));
+            depth = Math.max(depth, groove * (1.6 + at[2] * 0.17));
+            double bar = Math.exp(-Math.pow((Math.hypot(along, across) - length) / 15.0, 2.0)) * (1.0 - smooth(0.4, 1.1, across / Math.max(1.0, length))) * smooth(0.0, 30.0, along);
+            depth = mix(bar * 0.85, depth, 0.9);
+        }
+        return depth;
+    }
+
+    /** Reparte el lugar en pedazos rotos, como piedras encastradas. Devuelve qué tan lejos está el medio del más cercano, y deja su número en "found". */
+    private double shard(double x, double z, double size, int salt, double[] found) {
+        int i0 = (int) Math.floor(x / size);
+        int j0 = (int) Math.floor(z / size);
+        double best = 1.0E9;
+        for (int i = i0 - 1; i <= i0 + 1; i++) {
+            for (int j = j0 - 1; j <= j0 + 1; j++) {
+                double far = Math.hypot((i + 0.15 + 0.7 * hash(i, j, salt)) * size - x, (j + 0.15 + 0.7 * hash(i, j, salt + 1)) * size - z);
+                if (far < best) {
+                    best = far;
+                    found[0] = hash(i, j, salt + 2);
+                    found[1] = hash(i, j, salt + 3);
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Lo lejos que está el agua que corre más cercana. */
+    private double nearest(double x, double n) {
+        double best = Rivers.REACH;
+        for (Rivers.Piece piece : rivers.near(x, n)) {
+            double dx = piece.x1() - piece.x0();
+            double dn = piece.n1() - piece.n0();
+            double px = Rivers.wrap(x - piece.x0(), WX);
+            double pn = Rivers.wrap(n - piece.n0(), WZ);
+            double t = Math.clamp((px * dx + pn * dn) / Math.max(1.0E-9, dx * dx + dn * dn), 0.0, 1.0);
+            best = Math.min(best, Math.hypot(px - dx * t, pn - dn * t) - mix(t, piece.w0(), piece.w1()) / 2.0);
+        }
+        return best;
+    }
+
+    /** La roca de lo alto: cornisas que siguen los bancos inclinados, paredes partidas, y al pie lo que se fue cayendo. */
+    private double crag(double x, double z, double hill, double base, double steep, double hollow, double river, Spot spot) {
+        double high = smooth(104.0, 138.0, base) * smooth(4.0, 16.0, river);
+        double foot = smooth(0.7, 2.6, hollow) * smooth(88.0, 106.0, base) * smooth(3.0, 14.0, river);
+        double[] found = new double[2];
+        if (high > 0.0) {
+            double wall = high * (0.3 + 0.7 * smooth(0.2, 0.6, steep));
+            // Los bancos duros sobresalen y los blandos se gastan. No están acostados: siguen la inclinación de la roca.
+            double tilt = hill + spot.spine * 0.19 + x * 0.12 + noise.at(x, z, 74.0, 131) * 15.0 + noise.at(x, z, 23.0, 132) * 3.0;
+            double thick = noise.at(x, z, 260.0, 133) > 0.0 ? 9.0 : 14.0;
+            double part = tilt / thick - Math.floor(tilt / thick);
+            double whole = smooth(-0.55, -0.1, noise.at(x, z, 39.0, 134) + noise.at(x, z, 13.0, 135) * 0.4);
+            hill += (smooth(0.5, 0.86, part) - part) * thick * wall * whole * 0.95;
+            // Donde la pared se partió, los pedazos quedaron unos más adentro que otros.
+            double broken = wall * (0.2 + 0.8 * smooth(-0.25, 0.2, noise.at(x, z, 64.0, 136)));
+            if (broken > 0.0) {
+                shard(x + noise.at(x, z, 9.0, 137) * 2.0, z, 12.0, 141, found);
+                hill += (found[0] - 0.55) * 8.0 * broken;
+                shard(x, z, 5.0, 145, found);
+                hill += (found[0] - 0.5) * 2.6 * broken;
+            }
+        }
+        if (foot > 0.0) {
+            // El pedregal llena el rincón y termina en lomo.
+            hill += foot * (Math.min(3.5, hollow * 0.8) + noise.at(x, z, 11.0, 138) * 0.9 + noise.at(x, z, 4.0, 139) * 0.5);
+        }
+        spot.scree = foot;
+        double strewn = Math.max(foot * 0.75, smooth(96.0, 120.0, base) * smooth(8.0, 20.0, river) * (0.1 + 0.25 * smooth(0.0, 0.4, noise.at(x, z, 52.0, 140))));
+        if (strewn > 0.05) {
+            double far = shard(x, z, 11.0, 151, found);
+            double size = 1.3 + found[1] * found[1] * 3.2;
+            if (found[0] < strewn && far < size) {
+                hill += 0.6 + Math.sqrt(size * size - far * far) * 1.05;
+                spot.boulder = true;
+            }
+        }
+        return hill;
+    }
+
     private void read(int blockX, int blockZ, Spot spot) {
         double x = blockX;
         double z = blockZ;
         double n = ORIGIN - z;
         double base = base(x, n);
-        double east = base(x + 8.0, n) - base(x - 8.0, n);
-        double north = base(x, n + 8.0) - base(x, n - 8.0);
+        double bx = x;
+        double bn = n;
+        double river = 0.0;
+        double worn = 0.0;
+        if (!first && base > 96.0) {
+            // Los surcos de la cuenta salen parejos y derechos: se los tuerce, y en algunas caras se los rellena. Cerca del agua no, que ahí manda el valle.
+            river = nearest(x, n);
+            double loose = smooth(96.0, 130.0, base) * smooth(10.0, 46.0, river);
+            bx += (noise.at(x, z, 83.0, 125) * 19.0 + noise.at(x, z, 31.0, 126) * 7.0) * loose;
+            bn += (noise.at(x, z, 83.0, 127) * 19.0 + noise.at(x, z, 31.0, 128) * 7.0) * loose;
+            worn = loose * smooth(-0.3, 0.2, noise.at(x, z, 170.0, 129)) * 0.8;
+            base = worn(bx, bn, worn);
+        }
+        double e1 = worn(bx + 8.0, bn, worn);
+        double e0 = worn(bx - 8.0, bn, worn);
+        double n1 = worn(bx, bn + 8.0, worn);
+        double n0 = worn(bx, bn - 8.0, worn);
+        double east = e1 - e0;
+        double north = n1 - n0;
         double steep = Math.hypot(east, north) / 16.0;
         double land = coastAt(x, n) + noise.at(x, z, 46.0, 71) * 9.0 + noise.at(x, z, 17.0, 72) * 2.5;
         spot.coast = land;
@@ -434,11 +568,14 @@ public final class Relief {
         rough += (crest * 4.5 + (1.0 - Math.abs(noise.at(x, z, 17.0, 85)) * 2.2) * 1.8) * peak * Math.min(1.0, steep * 1.3);
         double hill = base + rough;
         // Paredones: solo cerca de las cumbres, y no en todas.
-        double cliff = smooth(160.0, 190.0, base) * smooth(0.05, 0.4, noise.at(x, z, 130.0, 86));
+        double cliff = !first ? 0.0 : smooth(160.0, 190.0, base) * smooth(0.05, 0.4, noise.at(x, z, 130.0, 86));
         if (cliff > 0.0) {
             double ledge = (hill + noise.at(x, z, 26.0, 87) * 4.0) / 17.0;
             double part = ledge - Math.floor(ledge);
             hill += (smooth(0.55, 0.85, part) - part) * 17.0 * cliff * 0.8;
+        }
+        if (!first && base > 88.0) {
+            hill = crag(x, z, hill, base, steep, (e1 + e0 + n1 + n0) / 4.0 - base, river == 0.0 ? nearest(x, n) : river, spot);
         }
 
         // --- la llanura ---
@@ -455,6 +592,16 @@ public final class Relief {
         }
         // Agua baja, pero nunca tan honda como para tener que nadar.
         flat = Math.max(SEA - 0.98, flat);
+        double reeds = dry ? 0.0 : smooth(0.05, 0.13, broad + patch * 0.25);
+        if (!first && reeds > 0.0) {
+            // Canales que serpentean entre las cañas, y claros con agua playa que en el medio se ahondan.
+            double lane = reeds * (1.0 - smooth(0.05, 0.12, Math.abs(noise.at(x + noise.at(x, z, 23.0, 95) * 6.0, z, 71.0, 96))));
+            double glade = noise.at(x, z, 47.0, 97) + noise.at(x, z, 15.0, 98) * 0.18;
+            double open = reeds * smooth(0.26, 0.36, glade);
+            flat = mix(Math.max(lane, open * 0.9), flat, SEA - 0.8);
+            flat -= reeds * smooth(0.5, 0.72, glade) * 1.7;
+            spot.clear = land > 0.0 && base < 69.0 && (lane > 0.35 || open > 0.5);
+        }
         double plain = 1.0 - smooth(65.2, 70.5, base);
         double height = mix(plain, hill, flat + Math.max(0.0, base - SEA - 0.8) * 0.75);
         spot.wet = wet * plain;
@@ -494,14 +641,19 @@ public final class Relief {
             // Detrás de los médanos, lagunas de agua salobre.
             double behind = Math.exp(-Math.pow((land - wide - 58.0) / 21.0, 2.0)) * (noise.at(x, z, 120.0, 111) + 0.25);
             if (spot.shore != Spot.Shore.ROCK) {
-                height -= smooth(0.12, 0.4, behind) * plain * 2.6;
-                height = Math.max(SEA - 1.9, height);
+                height -= smooth(0.12, first ? 0.4 : 0.62, behind) * plain * (first ? 2.6 : 5.2);
+                height = Math.max(SEA - (first ? 1.9 : 3.8), height);
                 spot.still = smooth(0.12, 0.4, behind) > 0.5 && height < SEA;
             }
             // La llanura no empieza de golpe: hay una franja que es mitad y mitad.
             double turn = smooth(wide * 0.7, wide + 95.0, land + noise.at(x, z, 27.0, 112) * 24.0);
             spot.beach = 1.0 - turn;
             height = mix(smooth(wide * 0.75, wide + 46.0, land), rise, height);
+            if (!first && !spot.still) {
+                // Un cordón seco separa el pantano del mar: el agua de adentro y la de afuera solo se juntan en las bocas.
+                double cord = smooth(wide * 0.4, wide * 0.7, land) * (1.0 - smooth(wide + 14.0, wide + 44.0, land));
+                height = Math.max(height, mix(cord, height, SEA + 1.25 + noise.at(x, z, 19.0, 115) * 0.3));
+            }
         } else {
             double out = -land;
             // Playo hasta bien adentro, después la plataforma y al final el océano.
@@ -511,6 +663,9 @@ public final class Relief {
             depth = Math.min(depth, 44.0) + noise.at(x, z, 60.0, 121) * Math.min(3.0, out / 90.0) + noise.at(x, z, 19.0, 122) * Math.min(0.8, out / 60.0);
             // Bancos de arena paralelos a la costa.
             depth -= Math.max(0.0, Math.sin(out / 15.0 + noise.at(x, z, 80.0, 123) * 2.0)) * smooth(12.0, 40.0, out) * (1.0 - smooth(110.0, 200.0, out)) * 0.9;
+            if (!first) {
+                depth = seabed(x, z, n, out, depth);
+            }
             height = SEA - Math.max(0.15, depth);
             spot.beach = 1.0 - smooth(10.0, 120.0, out);
         }
@@ -545,6 +700,10 @@ public final class Relief {
             if (edge < 0.0) {
                 // En la confluencia manda el más bajo.
                 double deep = piece.old() ? Math.min(2.4, 0.8 + half * 0.4) : 0.8 + Math.min(4.2, half * 0.42);
+                if (!first && half > 2.5) {
+                    // Pozos y bajos: el fondo de un río no es parejo.
+                    deep *= 1.0 + 0.75 * smooth(0.05, 0.5, noise.at(x, z, 41.0, 171)) - 0.35 * smooth(0.05, 0.5, noise.at(x, z, 41.0, 172));
+                }
                 double along = piece.along() + Math.hypot(dx, dn) * t;
                 double pace = Math.max(150.0, half * 2.0 * 16.0);
                 // Entre curva y curva hay un vado donde se cruza caminando.

@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 
 /** Le pasa al juego el relieve de {@link Relief}: la altura exacta de cada columna y qué bioma va en cada lugar. Las cuevas siguen siendo las del juego. */
 public final class ReliefTerrain {
-    private record Key(boolean dry, long seed) {
+    private record Key(boolean dry, long seed, boolean first) {
     }
 
     /** La cuenta tarda unos segundos: se hace en otro hilo y se guarda, porque sirve para todo el mundo. */
@@ -32,7 +32,12 @@ public final class ReliefTerrain {
     private static final Map<RandomState, CompletableFuture<Relief>> KNOWN = Collections.synchronizedMap(new WeakHashMap<>());
 
     public static CompletableFuture<Relief> prepare(Era era, long seed) {
-        return READY.computeIfAbsent(new Key(era == Era.QUEMADO, seed), key -> CompletableFuture.supplyAsync(() -> new Relief(key.dry, key.seed)));
+        return prepare(era, seed, false);
+    }
+
+    /** "first" es la primera forma de este relieve: la guardan los mundos que ya se exploraron con ella. */
+    public static CompletableFuture<Relief> prepare(Era era, long seed, boolean first) {
+        return READY.computeIfAbsent(new Key(era == Era.QUEMADO, seed, first), key -> CompletableFuture.supplyAsync(() -> new Relief(key.dry, key.seed, key.first)));
     }
 
     static void remember(RandomState state, CompletableFuture<Relief> relief) {

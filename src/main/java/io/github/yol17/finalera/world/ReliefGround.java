@@ -105,7 +105,7 @@ final class ReliefGround {
         }
         if (spot.water > 0) {
             bed(spot, biome, x, top, z, fuzz);
-        } else if (spot.beach > 0.0 && random.nextDouble() * 0.36 + 0.32 + fuzz * 0.2 < spot.beach) {
+        } else if (spot.beach > 0.0 && 0.5 + fuzz * 0.3 + tongue(spot, x, z) * 0.22 + (random.nextDouble() - 0.5) * 0.05 < spot.beach) {
             beach(spot, x, top, z, fuzz);
         } else if (ModBiomes.isRange(biome) || spot.base > 72.0) {
             slope(spot, x, top, z, fuzz);
@@ -148,7 +148,7 @@ final class ReliefGround {
         }
         BlockState deep = BasinRocks.seabed(biome, x, z, Relief.SEA - 1 - top, fuzz);
         double near = Relief.fade(-150.0, -40.0, spot.coast + fuzz * 40.0);
-        if (random.nextDouble() < near) {
+        if (0.5 + fuzz * 0.35 + tongue(spot, x, z) * 0.2 < near) {
             deep = switch (shore(spot, x, z, fuzz)) {
                 case SAND -> (top >= 58 && ripple(x, z) ? ModBlocks.RIPPLED_SAND.get() : fuzz > 0.55 ? ModBlocks.FUSULINID_LIMESTONE.get() : Blocks.SAND).defaultBlockState();
                 case MUD -> (fuzz > 0.4 ? Blocks.CLAY : Blocks.MUD).defaultBlockState();
@@ -158,9 +158,14 @@ final class ReliefGround {
         coat(x, top, z, 3, deep);
     }
 
-    /** De qué es la costa en ese bloque: donde se junta la arena con el barro o la piedra, van en manchas cada vez más ralas. */
+    /** Lenguas que entran y salen de la costa: angostas a lo largo de la orilla y largas de tierra a mar. */
+    private double tongue(Spot spot, int x, int z) {
+        return relief.noise(x + noise(x, z, 27.0, 214) * 12.0, spot.coast * 0.26, 12.0, 213);
+    }
+
+    /** De qué es la costa en ese bloque: donde se junta la arena con el barro o la piedra, una entra en la otra en lenguas y manchas enteras. */
     private Spot.Shore shore(Spot spot, int x, int z, double fuzz) {
-        double pick = 0.5 + fuzz * 0.42 + noise(x, z, 11.0, 212) * 0.2 + (random.nextDouble() - 0.5) * 0.3;
+        double pick = Math.clamp(0.5 + noise(x, z, 26.0, 201) * 0.24 + tongue(spot, x, z) * 0.42 + noise(x, z, 15.0, 212) * 0.2, 0.06, 0.94);
         return spot.mud > pick ? Spot.Shore.MUD : spot.stony > pick || spot.mud + spot.stony > 0.97 && spot.stony > spot.mud ? Spot.Shore.ROCK : Spot.Shore.SAND;
     }
 
@@ -254,6 +259,22 @@ final class ReliefGround {
         double long_ = Math.max(1.0E-6, Math.hypot(spot.upX, spot.upZ));
         double above = relief.at(x + (int) Math.round(spot.upX / long_ * 7.0), z + (int) Math.round(spot.upZ / long_ * 7.0)).height - spot.height;
         double roll = random.nextDouble();
+        if (spot.boulder) {
+            // Un pedazo entero que se cayó de arriba: es todo de la misma piedra, con musgo si cayó hace mucho.
+            double kind = noise(x, z, 34.0, 241);
+            Block rock = kind > 0.25 ? Blocks.TUFF : kind > -0.2 ? Blocks.ANDESITE : Blocks.COBBLED_DEEPSLATE;
+            boolean mossy = spot.height < 150.0 && fuzz > 0.1 && roll < 0.35;
+            coat(x, top, z, 6, rock.defaultBlockState());
+            if (mossy) {
+                coat(x, top, z, 1, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+            }
+            return;
+        }
+        if (spot.scree > 0.3 + fuzz * 0.25) {
+            // El pedregal: piedra chica arriba y más grande abajo.
+            coat(x, top, z, 3, (roll < 0.34 ? Blocks.GRAVEL : roll < 0.66 ? Blocks.COBBLESTONE : roll < 0.84 ? Blocks.ANDESITE : roll < 0.95 ? Blocks.TUFF : Blocks.MOSSY_COBBLESTONE).defaultBlockState());
+            return;
+        }
         // Cuanto más alto, menos tierra: primero manchas de roca y arriba de todo, roca pelada.
         double bare = Relief.fade(118.0, 176.0, spot.height + fuzz * 22.0);
         if (drop > 2 || roll * 0.5 + 0.25 < bare) {
@@ -281,7 +302,7 @@ final class ReliefGround {
     /** Donde no crece ningún árbol: el agua que corre, la playa, los claros del pantano y lo alto de la cordillera. */
     static boolean isOpen(Relief relief, BlockPos at) {
         Spot spot = relief.at(at.getX(), at.getZ());
-        if (spot.beach > 0.45 || spot.river < 1.5 && !spot.still) {
+        if (spot.clear || spot.boulder || spot.scree > 0.35 || spot.beach > 0.45 || spot.river < 1.5 && !spot.still) {
             return true;
         }
         double luck = relief.noise(at.getX() * 7.3, at.getZ() * 7.3, 9.0, 231) * 0.5 + 0.5;

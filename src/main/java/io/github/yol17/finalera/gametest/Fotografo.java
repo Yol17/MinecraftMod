@@ -1438,9 +1438,9 @@ public final class Fotografo {
         player.onUpdateAbilities();
         past.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, player.server);
         String[] wanted = switch (SCENE.charAt(SCENE.length() - 1)) {
-            case 'a' -> new String[] {"llanura", "canaveral", "horizonte", "lomas"};
-            case 'b' -> new String[] {"cumbres", "valle", "falda"};
-            default -> new String[] {"arena", "barro", "piedra", "laguna", "mar"};
+            case 'a' -> new String[] {"llanura", "canaveral", "canales", "boca", "horizonte"};
+            case 'b' -> new String[] {"cumbres", "falda", "pedregal", "valle"};
+            default -> new String[] {"arena", "barro", "penon", "laguna", "mar"};
         };
         for (String name : wanted) {
             BlockPos best = null;
@@ -1456,6 +1456,10 @@ public final class Fotografo {
                         case "laguna" -> !relief.isDry() && Math.abs(spot.coast + 60.0) < 12.0 && spot.shore == io.github.yol17.finalera.world.relief.Spot.Shore.MUD ? 0.0 : -1.0E9;
                         case "mar" -> -Math.abs(spot.coast + 90.0) - (spot.shore == shore ? 0.0 : 500.0);
                         case "arena", "barro", "piedra" -> spot.water == 0 && spot.river > 40.0 && spot.shore == shore && Math.abs(spot.coast - 30.0) < 14.0 && relief.at(x + 60, z).shore == shore && relief.at(x - 60, z).shore == shore && relief.at(x + 60, z).coast > -20.0 ? 50.0 - Math.abs(relief.at(x + 60, z).coast - 30.0) : -1.0E9;
+                        case "canales" -> spot.clear && spot.water == 63 && spot.river > 12.0 && relief.at(x + 14, z).reedy && relief.at(x - 14, z).reedy && !relief.at(x + 9, z).clear && !relief.at(x - 9, z).clear ? spot.wet : -1.0E9;
+                        case "boca" -> spot.river < -4.0 && !spot.still && Math.abs(spot.coast - 45.0) < 16.0 ? spot.wide : -1.0E9;
+                        case "pedregal" -> spot.scree > 0.6 && spot.height > 105.0 && spot.height < 165.0 ? relief.at(x + (int) (spot.upX * 3.0), z + (int) (spot.upZ * 3.0)).height - spot.height : -1.0E9;
+                        case "penon" -> -1.0E9;
                         case "lomas" -> spot.base > 72.0 && spot.base < 84.0 && spot.spine > 0.0 ? spot.height - spot.base : -1.0E9;
                         case "cumbres" -> spot.height;
                         case "valle" -> spot.water > 84 && spot.water < 112 && spot.river < 0.0 ? spot.wide * 9.0 + relief.at(x + 70, z).height + relief.at(x - 70, z).height - spot.height * 2.0 : -1.0E9;
@@ -1467,6 +1471,22 @@ public final class Fotografo {
                         best = new BlockPos(x, spot.feet(), z);
                     }
                 }
+            }
+            if (name.equals("penon")) {
+                for (int cell = 0; cell < 400 && best == null; cell++) {
+                    int x = (cell % 20 - 10) * 160;
+                    int z = (cell / 20 - 6) * 160;
+                    for (var site : io.github.yol17.finalera.world.CaveSites.touching(past, x, z)) {
+                        best = site.kind == io.github.yol17.finalera.world.CaveSite.Kind.LIMESTONE ? site.mouth : best;
+                    }
+                }
+                if (best != null) {
+                    // De costado y desde el mar: se ven la boca, el alero y el lomo.
+                    Vec3 rock = Vec3.atCenterOf(best).add(1.0, 8.0, 22.0);
+                    FRAMES.add(new Frame(rock.add(-46.0, 14.0, -44.0), rock, name));
+                    System.out.println("FOTO " + name + " en " + best.toShortString());
+                }
+                continue;
             }
             if (best == null) {
                 continue;
@@ -1491,6 +1511,8 @@ public final class Fotografo {
                     sum += switch (name) {
                         case "llanura", "canaveral" -> spot.water > 0 ? 1.0 : 0.0;
                         case "arena", "barro", "piedra" -> spot.beach > 0.6 && spot.coast > 0.0 ? 1.0 : 0.0;
+                        case "canales" -> spot.clear ? 1.0 / far : 0.0;
+                        case "boca" -> spot.coast < 0.0 ? 1.0 : 0.0;
                         case "horizonte" -> Math.sin(angle);
                         case "laguna", "mar" -> spot.coast > 0.0 ? 1.0 : 0.0;
                         case "valle" -> spot.river < 5.0 && spot.water > 0 ? 1.0 : 0.0;
@@ -1507,12 +1529,15 @@ public final class Fotografo {
                 case "valle" -> 44.0;
                 case "falda" -> 34.0;
                 case "horizonte" -> 40.0;
+                case "canales" -> 5.0;
+                case "boca" -> 48.0;
+                case "pedregal" -> 14.0;
                 case "arena", "barro", "piedra" -> 20.0;
                 case "llanura", "canaveral" -> 62.0;
                 default -> 40.0;
             };
             Vec3 eye = Vec3.atBottomCenterOf(best).add(0.0, up, 0.0);
-            double down = name.equals("horizonte") ? 4.0 : name.equals("valle") ? 28.0 : name.equals("falda") ? 12.0 : up * 1.1;
+            double down = name.equals("horizonte") ? 4.0 : name.equals("valle") ? 28.0 : name.equals("falda") ? 12.0 : name.equals("canales") ? 6.0 : name.equals("pedregal") ? -6.0 : up * 1.1;
             if (name.equals("cumbres")) {
                 eye = new Vec3(eye.x, Math.max(eye.y, peak.getY() - 15.0), eye.z);
                 Vec3 to = Vec3.atCenterOf(peak).add(0.0, -45.0, 0.0);

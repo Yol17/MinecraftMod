@@ -9,9 +9,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /** Del servidor al cliente: con qué número se hizo el relieve de la época. Con eso el cliente sabe dónde está la cordillera, aunque no la haya cargado. */
-public record ReliefPayload(boolean dry, long seed) implements CustomPacketPayload {
+public record ReliefPayload(boolean dry, long seed, boolean first) implements CustomPacketPayload {
     public static final Type<ReliefPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "relief"));
-    public static final StreamCodec<ByteBuf, ReliefPayload> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, ReliefPayload::dry, ByteBufCodecs.VAR_LONG, ReliefPayload::seed, ReliefPayload::new);
+    public static final StreamCodec<ByteBuf, ReliefPayload> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, ReliefPayload::dry, ByteBufCodecs.VAR_LONG, ReliefPayload::seed, ByteBufCodecs.BOOL, ReliefPayload::first, ReliefPayload::new);
     /** Lo pone el cliente al arrancar. */
     public static java.util.function.Consumer<ReliefPayload> listener = payload -> { };
 

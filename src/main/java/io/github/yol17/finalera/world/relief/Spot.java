@@ -42,6 +42,11 @@ public final class Spot {
     public boolean reedy;
     /** Que no se abra ninguna cueva cerca de la superficie: abajo del agua y en la llanura. */
     public boolean firm;
+    /** Un canal o un claro del cañaveral: ahí no crece nada alto. */
+    public boolean clear;
+    /** Cuánto pedregal hay, de cero a uno, y si justo ahí quedó un bloque caído. */
+    public double scree;
+    public boolean boulder;
     /** Adentro de un brazo abandonado o una laguna, no de un río que corre. */
     public boolean still;
 

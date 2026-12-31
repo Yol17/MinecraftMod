@@ -1,6 +1,6 @@
 """Música de las tres peleas. Todo sintetizado, compuesto acá.
 Cada tema son tres capas del mismo largo que suenan a la vez: la 1 siempre, la 2 desde la fase 2 y la 3 en la última. El juego les mueve el volumen.
-Los instrumentos no usan placas, burbujas ni zumbidos, que son los sonidos de los avisos.
+Los instrumentos no usan placas sueltas, burbujas ni zumbidos, que son los sonidos de los avisos.
 Uso: python3 tools/sonidos/musica.py src/main/resources/assets/finalera/sounds/music"""
 import subprocess, sys
 from pathlib import Path
@@ -110,27 +110,77 @@ def toca(capa, ins, golpes, paso, desde, fuerza, lado=0., sala=.25, flojo=.006):
 def golpes(dibujo, nota, fuerte=1., flojo=.5): return [(i, nota, 1, fuerte if c == "X" else flojo) for i, c in enumerate(dibujo) if c in "Xx"]
 
 
+def pata(m, d, v):
+    """Una pata sola: toque de hueso, corto y con nota. De a doce hacen la ola."""
+    t = T(.16); f = hz(m); return (np.sin(2 * np.pi * f * t) * np.exp(-t * 34) + .5 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 60) + filtro(r.standard_normal(len(t)), "band", (700, 3200)) * np.exp(-t * 170) * .5) * v
+
+
+def repta(m, d, v):
+    """Cello que se arrastra de una nota a la otra sin levantar el arco. m = (desde, hasta)."""
+    n = int((d + .12) * SR); t = np.linspace(0, 1, n); f = hz(m[0] + (m[1] - m[0]) * np.clip((t - .25) / .5, 0, 1)); y = np.zeros(n)
+    for _ in range(5): y += 2 * ((np.cumsum(f * 2 ** (r.normal(0, .08) / 12)) / SR + r.random()) % 1) - 1
+    return np.tanh(filtro(filtro(y / 5, "low", 380 + 1300 * v), "high", 45) * 1.6) * adsr(n, .03, .5, .12) * v
+
+
+def raspa(m, d, v):
+    """Costilla de hueso raspada, tipo güiro. Grave y a compás, para que no se confunda con el cascabel de la sacudida."""
+    n = int(d * SR); k = np.cumsum(np.linspace(34, 22, n)) / SR % 1; return filtro(r.standard_normal(n) * np.exp(-k * 7), "band", (380, 1500)) * adsr(n, .02, .8, .06) * v * 1.6
+
+
+def horno(m, d, v):
+    """La turba que arde abajo: un soplido hondo que se aviva y se apaga."""
+    n = int(d * SR); x = filtro(r.standard_normal(n), "band", (48, 260)); return x * np.sin(np.pi * np.arange(n) / n) ** 1.4 * v * 1.8
+
+
+def brasa(m, d, v): t = T(.03); return filtro(r.standard_normal(len(t)), "band", (900, 4200)) * np.exp(-t * r.uniform(150, 500)) * v
+
+
+def hierro(m, d, v):
+    """Golpe de carbón y hierro: opaco, sin campana."""
+    t = T(.9); f = hz(m); return (sum(np.sin(2 * np.pi * f * q * t + q) * np.exp(-t * c) * g for q, c, g in ((1, 5, 1), (1.47, 7, .8), (2.09, 10, .6), (3.41, 16, .4))) * .5 + filtro(r.standard_normal(len(t)), "band", (200, 1800)) * np.exp(-t * 40)) * v
+
+
+def trino(m, d, v):
+    """Dos notas pegadas que se alternan rapidísimo: el hormigueo."""
+    n = int((d + .15) * SR); t = np.arange(n) / SR; k = np.sin(2 * np.pi * 11 * t) > 0; k = np.convolve(k.astype(float), np.ones(300) / 300, "same")
+    return filtro(filtro(sierra(m, n, 4) * k + sierra(m + 1, n, 4) * (1 - k), "low", 2300), "high", 220) * adsr(n, .12, .05, .15) * v
+
+
+def ola(capa, s, t, arriba, fuerza, ida=1, pasos=12, cada=1.):
+    """Las patas de un ciempiés pisan en ola, de la cola a la cabeza: acá corre de un parlante al otro y baja por la escala."""
+    escala = (0, 1, 3, 4, 6, 7, 9, 10)
+    for i in range(pasos):
+        x = i / (pasos - 1); j = pasos - 1 - i; m = arriba - 24 + 12 * (j // 8) + escala[j % 8]
+        capa.pon(pata(m, 0, fuerza * (.35 + .65 * np.sin(np.pi * x) ** .8) * r.uniform(.8, 1.1)), max(0, t + i * cada * s + r.normal(0, .003)), ida * (1.7 * x - .85), .16)
+
+
 def arthropleura():
-    """Marcha en re frigio, 104 pulsos. Algo larguísimo que avanza y no para: las semicorcheas son las patas."""
-    s = 60 / 104 / 4; compas = 16 * s; C = [Capa(24 * compas) for _ in range(3)]
-    bajo = [38, 38, 39, 38, 38, 41, 39, 38] * 2 + [34, 34, 36, 36, 39, 39, 38, 38]
-    tema = [(0, 50, 6), (6, 51, 2), (8, 53, 8), (16, 51, 6), (22, 50, 2), (24, 46, 8), (32, 50, 6), (38, 53, 2), (40, 57, 8), (48, 56, 4), (52, 53, 4), (56, 51, 8), (64, 50, 14)]
-    otro = [(0, 58, 12), (12, 57, 4), (16, 53, 16), (32, 60, 12), (44, 58, 4), (48, 55, 16), (64, 58, 8), (72, 63, 8), (80, 62, 8), (88, 58, 8), (96, 57, 28)]
-    for k in range(24):
-        t, b = k * compas, bajo[k]
-        toca(C[0], pedal, [(0, b - 12, 16, 1)], s, t, .5)
-        toca(C[0], tambor, golpes("X.....x.X..x...." if k % 4 < 3 else "X.....x.X.x.X.xx", 31), s, t, .95)
-        toca(C[0], cello, [(i, b + (1 if i in (6, 14) else 0) + (12 if i == 10 else 0), 1.6, 1 if i % 8 == 0 else .62) for i in range(0, 16, 2)], s, t, .62, -.25)
-        toca(C[0], cuero, golpes("..x...x...x...x.", 0), s, t, .22, .4)
-        toca(C[1], cello, [(i, b + 12 + (0, 0, 1, 0, 3, 1, 0, 0)[i // 2 % 8] * (i % 2 == 0), .8, .9 if i % 4 == 0 else .5) for i in range(16)], s, t, .42, .35)
-        toca(C[1], marco, golpes("..x.X..x..x.X.x.", 45), s, t, .5, .3)
-        toca(C[2], tambor, golpes("X.xxX.xxX.xxXxxx", 38, .9, .45), s, t, .62, .2)
-        toca(C[2], tremolo, [(0, b + 36, 8, .8), (8, b + 37 if k % 2 else b + 36, 8, 1)], s, t, .3, -.4, .4)
-    for j, desde in ((0, 0), (1, 8)):
-        toca(C[1], bronce, [(p, m, d, .95) for p, m, d in tema], s, desde * compas, .55, .1, .4)
-        toca(C[2], coro, [(p, m + 12, d, .9) for p, m, d in tema], s, desde * compas, .5, -.1, .55)
-    toca(C[1], bronce, [(p, m - 12 if m > 60 else m, d, 1) for p, m, d in otro], s, 16 * compas, .6, .1, .4); toca(C[1], cuerdas, [(p, m, d, .9) for p, m, d in otro], s, 16 * compas, .5, -.3, .45)
-    toca(C[2], coro, [(p, m + 7 if m < 58 else m, d, 1) for p, m, d in otro], s, 16 * compas, .55, 0, .55); toca(C[2], bronce, [(p, m, d, .8) for p, m, d in otro], s, 16 * compas, .35, -.3, .4)
+    """Algo larguísimo que repta por un cráter encendido. No hay marcha ni melodía de héroe: olas de patas, un bajo que se arrastra
+    de a medio tono, raspones de hueso y la turba que respira abajo. Avanza, se frena de golpe y vuelve a arrancar, como los bichos."""
+    s = 60 / 126 / 6; compas = 24 * s; C = [Capa(28 * compas) for _ in range(3)]
+    raiz = [38, 38, 39, 38, 38, 40, 39, 37] * 2 + [38, 39, 40, 41, 42, 43, 44, 45] + [38, 38, 38, 37]
+    for k in range(28):
+        t, b, quieto, sube = k * compas, raiz[k], k >= 24, 16 <= k < 24
+        # 1: la turba, las patas y el cuerpo que se arrastra
+        if k % 2 == 0: toca(C[0], horno, [(0, 0, 48, 1)], s, t, .5, 0, .1)
+        for q in r.uniform(0, 24, 9): C[0].pon(brasa(0, 0, .1 * r.pareto(2.5) + .05), t + q * s, r.uniform(-.9, .9), .3)
+        ola(C[0], s, t, 74 + b - 38, .95, 1); ola(C[0], s, t + 12 * s, 74 + b - 38, .8 if not quieto else .4, 1)
+        if not quieto:
+            toca(C[0], repta, [(0, (b, b), 5, 1), (6, (b, b + 1), 5, .75), (12, (b + 1, b), 5, .9), (18, (b - 2 if k % 2 else b + 3, b), 5.5, .8)], s, t, .62, -.1, .15)
+            toca(C[0], tambor, [(0, 30, 1, 1), (9, 30, 1, .45), (12, 30, 1, .7)] + ([(18, 33, 1, .5), (21, 33, 1, .65)] if k % 4 == 3 else []), s, t, .62)
+        else: toca(C[0], repta, [(0, (b, b - 1), 22, .55)], s, t, .6, 0, .3)
+        # 2: hueso, hierro y una segunda ola que cruza al revés
+        toca(C[1], raspa, [(p, 0, d, v) for p, d, v in (((0, 5, 1), (9, 2.5, .6), (12, 5, .9), (18, 2.5, .6), (21, 2.5, .8)) if not quieto else ((0, 10, .6),))], s, t, .5, .45, .25)
+        toca(C[1], hierro, [(6, 45, 1, .8), (18, 44, 1, 1)] if not quieto else [(0, 38, 1, .7)], s, t, .5, -.3, .45)
+        ola(C[1], s, t + 6 * s, 79 + b - 38, .62, -1); ola(C[1], s, t + 18 * s, 79 + b - 38, .62, -1)
+        if not quieto:
+            c = b + 12; toca(C[1], repta, [(0, (c, c + 1), 8, .8), (9, (c + 1, c - 1), 5, .7), (15, (c + 3, c), 8, 1)] if k % 2 == 0 else [(0, (c + 6, c + 3), 11, 1), (12, (c + 1, c), 11, .8)], s, t, .5, .2, .35)
+        # 3: el enjambre; el cuerpo entero encima
+        for q in range(4): ola(C[2], s, t + q * 6 * s, 86 + b - 38, .5, 1 if q % 2 else -1, 12, .5)
+        toca(C[2], tambor, [(p, 36 if p % 6 else 31, 1, .95 if p % 12 == 0 else .5 if p % 6 == 0 else .34) for p in range(0, 24, 3)], s, t, .6 if not quieto else .35, .1)
+        toca(C[2], trino, [(0, b + 36, 11.5, .7), (12, b + 37 if k % 2 else b + 36, 11.5, .95)], s, t, .3, -.35, .4)
+        if sube or k % 4 == 3: toca(C[2], bronce, [(0, b, 10, 1), (0, b + 6, 10, .8), (12, b + 1, 10, 1), (12, b + 7, 10, .8)], s, t, .42, .1, .4)
+        elif not quieto: toca(C[2], bronce, [(0, b, 3, 1), (0, b + 1, 3, .7), (15, b, 2, .8), (15, b + 1, 2, .6)], s, t, .42, .1, .4)
     return C
 
 

@@ -73,6 +73,8 @@ public class TitanArthropleura extends Titan {
     private int siege;
     /** Embiste otra vez enseguida. */
     private boolean again;
+    /** Hace cuánto que alguien está pegado a ella. */
+    private int hugged;
     /** Los pozos sin usar: el lugar del medio, abajo de todo. El último es el más nuevo. */
     private final List<BlockPos> pits = new ArrayList<>();
     private BlockPos trap;
@@ -358,6 +360,16 @@ public class TitanArthropleura extends Titan {
     private void aim() {
         if (prey == null) {
             halt();
+            return;
+        }
+        // Pegarse al costado no es un lugar seguro.
+        Player close = fighters().stream().filter(player -> gap(player) < 3.4).findFirst().orElse(null);
+        hugged = close == null ? Math.max(0, hugged - 1) : hugged + 1;
+        if (hugged > 24) {
+            hugged = 0;
+            begin(TitanMove.THRASH, close);
+            sound(SoundEvents.CAT_HISS, 3.0F, 0.5F);
+            act(Act.THRASH, TitanConfig.THRASH_WARNING.get() + 4);
             return;
         }
         float off = turnTo(prey.position(), 4.0F);

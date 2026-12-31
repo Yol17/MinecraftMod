@@ -10,7 +10,7 @@ public enum TitanMove {
     ERUPTION(TitanKind.ARTHROPLEURA, 2),
     SIEGE(TitanKind.ARTHROPLEURA, 2),
     ROLL(TitanKind.ARTHROPLEURA, 3),
-    THRASH(TitanKind.ARTHROPLEURA, 3),
+    THRASH(TitanKind.ARTHROPLEURA, 1),
     WILDFIRE(TitanKind.ARTHROPLEURA, 3, true),
 
     BITE(TitanKind.PHOLIDERPETON, 1),

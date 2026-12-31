@@ -129,7 +129,7 @@ public final class TitanScreenEffects {
             Vec3 next = from.add(way.scale(t)).add(0.0, -Math.sin(t * Math.PI) * length * 0.015, 0.0);
             Vec3 across = way.cross(next.subtract(camera));
             across = across.lengthSqr() < 1.0E-6 ? new Vec3(0.0, 1.0, 0.0) : across.normalize();
-            across = across.scale(0.045);
+            across = across.scale(0.024);
             float v = (float) (length / pieces * 2.0);
             vertex(pose, buffer, before.subtract(across), 0.0F, 0.0F);
             vertex(pose, buffer, before.add(across), 1.0F, 0.0F);

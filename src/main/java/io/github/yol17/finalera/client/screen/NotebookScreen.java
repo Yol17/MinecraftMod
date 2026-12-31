@@ -68,8 +68,8 @@ public class NotebookScreen extends Screen {
         super(Component.translatable("item.finalera.field_notebook"));
         TitanLore lore = TitanLore.of(net.minecraft.client.Minecraft.getInstance().player);
         news = lore.glows() ? new ArrayList<>(lore.fresh()) : new ArrayList<>();
-        // Si hay algo nuevo, va derecho ahí.
-        for (String key : news) {
+        // Si hay algo nuevo, va derecho ahí: lo último que se anotó es lo que más importa.
+        for (String key : news.reversed()) {
             for (TitanKind kind : TitanKind.values()) {
                 if (entries(kind).contains(key) || TitanLore.key(kind).equals(key)) {
                     openTitan(kind, TitanLore.key(kind).equals(key) ? FACTS : key);

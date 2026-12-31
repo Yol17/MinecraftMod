@@ -43,6 +43,7 @@ final class FotosLibro {
         }
         Shot now = SHOTS.get(shot);
         int t = (step - 100) % 24;
+        mc.options.hideGui = false;
         if (t == 0) {
             mc.setScreen(null);
             Fotografo.onServer(mc, player -> {

@@ -613,6 +613,15 @@ public class TitanPholiderpeton extends Titan {
             double far = Math.min(22.0, Math.max(0.0, way.length() - 3.0));
             from = position();
             Vec3 land = position().add(way.normalize().scale(far));
+            // Al que está en una loma le cae encima de la loma, y no al lado.
+            if (floods()) {
+                for (Mound mound : mounds()) {
+                    if (mound.gone <= 0 && flat(mound.middle.subtract(goal)).length() < 4.5 && flat(mound.middle.subtract(position())).length() < 24.0) {
+                        land = mound.middle;
+                        face(yawTo(land));
+                    }
+                }
+            }
             to = new Vec3(land.x, isMud(land.x, land.z) ? home().getY() - DRAFT : ground(land.x, land.z, home().getY() + 1.0), land.z);
             narrow = false;
             sound(SoundEvents.RAVAGER_ROAR, 3.0F, 0.9F);

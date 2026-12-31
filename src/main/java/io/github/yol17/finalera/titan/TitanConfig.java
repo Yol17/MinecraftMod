@@ -123,7 +123,7 @@ public final class TitanConfig {
         MUD_DRAG_DAMAGE = number(all, "golpe_en_el_fondo", "Dano cada segundo y medio mientras te tiene agarrado", 4.0, 0.0, 100.0);
         MUD_STRUGGLE = number(all, "golpes_para_soltarse", "Cuantos golpes hay que darle para que te suelte", 3, 1, 20);
         MUD_WARNING = number(all, "aviso_mordisco", "Cuanto avisa antes de morder, en la fase 1", 22, 8, 100);
-        MUD_REST = number(all, "descanso", "Cuanto descansa entre ataque y ataque, en la fase 1", 26, 0, 400);
+        MUD_REST = number(all, "descanso", "Cuanto descansa entre ataque y ataque, en la fase 1", 14, 0, 400);
         MUD_SWIM = number(all, "velocidad_en_el_barro", "Bloques por tick. El jugador corre a 0.28", 0.36, 0.02, 1.0);
         MUD_CRAWL = number(all, "velocidad_en_tierra", "Bloques por tick", 0.15, 0.02, 1.0);
         MUD_EAT = number(all, "comiendo", "Cuanto se queda comiendo afuera", 70, 20, 1200);
@@ -151,7 +151,7 @@ public final class TitanConfig {
         SKY_WIND = number(all, "viento", "Fuerza del viento", 0.8, 0.0, 5.0);
         SKY_SPEED = number(all, "velocidad_volando", "Bloques por tick", 0.7, 0.1, 2.0);
         SKY_DASH = number(all, "velocidad_pasada", "Bloques por tick", 1.2, 0.2, 3.0);
-        SKY_CIRCLE = number(all, "vueltas", "Cuanto da vueltas entre ataque y ataque, en la fase 1", 36, 5, 1200);
+        SKY_CIRCLE = number(all, "vueltas", "Cuanto da vueltas entre ataque y ataque, en la fase 1", 22, 5, 1200);
         SKY_WARNING = number(all, "aviso_pasada", "Cuanto avisa antes de tirarse, en la fase 1", 26, 8, 200);
         SKY_REST = number(all, "descanso_posada", "Cuanto se queda posada", 72, 20, 1200);
         SKY_FLAP_WARNING = number(all, "aviso_aletazo", "Cuanto avisa antes del aletazo", 18, 6, 200);

@@ -15,8 +15,8 @@ ATAQUES = {
     ("Nothing stops it. It guesses where I'm going, so I run and change direction every time it shakes. About twelve seconds and it's over.", "No hay con qué pararla. Adivina para dónde voy: corro, y cambio de rumbo cada vez que tiembla. Son unos doce segundos.")),
 "roll": (("The wheel", "La rueda"), ("It curls up slowly, and then nothing stops it: it ran over the trees.", "Se enrosca despacio y después no la para nada: se llevó los árboles por delante."),
     ("It turns wide. I let it come and cross to the other side at the last moment, never straight ahead of it.", "Dobla abierta. La dejo venir y cruzo para el otro lado a último momento. Nunca corro derecho adelante.")),
-"thrash": (("The thrashing", "La sacudida"), ("I stayed for one more hit. It hissed and shook all over.", "Me quedé para un golpe más. Siseó y se sacudió entera."),
-    ("Three seconds of hitting and out. When it hisses, I should already be far away.", "Tres segundos de pegarle y afuera. Cuando sisea, ya tengo que estar lejos.")),
+"thrash": (("The thrashing", "La sacudida"), ("I stayed glued to its side. It hissed and shook all over.", "Me quedé pegado a su costado. Siseó y se sacudió entera."),
+    ("A couple of seconds beside it and out. When it hisses, I should already be far away.", "Un par de segundos al lado y afuera. Cuando sisea, ya tengo que estar lejos.")),
 "wildfire": (("The peat burns", "Arde la turba"), ("It stood up, and the embers ran along the ground to the edge. There was no way out on the ground.", "Se paró, y las brasas corrieron por el suelo hasta el borde. Por el piso no había salida."),
     ("Running is useless: the whole crater burns. I climb onto a stump or a root. Wood holds, peat doesn't.", "Correr no sirve: arde el cráter entero. Me subo a un tocón o a una raíz. La madera aguanta, la turba no.")),
 "bite": (("Bite", "Mordisco"), ("Just before, the mud stopped bubbling.", "Justo antes, el barro dejó de burbujear."),
@@ -250,7 +250,7 @@ def dibujos(g):
     # ---- Pholiderpeton: lo que está abajo del barro no se ve
     def en(im, y, fn): im = tapa(im, y); hace_ = Trazo(im, 3); hace_.barro(y); fn(hace_); return im
     hace("bite", en(PH("lunge_warn", 1.35, zoom=1.7, c=(0, 40, -30)), 132, lambda d: (d.flecha((70, 100), (24, 112), 0))))
-    hace("leap", PH("lunge", .35, zoom=1.2, c=(0, 8, 0)), lambda d: (d.barro(186), d.suelo(186, 10, 110), d.persona(56, 184, 1.3), d.flecha((330, 170), (110, 160), -.42)))
+    hace("leap", PH("lunge", .35, zoom=1.05, c=(0, 20, 0)), lambda d: (d.barro(186), d.suelo(186, 10, 110), d.persona(56, 184, 1.3), d.flecha((330, 170), (110, 160), -.42)))
     hace("wave", en(PH("roar", 1.4, zoom=1.15, c=(0, 26, 0)), 150, lambda d: ([d.linea([(x0 + s * (i * 6), 150 - 26 * math.sin(i / 11 * math.pi) * (1 if i < 8 else .6)) for i in range(12)], 235, 3) for x0, s in ((330, 1), (54, -1))], d.persona(350, 112, 1.1, 1))))
     def saliva(d):
         for i in range(7): t = i / 6; d.burbuja(118 - 92 * t, 84 - 44 * math.sin(t * 2.6) + 40 * t, 7 - 3 * abs(t - .5))

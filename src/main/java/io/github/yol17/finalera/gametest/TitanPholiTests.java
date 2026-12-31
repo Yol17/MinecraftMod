@@ -158,7 +158,7 @@ public class TitanPholiTests {
         helper.runAfterDelay(20, () -> {
             helper.assertFalse(stab(stage, 2), "Lo lastimó hundido");
             titan.act(Act.LURK);
-            stage.level.addFreshEntity(new ItemEntity(stage.level, stage.center.getX() + 0.5, stage.center.getY() + 0.1, stage.center.getZ() - 14.5, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BEEF, 4), 0.0, 0.0, 0.0));
+            stage.level.addFreshEntity(new ItemEntity(stage.level, stage.center.getX() + 5.5, stage.center.getY() - 0.8, stage.center.getZ() - 13.5, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BEEF, 4), 0.0, 0.0, 0.0));
         });
         int[] step = {0};
         int[] time = {0};

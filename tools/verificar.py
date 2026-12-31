@@ -79,13 +79,35 @@ if usados != {p for p in pedidos if p.startswith("titan_")}: mal.append(f"sonido
 # Cuaderno: cada página con su título y un texto que entre en la hoja
 paginas = [p.lower() for p in re.findall(r"^    ([A-Z_0-9]+)\(Era", (J / "notebook/Page.java").read_text(), re.M)]
 hojas = int(re.search(r"SHEETS = (\d+)", (J / "client/screen/NotebookScreen.java").read_text())[1])
-import textwrap
+from PIL import ImageFont
+letra = {t: ImageFont.truetype(str(A / "font/caveat.ttf"), t * 10) for t in (12, 13)}
+def renglones(texto, t, ancho=164):
+    """Cuántos renglones ocupa con la letra del cuaderno, cortando por palabras como el juego."""
+    n, fila = 1, ""
+    for q in texto.replace("%%", "%").split():
+        if letra[t].getlength((fila + " " + q).strip()) / 10 > ancho - 2: n, fila = n + 1, q
+        else: fila = (fila + " " + q).strip()
+    return n
 for p in paginas + [f"sheet{i}" for i in range(hojas)]:
     for l, t in idiomas.items():
         for c in (f"notebook.finalera.{p}", f"notebook.finalera.{p}.text"):
             if c not in t: mal.append(f"{l}: falta {c}")
-        largo = len(textwrap.wrap(t.get(f"notebook.finalera.{p}.text", ""), 25))
-        if largo > (15 if p[:5] == "sheet" else 10): mal.append(f"{l}: {p} tiene {largo} renglones")
+        largo = renglones(t.get(f"notebook.finalera.{p}.text", ""), 13)
+        if largo > (8 if p[:5] == "sheet" else 6): mal.append(f"{l}: {p} tiene {largo} renglones")
+for l, t in idiomas.items():
+    for e in re.findall(r'"era\.finalera\.(\d+)\.text"', json.dumps(t)):
+        if renglones(t[f"era.finalera.{e}.text"], 12, 74) > 7: mal.append(f"{l}: la época {e} no entra al lado de la foto")
+    for c in [c for c in t if c.startswith("notebook.finalera.") and c.endswith(".how")]:
+        largo = renglones(t[c], 13) + renglones(t[c[:-4] + ".clue"], 13)
+        if largo > 8: mal.append(f"{l}: {c} con su pista tiene {largo} renglones")
+    for c in [c for c in t if c.startswith("notebook.finalera.") and c.endswith((".found", ".hint"))]:
+        if renglones(t[c], 13) > 8: mal.append(f"{l}: {c} no entra")
+    for c in [c for c in t if c.startswith("notebook.finalera.titan.") and c.endswith(".real")]:
+        largo = renglones(t[c], 13) + renglones(t[c[:-5] + ".invented"], 13)
+        if largo > 15: mal.append(f"{l}: {c} con lo inventado tiene {largo} renglones")
+# Cada animal del cuaderno con su dibujo
+for p in re.findall(r"^    ([A-Z_0-9]+)\(Era\.\w+, ModEntities", (J / "notebook/Page.java").read_text(), re.M):
+    for d in ("art", "small"): existe("textures", f"finalera:gui/notebook/{d}/{p.lower()}")
 claves += re.findall(r'"(screen\.finalera\.\w+)"', codigo) + [f"era.finalera.{e}{s}" for e in epocas for s in ("", ".text")] + [f"period.finalera.{p.lower()}{s}" for p in re.findall(r"^    ([A-Z]+)\(\d", (J / "world/Period.java").read_text(), re.M) for s in ("", ".text")]
 salas = re.findall(r'^    [A-Z]+\("(\w+)".*?new int\[\] \{([\d, ]+)\}', (J / "ship/Room.java").read_text(), re.M)
 assert len(salas) == 5

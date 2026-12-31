@@ -140,7 +140,7 @@ class Bicho:
             q = np.array(c.get("pivot", (0, 0, 0)), float) * (-1, 1, 1); r = c["rotation"]; C = giro(-r[0], -r[1], r[2]); T = T + R @ (q - C @ q); R = R @ C
         X, Y, Z = (R @ e for e in np.diag(b - a)); P = lambda x, y, z: T + R @ np.array([x, y, z]); W, H = self.k; uv = lambda x, y, dx, dy: (x * 16 / W, y * 16 / H, (x + dx) * 16 / W, (y + dy) * 16 / H)
         for p0, du, dv, t in ((P(a[0], b[1], a[2]), X, Z, uv(u + d, v, w, d)), (P(a[0], a[1], a[2]), X, Z, uv(u + d + w, v, w, d)), (P(b[0], b[1], a[2]), -X, -Y, uv(u + d, v + d, w, h)),
-                              (P(a[0], b[1], b[2]), X, -Y, uv(u + 2 * d + w, v + d, w, h)), (P(a[0], b[1], a[2]), Z, -Y, uv(u, v + d, d, h)), (P(b[0], b[1], b[2]), -Z, -Y, uv(u + d + w, v + d, d, h))):
+                              (P(a[0], b[1], b[2]), X, -Y, uv(u + 2 * d + w, v + d, w, h)), (P(a[0], b[1], a[2]), Z, -Y, uv(u + d + w, v + d, d, h)), (P(b[0], b[1], b[2]), -Z, -Y, uv(u, v + d, d, h))):
             n = np.cross(du, dv); n = n / (np.linalg.norm(n) or 1); luz = .55 + .45 * abs(n @ np.array([.35, .85, .4]))
             esc.cara(p0, du, dv, self.tex, t, luz)
 
@@ -149,9 +149,10 @@ def escena(bicho, clip, t, zoom, yaw, pitch, centro, **mas):
     e = Escena(ANCHO * 2, ALTO * 2, zoom * 2, yaw, pitch, centro); e.img[:] = 0; e.img[..., 0] = -1; bicho.dibuja(e, clip, t, **mas); return e
 
 
-def lapiz(e, semilla, sombra=False):
+def lapiz(e, semilla, sombra=False, fondo=1.):
     """De la escena a un dibujo a lápiz: contornos donde cambia la profundidad, y rayitas donde es oscuro."""
     r = random.Random(semilla); hay = e.z > -1e8; H, W = hay.shape
+    e.z = np.where(hay, e.z * fondo, e.z)       # en los bichos chicos, la misma profundidad se nota menos
     if sombra:
         a = np.where(hay, 205., 0.); a = np.asarray(Image.fromarray(a.astype("uint8")).filter(ImageFilter.GaussianBlur(1.2)).resize((ANCHO, ALTO), Image.LANCZOS)).astype(float)
         im = np.zeros((ALTO, ANCHO, 4)); im[..., :3] = TINTA; im[..., 3] = a; return Image.fromarray(im.astype("uint8"))

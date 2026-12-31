@@ -1,6 +1,7 @@
 package io.github.yol17.finalera.ship;
 
 import net.neoforged.neoforge.event.level.BlockEvent;
+import io.github.yol17.finalera.item.FieldNotebookItem;
 import io.github.yol17.finalera.notebook.FieldNotes;
 import io.github.yol17.finalera.world.Era;
 import io.github.yol17.finalera.registry.ModItems;
@@ -890,6 +891,9 @@ public final class Interior {
         player.stopRiding();
         player.setPortalCooldown();
         player.changeDimension(new DimensionTransition(to, spot, Vec3.ZERO, yaw, 0.0F, DimensionTransition.PLACE_PORTAL_TICKET));
+        if (to.dimension() == LEVEL) {
+            FieldNotebookItem.give(player);
+        }
         for (Dinosaur pet : pack) {
             if (to.dimension() == LEVEL && pet.getBbHeight() > 7.5F) {
                 player.displayClientMessage(Component.translatable("message.finalera.too_big"), true);

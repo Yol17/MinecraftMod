@@ -4,22 +4,27 @@ import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.FossilBlock;
 import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
 import io.github.yol17.finalera.entity.Species;
+import io.github.yol17.finalera.item.FieldNotebookItem;
 import io.github.yol17.finalera.notebook.FieldNotes;
 import io.github.yol17.finalera.notebook.Page;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModEntities;
 import io.github.yol17.finalera.registry.ModItems;
+import io.github.yol17.finalera.rift.RiftTravel;
+import io.github.yol17.finalera.ship.Interior;
 import io.github.yol17.finalera.world.Era;
 import io.github.yol17.finalera.world.Period;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -104,5 +109,49 @@ public class CuadernoTests {
         boolean made = helper.getLevel().getRecipeManager().getRecipes().stream().anyMatch(recipe -> recipe.value().getResultItem(helper.getLevel().registryAccess()).is(ModItems.TIME_MACHINE.get()));
         helper.assertFalse(made, "Todavía hay una receta de la máquina");
         helper.succeed();
+    }
+
+    /** La primera vez que entra a la máquina recibe uno, y nunca un segundo. */
+    @GameTest(template = "prueba_vacia")
+    public static void laMaquinaDaUnSoloCuaderno(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        FieldNotebookItem.give(player);
+        helper.assertTrue(books(player) == 1, "No apareció el cuaderno: " + books(player));
+        player.getInventory().clearContent();
+        FieldNotebookItem.give(player);
+        helper.assertTrue(books(player) == 0, "Al volver a entrar dio otro");
+        Player crafty = helper.makeMockPlayer(GameType.SURVIVAL);
+        crafty.getInventory().add(ModItems.FIELD_NOTEBOOK.toStack());
+        FieldNotebookItem.give(crafty);
+        helper.assertTrue(books(crafty) == 1, "Le dio otro al que ya tenía: " + books(crafty));
+        Player full = helper.makeMockPlayer(GameType.SURVIVAL);
+        full.setPos(helper.absolutePos(new BlockPos(2, 2, 2)).getCenter());
+        for (int i = 0; i < full.getInventory().items.size(); i++) {
+            full.getInventory().items.set(i, new ItemStack(Items.DIRT, 64));
+        }
+        FieldNotebookItem.give(full);
+        helper.succeedWhen(() -> helper.assertItemEntityPresent(ModItems.FIELD_NOTEBOOK.get(), new BlockPos(2, 2, 2), 3.0));
+    }
+
+    /** Entrando de verdad a la máquina, no solo llamando a la entrega. */
+    @GameTest(template = "prueba_vacia", batch = "ruina_cuaderno", timeoutTicks = 6000)
+    public static void alEntrarApareceElCuaderno(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        PasadoTests.world(helper, Interior.LEVEL);
+        ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
+        UUID ship = UUID.randomUUID();
+        TimeMachineBlockEntity.settle(past, RiftTravel.home(past, new BlockPos(-3500, 80, 2500), Era.PANTANO), ship, BlockPos.ZERO);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.getInventory().clearContent();
+        Interior.enter(player, ship);
+        helper.assertTrue(player.level().dimension() == Interior.LEVEL && books(player) == 1, "Entró a " + player.level().dimension().location() + " con " + books(player) + " cuadernos");
+        Interior.enter(player, ship);
+        helper.assertTrue(books(player) == 1, "La segunda entrada dio otro");
+        server.getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    private static int books(Player player) {
+        return player.getInventory().countItem(ModItems.FIELD_NOTEBOOK.get());
     }
 }

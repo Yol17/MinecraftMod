@@ -233,29 +233,25 @@ public final class Fotografo {
         if (SCENE.equals("maquina")) {
             trip(mc, machine);
         } else {
-            if (ticks == 100) {
-                mc.setScreen(book);
-            }
-            if (ticks == 110) {
-                shoot(mc, "cuaderno_a");
-                book.openChapter(2);
-                mc.setScreen(book);
-            }
-            if (ticks == 120) {
-                shoot(mc, "cuaderno_b");
-                book.openEpisode(Era.PANTANO, Page.ARTHROPLEURA);
-                mc.setScreen(book);
-            }
-            if (ticks == 130) {
-                shoot(mc, "cuaderno_c");
-                book.openEpisode(Era.BOSQUE, Page.PATAGOTITAN);
-                mc.setScreen(book);
-            }
-            if (ticks == 140) {
-                shoot(mc, "cuaderno_d");
+            // Cada par de hojas, y diez ticks después su foto.
+            List<java.util.function.Consumer<NotebookScreen>> spreads = List.of(NotebookScreen::openIndex, open -> open.openChapter(0), open -> open.openChapter(2), open -> open.openChapter(4), open -> open.openChapter(6),
+                    open -> open.openPart(io.github.yol17.finalera.world.Period.CARBONIFEROUS), open -> open.openPart(io.github.yol17.finalera.world.Period.CRETACEOUS), open -> open.openEpisode(Era.PANTANO, Page.ARTHROPLEURA),
+                    open -> {
+                        open.openEpisode(Era.PANTANO, Page.PHOLIDERPETON);
+                        open.showAlive(true);
+                    }, open -> open.openEpisode(Era.PANTANO, Page.PYRITE_SUN), open -> open.openEpisode(Era.PANTANO, Page.PLACE_310), open -> open.openEpisode(Era.BOSQUE, Page.PATAGOTITAN), open -> open.openEpisode(Era.BOSQUE, Page.of(Era.BOSQUE).getFirst()));
+            int spread = (ticks - 100) / 10;
+            if (ticks >= 100 && ticks % 10 == 0 && spread <= spreads.size()) {
+                if (spread > 0) {
+                    shoot(mc, "cuaderno_" + (char) ('a' + spread - 1));
+                }
+                if (spread < spreads.size()) {
+                    spreads.get(spread).accept(book);
+                    mc.setScreen(book);
+                }
             }
         }
-        if (SCENE.equals("cuaderno") && ticks == 150 || arrived == 1910 || ticks == 9000) {
+        if (SCENE.equals("cuaderno") && ticks == 250 || arrived == 1910 || ticks == 9000) {
             System.out.println("FOTO listo");
             mc.stop();
         }

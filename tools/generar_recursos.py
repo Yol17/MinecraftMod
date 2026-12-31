@@ -2092,6 +2092,7 @@ import luz; luz.generar(globals()); TEXTOS |= luz.TEXTOS
 import fuego; fuego.generar(globals()); TEXTOS |= fuego.TEXTOS
 import titanes_juego; titanes_juego.generar(globals()); TEXTOS |= titanes_juego.TEXTOS
 import cuaderno_titanes; cuaderno_titanes.generar(globals()); TEXTOS |= cuaderno_titanes.TEXTOS
+import cuaderno_libro; cuaderno_libro.generar(globals())
 import ruina; ruina.generar(globals()); TEXTOS |= ruina.TEXTOS
 import lobby; lobby.generar(globals()); TEXTOS |= lobby.TEXTOS
 import salas_nuevas; salas_nuevas.generar(globals()); TEXTOS |= salas_nuevas.TEXTOS

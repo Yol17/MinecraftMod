@@ -489,9 +489,9 @@ public class NotebookScreen extends Screen {
     private void renderIndex(GuiGraphics graphics, FieldNotes notes, int mouseX, int mouseY) {
         title(graphics, title, LEFT, RUST);
         image(graphics, picture("art/cover"), LEFT + 6, TOP + 24, 152, 86);
-        int y = text(graphics, Component.translatable("screen.finalera.how_to"), LEFT, TOP + 116, COLUMN, INK) + 5;
+        int y = text(graphics, Component.translatable("screen.finalera.how_to"), LEFT, TOP + 114, COLUMN, INK) + 7;
         small(graphics, Component.translatable("screen.finalera.chapter", 1), LEFT, y, COLUMN, FADED);
-        link(graphics, Component.translatable("screen.finalera.chapter1"), LEFT, y + 9, COLUMN, mouseX, mouseY, () -> openChapter(0));
+        link(graphics, Component.translatable("screen.finalera.chapter1"), LEFT, y + 10, COLUMN, mouseX, mouseY, () -> openChapter(0));
 
         title(graphics, Component.translatable("screen.finalera.timeline"), RIGHT, RUST);
         // Una línea de abajo hacia arriba en el tiempo: arriba lo más viejo, abajo hoy.
@@ -592,7 +592,7 @@ public class NotebookScreen extends Screen {
             }
         }
         int each = Math.min(58, (BOTTOM - TOP + 8) / part.stops.size());
-        int wide = part.stops.size() > 3 ? 62 : 80;
+        int wide = part.stops.size() > 3 ? 62 : 72;
         y = TOP + 3;
         for (int i = 0; i < part.stops.size(); i++) {
             int millions = part.stops.get(i);
@@ -600,11 +600,12 @@ public class NotebookScreen extends Screen {
             boolean open = era != null && notes.visited(era);
             int x = RIGHT + wide + 12;
             int room = COLUMN - wide - 12;
+            int below = small(graphics, Component.translatable("screen.finalera.episode", i + 1, millions), x, y, room, FADED) + 1;
             if (open) {
                 Link link = new Link(RIGHT, y - 2, COLUMN, each - 4, () -> openEpisode(era, Page.of(era).getFirst()));
                 links.add(link);
                 photo(graphics, TimeMachineScreen.photo(era), RIGHT + 2, y + 3, wide, i % 2 == 0 ? -2.0F : 1.6F);
-                int bottom = text(graphics, era.title(), x, y + 9, room, link.contains(mouseX, mouseY) ? RUST : INK);
+                int bottom = text(graphics, era.title(), x, below, room, link.contains(mouseX, mouseY) ? RUST : INK);
                 bar(graphics, notes.count(era) / (float) Page.of(era).size(), x, bottom + 2, 38);
                 count(graphics, notes, era, RIGHT + COLUMN, bottom);
             } else {
@@ -615,9 +616,8 @@ public class NotebookScreen extends Screen {
                 graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
                 Component unknown = styled(Component.literal("?"), TITLE);
                 graphics.drawString(font, unknown, RIGHT + 2 + (wide - font.width(unknown)) / 2, y + high / 2 - 8, FADED, false);
-                small(graphics, Component.translatable("screen.finalera.not_there"), x, y + 9, room, FADED);
+                small(graphics, Component.translatable("screen.finalera.not_there"), x, below, room, FADED);
             }
-            small(graphics, Component.translatable("screen.finalera.episode", i + 1, millions), x, y, room, FADED);
             y += each;
         }
     }
@@ -775,7 +775,7 @@ public class NotebookScreen extends Screen {
         Quaternionf pose = new Quaternionf().rotateZ((float) Math.PI).rotateX(-0.2F).rotateY((float) Math.toRadians(turn));
         // El recorte va en medidas de la ventana, no del libro.
         graphics.enableScissor((int) (originX + RIGHT * scale), (int) (originY + (TOP + 18) * scale), (int) (originX + (RIGHT + COLUMN) * scale), (int) (originY + (TOP + 111) * scale));
-        InventoryScreen.renderEntityInInventory(graphics, RIGHT + COLUMN / 2.0F, TOP + 98, 60.0F / size, new Vector3f(), pose, null, model);
+        InventoryScreen.renderEntityInInventory(graphics, RIGHT + COLUMN / 2.0F, TOP + 98, 74.0F / size, new Vector3f(), pose, null, model);
         graphics.disableScissor();
     }
 
@@ -816,7 +816,7 @@ public class NotebookScreen extends Screen {
         title(graphics, Component.translatable("entity.finalera.titan_" + name), LEFT, RUST);
         if (done) {
             Component beaten = hand("screen.finalera.titan_done");
-            graphics.drawString(font, beaten, LEFT + COLUMN - font.width(beaten), TOP + 3, GREEN, false);
+            graphics.drawString(font, beaten, LEFT + COLUMN - font.width(beaten), TOP + 20, GREEN, false);
         }
         sketch(graphics, name + (done ? "_full" : "_shadow"), LEFT + (COLUMN - 134) / 2, TOP + 18, 134);
         int y = TOP + 95;
@@ -833,10 +833,10 @@ public class NotebookScreen extends Screen {
         if (!secrets.isEmpty()) {
             Component label = hand("screen.finalera.titan_secrets");
             graphics.drawString(font, label, x, BOTTOM + 2, FADED, false);
-            x += font.width(label) + 6;
+            x += font.width(label) + 10;
             for (TitanSecret secret : secrets) {
                 note(graphics, TitanLore.key(secret), styled(Component.literal(String.valueOf(secret.phase)), HAND), x, BOTTOM + 2, mouseX, mouseY);
-                x += 12;
+                x += 15;
             }
         }
         if (done) {

@@ -212,7 +212,7 @@ def laminas():
     def tira(d): d.suelo(178); grieta(d, 176, 96, 140); d.flecha((214, 96), (344, 84), .12); [d.linea([(150 - 22 * i, 70 + 18 * i), (164 - 12 * i, 76 + 14 * i)], 170, 2) for i in range(4)]; [d.linea([(d.r.uniform(60, 300), 178), (d.r.uniform(60, 300), 178)], 60, 1) for _ in range(4)]; d.persona(70, 178, 1.7)
     hace("sheet1", tira)
     hace("sheet2", lambda d: (d.suelo(190), nube(d, 216, 66, 1.25), d.rayo(196, 86, 186, 4), d.rayo(246, 84, 184, 3), [d.linea([(214 + s * 10 * i, 188), (218 + s * 16 * i, 160 - 6 * i)], 120, 2, (222, 142, 40)) for i in range(1, 5) for s in (-1, 1)], d.persona(46, 192, 1.4)))
-    def concha(d): d.suelo(188); amonite(d, 200, 112, 104); [d.d.arc(d.q(200 - r, 112 - r * .94, 200 + r, 112 + r * .94), a, a + 40, fill=(176, 98, 44, 240), width=8) for r, a in ((80, 196), (84, 262), (72, 60))]; grieta(d, 288, 150, 60); d.persona(350, 190, 1.2)
+    def concha(d): R = lambda q: 104 * math.exp((q - 4 * math.pi) * .185); d.suelo(188); amonite(d, 200, 112, 104); [d.linea([(200 + math.cos(q) * R(q) * k, 112 + math.sin(q) * R(q) * k * .94) for q, k in ((a, 1.05), (a + .04, .82), (a, .62), (a, .36))], 240, 6, (176, 98, 44)) for a in (3 * math.pi - .3, 3.45 * math.pi, 3.8 * math.pi)]; grieta(d, 288, 150, 60); d.persona(350, 190, 1.2)
     hace("sheet3", concha)
     def caida(d):
         for i in range(7): r = 20 + i * 26; d.d.arc(d.q(192 - r * 1.2, 104 - r * .72, 192 + r * 1.2, 104 + r * .72), 20 + i * 47, 290 + i * 47, fill=(*TINTA, 210 - i * 20), width=4)

@@ -88,11 +88,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # También sirven: sitio_arbol, sitio_arbol_lejos, sitio_laguna, sitio_laguna_lejos, sitio_turba, sitio_turba_lejos, sitio_variedad, titan_fotos, titan_video1 a 3, titan_pfotos, titan_pvideo1 a 3, actos_arthropleura, actos_pholiderpeton, actos_meganeura, hueso, sitio_raices, sitio_gas, sitio_caliza, sitio_mina, sitio_brasas, sitio_lago, sitio_columnas, sitio_techo, sitio_mar, sitio_variedad, azar_pantano, azar_cordillera, azar_305, incendio, retoques, minerales, cueva_310, cueva_cordillera, cueva_305, cueva (revisa la luz en movimiento), capas, coal_swamp, pangea_range, crinoid_sea, panthalassa, cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
+        # También sirven: sitio_arbol, sitio_arbol_lejos, sitio_laguna, sitio_laguna_lejos, sitio_turba, sitio_turba_lejos, sitio_variedad, titan_fotos, titan_video1 a 3, titan_pfotos, titan_pvideo1 a 3, hueso, sitio_raices, sitio_gas, sitio_caliza, sitio_mina, sitio_brasas, sitio_lago, sitio_columnas, sitio_techo, sitio_mar, sitio_variedad, azar_pantano, azar_cordillera, azar_305, incendio, retoques, minerales, cueva_310, cueva_cordillera, cueva_305, cueva (revisa la luz en movimiento), capas, coal_swamp, pangea_range, crinoid_sea, panthalassa, cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
         include:
-          - {n: 1, escena: actos_arthropleura}
-          - {n: 2, escena: actos_pholiderpeton}
-          - {n: 3, escena: actos_meganeura}
+          - {n: 1, escena: titan_actos_arthropleura}
+          - {n: 2, escena: titan_actos_pholiderpeton}
+          - {n: 3, escena: titan_actos_meganeura}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -113,7 +113,7 @@ jobs:
           FOTO_ESCENA: ${{ matrix.escena }}
         run: timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFoto 2>&1 | tee foto.log
       - name: Volcar los titanes
-        if: always() && (startsWith(matrix.escena, 'titan_') || startsWith(matrix.escena, 'actos_'))
+        if: always() && startsWith(matrix.escena, 'titan_')
         shell: bash
         run: |
           python3 - <<'EOF'
@@ -126,7 +126,7 @@ jobs:
               for i in range(0, len(t), 30000): print(f"IMG|{n}|{t[i:i + 30000]}")
           EOF
       - name: Resumir las fotos
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'actos_')
+        if: always() && !startsWith(matrix.escena, 'titan_')
         shell: bash
         run: |
           m=$(grep -nE 'FOTO |java:[0-9]+: error|finalera.*Exception' foto.log | cut -c1-260 | head -40 || true)
@@ -139,22 +139,22 @@ jobs:
           open("foto.txt", "w").write("\n".join(s[i:i + 3900] for i in range(0, len(s), 3900)))
           EOF
       - name: Foto 1
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'actos_')
+        if: always() && !startsWith(matrix.escena, 'titan_')
         shell: bash
         run: tail -n +1 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 0+NR, $0}' || true
       - name: Foto 2
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'actos_')
+        if: always() && !startsWith(matrix.escena, 'titan_')
         shell: bash
         run: tail -n +11 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 10+NR, $0}' || true
       - name: Foto 3
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'actos_')
+        if: always() && !startsWith(matrix.escena, 'titan_')
         shell: bash
         run: tail -n +21 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 20+NR, $0}' || true
       - name: Foto 4
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'actos_')
+        if: always() && !startsWith(matrix.escena, 'titan_')
         shell: bash
         run: tail -n +31 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 30+NR, $0}' || true
       - name: Foto 5
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'actos_')
+        if: always() && !startsWith(matrix.escena, 'titan_')
         shell: bash
         run: tail -n +41 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 40+NR, $0}' || true

@@ -25,7 +25,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Cada ataque de cada titán, de cerca y con un blanco quieto: actos_arthropleura, actos_pholiderpeton y actos_meganeura. */
+/** Cada ataque de cada titán, de cerca y con un blanco quieto: titan_actos_arthropleura, titan_actos_pholiderpeton y titan_actos_meganeura. */
 final class FotosActos {
     /** Cuánto dura, desde dónde se mira (al costado, para arriba y para adelante del titán) y qué se hace en cada tick. */
     private record Take(String name, int ticks, Vec3 eye, IntConsumer play) {
@@ -48,7 +48,7 @@ final class FotosActos {
 
     static void run(Minecraft mc, String scene) throws Exception {
         step++;
-        String kind = scene.substring(6);
+        String kind = scene.substring(12);
         if (step == 40) {
             Fotografo.onServer(mc, player -> setUp(player, kind));
         }
@@ -124,7 +124,9 @@ final class FotosActos {
 
     private static void frame(ServerPlayer player, Take now, int t) {
         now.play.accept(t);
-        puppet.moveTo(bot.getX(), bot.getY(), bot.getZ(), titan.getYRot() + 180.0F, 0.0F);
+        // En el agarre va un paso atrás del bot, para que la boca lo encuentre a él primero.
+        Vec3 shown = now.name.equals("agarre") && !bot.isPassenger() ? bot.position().add(Vec3.directionFromRotation(0.0F, titan.getYRot()).scale(2.4)) : bot.position();
+        puppet.moveTo(shown.x, shown.y, shown.z, titan.getYRot() + 180.0F, 0.0F);
         Vec3 middle = titan.position().add(0.0, titan.isBuried() ? 6.0 : 1.8, 0.0);
         if (t == 0 || !clear(player, middle, eye(middle, now, corner))) {
             // Si algo tapa, se cambia a otro lado de una vez.
@@ -171,7 +173,7 @@ final class FotosActos {
                 bot.setPos(spot(5, 0, 14));
             }
         })));
-        TAKES.add(new Take("choque", 120, new Vec3(-14, 5, 10), tell.andThen(t -> {
+        TAKES.add(new Take("choque", 135, new Vec3(-14, 5, 10), tell.andThen(t -> {
             if (t == 0) {
                 // El primer tronco con el camino libre desde el medio.
                 ServerLevel level = (ServerLevel) one.level();
@@ -191,8 +193,9 @@ final class FotosActos {
                 System.out.println("FOTO tronco en " + tree.subtract(spot(0, 0, 0)));
                 one.skipTo(1);
                 one.moveTo(from.x, center.getY(), from.z, (float) Math.toDegrees(Math.atan2(-out.x, out.z)), 0.0F);
-                bot.setPos(tree.add(out.scale(4.0)));
-                one.act(TitanArthropleura.Act.WINDUP);
+                // Que lo busque por su cuenta: el blanco está justo adelante del tronco.
+                bot.setPos(tree.subtract(out.scale(3.5)));
+                one.act(TitanArthropleura.Act.AIM);
             }
         })));
         TAKES.add(new Take("bajo_la_turba", 170, new Vec3(-14, 5, 10), tell.andThen(t -> {
@@ -246,8 +249,8 @@ final class FotosActos {
                 }
             })));
         }
-        land(one, tell, "huele", 40, TitanPholiderpeton.Act.SNIFF, new Vec3(-9, 2, 12), new Vec3(0, 0, 40));
-        land(one, tell, "come", 40, TitanPholiderpeton.Act.EAT, new Vec3(-9, 2, 12), new Vec3(0, 0, 40));
+        land(one, tell, "huele", 40, TitanPholiderpeton.Act.SNIFF, new Vec3(-9, 2, 12), new Vec3(0, 0, 37));
+        land(one, tell, "come", 40, TitanPholiderpeton.Act.EAT, new Vec3(-9, 2, 12), new Vec3(0, 0, 37));
         land(one, tell, "mordisco", 40, TitanPholiderpeton.Act.BITE, new Vec3(-11, 2.5, 9), new Vec3(0, 0, 34.6));
         land(one, tell, "coletazo", 38, TitanPholiderpeton.Act.SWEEP, new Vec3(-12, 9, -4), new Vec3(5, 0, 24));
         TAKES.add(new Take("gas", 110, new Vec3(-15, 5, 4), tell.andThen(t -> {

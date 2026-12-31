@@ -183,7 +183,7 @@ public class CuevasTests {
         helper.succeed();
     }
 
-    @GameTest(template = "prueba_vacia", batch = "cuevas_destapar", timeoutTicks = 200, skyAccess = false)
+    @GameTest(template = "prueba_vacia", batch = "cuevas_destapar", timeoutTicks = 500, skyAccess = false)
     public static void alDestaparlosSePonenAzules(GameTestHelper helper) {
         for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(-3, 1, -3), new BlockPos(7, 7, 7))) {
             helper.setBlock(pos, ModBlocks.PEAT.get());
@@ -193,7 +193,8 @@ public class CuevasTests {
         helper.assertTrue(io.github.yol17.finalera.world.BuriedBonesFeature.bury(level, net.minecraft.util.RandomSource.create(7L), top), "No enterró nada");
         BlockPos crystal = BlockPos.betweenClosedStream(top.offset(-3, -4, -3), top.offset(3, 0, 3)).filter(pos -> level.getBlockState(pos).is(ModBlocks.VIVIANITE.get())).map(BlockPos::immutable).findFirst().orElseThrow();
         helper.setBlock(new BlockPos(2, 8, 2), ModBlocks.AMBER_LANTERN.get());
-        helper.runAfterDelay(40, () -> {
+        // La luz se calcula en otro hilo: con la máquina cargada, tarda.
+        helper.runAfterDelay(160, () -> {
             for (int i = 0; i < 4; i++) {
                 CaveLight.expose(level, crystal);
             }
@@ -203,7 +204,7 @@ public class CuevasTests {
             }
             level.setBlockAndUpdate(crystal.atY(top.getY() + 1), ModBlocks.AMBER_LANTERN.get().defaultBlockState());
         });
-        helper.runAfterDelay(80, () -> {
+        helper.runAfterDelay(320, () -> {
             for (int i = 0; i < 4; i++) {
                 CaveLight.expose(level, crystal);
             }

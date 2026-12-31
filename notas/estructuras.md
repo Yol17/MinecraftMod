@@ -20,12 +20,18 @@ Rama `estructuras-0.43`, sale de `cuevas-0.35` (unida hasta a653a93, versión 0.
   La forja la hace este chat; la clonación, otro. La sala de titanes va debajo del laboratorio, no es una sala aparte.
   - [x] **4A, camarote.** Aprobado. `Cabin.java`: sale del lobby al lado de la ventana y está desde el principio. El cofre guarda lo de cada jugador por separado. La cama original del lobby se muda sola.
     El cofre personal se mejora: 27, 54 y 108 lugares por jugador. Los cajones siempre tienen 108; el nivel dice cuántos se ven.
-  - [ ] **4B, almacenamiento.** Hecho, falta el visto bueno.
+  - [x] **4B, almacenamiento.** Aprobado.
     - `Depot` es lo guardado (en `Depots`, un archivo del mundo, uno por máquina); `DepotWall`, la pared y las bocas; `DepotMenu` y `DepotPayloads`, la pantalla. Todo pedido se resuelve en el servidor.
     - Lo que crece con materiales usa `Upgrade` y la pantalla `RoomScreen`. `Supply.gather` toma de la mochila y después del depósito (desde el nivel 2).
     - Las bocas van en la pared del pasaje de cada sala. Si 4C o 4D cambian el pasaje, revisar `DepotWall.seek`.
     - Para el chat de clonación: hoy nada se echa a perder. Si las muestras o la comida se empiezan a pudrir, `Depot.preserves()` dice si el depósito las conserva (nivel 3).
-  - [ ] 4C, taller. 4D, laboratorio. 4E, galería.
+  - [ ] **4C, taller; 4D, laboratorio; 4E, galería.** Hechas juntas por pedido de Dai, falta el visto bueno.
+    - Taller: `Foundry` (forma), `Smelt` (qué funde cada cámara), `FoundryBlockEntity` y `FoundryMenu`. Para sumar una cámara: combustible y recetas en `Smelt`, y subir `Foundry.WORKING`.
+    - Mejorar objetos: `Craft.improve` conserva todo. Si está el objeto `arthropleura_plate` del chat de titanes, la armadura de quitina negra pide una placa por pieza.
+    - Óxido: `Rust`. Pasa una sola vez, en la primera caída por la ruina.
+    - Laboratorio: ver `notas/para-la-clonacion.md`.
+    - Galería: `Gallery`, donde iba la sala de titanes. Los premios de las colecciones los elige Dai; se enganchan en `ShowcaseBlock`, donde avisa que se completó.
+    - Bases de antes: `Interior.remodel`. Un mueble que choca se corre al lugar libre más cercano con todo adentro.
 - [ ] **Etapa 5, puerta giratoria y cámaras.**
 
 Ojo: la concha nueva mide unas tres veces más que la anterior (8 x 6 x 5).

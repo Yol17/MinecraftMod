@@ -40,10 +40,16 @@ TitanArena.at(TitanKind.ARTHROPLEURA, centro, 36)
 - Más allá de `FLOOD` hacen falta 12 bloques de tierra firme y pareja: ahí cae cuando lo saca el gas. El radio de la arena los incluye.
 - Las lomitas secas adentro del anillo, de un bloque más que la orilla, sirven de refugio.
 
-## Para el chat de modelos: las animaciones que faltan
+## Las animaciones de pelea (hechas, rama titanes-animaciones)
 
-Los nombres van tal cual. «Golpe» es el momento en que el juego hace el daño. Las que dicen «bucle» se repiten; las demás se quedan en el último cuadro.
-Si una dura distinto, avisar: los tiempos están en `config/finalera-titanes.toml` y se acomodan.
+Están todas, con estos nombres, y ya reemplazan a las provisorias. «Golpe» es el momento en que el juego hace el daño. Las que dicen «bucle» se repiten; las demás se quedan en el último cuadro.
+
+- Se hacen en `tools/titanes_ataques.py`. Cada titán elige la suya en `clip()`, según lo que esté haciendo.
+- **No se tocó ningún tiempo de la pelea ni de la configuración.** Donde el juego y la lista no coinciden, la animación se estira o se apura sola para que su golpe caiga en el del juego (`TitanClip.hit`). Si se cambia un aviso en `config/finalera-titanes.toml`, la animación lo sigue.
+- Van a otra velocidad que la de la tabla: `bite` (golpe a los 0,9 s), `tail_sweep` (1 s), `gust` (1,3 s), `lunge` (0,55 s), `eat` (2 s), `shocked` (0,7 s) y `drag` (una sacudida cada 1,5 s, que es cuando duele).
+- Hay tres de más, porque esos avisos no tenían animación: `lunge_warn` (Pholiderpeton, 1,5 s: saca la cabeza del barro y abre la boca), `dive_warn` (Meganeura, 1,6 s: se para en el aire con las patas abiertas) y `buck_warn` (Meganeura, 1,1 s: se sacude antes de corcovear).
+- La panza del Arthropleura y el abdomen de la Meganeura tienen una capa de luz aparte (`titan_*_exposed.png`, `TitanGlowLayer`) que late solo cuando hay que pegarles ahí.
+- Para verlas de cerca, las escenas `titan_actos_arthropleura`, `titan_actos_pholiderpeton` y `titan_actos_meganeura` del fotógrafo.
 
 ### Titan_Arthropleura
 | Nombre | Dura | Golpe | Qué se ve |

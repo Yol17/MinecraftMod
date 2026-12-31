@@ -107,6 +107,16 @@
       "finalera:music/meganeura_3"
     ]
   },
+  "music.meganeura_gather": {
+    "sounds": [
+      "finalera:music/meganeura_gather"
+    ]
+  },
+  "music.meganeura_tempest": {
+    "sounds": [
+      "finalera:music/meganeura_tempest"
+    ]
+  },
   "music.pholiderpeton_1": {
     "sounds": [
       "finalera:music/pholiderpeton_1"

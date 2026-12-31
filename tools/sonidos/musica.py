@@ -242,51 +242,104 @@ def flecha(capa, s, t, desde, notas, fuerza, ida=1, ins=None):
     for i, m in enumerate(notas): capa.pon((ins or cuerda_metal)(desde + m, 0, fuerza * (.45 + .55 * i / len(notas))), t + i * .5 * s, ida * (1.7 * i / (len(notas) - 1) - .85), .4)
 
 
+def batido(m, d, v):
+    """Un ala de verdad grande: el mismo arco corto, pero grave, con golpe de aire y rasposo."""
+    t = T(.2); n = len(t); return np.tanh(((filtro(sierra(m, n, 4, .1), "low", 500 + 1500 * v) * 1.5 + filtro(r.standard_normal(n), "band", (120, 900)) * .5) * np.minimum(t / .006, 1) * np.exp(-t * 17)) * 2.2) * v * .7
+
+
+def gruñido(m, d, v):
+    """Metales graves apretados: el bicho te vio."""
+    n = int((d + .25) * SR); t = np.arange(n) / SR; x = sierra(m, n, 5, .07) + sierra(m + 1, n, 3, .07) * .6; return np.tanh(filtro(x, "low", 260 + 1300 * v) * (1 + .5 * np.sin(2 * np.pi * 23 * t)) * 1.8) * adsr(n, .03, .5, .25) * v
+
+
+def organo(m, d, v):
+    """El árbol hueco con el viento a toda: ya no silba, brama."""
+    n = int((d + .6) * SR); t = np.arange(n) / SR; y = sum(np.sin(2 * np.pi * hz(m + r.normal(0, .03)) * k * t + k) / k ** .7 for k in (.5, 1, 1.5, 2, 3, 4, 6)); return np.tanh((y * .5 + filtro(r.standard_normal(n), "band", (hz(m), hz(m) * 4)) * .3) * 1.1) * adsr(n, .02, .15, .6) * v
+
+
+PASO_MEGA = .092
+
+
 def meganeura():
-    """Una libélula enorme alrededor de un árbol hueco. Queda suspendida, sin apoyar en ningún lado; sale disparada; vuelve a quedar.
-    Un par de alas bate de a cuatro y el otro de a tres. El modo es lidio, con la cuarta subida, que no cae nunca. El árbol silba y la tormenta rueda atrás."""
-    s = .1; compas = 12 * s; C = [Capa(44 * compas) for _ in range(3)]
-    # quieta (0-7), la pasada (8-15), quieta más arriba (16-23), la caída (24-35), el vacío (36-43)
-    raiz = [40] * 8 + [40, 40, 42, 42, 46, 46, 45, 45] + [43] * 4 + [45] * 4 + [52, 51, 49, 48, 46, 45, 43, 42, 40, 40, 41, 41] + [40] * 8
-    lidio = (0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19)
-    for k in range(44):
-        t, b = k * compas, raiz[k]; quieta, cae, vacio = k < 8 or 16 <= k < 24, 24 <= k < 36, k >= 36; alto = b + 24 + (12 if b < 43 else 0)
-        # 1: las alas, el árbol que silba y el pulso
-        f = .55 if vacio else 1.
-        toca(C[0], ala, [(p, alto + lidio[q], 1, v) for p, q, v in ((0, 4, 1), (3, 3, .75), (6, 4, .9), (9, 6 if k % 2 else 3, .75))], s, t, .98 * f, -.65, .3)
-        toca(C[0], ala, [(p, alto + lidio[q], 1, v) for p, q, v in ((0, 0, .9), (4, 1, .8), (8, 2 if k % 2 else 0, .8))], s, t, .98 * f, .65, .3)
-        toca(C[0], ala, [(p, alto + 12 + lidio[(p * 5 + k) % 5], 1, .35) for p in range(12) if p % 3 and p % 4], s, t, .75 * f, 0, .4)
-        if (quieta or vacio) and k % 4 == 0: toca(C[0], tubo, [(0, b + 12, 44, .8), (0, b + 19, 30, .45), (20, b + 18, 24, .5)], s, t, .25, .1, .5)
-        elif 8 <= k < 16 and k % 2 == 0: toca(C[0], tubo, [(0, b + 12, 21, .8), (6, b + 18, 15, .5)], s, t, .25, .1, .5)
-        if k % 2 == 0: toca(C[0], pedal, [(0, b - 12, 22 if not cae else 11, 1 if not vacio else .6)] + ([(12, raiz[k + 1] - 12, 10, 1)] if cae else []), s, t, .36)
-        if not vacio: toca(C[0], tambor, [(0, 33, 1, 1), (7, 33, 1, .5)] + ([(9, 36, 1, .5), (10, 36, 1, .6), (11, 36, 1, .7)] if k % 8 == 7 else []), s, t, .55 if quieta else .75)
-        if k % 8 == 7 and not cae: flecha(C[0], s, t + 6 * s, alto, lidio[:12], .5, 1 if k % 16 == 7 else -1)
-        # 2: la electricidad, y el dibujo de su vuelo: salta, se queda, salta
-        toca(C[1], cuerda_metal, [(p, alto + lidio[(0, 7, 3, 8, 4, 10)[(i + k) % 6]], 1, v) for i, (p, v) in enumerate(((0, 1), (2, .5), (5, .8), (7, .55), (8, .8), (11, .6)))], s, t, .62 if not vacio else .42, .35, .45)
-        if not vacio: toca(C[1], cello, [(p, b + n, 1.6, v) for p, n, v in ((0, 0, 1), (3, 0, .6), (4, 7, .6), (6, 0, .85), (8, 6, .7), (9, 7, .6))], s, t, .9, -.2)
-        if quieta and k % 4 == 0: toca(C[1], cuerdas, [(0, alto + 7, 3, .7), (3, alto + 18, 26, 1), (32, alto + 16, 3, .8), (35, alto + 11, 13, .9)], s, t, .95, -.15, .55)
-        if 8 <= k < 16 and k % 2 == 0: flecha(C[1], s, t, alto, lidio[::-1] if k % 4 else lidio, .75, 1 if k % 4 else -1); toca(C[1], cuerdas, [(6, alto + (18 if k % 4 else 14), 17, 1)], s, t, .95, .1, .55)
-        if cae and k % 4 == 0: toca(C[1], planeo, [(0, (alto + 12, alto - 7), 44, 1), (0, (alto + 7, alto - 13), 44, .8)], s, t, .85, 0, .5)
-        # 3: la tormenta entera, y ella que se tira encima
-        if k % 4 == 0 or cae and k % 2 == 0: toca(C[2], trueno, [(0, 0, 14, 1)], s, t, .32, r.uniform(-.6, .6), .5)
-        toca(C[2], tambor, [(p, 40 if p % 3 else 35, 1, v) for p, v in ((0, 1), (2, .35), (3, .7), (4, .75), (6, .9), (8, .75), (9, .7), (10, .4), (11, .5))], s, t, .58 if not vacio else .28, -.1)
-        toca(C[2], ala, [(p + .5, alto + 12 + lidio[(p * 3 + k) % 8], 1, .7 if p % 3 == 0 else .42) for p in range(12)], s, t, .95, .5 if k % 2 else -.5, .35)
-        if k % 2 == 0: toca(C[2], planeo, [(0, (alto + 6, alto + 18) if not cae else (alto + 19, alto + 2), 11, .9), (12, (alto + 18, alto + 11) if not cae else (alto + 14, alto - 5), 11, .8)], s, t, .62, .4 if k % 4 else -.4, .5)
-        if (quieta or vacio) and k % 4 == 0: toca(C[2], tubo, [(0, b + 24, 22, 1), (0, b + 30, 22, .8), (24, b + 26, 20, 1), (24, b + 31, 20, .8)], s, t, .27, -.1, .55)
+    """Un cazador que vuela. Las alas siguen batiendo a destiempo, pero graves y encima tuyo; el bajo son dos notas pegadas que se acercan.
+    Nada de campanas ni de escala luminosa: todo gira alrededor de medio tono y del tritono."""
+    s = PASO_MEGA; compas = 12 * s; C = [Capa(48 * compas) for _ in range(3)]
+    # acecha (0-7), se tira (8-15), acecha más cerca (16-23), la picada (24-35), la perdés de vista (36-41), vuelve (42-47)
+    raiz = [40] * 6 + [41, 41] + [40, 40, 41, 41, 46, 46, 45, 43] + [43] * 6 + [44, 44] + [52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41] + [40] * 6 + [40, 41, 42, 43, 44, 46]
+    corrida = [0, 1, 3, 4, 6, 7, 9, 10, 12, 13, 15, 16]
+    for k in range(48):
+        t, b = k * compas, raiz[k]; acecha, tira, cae, lejos, vuelve = k < 8 or 16 <= k < 24, 8 <= k < 16, 24 <= k < 36, 36 <= k < 42, k >= 42; f = .5 if lejos else 1.
+        # 1: alas graves que giran alrededor tuyo, y el bajo que se acerca
+        giro = np.sin(2 * np.pi * k / 8)
+        toca(C[0], batido, [(p, b + 12 + q, 1, v) for p, q, v in ((0, 0, 1), (3, 0, .7), (6, 1, .9), (9, 0, .7))], s, t, .95 * f, -.7 * giro, .2)
+        toca(C[0], batido, [(p, b + 18 + q, 1, v) for p, q, v in ((0, 0, .8), (4, 1, .8), (8, 0, .8))], s, t, .8 * f, .7 * giro, .2)
+        toca(C[0], batido, [(p, b + 12, 1, .3) for p in range(12) if p % 3 and p % 4], s, t, .8 * f, 0, .2)
+        if not lejos:
+            toca(C[0], cello, [(p, b - 12 + q, d, v) for p, q, d, v in (((0, 0, 2.6, 1), (3, 1, 2.6, .8), (6, 0, 2.6, 1), (9, 1, 1.2, .8), (10.5, 1, 1.2, .9)) if not acecha or k % 2 else ((0, 0, 4, 1), (6, 1, 4, .85)))], s, t, 1.0, 0, .15)
+            toca(C[0], tambor, [(0, 28, 1, 1), (6, 28, 1, .75)] + ([(9, 31, 1, .6), (10, 31, 1, .7), (11, 31, 1, .8)] if k % 4 == 3 else []), s, t, .8)
+        if k % 2 == 0: toca(C[0], pedal, [(0, b - 12, 11, 1), (12, raiz[k + 1] - 12, 11, 1)], s, t, .4)
+        # 2: gruñidos, corridas que te pasan por arriba y golpes secos en el contratiempo
+        if not lejos:
+            toca(C[1], marco, [(p, 43, 1, v) for p, v in ((2, .5), (3, 1), (5, .5), (8, .6), (9, 1), (11, .7))], s, t, .7, .35)
+            toca(C[1], cello, [(p, b + (0, 1, 0, 6, 0, 1, 0, 0, 6, 7, 6, 1)[p], .8, .95 if p % 3 == 0 else .55) for p in range(12)], s, t, .6, -.3, .15)
+        if acecha and k % 4 in (1, 3): toca(C[1], gruñido, [(0, b - 12, 7, .8 if k % 4 == 1 else 1)], s, t, .8, .1, .35)
+        if tira or vuelve: toca(C[1], gruñido, [(0, b, 2, 1), (4.5, b, 2, .8), (9, b + 1, 2.5, 1)], s, t, .75, .1, .3)
+        if tira or k % 8 == 7: flecha(C[1], s, t + 3 * s, b + 12, corrida if k % 2 else corrida[::-1], .75, 1 if k % 2 else -1, batido)
+        if cae and k % 4 == 0: toca(C[1], planeo, [(0, (b + 31, b + 8), 46, 1), (0, (b + 30, b + 2), 46, .9), (0, (b + 25, b + 1), 46, .8)], s, t, .85, 0, .45)
+        if lejos and k % 2 == 0: toca(C[1], trino, [(0, 64, 22, .6)], s, t, .42, .8 if k % 4 else -.8, .6)
+        # 3: ya la tenés encima
+        toca(C[2], tambor, [(p, 36 if p % 3 else 31, 1, v) for p, v in ((0, 1), (1, .35), (2, .4), (3, .8), (5, .5), (6, .95), (7, .35), (8, .45), (9, .85), (10, .55), (11, .65))], s, t, .62 if not lejos else .3, -.1)
+        toca(C[2], batido, [(p + .5, b + 24 + (0, 1, 0)[p % 3], 1, .8 if p % 3 == 0 else .45) for p in range(12)], s, t, .75 * f, .6 if k % 2 else -.6, .3)
+        toca(C[2], tremolo, [(0, b + 24 + (12 if b < 43 else 0), 11.5, .8), (0, b + 25 + (12 if b < 43 else 0), 11.5, .7)], s, t, .3 if not lejos else .18, -.3, .4)
+        if k % 2 == 0: toca(C[2], planeo, [(0, (b + 18, b + 31), 9, .9), (10, (b + 31, b + 12), 13, 1)], s, t, .5, .5 if k % 4 else -.5, .45)
+        if not lejos and k % 4 in (0, 2): toca(C[2], bronce, [(0, b, 5, 1), (0, b + 6, 5, .85), (6, b + 1, 5, .9), (6, b + 7, 5, .75)], s, t, .5, 0, .35)
     return C
 
 
-TEMAS = {"arthropleura": arthropleura, "pholiderpeton": pholiderpeton, "meganeura": meganeura}
+def junta():
+    """Ella sube y junta la tormenta. Se callan las alas: queda un golpe que se apura, el trueno que crece y cuerdas que trepan.
+    El juego avisa 4,2 segundos; si algún día avisa más, las cuerdas se quedan arriba temblando."""
+    C = Capa(13.5); t = 0
+    while t < 4.15: k = t / 4.2; C.pon(tambor(26 + 5 * k, 0, .45 + .55 * k), t, 0, .3); t += .62 - .5 * k
+    for q in range(30): t = 4.2 + q * .11; C.pon(tambor(31, 0, .5), t, 0, .3)
+    env = lambda x, a, b: x * np.linspace(a, b, len(x)) ** 1.5
+    for i in range(3): C.pon(env(trueno(0, 2.2, 1) * 1.2, .5 + .25 * i, 1), i * 1.4, (-.5, .5, 0)[i], .4)
+    C.pon(trueno(0, 4, .9), 4.2, 0, .4)
+    for a, b, l in ((40, 64, -.4), (41, 70, .4), (34, 58, 0)): C.pon(env(planeo((a, b), 4.2, 1), .25, 1), 0, l, .4); C.pon(tremolo(b, 5, .7), 4.15, l, .4)
+    C.pon(env(gruñido(28, 4.1, 1), .3, 1), 0, 0, .3); C.pon(env(organo(28, 3.2, 1), .1, 1) * .6, 1, 0, .4)
+    return [C]
+
+
+def tormenta():
+    """El árbol brama como un órgano y cada golpe es un rayo. Es otro tema: el de volar era nervioso; este es enorme y se te viene encima."""
+    s = PASO_MEGA; compas = 12 * s; C = Capa(16 * compas); raiz = [28, 28, 29, 29, 34, 34, 33, 31, 28, 28, 29, 32, 35, 35, 34, 29]
+    rayos = [(0, 1), (7.6, .8), (15.2, 1), (22.8, .75), (30.4, 1), (38, .9)]
+    for k in range(16):
+        t, b = k * compas, raiz[k]
+        toca(C, organo, [(0, b, 11.5, 1), (0, b + 12, 11.5, .9), (0, b + 18, 11.5, .7), (0, b + 24, 6, .7), (6, b + 25, 5.5, .8)], s, t, .42, 0, .4)
+        toca(C, tambor, [(p, 38 if p % 3 else 33, 1, .9 if p % 3 == 0 else .5) for p in range(12)], s, t, .6, .15)
+        toca(C, cello, [(p, b + 12 + (0, 1, 0, 6, 7, 6, 1, 0, 1, 10, 7, 6)[p], .85, 1 if p % 3 == 0 else .7) for p in range(12)], s, t, .75, -.3)
+        toca(C, tremolo, [(0, b + 36, 5.8, 1), (0, b + 42, 5.8, .9), (6, b + 37, 5.8, 1), (6, b + 43, 5.8, .9)], s, t, .42, .3, .4)
+        if k % 2 == 0: toca(C, planeo, [(0, (b + 30, b + 49), 10, 1), (11, (b + 49, b + 24), 12, 1)], s, t, .5, .6 if k % 4 else -.6, .5)
+        if k % 4 == 0:
+            toca(C, coro, [(0, b + 24, 22, 1), (0, b + 30, 22, .9), (24, b + 25, 22, 1), (24, b + 32, 22, .9)], s, t, .6, 0, .6)
+            for p, v in rayos: # un golpe cada siete décimas, el ritmo con el que caen los rayos
+                toca(C, tambor, [(p, 24, 1, v), (p + .3, 26, 1, v * .8)], s, t, 1.3, 0, .5); toca(C, gruñido, [(p, b, 3, v)], s, t, .9, 0, .4); toca(C, hierro, [(p, 33, 1, v)], s, t, .7, .2, .5)
+            toca(C, trueno, [(0, 0, 20, 1), (24, 0, 20, .9)], s, t, .45, .3, .5)
+    return [C]
+
+
+TEMAS = {"arthropleura": arthropleura, "pholiderpeton": pholiderpeton, "meganeura": meganeura, "meganeura_gather": junta, "meganeura_tempest": tormenta}
 
 if __name__ == "__main__":
     salida = Path(sys.argv[1]); salida.mkdir(parents=True, exist_ok=True)
     for i, (nombre, hacer) in enumerate(TEMAS.items()):
         r = np.random.default_rng(310 + i); L = [c.lista() for c in hacer()]; L = [np.array([filtro(np.tile(c, 2), "high", 32)[len(c):] for c in x]) for x in L]
         # El mismo ajuste para las tres, así se suman bien. La fase 3 entera queda pareja entre temas.
-        k = .15 / np.sqrt((sum(L) ** 2).mean())
+        k = {'meganeura_gather': .11, 'meganeura_tempest': .2}.get(nombre, .15) / np.sqrt((sum(L) ** 2).mean())
         for j, x in enumerate(L):
             y = np.tanh(x * k * 1.05) / 1.05
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", "3", str(salida / f"{nombre}_{j + 1}.ogg")],
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", "3", str(salida / (f"{nombre}_{j + 1}.ogg" if len(L) > 1 else f"{nombre}.ogg"))],
                            input=y.T.astype(np.float32).tobytes(), check=True)
-            print(f"{nombre:14} capa {j + 1}  {x.shape[1] / SR:.1f} s  pico {abs(y).max():.2f}  rms {20 * np.log10(np.sqrt((y ** 2).mean())):.1f} dB")
+            print(f"{nombre:18} capa {j + 1}  {x.shape[1] / SR:.1f} s  pico {abs(y).max():.2f}  rms {20 * np.log10(np.sqrt((y ** 2).mean())):.1f} dB")
         print("   todo junto, pico", round(float(abs(sum(L) * k).max()), 2))

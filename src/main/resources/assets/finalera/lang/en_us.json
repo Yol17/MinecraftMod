@@ -1252,6 +1252,7 @@
   "block.finalera.chart_table": "Course Table",
   "block.finalera.core_rift": "Titan Rift Stand",
   "message.finalera.dial": "%s My · %s · costs %s%% of the battery",
+  "message.finalera.core_rifts": "Titan rifts caught: %s of 3",
   "message.finalera.dial_home": "The present · costs %s%% of the battery",
   "message.finalera.lever_supplies": "Materials of this time are missing: load them at the course table",
   "message.finalera.lever_energy": "Not enough charge: there is %s%% and the trip needs %s%%. Plug a charged cell in next to the lever",

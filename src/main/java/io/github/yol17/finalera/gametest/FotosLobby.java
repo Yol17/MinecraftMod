@@ -2,7 +2,6 @@ package io.github.yol17.finalera.gametest;
 
 import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
 import io.github.yol17.finalera.rift.RiftTravel;
-import io.github.yol17.finalera.ship.CoreRifts;
 import io.github.yol17.finalera.ship.Fleet;
 import io.github.yol17.finalera.ship.Interior;
 import io.github.yol17.finalera.world.Era;
@@ -18,8 +17,7 @@ final class FotosLobby {
     }
 
     private static final View[] VIEWS = {
-            new View("1_pared", 5.2, 2.4, 7.0, 5.0, 2.7, 15.0), new View("2_cajones", 4.6, 1.9, 10.6, 5.2, 2.2, 15.0), new View("3_todo", 5.4, 1.9, 12.0, 5.0, 1.5, 15.0),
-            new View("4_fabricar", 5.4, 1.9, 12.0, 5.0, 1.5, 15.0), new View("5_boca", -0.4, 1.7, 13.2, -1.6, 1.3, 18.6), new View("6_cofre", 6.4, 1.9, -18.6, 2.4, 1.0, -20.4)};
+            new View("1_grietas", 7.0, 2.2, 5.5, -1.0, 2.2, -0.5), new View("2_derecha", 4.8, 1.8, 7.6, 2.0, 1.9, 5.0), new View("3_izquierda", 4.8, 1.8, -7.6, 2.0, 1.9, -5.0)};
     private static BlockPos center;
     private static int since;
     private static int view = -1;
@@ -36,7 +34,9 @@ final class FotosLobby {
                 player.onUpdateAbilities();
                 past.setDayTime(5000L);
                 player.server.overworld().setDayTime(5000L);
-                CoreRifts.preview(2);
+                for (var titan : io.github.yol17.finalera.titan.TitanKind.values()) {
+                    io.github.yol17.finalera.titan.TitanRifts.get(player.server).capture(titan);
+                }
                 Interior.enter(player, id);
                 TimeMachineBlockEntity machine = Interior.machine(player.server, id);
                 machine.setEnergy(99);
@@ -94,7 +94,7 @@ final class FotosLobby {
             player.connection.teleport(eye.x, eye.y - player.getEyeHeight(), eye.z, (float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
             player.getAbilities().flying = true;
             player.onUpdateAbilities();
-            if (view >= 2 && view <= 3) {
+            if (VIEWS[view].name.endsWith("deposito")) {
                 BlockPos mouth = io.github.yol17.finalera.ship.DepotWall.mouth(center);
                 player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, any) -> new io.github.yol17.finalera.menu.DepotMenu(id, inventory,
                         io.github.yol17.finalera.ship.Depot.at(player), mouth), net.minecraft.network.chat.Component.literal("")));

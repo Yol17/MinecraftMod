@@ -6,7 +6,8 @@ from PIL import Image
 TEXTOS = {
 "block.nacre_step": ("Polished Shell Step", "Escalón de concha pulida"), "block.shell_rail": ("Copper Rail", "Baranda de cobre"), "block.era_dial": ("Era Dial", "Dial de épocas"),
 "block.travel_lever": ("Travel Lever", "Palanca de viaje"), "block.chart_table": ("Course Table", "Mesa de rumbo"), "block.core_rift": ("Titan Rift Stand", "Soporte de grieta de titán"),
-"message.dial": ("%s My · %s · costs %s%% of the battery", "%s Ma · %s · gasta %s%% de batería"), "message.dial_home": ("The present · costs %s%% of the battery", "El presente · gasta %s%% de batería"),
+"message.dial": ("%s My · %s · costs %s%% of the battery", "%s Ma · %s · gasta %s%% de batería"), "message.core_rifts": ("Titan rifts caught: %s of 3", "Grietas de titán atrapadas: %s de 3"),
+"message.dial_home": ("The present · costs %s%% of the battery", "El presente · gasta %s%% de batería"),
 "message.lever_supplies": ("Materials of this time are missing: load them at the course table", "Faltan materiales de esta época: cargalos en la mesa de rumbo"),
 "message.lever_energy": ("Not enough charge: there is %s%% and the trip needs %s%%. Plug a charged cell in next to the lever", "No alcanza la carga: hay %s%% y el viaje pide %s%%. Enchufá una celda cargada al lado de la palanca"),
 "block.cell_dock": ("Cell Dock", "Enchufe de celdas"), "block.cabin_chest": ("Personal Chest", "Cofre personal"), "block.log_desk": ("Log Desk", "Mesa del cuaderno"),

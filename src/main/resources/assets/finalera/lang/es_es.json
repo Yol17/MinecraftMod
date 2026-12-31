@@ -1252,6 +1252,7 @@
   "block.finalera.chart_table": "Mesa de rumbo",
   "block.finalera.core_rift": "Soporte de grieta de titán",
   "message.finalera.dial": "%s Ma · %s · gasta %s%% de batería",
+  "message.finalera.core_rifts": "Grietas de titán atrapadas: %s de 3",
   "message.finalera.dial_home": "El presente · gasta %s%% de batería",
   "message.finalera.lever_supplies": "Faltan materiales de esta época: cargalos en la mesa de rumbo",
   "message.finalera.lever_energy": "No alcanza la carga: hay %s%% y el viaje pide %s%%. Enchufá una celda cargada al lado de la palanca",

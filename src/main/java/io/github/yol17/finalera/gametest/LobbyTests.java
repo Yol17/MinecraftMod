@@ -14,6 +14,8 @@ import io.github.yol17.finalera.ship.Interior;
 import io.github.yol17.finalera.ship.Lobby;
 import io.github.yol17.finalera.ship.Room;
 import io.github.yol17.finalera.ship.Supply;
+import io.github.yol17.finalera.titan.TitanKind;
+import io.github.yol17.finalera.titan.TitanRifts;
 import io.github.yol17.finalera.world.Era;
 import java.util.ArrayDeque;
 import java.util.HashSet;
@@ -157,16 +159,29 @@ public class LobbyTests {
         }
         helper.assertTrue(stops.size() == Era.values().length && stops.contains(0) && !stops.contains(Era.PANTANO.millions), "El dial se saltea paradas: " + stops);
         // Las grietas se encienden con el titán que les toca.
-        CoreRifts.listen(server -> Set.of("meganeura"));
-        CoreRifts.show(inside, center, Era.PANTANO);
-        int lit = 0;
-        for (int i = 0; i < 3; i++) {
-            BlockState rift = inside.getBlockState(Lobby.rift(center, i));
-            helper.assertTrue(rift.is(ModBlocks.CORE_RIFT.get()), "Falta la grieta " + i);
-            lit += rift.getValue(io.github.yol17.finalera.block.CoreRiftBlock.LIT) ? 1 : 0;
+        TitanRifts rifts = TitanRifts.get(inside.getServer());
+        for (TitanKind titan : TitanKind.values()) {
+            rifts.forget(titan);
         }
-        CoreRifts.listen(server -> Set.of());
-        helper.assertTrue(lit == 1, "Se encendieron " + lit);
+        // Se atrapan de a una; en el Triásico y en el presente, que no tienen titanes, siguen encendidas.
+        for (int caught = 0; caught <= 3; caught++) {
+            if (caught > 0) {
+                rifts.capture(TitanKind.values()[caught - 1]);
+            }
+            for (Era era : new Era[] {Era.PANTANO, Era.QUEMADO, Era.CENIZA, null}) {
+                CoreRifts.show(inside, center, era);
+                int lit = 0;
+                for (int i = 0; i < 3; i++) {
+                    BlockState rift = inside.getBlockState(Lobby.rift(center, i));
+                    helper.assertTrue(rift.is(ModBlocks.CORE_RIFT.get()), "Falta la grieta " + i);
+                    lit += rift.getValue(io.github.yol17.finalera.block.CoreRiftBlock.LIT) ? 1 : 0;
+                }
+                helper.assertTrue(lit == caught, "Con " + caught + " atrapadas se encendieron " + lit + " en " + era);
+            }
+        }
+        for (TitanKind titan : TitanKind.values()) {
+            rifts.forget(titan);
+        }
         helper.succeed();
     }
 

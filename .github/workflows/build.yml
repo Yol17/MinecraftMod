@@ -127,6 +127,7 @@ jobs:
         include:
           - {n: 1, escena: cuaderno}
           - {n: 2, escena: titan_libro}
+          - {n: 3, escena: lobby}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

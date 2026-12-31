@@ -225,6 +225,7 @@ public class TitanMegaTests {
         helper.onEachTick(() -> {
             since[0]++;
             if ((step[0] == 1 || step[0] == 3) && since[0] < 3) {
+                titan.hover();
                 // Los pedazos se acomodan recién en el tick de ella.
                 titan.setPos(spot.add(0.0, 4.0, 18.0));
                 titan.act(Act.CIRCLE, 1);
@@ -265,6 +266,52 @@ public class TitanMegaTests {
         });
     }
 
+    /** La última fase arranca atacando: no se deja enganchar hasta que vino a buscarlo, y al que tira lo persigue. */
+    @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 1600)
+    public static void enLaUltimaFaseAtacaAntesDeCansarse(GameTestHelper helper) {
+        Stage stage = stage(helper, 11);
+        TitanMeganeura titan = stage.titan;
+        MegaBot bot = stage.bot;
+        bot.setInvulnerable(true);
+        BlockPos deck = titan.arena().points(TitanArena.PERCH).stream().min(java.util.Comparator.comparingInt(BlockPos::getY)).orElseThrow();
+        List<Act> seen = new java.util.ArrayList<>();
+        int[] step = {0};
+        helper.runAfterDelay(20, () -> titan.skipTo(2));
+        helper.runAfterDelay(40, () -> {
+            titan.setHealth(titan.getMaxHealth() * 0.33F);
+            step[0] = 1;
+        });
+        helper.onEachTick(() -> {
+            if (!bot.isPassenger()) {
+                bot.setPos(Vec3.atBottomCenterOf(deck));
+                bot.setDeltaMovement(Vec3.ZERO);
+            }
+            if (step[0] == 0 || titan.phase() != 3) {
+                return;
+            }
+            if (seen.isEmpty() || seen.getLast() != titan.act()) {
+                seen.add(titan.act());
+            }
+            if (step[0] == 1 && seen.size() > 1) {
+                helper.assertTrue(seen.contains(Act.DASH) || !titan.isSteady(), "Se dejaba enganchar sin haber atacado: " + seen);
+                if (titan.act() == Act.CARRY) {
+                    titan.force(TitanMove.BUCK);
+                    step[0] = 2;
+                }
+            } else if (step[0] == 2 && !bot.isPassenger()) {
+                helper.assertTrue(titan.act() == Act.AIM && !titan.isSteady(), "Lo tiró y no lo persigue: " + titan.act());
+                step[0] = 3;
+            } else if (step[0] == 3 && titan.act() == Act.CARRY) {
+                step[0] = 4;
+                titan.free(false);
+            } else if (step[0] == 4 && titan.isSteady()) {
+                helper.assertTrue(seen.contains(Act.CHASER), "Se cansó sin tirarle los rayos: " + seen);
+                FinalEra.LOGGER.info("TITAN cielo, ultima fase: {}", seen);
+                done(helper, stage);
+            }
+        });
+    }
+
     /** Por el aire: agachándose no se baja; con el gancho se pasa al lomo; sin agarrarse, el corcoveo lo tira. */
     @GameTest(template = "prueba_vacia", batch = BATCH, timeoutTicks = 900)
     public static void delLomoSeCaeElQueNoSeAgarra(GameTestHelper helper) {
@@ -286,7 +333,7 @@ public class TitanMegaTests {
                 helper.assertTrue(bot.getVehicle() == titan, "Se bajó solo");
                 step[0] = 1;
                 since[0] = 0;
-            } else if (step[0] == 1 && since[0] == 15) {
+            } else if (step[0] == 1 && since[0] == 26) {
                 ModItems.HOOK.get().use(stage.level, bot, InteractionHand.MAIN_HAND);
                 step[0] = 2;
                 since[0] = 0;
@@ -298,9 +345,10 @@ public class TitanMegaTests {
             } else if (step[0] == 3 && titan.act() == Act.RIDDEN) {
                 helper.assertTrue(bot.getVehicle() == titan, "Agarrado, igual lo tiró");
                 bot.stopUsingItem();
+                titan.force(TitanMove.BUCK);
                 step[0] = 4;
-            } else if (step[0] == 4 && titan.act() == Act.CIRCLE) {
-                helper.assertTrue(bot.getVehicle() == null, "Sin agarrarse no lo tiró");
+            } else if (step[0] == 4 && bot.getVehicle() == null) {
+                helper.assertTrue(titan.act() == Act.AIM && !titan.isSteady(), "Lo tiró y se quedó dando vueltas: " + titan.act());
                 done(helper, stage);
             }
         });

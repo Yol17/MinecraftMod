@@ -59,6 +59,10 @@ public class TitanMeganeura extends Titan {
     /** Lo que muestra además de lo que hace: los ticks que dura el aviso de la pasada, o que abrió las patas para agarrar. */
     private static final EntityDataAccessor<Integer> SIGN = SynchedEntityData.defineId(TitanMeganeura.class, EntityDataSerializers.INT);
     private static final int GRABBING = -1;
+    /** Da vueltas con las venas encendidas: todavía no se deja clavar el gancho. */
+    private static final int WARY = -2;
+    /** Lo que tarda en poder pasarse de las patas al lomo. */
+    private static final int SEIZED = 24;
     private static final int SHOCKED = 14;
 
     private Player prey;
@@ -73,6 +77,9 @@ public class TitanMeganeura extends Titan {
     private int taken;
     private int hops;
     private int bucks;
+    /** En la última fase: los ataques que le faltan antes de cansarse, y cuántas veces se le subieron. */
+    private int owed;
+    private int rides;
     private int steady;
     /** Ticks que le quedan cargada, y hasta la próxima punta encendida. */
     private int fury;
@@ -207,6 +214,8 @@ public class TitanMeganeura extends Titan {
         turn = 0;
         lastTempest = 0;
         combo = 0;
+        owed = 0;
+        rides = 0;
         fury = 0;
         calm = 60;
         sparks.clear();
@@ -233,6 +242,8 @@ public class TitanMeganeura extends Titan {
         turn = 0;
         lastTempest = 0;
         combo = 0;
+        owed = phase >= 3 ? 2 : 0;
+        rides = 0;
         calm = 30;
         act(Act.RISE);
     }
@@ -242,6 +253,7 @@ public class TitanMeganeura extends Titan {
         post = position();
         speed = Vec3.ZERO;
         warned = -400;
+        owed = 0;
         tip = null;
         act(Act.AIM);
     }
@@ -344,6 +356,9 @@ public class TitanMeganeura extends Titan {
             turn = 0;
             lastTempest = 0;
             combo = 0;
+            // Entra a la última fase atacando: primero viene a buscarlo.
+            owed = seen == 3 ? 2 : 0;
+            rides = 0;
             calm = 50;
             free(true);
             sound(ModSounds.titan("titan_meganeura.scream"), 5.0F, 1.0F);
@@ -408,8 +423,13 @@ public class TitanMeganeura extends Titan {
 
     /** Da vueltas alrededor del árbol, a la altura del jugador, y elige qué hacer. */
     private void circle() {
-        orbit(27.0, TitanConfig.SKY_SPEED.get() * wings(), prey == null ? 24.0 : prey.getY() - home().getY() + 6.0);
+        boolean tired = seen == 3 && owed <= 0;
+        entityData.set(SIGN, seen == 3 && !tired ? WARY : 0);
+        orbit(27.0, TitanConfig.SKY_SPEED.get() * wings() * (tired ? 0.8 : 1.0), prey == null ? 24.0 : prey.getY() - home().getY() + 6.0);
         steady++;
+        if (tired && stateTicks % 12 == 1) {
+            sound(ModSounds.titan("titan_meganeura.flap"), 4.0F, 0.8F);
+        }
         if (prey == null) {
             return;
         }
@@ -417,22 +437,27 @@ public class TitanMeganeura extends Titan {
             pounce(0);
             return;
         }
-        // En la última fase vuela derecho un rato, y ahí se le puede clavar el gancho; después pega un volantazo.
+        if (seen == 3 && !tired) {
+            if (stateTicks > 12) {
+                owed--;
+                choose();
+            }
+            return;
+        }
+        // Cansada vuela derecho un rato, y ahí se le puede clavar el gancho; después pega un volantazo.
         if (seen == 3 && stateTicks > 48 + (getId() + turn * 7) % 14) {
             act(Act.SWERVE, 10);
             return;
         }
-        if (stateTicks < (seen == 3 ? 46 : hurried(TitanConfig.SKY_CIRCLE.get()))) {
-            return;
-        }
-        if (seen < 3) {
+        if (seen < 3 && stateTicks >= hurried(TitanConfig.SKY_CIRCLE.get())) {
             choose();
         }
     }
 
     private void choose() {
         turn++;
-        if (seen >= 2 && (turn - lastTempest >= 6 && random.nextInt(2) == 0 || turn - lastTempest >= 8)) {
+        // En la última fase no falta: la primera cosa después de haberse cansado una vez, y después cada tanto.
+        if (seen == 3 && (lastTempest == 0 ? turn >= 3 : turn - lastTempest >= 5) || seen == 2 && (turn - lastTempest >= 6 && random.nextInt(2) == 0 || turn - lastTempest >= 8)) {
             lastTempest = turn;
             summon();
             return;
@@ -448,7 +473,8 @@ public class TitanMeganeura extends Titan {
             settleOn(3.0, null);
             return;
         }
-        last = pick(last, Act.DASH, Act.CHASER);
+        // En la última, uno y uno, y siempre arranca viniendo a agarrarlo.
+        last = seen == 3 ? last == Act.DASH ? Act.CHASER : Act.DASH : pick(last, Act.DASH, Act.CHASER);
         if (last == Act.CHASER) {
             begin(TitanMove.CHASER, prey);
             act(Act.CHASER, 84);
@@ -494,17 +520,32 @@ public class TitanMeganeura extends Titan {
         go(speed);
         if (stateTicks >= span() + 14) {
             angle = Math.atan2(getZ() - home().getZ() - 0.5, getX() - home().getX() - 0.5);
-            if (prey == null) {
-                act(Act.CIRCLE);
-            } else {
-                choose();
-            }
+            owed = 2;
+            act(Act.CIRCLE);
         }
     }
 
-    /** Si vuela derecho: la soga aguanta. */
+    /** Si vuela derecho y cansada: la soga aguanta. Mientras ataca, se la sacude. */
     public boolean isSteady() {
-        return act() != Act.SWERVE || stateTicks < span();
+        return owed <= 0 && (act() == Act.CIRCLE || act() == Act.SWERVE && stateTicks < span() || act() == Act.AIM && warned < 0);
+    }
+
+    /** Recupera el aire: para volver a subírsele hay que aguantarle otros dos ataques. */
+    private void recover() {
+        owed = 2;
+        last = Act.CHASER;
+        act(Act.CIRCLE);
+    }
+
+    /** Al que acaba de tirar lo va a buscar enseguida, antes de que se acomode. */
+    private void hunt(Player thrown) {
+        owed = 1;
+        last = Act.DASH;
+        prey = thrown;
+        combo = 0;
+        warned = 0;
+        post = position();
+        act(Act.AIM);
     }
 
     private void orbit(double radius, double pace, double high) {
@@ -608,6 +649,7 @@ public class TitanMeganeura extends Titan {
                 begin(TitanMove.CARRY, player);
                 player.hurt(damageSources().mobAttack(this), (float) (TitanConfig.SKY_DAMAGE.get() * 0.5));
                 sound(ModSounds.titan("titan_meganeura.snatch"), 4.0F, 1.0F);
+                sound(ModSounds.titan("titan_meganeura.scream"), 5.0F, 1.1F);
                 act(Act.CARRY);
                 return;
             }
@@ -999,7 +1041,7 @@ public class TitanMeganeura extends Titan {
         }
         BlockPos mat = arena().points(TitanArena.BRANCH).stream().min(Comparator.comparingDouble(pos -> flat(Vec3.atCenterOf(pos).subtract(position())).lengthSqr())).orElse(home());
         fly(Vec3.atBottomCenterOf(mat).add(0.0, 32.0, 0.0), 0.75, 0.1);
-        if (stateTicks > 10 && HookItem.isGripping(victim)) {
+        if (stateTicks > SEIZED && HookItem.isGripping(victim)) {
             finish(TitanMove.CARRY);
             mount(victim);
             return;
@@ -1030,7 +1072,8 @@ public class TitanMeganeura extends Titan {
         }
         letGo = true;
         player.resetFallDistance();
-        bucks = 0;
+        // Cada vez que se le suben, menos paciencia: se saltea lo que ya no le funcionó.
+        bucks = rides++ == 0 ? 1 : 2;
         combo = 0;
         drop(TitanMove.PASS);
         finish(TitanMove.CHASER);
@@ -1040,21 +1083,31 @@ public class TitanMeganeura extends Titan {
         act(Act.RIDDEN);
     }
 
+    /** Cuánto se sacude el que va arriba, de 0 a 1: el corcoveo se siente en la vista antes de que llegue. */
+    public float shaking(float partialTick) {
+        float time = stateTime(partialTick);
+        return switch (act()) {
+            case BUCK -> time < GRIP_WARNING ? 0.1F + 0.3F * time / GRIP_WARNING : 1.0F;
+            case SHED -> 0.3F * Mth.clamp(time / span(), 0.0F, 1.0F);
+            default -> 0.0F;
+        };
+    }
+
     private void ridden() {
         if (getPassengers().isEmpty()) {
-            act(Act.CIRCLE);
+            recover();
             return;
         }
         // Por afuera de las ramas, para no llevarse puesto al jinete.
         orbit(35.0, TitanConfig.SKY_SPEED.get(), 40.0);
-        if (stateTicks >= hurried(TitanConfig.SKY_CALM.get()) - 6 + (bucks * 5 + tickCount / 50) % 9) {
+        if (stateTicks >= Math.max(14, hurried(TitanConfig.SKY_CALM.get()) - 6 * Math.min(3, rides)) + (bucks * 5 + tickCount / 50) % 9) {
             List<Player> riders = riders();
             if (bucks >= 3) {
                 // Ya probó todo: se descarga entera. Hay que tirarse.
                 begin(TitanMove.DISCHARGE, riders);
                 act(Act.SHED, TitanConfig.SKY_DISCHARGE_WARNING.get() + 6);
             } else {
-                sound(ModSounds.titan("titan_meganeura.buck_warn"), 4.0F, 1.0F);
+                sound(ModSounds.titan("titan_meganeura.buck_warn"), 6.0F, 1.0F);
                 begin(TitanMove.BUCK, riders);
                 bucks++;
                 act(Act.BUCK);
@@ -1070,7 +1123,7 @@ public class TitanMeganeura extends Titan {
     private void buck() {
         if (getPassengers().isEmpty()) {
             drop(TitanMove.BUCK);
-            act(Act.CIRCLE);
+            recover();
             return;
         }
         orbit(35.0, TitanConfig.SKY_SPEED.get() * 0.6, 40.0);
@@ -1080,21 +1133,28 @@ public class TitanMeganeura extends Titan {
         if (stateTicks % 5 == 0) {
             sound(ModSounds.titan("titan_meganeura.flap"), 4.0F, 1.2F);
         }
+        Player thrown = null;
         for (Player rider : riders()) {
             if (!HookItem.isGripping(rider)) {
                 landed(TitanMove.BUCK, rider);
                 throwOff(rider);
+                thrown = rider;
             }
+        }
+        if (thrown != null && getPassengers().isEmpty()) {
+            finish(TitanMove.BUCK);
+            hunt(thrown);
+            return;
         }
         if (stateTicks >= GRIP_WARNING + GRIP) {
             finish(TitanMove.BUCK);
             if (bucks == 2 && !getPassengers().isEmpty()) {
                 bucks++;
                 begin(TitanMove.BUCK, riders());
-                sound(ModSounds.titan("titan_meganeura.buck_warn"), 4.0F, 1.1F);
+                sound(ModSounds.titan("titan_meganeura.buck_warn"), 6.0F, 1.1F);
                 act(Act.BUCK);
             } else {
-                act(getPassengers().isEmpty() ? Act.CIRCLE : Act.RIDDEN);
+                act(Act.RIDDEN);
             }
         }
     }
@@ -1121,7 +1181,7 @@ public class TitanMeganeura extends Titan {
         }
         shockAround(List.of(), 5.0);
         finish(TitanMove.DISCHARGE);
-        act(Act.CIRCLE);
+        recover();
     }
 
     private void leave() {
@@ -1371,6 +1431,7 @@ public class TitanMeganeura extends Titan {
             case DISCHARGE, SHED, SUMMON -> Mth.clamp(time / span(), 0.0F, 1.0F) * (0.6F + 0.4F * Mth.sin(time * 2.3F));
             case TEMPEST, CHASER -> 0.6F + 0.4F * Mth.sin(time * 3.1F);
             case BUCK -> Mth.clamp(time / GRIP_WARNING, 0.0F, 1.0F);
+            case CIRCLE -> sign == WARY ? 0.65F + 0.35F * Mth.sin(time * 1.3F) : 0.0F;
             default -> 0.0F;
         };
     }
@@ -1404,7 +1465,7 @@ public class TitanMeganeura extends Titan {
         tag.putInt("Turn", turn);
         tag.putInt("Fuse", fuse);
         tag.putInt("Warned", warned);
-        tag.putIntArray("Count", new int[] {lastTempest, combo, taken, hops, fury, calm});
+        tag.putIntArray("Count", new int[] {lastTempest, combo, taken, hops, fury, calm, owed, rides});
         tag.putFloat("RestHealth", restHealth);
         tag.putDouble("Angle", angle);
         if (tip != null) {
@@ -1428,13 +1489,15 @@ public class TitanMeganeura extends Titan {
         fuse = tag.contains("Fuse") ? tag.getInt("Fuse") : -1;
         warned = tag.getInt("Warned");
         int[] counts = tag.getIntArray("Count");
-        if (counts.length == 6) {
+        if (counts.length >= 6) {
             lastTempest = counts[0];
             combo = counts[1];
             taken = counts[2];
             hops = counts[3];
             fury = counts[4];
             calm = counts[5];
+            owed = counts.length > 7 ? counts[6] : 0;
+            rides = counts.length > 7 ? counts[7] : 0;
         }
         restHealth = tag.getFloat("RestHealth");
         angle = tag.getDouble("Angle");

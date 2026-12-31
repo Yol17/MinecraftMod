@@ -50,7 +50,7 @@ ATAQUES = {
 "carry": (("It takes me", "Me lleva"), ("It came with its legs open. It dropped me from very high.", "Vino con las patas abiertas. Me soltó desde muy arriba."),
     ("Three hits and it lets go sooner. Better still: hold the hook down and climb onto its back.", "Tres golpes y me suelta antes. Mejor todavía: aprieto el gancho y me paso a su lomo.")),
 "buck": (("It bucks", "Corcovea"), ("It shrieked and shook. I was holding the spear, not the hook.", "Chilló y se sacudió. Yo tenía la lanza en la mano, y no el gancho."),
-    ("At the shriek, I hold the hook down until it calms. It may do it twice in a row.", "Al chillido, aprieto el gancho hasta que se calma. A veces lo hace dos veces seguidas.")),
+    ("At the shriek, I hold the hook down until it calms. It may do it twice in a row. If it throws me, it comes straight for me.", "Al chillido, aprieto el gancho hasta que se calma. A veces lo hace dos veces seguidas. Si me tira, viene derecho a buscarme.")),
 "tempest": (("The tempest", "La tempestad"), ("All the tips lit up at once. Nowhere on the branches was safe.", "Se encendieron todas las puntas juntas. En las ramas no había dónde estar."),
     ("It can't be dodged. There are hollows in the trunk, beside every platform and at the base: I get in and wait.", "No se esquiva. Hay huecos en el tronco, al lado de cada plataforma y en la base: me meto y espero.")),
 }
@@ -73,7 +73,7 @@ SECRETOS = {
 "charged": (("The lightning, in me", "El rayo, en mí"), ("Lightning only makes it stronger. And what if I were the one who took it? Chitin doesn't conduct.", "A ella los rayos la hacen más fuerte. ¿Y si el que lo recibe soy yo? La quitina no conduce."),
     ("With the full chitin armour I stand on the lit tip. I'm left charged for a few seconds: if it dives at me then, it falls stunned.", "Con la quitina completa me paro en la punta encendida. Quedo cargado unos segundos: si me embiste así, cae aturdida.")),
 "rope": (("On its back", "En el lomo"), ("It no longer lands. If it won't come down, I'll have to go up.", "No se posa más. Si ella no baja, voy a tener que subir yo."),
-    ("The hook sticks in it. I throw it right after it swerves, with no branches in between, and it reels me in. From above, everything gets through.", "El gancho se le clava. Lo tiro apenas termina un volantazo, sin ramas en el medio, y me arrastra hasta ella. Desde arriba le entra todo.")),
+    ("While its wings glow it shakes the hook off. After two attacks they go dark and it flies slowly: then the hook holds and reels me in.", "Con las alas encendidas se sacude el gancho. Después de dos ataques se le apagan y vuela despacio: ahí aguanta y me arrastra.")),
 }
 # titán: lo real, lo inventado
 FINAL = {

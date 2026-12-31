@@ -175,7 +175,7 @@ Las 23 están, con estos nombres, y ya reemplazan a las provisorias en `clip()`.
 - `TitanMeganeura`. Da vueltas, hace dos pasadas y después se posa: en todas las fases hay un momento para pegarle.
 - El rayo de la pelea es de mentira para el mundo (no prende fuego); el daño lo hace el titán. Con la quitina completa no hace nada, y sin ella mata.
 - La alcanza el rayo solo si está a menos de 9 bloques de la punta. Cae en el `posadero` más cercano que tenga abajo.
-- Subirse: usar el gancho mientras te lleva, o apuntándole desde 32 bloques en la fase 3. En el corcoveo hay que tener apretado el gancho.
+- Subirse: usar el gancho mientras te lleva, o apuntándole desde 32 bloques en la fase 3, cuando está cansada. En el corcoveo hay que tener apretado el gancho.
 - Mientras está despierta, caerse saca como mucho 8 de vida (`caida`). Dormida, es una caída cualquiera.
 - Deja 4 `meganeura_wing` por jugador. Con 4 alas, 4 de quitina y 4 de resina, en el taller se hace el **planeador** (`glider`): en cualquier mano, se cae planeando; agachado se cierra.
 - `/finalera titan meganeura` arma el mismo `StormTree` en el aire (`world/TestTree`).
@@ -194,6 +194,7 @@ Dai probó las tres y eran fáciles. Lo que cambió, además de lo que dice cada
 - **Meganeura:** el rayo de una punta carga al que tenga las cuatro piezas de quitina (`ModEffects.CHARGED`). Los rayos que persiguen y la tempestad son de ella, no del cielo: la quitina no los para.
 - **Los huecos del árbol** (para «Refinar Carbonífero»): `world/StormTree` ahora hace un nudo hueco al lado de cada plataforma y uno en la base de cada mitad. Se anotan como puntos `hueco`. A los árboles que ya estaban generados se los agrega `TitanWatch` cuando alguien se acerca. Valen tres paredes y techo: cualquier otro lugar así también protege.
 - **El gancho:** la soga viaja, se clava y arrastra; la ven todos (`ModAttachments.ROPE`). A la Meganeura se corta si hay un bloque en el medio o si pega un volantazo.
+- **La fase 3 de la Meganeura (0.51):** Dai la enganchaba apenas empezaba y volvía a subir cada vez que se caía, así que nunca atacaba. Ahora `owed` cuenta los ataques que debe: mientras deba alguno tiene las venas encendidas y se sacude la soga (`isSteady`). Siempre arranca viniendo a agarrarlo. Después de dos ataques se cansa: venas apagadas, más lenta, derecho unos dos segundos. Al que tira del lomo lo persigue enseguida (`hunt`). `rides` se acuerda de cuántas veces se le subieron: cada vez corcovea antes. El corcoveo sacude la vista del jinete (`shaking`), porque desde arriba la animación no se ve. De las patas al lomo se pasa recién después de un segundo largo.
 - **El cuaderno:** lo aprendido va en `ModAttachments.TITAN_LORE`, por jugador, con nombres y números: no se pierde al morir ni al cambiar de versión. El cuaderno ya no se cae al morir. La letra es Caveat (licencia OFL, en `assets/finalera/font`).
 - Bots: `TitanBot`, `PholiBot` y `MegaBot` saben los trucos y ganan; `NovatoBot` no sabe ninguno y no pasa de ahí.
 

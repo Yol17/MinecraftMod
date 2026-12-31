@@ -6,6 +6,7 @@ import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModEffects;
 import io.github.yol17.finalera.registry.ModFluids;
 import io.github.yol17.finalera.registry.ModItems;
+import io.github.yol17.finalera.registry.ModSounds;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -345,7 +346,7 @@ public class TitanPholiderpeton extends Titan {
             count = 0;
             lastWhirl = 0;
             lastBreath = 0;
-            sound(SoundEvents.RAVAGER_ROAR, 3.0F, 0.45F);
+            sound(ModSounds.titan("titan_pholiderpeton.roar"), 3.0F, 1.0F);
             act(Act.RETURN);
         }
         switch (act()) {
@@ -390,8 +391,7 @@ public class TitanPholiderpeton extends Titan {
             turnTo(prey.position(), 3.0F);
         }
         if (stateTicks == 18) {
-            sound(SoundEvents.RAVAGER_ROAR, 3.0F, 0.45F);
-            sound(SoundEvents.FROG_LONG_JUMP, 3.0F, 0.3F);
+            sound(ModSounds.titan("titan_pholiderpeton.roar"), 4.0F, 1.0F);
         }
         if (stateTicks >= 66) {
             act(Act.LURK);
@@ -470,7 +470,7 @@ public class TitanPholiderpeton extends Titan {
             sparkle(ParticleTypes.BUBBLE_POP, top, amount, 1.0, 0.02);
             sparkle(BUBBLE, top.add(0.0, 0.1, 0.0), 1 + amount / 3, 0.9, 0.0);
             if (tickCount % 8 == 0) {
-                level().playSound(null, top.x, top.y, top.z, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, getSoundSource(), 2.0F, 0.5F);
+                level().playSound(null, top.x, top.y, top.z, ModSounds.titan("titan_pholiderpeton.bubbles"), getSoundSource(), 2.0F, 0.95F + random.nextFloat() * 0.1F);
             }
         }
     }
@@ -555,11 +555,10 @@ public class TitanPholiderpeton extends Titan {
             turnTo(prey.position(), 7.0F);
         }
         if (stateTicks == 1) {
-            sound(SoundEvents.FROG_AMBIENT, 3.0F, 0.3F);
+            sound(ModSounds.titan("titan_pholiderpeton.bite_warn"), 3.0F, Mth.clamp(22.0F / span(), 0.9F, 1.6F));
         }
         if (stateTicks >= span()) {
-            sound(SoundEvents.RAVAGER_ATTACK, 3.0F, 0.6F);
-            sound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 3.0F, 0.5F);
+            sound(ModSounds.titan("titan_pholiderpeton.bite"), 3.0F, 1.0F);
             act(Act.LUNGE);
         }
     }
@@ -605,8 +604,7 @@ public class TitanPholiderpeton extends Titan {
         settle(0.2, DRAFT - 0.6);
         if (stateTicks == 1) {
             begin(TitanMove.LEAP, prey);
-            sound(SoundEvents.FROG_LONG_JUMP, 3.0F, 0.3F);
-            sound(SoundEvents.RAVAGER_STEP, 3.0F, 0.4F);
+            sound(ModSounds.titan("titan_pholiderpeton.leap_warn"), 3.0F, Mth.clamp(18.0F / span(), 0.9F, 1.6F));
         }
         if (prey == null) {
             after();
@@ -631,8 +629,7 @@ public class TitanPholiderpeton extends Titan {
             }
             to = new Vec3(land.x, isMud(land.x, land.z) ? home().getY() - DRAFT : ground(land.x, land.z, home().getY() + 1.0), land.z);
             narrow = false;
-            sound(SoundEvents.RAVAGER_ROAR, 3.0F, 0.9F);
-            sound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 3.0F, 0.5F);
+            sound(ModSounds.titan("titan_pholiderpeton.leap"), 3.0F, 1.0F);
             sparkle(ParticleTypes.SPLASH, position().add(0.0, 2.5, 0.0), 120, 3.0, 0.4);
             act(Act.LEAP);
         }
@@ -657,7 +654,7 @@ public class TitanPholiderpeton extends Titan {
         if (t < 1.0) {
             return;
         }
-        sound(SoundEvents.GENERIC_BIG_FALL, 4.0F, 0.4F);
+        sound(ModSounds.titan("titan_pholiderpeton.land"), 4.0F, 1.0F);
         sparkle(ParticleTypes.CAMPFIRE_COSY_SMOKE, position().add(heading(getYRot()).scale(3.0)), 24, 3.0, 0.03);
         boolean hit = false;
         for (LivingEntity victim : victims(new AABB(to, to).inflate(MOUTH + 2.0, 3.0, MOUTH + 2.0))) {
@@ -685,7 +682,7 @@ public class TitanPholiderpeton extends Titan {
     private void stranded(List<Player> fighters) {
         settle(0.3);
         if (stateTicks % 9 == 0) {
-            sound(SoundEvents.FROG_HURT, 2.0F, 0.5F);
+            sound(ModSounds.titan("titan_pholiderpeton.stranded"), 2.5F, 0.95F + random.nextFloat() * 0.1F);
             sparkle(ParticleTypes.CAMPFIRE_COSY_SMOKE, position(), 6, 3.0, 0.03);
         }
         if (stateTicks >= span()) {
@@ -741,11 +738,10 @@ public class TitanPholiderpeton extends Titan {
     private boolean swing() {
         int warning = span();
         if (stateTicks == 1) {
-            sound(SoundEvents.RAVAGER_STEP, 2.5F, 0.4F);
-            sound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 3.0F, 0.4F);
+            sound(ModSounds.titan("titan_pholiderpeton.tail_warn"), 3.0F, Mth.clamp(16.0F / warning, 0.9F, 1.6F));
         }
         if (stateTicks == warning) {
-            sound(SoundEvents.PLAYER_ATTACK_SWEEP, 3.0F, 0.4F);
+            sound(ModSounds.titan("titan_pholiderpeton.tail"), 3.0F, 0.95F + random.nextFloat() * 0.1F);
             sparkle(ParticleTypes.SPLASH, position().subtract(heading(getYRot()).scale(6.0)).add(0.0, 1.5, 0.0), 60, 4.0, 0.3);
             for (LivingEntity victim : victims(getBoundingBox().inflate(10.0, 2.5, 10.0))) {
                 Vec3 way = flat(victim.position().subtract(position()));
@@ -770,15 +766,14 @@ public class TitanPholiderpeton extends Titan {
         settle(0.3, stateTicks < span() - 3 ? 0.0 : DRAFT);
         if (stateTicks == 1) {
             begin(TitanMove.WAVE, fighters());
-            sound(SoundEvents.FROG_AMBIENT, 4.0F, 0.2F);
+            sound(ModSounds.titan("titan_pholiderpeton.wave_warn"), 4.0F, Mth.clamp(24.0F / span(), 0.9F, 1.6F));
         }
         if (stateTicks == span()) {
-            sound(SoundEvents.GENERIC_BIG_FALL, 4.0F, 0.4F);
-            sound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 4.0F, 0.4F);
+            sound(ModSounds.titan("titan_pholiderpeton.wave"), 4.0F, 1.0F);
             waves.add(new Wave(position()));
             // Más adelante, vienen de a dos.
         } else if (seen >= 2 && stateTicks == span() + 16) {
-            sound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 4.0F, 0.5F);
+            sound(ModSounds.titan("titan_pholiderpeton.wave"), 4.0F, 1.1F);
             waves.add(new Wave(position()));
         }
         if (stateTicks >= span() + (seen >= 2 ? 26 : 12)) {
@@ -802,7 +797,7 @@ public class TitanPholiderpeton extends Titan {
                 }
             }
             if (tickCount % 6 == 0) {
-                level().playSound(null, wave.middle.x, wave.middle.y + 3.0, wave.middle.z, SoundEvents.GENERIC_SWIM, getSoundSource(), 4.0F, 0.4F);
+                level().playSound(null, wave.middle.x, wave.middle.y + 3.0, wave.middle.z, ModSounds.titan("titan_pholiderpeton.wave_run"), getSoundSource(), 4.0F, 0.95F + random.nextFloat() * 0.1F);
             }
             for (LivingEntity victim : victims(new AABB(wave.middle, wave.middle).inflate(wave.reach + 1.0, 5.0, wave.reach + 1.0))) {
                 Vec3 way = flat(victim.position().subtract(wave.middle));
@@ -829,7 +824,7 @@ public class TitanPholiderpeton extends Titan {
         settle(0.2, 1.2);
         if (stateTicks == 1) {
             begin(TitanMove.SPIT, prey);
-            sound(SoundEvents.LLAMA_ANGRY, 3.0F, 0.4F);
+            sound(ModSounds.titan("titan_pholiderpeton.spit_warn"), 3.0F, Mth.clamp(16.0F / span(), 0.9F, 1.6F));
         }
         if (prey == null) {
             after();
@@ -838,7 +833,7 @@ public class TitanPholiderpeton extends Titan {
         turnTo(prey.position(), 9.0F);
         int shot = stateTicks - span();
         if (shot >= 0 && shot % 7 == 0 && shot <= 7 * (seen - 1)) {
-            sound(SoundEvents.LLAMA_SPIT, 4.0F, 0.4F);
+            sound(ModSounds.titan("titan_pholiderpeton.spit"), 4.0F, 0.95F + random.nextFloat() * 0.1F);
             Vec3 start = mouth().add(0.0, 1.0, 0.0);
             Vec3 goal = prey.getEyePosition().add(pace(prey).scale(6.0));
             double time = Math.max(4.0, goal.distanceTo(start) / 1.15);
@@ -866,7 +861,7 @@ public class TitanPholiderpeton extends Titan {
                 if (strike(TitanMove.SPIT, hit, TitanConfig.MUD_DAMAGE.get() * 0.45, glob.way.multiply(0.3, 0.0, 0.3))) {
                     hit.addEffect(new MobEffectInstance(ModEffects.MUD_EYES, TitanConfig.MUD_BLIND.get(), 0, false, false, false));
                 }
-                level().playSound(null, next.x, next.y, next.z, SoundEvents.MUD_BREAK, getSoundSource(), 2.0F, 0.6F);
+                level().playSound(null, next.x, next.y, next.z, ModSounds.titan("titan_pholiderpeton.splat"), getSoundSource(), 2.0F, 0.95F + random.nextFloat() * 0.1F);
             }
             glob.spot = next;
             glob.way = glob.way.add(0.0, -0.03, 0.0);
@@ -907,7 +902,7 @@ public class TitanPholiderpeton extends Titan {
             bubble(from.add(random.nextGaussian() * 1.4, 0.0, random.nextGaussian() * 1.4), 6);
         }
         if (stateTicks % 9 == 0) {
-            level().playSound(null, from.x, home().getY(), from.z, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, getSoundSource(), 3.0F, 0.6F);
+            level().playSound(null, from.x, home().getY(), from.z, ModSounds.titan("titan_pholiderpeton.bubbles"), getSoundSource(), 3.0F, 0.95F + random.nextFloat() * 0.1F);
         }
         // Mientras, da la vuelta.
         Vec3 away = flat(prey.position().subtract(from)).normalize();
@@ -964,7 +959,7 @@ public class TitanPholiderpeton extends Titan {
         settle(0.15);
         haul();
         if (stateTicks % 8 == 0) {
-            sound(SoundEvents.GENERIC_EAT, 2.5F, 0.5F);
+            sound(ModSounds.titan("titan_pholiderpeton.eat"), 2.5F, 0.95F + random.nextFloat() * 0.1F);
         }
         if (stateTicks == 40 && meat != null && meat.isAlive()) {
             ItemStack left = meat.getItem().copy();
@@ -1026,7 +1021,7 @@ public class TitanPholiderpeton extends Titan {
         if (stateTicks % HOLD == 0) {
             victim.invulnerableTime = 0;
             strike(TitanMove.DRAG, (LivingEntity) victim, TitanConfig.MUD_DRAG_DAMAGE.get(), Vec3.ZERO);
-            sound(SoundEvents.FROG_EAT, 2.0F, 0.5F);
+            sound(ModSounds.titan("titan_pholiderpeton.drag"), 2.5F, 0.95F + random.nextFloat() * 0.1F);
         }
         boolean freed = victim instanceof Player player && stateTicks > 5 && HookItem.isHooked(player) || struggle >= TitanConfig.MUD_STRUGGLE.get();
         if (freed || stateTicks > 130) {
@@ -1035,7 +1030,7 @@ public class TitanPholiderpeton extends Titan {
             }
             finish(TitanMove.DRAG);
             free(true);
-            sound(SoundEvents.RAVAGER_STUNNED, 2.5F, 0.7F);
+            sound(ModSounds.titan("titan_pholiderpeton.release"), 3.0F, 1.0F);
             chain = 0;
             act(Act.SINK);
         }
@@ -1074,8 +1069,7 @@ public class TitanPholiderpeton extends Titan {
     private void breathe() {
         settle(0.45, 0.2);
         if (stateTicks == 1) {
-            sound(SoundEvents.PLAYER_BREATH, 4.0F, 0.3F);
-            sound(SoundEvents.PLAYER_SPLASH, 3.0F, 0.5F);
+            sound(ModSounds.titan("titan_pholiderpeton.breathe"), 4.0F, 1.0F);
         }
         if (prey != null) {
             turnTo(prey.position(), 3.0F);
@@ -1107,12 +1101,9 @@ public class TitanPholiderpeton extends Titan {
 
     private void swat() {
         settle(0.4, 0.8);
-        if (stateTicks == 1) {
-            sound(SoundEvents.RAVAGER_STEP, 3.0F, 0.5F);
-        }
         if (stateTicks == span() && bottle != null && bottle.isAlive()) {
             Player thrower = bottle instanceof ThrownGasBottle one && one.getOwner() instanceof Player player ? player : prey;
-            sound(SoundEvents.PLAYER_ATTACK_SWEEP, 3.0F, 0.5F);
+            sound(ModSounds.titan("titan_pholiderpeton.swat"), 3.0F, 0.95F + random.nextFloat() * 0.1F);
             if (thrower != null && bottle instanceof ThrownGasBottle one) {
                 begin(TitanMove.SWAT, thrower);
                 one.sendBack(this, thrower.position().add(0.0, 0.8, 0.0));
@@ -1161,8 +1152,7 @@ public class TitanPholiderpeton extends Titan {
         to = new Vec3(land.x, ground(land.x, land.z, home().getY()), land.z);
         // Cae de costado a la orilla, así queda entero en tierra.
         face(yawTo(center()) + 90.0F);
-        sound(SoundEvents.GENERIC_EXPLODE.value(), 2.5F, 0.5F);
-        sound(SoundEvents.RAVAGER_HURT, 3.0F, 0.5F);
+        sound(ModSounds.titan("titan_pholiderpeton.gas_burst"), 4.0F, 1.0F);
         sparkle(ParticleTypes.EXPLOSION, position().add(0.0, 2.0, 0.0), 6, 2.5, 0.0);
         sparkle(ParticleTypes.SPLASH, position().add(0.0, 2.5, 0.0), 200, 3.0, 0.4);
         act(Act.BLOWN);
@@ -1173,7 +1163,7 @@ public class TitanPholiderpeton extends Titan {
         Vec3 spot = from.lerp(to, t);
         setPos(spot.x, spot.y + Math.sin(t * Math.PI) * 5.0, spot.z);
         if (t >= 1.0) {
-            sound(SoundEvents.GENERIC_BIG_FALL, 3.0F, 0.4F);
+            sound(ModSounds.titan("titan_pholiderpeton.land"), 3.0F, 1.0F);
             sparkle(ParticleTypes.CAMPFIRE_COSY_SMOKE, position(), 20, 3.0, 0.02);
             act(Act.BEACHED);
         }
@@ -1182,7 +1172,7 @@ public class TitanPholiderpeton extends Titan {
     private void beached() {
         settle(0.3);
         if (stateTicks % 12 == 0) {
-            sound(SoundEvents.FROG_HURT, 2.0F, 0.4F);
+            sound(ModSounds.titan("titan_pholiderpeton.beached"), 2.5F, 0.95F + random.nextFloat() * 0.1F);
         }
         if (stateTicks >= TitanConfig.MUD_BEACHED.get()) {
             counter(fighters());
@@ -1216,8 +1206,7 @@ public class TitanPholiderpeton extends Titan {
         double k = Math.min(1.0, (double) stateTicks / warning);
         face(getYRot() + (float) (6.0 + 26.0 * k));
         if (stateTicks % Math.max(4, (int) (16 - 12 * k)) == 0) {
-            sound(SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_AMBIENT, 4.0F, (float) (0.5 + 0.5 * k));
-            sound(SoundEvents.PLAYER_SWIM, 4.0F, (float) (0.4 + 0.3 * k));
+            sound(ModSounds.titan("titan_pholiderpeton.whirl"), 4.0F, (float) (0.8 + 0.6 * k));
         }
         double edge = limit(center().add(1.0, 0.0, 0.0));
         // Tres brazos que se van cerrando hacia el medio.
@@ -1676,12 +1665,12 @@ public class TitanPholiderpeton extends Titan {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.FROG_HURT;
+        return ModSounds.titan("titan_pholiderpeton.hurt");
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.RAVAGER_DEATH;
+        return ModSounds.titan("titan_pholiderpeton.death");
     }
 
     @Override

@@ -3,6 +3,7 @@ package io.github.yol17.finalera.titan;
 import io.github.yol17.finalera.gas.GasPocket;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModItems;
+import io.github.yol17.finalera.registry.ModSounds;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -348,8 +349,7 @@ public class TitanArthropleura extends Titan {
     private void roar() {
         halt();
         if (stateTicks == 14) {
-            sound(SoundEvents.RAVAGER_ROAR, 3.0F, 0.5F);
-            sound(SoundEvents.SPIDER_AMBIENT, 3.0F, 0.4F);
+            sound(ModSounds.titan("titan_arthropleura.roar"), 4.0F, 1.0F);
         }
         if (stateTicks >= (count == 0 && seen > 1 ? 40 : 62)) {
             next();
@@ -368,7 +368,7 @@ public class TitanArthropleura extends Titan {
         if (hugged > 24) {
             hugged = 0;
             begin(TitanMove.THRASH, close);
-            sound(SoundEvents.CAT_HISS, 3.0F, 0.5F);
+            sound(ModSounds.titan("titan_arthropleura.thrash_warn"), 3.0F, 1.0F);
             act(Act.THRASH, TitanConfig.THRASH_WARNING.get() + 4);
             return;
         }
@@ -426,18 +426,16 @@ public class TitanArthropleura extends Titan {
             turnTo(prey.position(), 3.0F);
         }
         if (stateTicks == 1) {
-            sound(SoundEvents.CAT_HISS, 3.0F, 0.4F);
-            sound(SoundEvents.RAVAGER_STEP, 2.0F, 0.5F);
+            sound(ModSounds.titan("titan_arthropleura.charge_warn"), 3.0F, Mth.clamp(30.0F / total, 0.9F, 1.6F));
         }
         if (stateTicks % 3 == 0) {
             // La turba que levanta con las patas de adelante.
             Vec3 spot = position().add(heading(getYRot()).scale(7.0)).add(0.0, 0.3, 0.0);
             sparkle(ParticleTypes.CAMPFIRE_COSY_SMOKE, spot, 2, 1.6, 0.02);
             sparkle(ParticleTypes.LAVA, spot, 2, 1.6, 0.0);
-            sound(SoundEvents.RAVAGER_STEP, 1.5F, 0.6F + stateTicks * 0.02F);
         }
         if (stateTicks >= total) {
-            sound(SoundEvents.RAVAGER_ATTACK, 3.0F, 0.5F);
+            sound(ModSounds.titan("titan_arthropleura.charge"), 3.0F, 1.0F);
             act(Act.CHARGE);
         }
     }
@@ -471,7 +469,7 @@ public class TitanArthropleura extends Titan {
         boolean leaving = !arenaHolds(snout, 0.0) && way.dot(Vec3.atCenterOf(home()).subtract(position())) < 0.0;
         if (run > 46.0 || leaving || run > 6.0 && horizontalCollision || isWalled(snout)) {
             halt();
-            sound(SoundEvents.GRAVEL_BREAK, 2.0F, 0.6F);
+            sound(ModSounds.titan("titan_arthropleura.dig"), 2.0F, 1.3F);
             sparkle(ParticleTypes.CAMPFIRE_COSY_SMOKE, snout, 12, 1.5, 0.02);
             act(Act.SKID);
             return;
@@ -479,7 +477,7 @@ public class TitanArthropleura extends Titan {
         march(speed);
         run += speed;
         if (stateTicks % 3 == 0) {
-            sound(SoundEvents.RAVAGER_STEP, 2.0F, 0.6F);
+            sound(ModSounds.titan("titan_arthropleura.step"), 2.5F, 0.95F + random.nextFloat() * 0.1F);
             sparkle(ParticleTypes.CAMPFIRE_COSY_SMOKE, position(), 3, 1.5, 0.01);
         }
         // Lastima con la cabeza y lo que viene atrás, no con el costado.
@@ -500,8 +498,8 @@ public class TitanArthropleura extends Titan {
         halt();
         Vec3 spot = position().add(heading(getYRot()).scale(SNOUT)).add(0.0, 1.5, 0.0);
         sparkle(ParticleTypes.EXPLOSION, spot, 3, 0.8, 0.0);
-        sound(SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 3.0F, 0.4F);
-        sound(SoundEvents.RAVAGER_STUNNED, 3.0F, 0.5F);
+        sound(ModSounds.titan("titan_arthropleura.crash"), 4.0F, 1.0F);
+        sound(ModSounds.titan("titan_arthropleura.stunned"), 3.0F, 1.0F);
         finish(TitanMove.CHARGE);
         again = false;
         discover();
@@ -528,7 +526,7 @@ public class TitanArthropleura extends Titan {
 
     private void dig() {
         if (stateTicks == 1) {
-            sound(SoundEvents.WARDEN_DIG, 3.0F, 0.7F);
+            sound(ModSounds.titan("titan_arthropleura.dig"), 3.0F, 1.0F);
         }
         sink();
         if (stateTicks >= SINK) {
@@ -574,7 +572,7 @@ public class TitanArthropleura extends Titan {
         sparkle(ParticleTypes.LAVA, new Vec3(getX(), floor + 0.3, getZ()), 1, 0.6, 0.0);
         sparkle(ParticleTypes.CAMPFIRE_COSY_SMOKE, new Vec3(getX(), floor + 0.3, getZ()), 1, 0.8, 0.01);
         if (stateTicks % 5 == 0) {
-            sound(SoundEvents.RAVAGER_STEP, 1.6F, 0.4F);
+            sound(ModSounds.titan("titan_arthropleura.tunnel"), 2.5F, 0.95F + random.nextFloat() * 0.1F);
         }
     }
 
@@ -585,7 +583,7 @@ public class TitanArthropleura extends Titan {
         int total = span();
         if (stateTicks == 1) {
             face(clearYaw());
-            sound(SoundEvents.WARDEN_EMERGE, 3.0F, 1.4F);
+            sound(ModSounds.titan("titan_arthropleura.erupt_warn"), 3.0F, Mth.clamp(30.0F / total, 0.9F, 1.6F));
             for (int i = 0; i < 24; i++) {
                 double angle = i * Math.PI / 12.0;
                 ignite(getX() + Math.cos(angle) * 3.5, getZ() + Math.sin(angle) * 3.5, floor, false);
@@ -626,8 +624,7 @@ public class TitanArthropleura extends Titan {
     private void burstOut(TitanMove move, double reach) {
         double floor = ground(getX(), getZ(), getY() + DEEP);
         Vec3 spot = new Vec3(getX(), floor + 0.5, getZ());
-        sound(SoundEvents.GENERIC_EXPLODE.value(), 2.5F, 0.6F);
-        sound(SoundEvents.RAVAGER_ROAR, 3.0F, 0.6F);
+        sound(ModSounds.titan("titan_arthropleura.burst"), 4.0F, 0.95F + random.nextFloat() * 0.1F);
         sparkle(ParticleTypes.EXPLOSION, spot, 8, 2.0, 0.0);
         sparkle(ParticleTypes.LAVA, spot, 50, 2.2, 0.0);
         for (LivingEntity victim : victims(new AABB(spot, spot).inflate(reach, 2.5, reach))) {
@@ -669,7 +666,7 @@ public class TitanArthropleura extends Titan {
         ignite(getX(), getZ(), floor, false);
         sparkle(ParticleTypes.CAMPFIRE_COSY_SMOKE, new Vec3(getX(), floor + 0.3, getZ()), 2, 0.8, 0.02);
         if (stateTicks % 4 == 0) {
-            sound(SoundEvents.RAVAGER_STEP, 1.6F, 0.4F);
+            sound(ModSounds.titan("titan_arthropleura.tunnel"), 2.5F, 0.95F + random.nextFloat() * 0.1F);
         }
         if (stateTicks > 4 && far < 1.5 || stateTicks > 26) {
             begin(TitanMove.SIEGE, prey);
@@ -683,7 +680,7 @@ public class TitanArthropleura extends Titan {
         double floor = ground(getX(), getZ(), getY() + DEEP);
         if (stateTicks == 1) {
             face(clearYaw());
-            sound(SoundEvents.WARDEN_EMERGE, 3.0F, 1.7F);
+            sound(ModSounds.titan("titan_arthropleura.siege_warn"), 3.0F, Mth.clamp(15.0F / span(), 0.9F, 1.6F));
             for (int i = 0; i < 16; i++) {
                 double angle = i * Math.PI / 8.0;
                 ignite(getX() + Math.cos(angle) * 3.2, getZ() + Math.sin(angle) * 3.2, floor, false);
@@ -809,8 +806,7 @@ public class TitanArthropleura extends Titan {
             }
             scars().set(level, pos, Blocks.AIR.defaultBlockState());
         }
-        sound(SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 4.0F, 0.4F);
-        sound(SoundEvents.WOOD_BREAK, 4.0F, 0.4F);
+        sound(ModSounds.titan("titan_arthropleura.crash"), 4.0F, 0.9F);
         sparkle(ParticleTypes.EXPLOSION, Vec3.atCenterOf(hit), 4, 1.5, 0.0);
     }
 
@@ -890,13 +886,13 @@ public class TitanArthropleura extends Titan {
         gasRest = 30;
         if (phase() == 1) {
             // Todavía es una sola coraza cerrada.
-            sound(SoundEvents.SHIELD_BLOCK, 2.0F, 0.5F);
+            sound(ModSounds.titan("titan_arthropleura.clang"), 2.0F, 0.8F);
             return;
         }
         if (isBuried()) {
             surface();
         }
-        sound(SoundEvents.RAVAGER_STUNNED, 3.0F, 0.5F);
+        sound(ModSounds.titan("titan_arthropleura.stunned"), 3.0F, 1.0F);
         finish(TitanMove.ERUPTION);
         finish(TitanMove.CHARGE);
         discover();
@@ -909,8 +905,7 @@ public class TitanArthropleura extends Titan {
     private void curlUp() {
         halt();
         if (stateTicks == 1) {
-            sound(SoundEvents.ARMADILLO_ROLL, 3.0F, 0.4F);
-            sound(SoundEvents.FIRECHARGE_USE, 2.0F, 0.6F);
+            sound(ModSounds.titan("titan_arthropleura.curl_warn"), 3.0F, Mth.clamp(36.0F / span(), 0.9F, 1.6F));
         }
         if (prey != null) {
             turnTo(prey.position(), 5.0F);
@@ -939,7 +934,7 @@ public class TitanArthropleura extends Titan {
         if (leaving || horizontalCollision && stateTicks > 4) {
             // Rebota para adentro.
             face((leaving ? yawTo(Vec3.atBottomCenterOf(home())) : getYRot() + 180.0F) + random.nextInt(50) - 25);
-            sound(SoundEvents.RAVAGER_STEP, 3.0F, 0.4F);
+            sound(ModSounds.titan("titan_arthropleura.roll"), 3.0F, 0.8F);
         } else if (prey != null) {
             turnTo(prey.position(), 2.4F);
         }
@@ -948,7 +943,7 @@ public class TitanArthropleura extends Titan {
         ignite(behind.x + random.nextGaussian() * 0.8, behind.z + random.nextGaussian() * 0.8, getY(), true);
         sparkle(ParticleTypes.FLAME, position().add(0.0, 1.0, 0.0), 4, 1.4, 0.04);
         if (stateTicks % 4 == 0) {
-            sound(SoundEvents.RAVAGER_STEP, 2.0F, 0.5F);
+            sound(ModSounds.titan("titan_arthropleura.roll"), 2.5F, 0.95F + random.nextFloat() * 0.1F);
         }
         for (LivingEntity victim : victims(getBoundingBox().inflate(0.9, 1.0, 0.9))) {
             Integer last = struck.get(victim.getId());
@@ -961,7 +956,7 @@ public class TitanArthropleura extends Titan {
         if (stateTicks >= TitanConfig.ROLL_TIME.get()) {
             halt();
             finish(TitanMove.ROLL);
-            sound(SoundEvents.RAVAGER_STUNNED, 2.0F, 1.0F);
+            sound(ModSounds.titan("titan_arthropleura.stunned"), 2.5F, 1.1F);
             act(Act.UNCURL);
         }
     }
@@ -974,8 +969,7 @@ public class TitanArthropleura extends Titan {
         setPos(pit.getX() + 0.5, pit.getY(), pit.getZ() + 0.5);
         finish(TitanMove.ROLL);
         discover();
-        sound(SoundEvents.RAVAGER_STUNNED, 3.0F, 0.7F);
-        sound(SoundEvents.GENERIC_BIG_FALL, 3.0F, 0.5F);
+        sound(ModSounds.titan("titan_arthropleura.trapped"), 4.0F, 1.0F);
         sparkle(ParticleTypes.CAMPFIRE_COSY_SMOKE, position().add(0.0, 1.5, 0.0), 24, 2.5, 0.03);
         act(Act.OPEN);
     }
@@ -993,7 +987,7 @@ public class TitanArthropleura extends Titan {
                 next();
             } else {
                 begin(TitanMove.THRASH, close);
-                sound(SoundEvents.CAT_HISS, 3.0F, 0.5F);
+                sound(ModSounds.titan("titan_arthropleura.thrash_warn"), 3.0F, 1.0F);
                 act(Act.THRASH, TitanConfig.THRASH_WARNING.get());
             }
         }
@@ -1012,8 +1006,7 @@ public class TitanArthropleura extends Titan {
     private void thrash(List<Player> fighters) {
         halt();
         if (stateTicks == span()) {
-            sound(SoundEvents.PLAYER_ATTACK_SWEEP, 3.0F, 0.4F);
-            sound(SoundEvents.RAVAGER_ATTACK, 3.0F, 0.6F);
+            sound(ModSounds.titan("titan_arthropleura.thrash"), 3.0F, 0.95F + random.nextFloat() * 0.1F);
             for (TitanPart part : parts) {
                 sparkle(ParticleTypes.CAMPFIRE_COSY_SMOKE, part.position().add(0.0, 0.5, 0.0), 6, 2.0, 0.05);
                 sparkle(ParticleTypes.LAVA, part.position().add(0.0, 1.0, 0.0), 4, 1.5, 0.0);
@@ -1036,11 +1029,7 @@ public class TitanArthropleura extends Titan {
         halt();
         if (stateTicks == 1) {
             begin(TitanMove.WILDFIRE, fighters);
-            sound(SoundEvents.FIRECHARGE_USE, 3.0F, 0.4F);
-        }
-        if (stateTicks % 10 == 0) {
-            sound(SoundEvents.WARDEN_HEARTBEAT, 4.0F, 0.6F + 0.8F * stateTicks / span());
-            sound(SoundEvents.FIRE_AMBIENT, 4.0F, 0.5F);
+            sound(ModSounds.titan("titan_arthropleura.wildfire_warn"), 6.0F, Mth.clamp(64.0F / span(), 0.8F, 1.5F));
         }
         // Las brasas se van corriendo por la turba, desde ella hasta el borde.
         double reach = (radius() + 4.0) * stateTicks / span();
@@ -1050,8 +1039,7 @@ public class TitanArthropleura extends Titan {
         }
         sparkle(ParticleTypes.FLAME, position().add(0.0, 2.0, 0.0), 8, 2.5, 0.06);
         if (stateTicks >= span()) {
-            sound(SoundEvents.GENERIC_EXPLODE.value(), 4.0F, 0.4F);
-            sound(SoundEvents.BLAZE_SHOOT, 4.0F, 0.4F);
+            sound(ModSounds.titan("titan_arthropleura.wildfire"), 6.0F, 1.0F);
             act(Act.BLAZE, TitanConfig.BLAZE_TIME.get());
         }
     }
@@ -1078,9 +1066,6 @@ public class TitanArthropleura extends Titan {
                 double far = (radius() + 1.0) * Math.sqrt(random.nextDouble());
                 burn(home().getX() + 0.5 + Math.cos(angle) * far, home().getZ() + 0.5 + Math.sin(angle) * far, true);
             }
-        }
-        if (stateTicks % 8 == 0) {
-            sound(SoundEvents.FIRE_AMBIENT, 4.0F, 0.4F);
         }
         if (stateTicks % 11 == 3) {
             for (Player player : fighters) {
@@ -1345,12 +1330,12 @@ public class TitanArthropleura extends Titan {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.RAVAGER_HURT;
+        return ModSounds.titan("titan_arthropleura.hurt");
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.RAVAGER_DEATH;
+        return ModSounds.titan("titan_arthropleura.death");
     }
 
     @Override

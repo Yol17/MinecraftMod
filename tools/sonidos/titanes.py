@@ -80,6 +80,37 @@ def siseo(dura, f, env, tiembla=0.):
     return x * (1 + tiembla * np.sign(np.sin(2 * np.pi * 31 * T(dura)))) if tiembla else x
 
 
+def silaba(dura, k=1.):
+    """Un chirrido de grillo: dientes muy seguidos y desparejos contra un borde duro. Todo agudo: abajo de 1500 Hz ya suena a garganta."""
+    d = np.zeros(N(dura)); m = ritmo(dura, [(0, 210), (1, 330)], .0007); d[np.clip((m * SR).astype(int), 0, len(d) - 1)] = r.uniform(.4, 1, len(m)); q = k * r.uniform(.96, 1.04)
+    x = np.convolve(d, modos([2300 * q, 3150 * q, 4400 * q, 6300 * q], [420, 500, 650, 900], .02))[:len(d)]
+    return filtro(x, "high", 1500, 4) * curva([(0, 0), (.6, 1), (.85, .8), (1, 0)], N(dura))
+
+
+def chirrin(dura, puntos, env):
+    """Sílabas en fila, con su ritmo: es lo que hace que se escuche como un bicho."""
+    m = list(ritmo(dura, puntos, .004)); y = np.zeros(N(dura) + N(.4))
+    for i, a in enumerate(m):
+        x = silaba(min(.13, max(.03, ((m[i + 1] if i + 1 < len(m) else dura) - a) * .72)), 1 + .06 * (i % 2)); y[N(a):N(a) + len(x)] += x
+    return y[:N(dura)] * curva(env, N(dura))
+
+
+def silbido(dura, k=1.):
+    """Cucaracha silbadora: aire a presión por los agujeros del costado. Entra de golpe y se va."""
+    x = barrido(ruido(dura), [(0, 3000 * k), (.25, 4300 * k), (1, 2300 * k)], .7); return x * curva([(0, 0), (.07, 1), (.5, .6), (1, 0)], N(dura)) * (1 + .3 * lento(N(dura), 70))
+
+
+def boca(dura, a, b):
+    """Aire que pasa por una boca enorme: dos resonancias, más un poco de moco."""
+    n = N(dura); x = ruido(dura); y = junta((barrido(x, a, .4), 0, 1), (barrido(x, b, .3), 0, .5), (filtro(x, "band", (2400, 5200)), 0, .12)); return y * (1 + .4 * lento(n, 38))
+
+
+def soplo(dura, a, b): return boca(dura, [(0, a[1]), (1, a[0])], [(0, b[1]), (1, b[0])]) * curva([(0, 0), (.06, 1), (.4, .5), (1, 0)], N(dura))
+
+
+def jadeo(dura, k): return boca(dura, [(0, 620 * k), (.6, 760 * k), (1, 700 * k)], [(0, 1500 * k), (1, 1750 * k)]) * curva([(0, 0), (.25, .7), (.65, 1), (.9, .75), (1, 0)], N(dura))
+
+
 def fuego(dura, env, chispas=45):
     n = N(dura); base = filtro(ruido(dura), "band", (45, 480)) * (1 + .5 * lento(n, 9)); alto = filtro(ruido(dura), "band", (700, 3600)) * (1 + .7 * lento(n, 16)) * .22
     c = suelta(dura, lluvia(dura, [(0, chispas), (1, chispas)]), lambda: filtro(ruido(.012), "band", (900, 6500)) * np.exp(-T(.012) * r.uniform(200, 700)) * r.pareto(2.2))
@@ -186,8 +217,9 @@ def coraza(dura, puntos, tam=1., env=((0, 1), (1, 1))): return suelta(dura, ritm
 
 
 ARTRO = {
-    "roar": lambda: fin(afuera(junta((rasqueta(2.6, [(0, 26), (.25, 62), (.7, 48), (1, 18)], (210, 470, 880, 1650), (45, 70, 110, 170)) * curva([(0, .2), (.2, 1), (.7, .8), (1, 0)], N(2.6)), 0, 1),
-                                     (siseo(2.6, [(0, 900), (.3, 2600), (1, 1100)], [(0, 0), (.25, 1), (.7, .6), (1, 0)]), 0, .4), (tierra(2.6, [(0, .2), (.3, 1), (1, 0)]), 0, .8), (coraza(1.2, [(0, 8), (1, 34)], 1.3), .9, .45)), .8), -14, .05, .5),
+    # Se despierta: tres silbidos de aire por los costados y un chirrido de grillo que se apura. Nada de garganta.
+    "roar": lambda: fin(afuera(junta(*[(silbido(d, k), a, .8) for a, d, k in ((0, .5, .8), (.55, .5, .95), (1.1, 1.3, 1.15))], (chirrin(2.4, [(0, 7), (.5, 13), (1, 9)], [(0, .2), (.45, 1), (.8, .8), (1, 0)]), .25, .85),
+                                     (patas(2.3, [(0, 14), (.5, 44), (1, 16)], 1.1, [(0, .4), (.5, 1), (1, 0)]), .1, .6), (tierra(2., [(0, .3), (.3, 1), (1, 0)]), 0, .45)), .6, .18, 5000), -14, .02, .4),
     # Embestida: rasca el piso, tres veces y cada vez más seguido. Se cuenta: rrras, rrras, rras.
     "charge_warn": lambda: fin(junta(*[(patas(d, [(0, 30), (1, 85)], 1.5, [(0, .2), (.75, 1), (1, 0)]), a, v) for a, d, v in ((0, .5, .7), (.55, .42, .85), (1.0, .42, 1))],
                                      *[(siseo(d, [(0, 500), (1, 1700)], [(0, 0), (.8, 1), (1, 0)]), a, .4) for a, d in ((0, .5), (.55, .42), (1.0, .42))]), -17, .02, .05),
@@ -207,21 +239,22 @@ ARTRO = {
     "thrash_warn": lambda: fin(junta((coraza(.62, [(0, 46), (1, 58)], .55, [(0, .8), (1, 1)]), 0, 1), (siseo(.62, [(0, 3300), (1, 4600)], [(0, .7), (.2, 1), (1, .9)], .4), 0, .75)), -15, .003, .04),
     "thrash": lambda: fin(afuera(junta((latigo(.5, [(0, 350), (.35, 1500), (1, 260)], [(0, 0), (.3, 1), (1, 0)]), 0, 1), (coraza(.5, [(0, 95), (1, 20)], 1.1, [(0, 1), (1, 0)]), .1, .8), (golpe(130, 45, .5, 9), .12, .8)), .5), -12, .01, .2),
     # Rueda: trinquete. Cada placa que encastra sube un escalón y se apura; termina en un cierre.
-    "curl_warn": lambda: fin(junta((suelta(1.72, m := ritmo(1.72, [(0, 5), (1, 17)]), (lambda it: lambda: placa(1.7 - .95 * next(it)))(iter(np.linspace(0, 1, 60)))), 0, 1), (rasqueta(1.7, [(0, 35), (1, 120)], (300, 640, 1100, 2000)) * curva([(0, .2), (1, 1)], N(1.7)), 0, .4),
+    "curl_warn": lambda: fin(junta((suelta(1.72, m := ritmo(1.72, [(0, 5), (1, 17)]), (lambda it: lambda: placa(1.7 - .95 * next(it)))(iter(np.linspace(0, 1, 60)))), 0, 1), (chirrin(1.7, [(0, 6), (1, 20)], [(0, .2), (1, 1)]), 0, .35),
                                    (golpe(140, 60, .3, 14), 1.68, .9), (placa(1.8), 1.68, .9)), -16, .01, .15),
     "roll1": lambda: fin(junta((golpe(105, 48, .3, 13), 0, 1), (coraza(.3, [(0, 34), (1, 34)], 1.5), 0, .55), (fuego(.3, [(0, 1), (1, .4)], 60), 0, .4)), -17, .004, .08),
     "roll2": lambda: fin(junta((golpe(118, 52, .3, 13), 0, 1), (coraza(.3, [(0, 40), (1, 28)], 1.35), 0, .55), (fuego(.3, [(0, 1), (1, .4)], 60), 0, .4)), -17, .004, .08),
-    "trapped": lambda: fin(afuera(junta((golpe(140, 34, .9, 5), 0, 1), (tierra(1.1, [(0, 1), (1, 0)], 420, 140), 0, .7), (rasqueta(1.6, [(0, 90), (.3, 50), (.6, 72), (1, 24)], (330, 700, 1250, 2100)) * curva([(0, 1), (.7, .8), (1, 0)], N(1.6)), .25, .75)), .7), -13, .002, .3),
+    "trapped": lambda: fin(afuera(junta((golpe(140, 34, .9, 5), 0, .9), (tierra(1.1, [(0, 1), (1, 0)], 420, 140), 0, .6), (chirrin(1.7, [(0, 19), (.5, 14), (1, 8)], [(0, 1), (.7, .8), (1, 0)]), .22, 1), (patas(1.7, [(0, 48), (1, 20)], .9, [(0, 1), (1, .2)]), .25, .65), (silbido(.6, 1.1), .2, .5)), .6, .2, 5000), -13, .002, .3),
     # Incendio: el único que no se esquiva. Un corazón que se apura adentro de un horno que se prende.
     "wildfire_warn": lambda: fin(junta((fuego(3.2, [(0, .1), (.6, .5), (1, 1)], 70), 0, .9), (suelta(3.2, sum(([a, a + .15] for a in ritmo(3.1, [(0, 1.3), (1, 4.2)])), []), lambda: golpe(105, 50, .22, 15), lambda k: .55 + .45 * k), 0, 1),
                                        (barrido(ruido(3.2), [(0, 220), (.7, 700), (1, 2400)], .4) * curva([(0, .05), (.8, .6), (1, 1)], N(3.2)), 0, .6), (rasqueta(3.2, [(0, 20), (1, 150)], (240, 500, 1000, 1900)) * curva([(0, 0), (.5, .3), (1, 1)], N(3.2)), 0, .4)), -15, .05, .03),
     "wildfire": lambda: fin(afuera(junta((golpe(160, 32, 1.4, 3.4), 0, .9), (fuego(3.3, [(0, 1), (.7, .8), (1, 0)], 120), 0, 1), (barrido(ruido(2.2), [(0, 2600), (.3, 900), (1, 300)], .8) * curva([(0, 1), (.3, .7), (1, 0)], N(2.2)), 0, .8)), .9, .3), -11, .002, .6),
-    "crust": lambda: fin(afuera(junta((modos([240, 610, 1180, 2100, 3300], [18, 28, 45, 70, 110], .5), 0, 1), (filtro(ruido(.4), "band", (500, 6000)) * np.exp(-T(.4) * 22), 0, .9), (coraza(.6, [(0, 60), (1, 8)], .8, [(0, 1), (1, 0)]), .05, .55), (golpe(170, 70, .3, 13), 0, .7)), .5), -12, .001, .2),
-    "clang": lambda: fin(junta((modos([520, 1230, 2210, 3650, 5200], [24, 34, 48, 70, 90], .32), 0, 1), (filtro(ruido(.05), "high", 1500) * np.exp(-T(.05) * 120), 0, .7)), -17, .001, .1),
-    "hurt1": lambda: fin(junta((rasqueta(.5, [(0, 130), (1, 55)], (380, 820, 1500, 2600)) * curva([(0, 1), (1, 0)], N(.5)), 0, 1), (coraza(.4, [(0, 50), (1, 15)], 1.1, [(0, 1), (1, 0)]), 0, .7), (siseo(.45, [(0, 3000), (1, 1200)], [(0, 1), (1, 0)]), 0, .4)), -15),
-    "hurt2": lambda: fin(junta((rasqueta(.45, [(0, 90), (.4, 125), (1, 45)], (330, 760, 1380, 2400)) * curva([(0, 1), (1, 0)], N(.45)), 0, 1), (coraza(.4, [(0, 42), (1, 18)], 1.25, [(0, 1), (1, 0)]), 0, .7), (siseo(.4, [(0, 2500), (1, 1000)], [(0, 1), (1, 0)]), 0, .4)), -15),
-    "death": lambda: fin(afuera(junta((rasqueta(3., [(0, 110), (.3, 60), (.7, 22), (1, 6)], (230, 500, 940, 1700), (50, 75, 120, 180)) * curva([(0, 1), (.6, .6), (1, .15)], N(3.)), 0, 1), (siseo(3., [(0, 2800), (1, 420)], [(0, .9), (.5, .5), (1, 0)]), 0, .5),
-                                      (golpe(130, 32, 1.2, 4), 2.1, 1), (coraza(1., [(0, 45), (1, 5)], 1.4, [(0, 1), (1, .1)]), 2.12, .7), (tierra(1.2, [(0, 1), (1, 0)], 300, 60), 2.1, .5)), 1.), -13, .01, .5)}
+    "crust": lambda: fin(afuera(junta((suelta(.7, np.sort(np.abs(r.normal(0, .12, 26))), lambda: placa(r.uniform(.35, 1.)), lambda k: np.exp(-k * 2)), 0, 1), (filtro(ruido(.25), "band", (1200, 7500)) * np.exp(-T(.25) * 30), 0, .9), (golpe(170, 80, .2, 20), 0, .55), (suelta(.8, lluvia(.8, [(0, 40), (1, 4)]), lambda: placa(.4) * r.uniform(.2, .8)), .1, .4)), .3, .15, 5000), -12, .001, .2),
+    "clang": lambda: fin(junta((placa(.55), 0, 1), (placa(.4), .012, .7), (placa(.8), .03, .5), (filtro(ruido(.05), "high", 2200) * np.exp(-T(.05) * 130), 0, .8)), -17, .001, .05),
+    "hurt1": lambda: fin(junta((silaba(.09, 1.1), 0, .8), (silaba(.2, 1.2), .1, 1), (suelta(.2, [0, .012, .03, .06], lambda: placa(.6)), 0, .8), (silbido(.35, 1.3), .03, .45)), -15, .001, .08),
+    "hurt2": lambda: fin(junta((silaba(.07, 1.), 0, .9), (silaba(.07, 1.1), .08, .9), (silaba(.16, 1.25), .16, 1), (suelta(.2, [0, .02, .035], lambda: placa(.7)), 0, .8), (silbido(.32, 1.15), .05, .45)), -15, .001, .08),
+    # Muere: el aire se le escapa, los chirridos se separan, cae y las patas se encogen solas.
+    "death": lambda: fin(afuera(junta((silbido(2.2, 1.1), 0, .7), (chirrin(2.7, [(0, 17), (.4, 9), (1, 2.5)], [(0, 1), (.7, .7), (1, .35)]), 0, 1), (golpe(130, 34, 1., 5), 1.9, .9), (coraza(.7, [(0, 45), (1, 9)], 1.1, [(0, 1), (1, .1)]), 1.92, .7), (tierra(1., [(0, 1), (1, 0)], 300, 60), 1.9, .4),
+                                      (coraza(1.7, [(0, 20), (.5, 8), (1, 2)], .6, [(0, 1), (1, .5)]), 2.6, .5), (silaba(.12, .8), 4.2, .3)), .6, .18, 5000), -13, .005, .4)}
 
 
 # --- Pholiderpeton: garganta, barro y burbujas ---
@@ -252,8 +285,8 @@ POLI = {
     # En el fondo: todo apagado, como con la cabeza abajo del barro.
     "drag": lambda: fin(filtro(junta((g.mordida(2.2), 0, 1), (golpe(120, 45, .6, 7), 0, 1), (gorgoteo(1.1, [(0, 110), (1, 20)], 1.3), .04, .9)), "low", 650), -14, .004, .2),
     "release": lambda: fin(afuera(junta((g.dolor(.0, .6, [(0, .36), (.2, .46), (1, .27)], 30, .95), 0, 1), (salpicon(.8), .05, .5)), .5), -13, .005, .3),
-    # Toma aire: el momento del frasco. Inspira larguísimo, silbando para arriba, y traga.
-    "breathe": lambda: fin(junta((barrido(ruido(1.7), [(0, 330), (.8, 1150), (1, 900)], .45) * curva([(0, 0), (.1, .7), (.8, 1), (1, 0)], N(1.7)), 0, 1), (croar(1.6, [(0, 55), (1, 80)], [(0, 13), (1, 13)], [(0, .4), (1, .8)]), .05, .45), (burbuja(2.2), 1.62, .8), (burbuja(1.8), 1.74, .7)), -15, .05, .08),
+    # Toma aire: el momento del frasco. Sale y bufa, inspira, larga, inspira. No sube ni se apura, para que no parezca un ataque.
+    "breathe": lambda: fin(junta((soplo(.36, (430, 1050), (760, 1900)), 0, 1), (salpicon(.5), 0, .45), (jadeo(.62, 1.), .42, 1), (soplo(.26, (380, 900), (700, 1700)), 1.08, .6), (jadeo(.42, 1.12), 1.36, .95), (burbuja(1.8), 1.8, .35)), -15, .004, .06),
     "swat": lambda: fin(junta((latigo(.35, [(0, 500), (.4, 1900), (1, 500)], [(0, 0), (.4, 1), (1, 0)]), 0, 1), (golpe(230, 110, .2, 22), .15, .8)), -14, .005, .1),
     "gas_burst": lambda: fin(afuera(junta((golpe(150, 30, 1.2, 4), 0, 1), (filtro(ruido(1.), "low", 1600) * np.exp(-T(1.) * 6), 0, .9), (salpicon(1.5, 1.3), .05, .9), (g.dolor(.7, 1.4, [(0, .38), (.15, .48), (1, .28)], 30, 1.1), .25, .8)), .9, .35), -11, .001, .5),
     "beached1": lambda: fin(junta((croar(.75, [(0, 92), (.3, 110), (1, 58)], [(0, 26), (1, 12)], [(0, .4), (.2, 1), (1, 0)]), 0, 1), (gorgoteo(.7, [(0, 30), (1, 20)]), 0, .4)), -17, .02, .15), "beached2": lambda: fin(junta((croar(.8, [(0, 80), (.4, 98), (1, 50)], [(0, 20), (1, 10)], [(0, .3), (.3, 1), (1, 0)]), 0, 1), (gorgoteo(.7, [(0, 30), (1, 20)]), 0, .4)), -17, .02, .15),

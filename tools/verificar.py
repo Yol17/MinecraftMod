@@ -74,6 +74,8 @@ for l, t in idiomas.items():
 # Sonidos: los registrados y los del archivo tienen que ser los mismos
 pedidos = set(re.findall(r'sound\("([\w.]+)"\)', (J / "registry/ModSounds.java").read_text()))
 if pedidos != set(json.loads((A / "sounds.json").read_text())): mal.append("ModSounds.java y sounds.json no coinciden")
+usados = set(re.findall(r'ModSounds\.titan\("([\w.]+)"\)', "".join(f.read_text() for f in J.rglob("*.java"))))
+if usados != {p for p in pedidos if p.startswith("titan_")}: mal.append(f"sonidos de titanes sin registrar o sin usar: {usados ^ {p for p in pedidos if p.startswith('titan_')}}")
 # Cuaderno: cada página con su título y un texto que entre en la hoja
 paginas = [p.lower() for p in re.findall(r"^    ([A-Z_0-9]+)\(Era", (J / "notebook/Page.java").read_text(), re.M)]
 hojas = int(re.search(r"SHEETS = (\d+)", (J / "client/screen/NotebookScreen.java").read_text())[1])

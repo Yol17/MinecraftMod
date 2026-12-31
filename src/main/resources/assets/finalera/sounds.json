@@ -76,5 +76,451 @@
       "finalera:cavern/rumble1",
       "finalera:cavern/rumble2"
     ]
+  },
+  "titan_arthropleura.burst": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.burst",
+    "sounds": [
+      "finalera:titan_arthropleura/burst"
+    ]
+  },
+  "titan_arthropleura.charge": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.charge",
+    "sounds": [
+      "finalera:titan_arthropleura/charge"
+    ]
+  },
+  "titan_arthropleura.charge_warn": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.charge_warn",
+    "sounds": [
+      "finalera:titan_arthropleura/charge_warn"
+    ]
+  },
+  "titan_arthropleura.clang": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.clang",
+    "sounds": [
+      "finalera:titan_arthropleura/clang"
+    ]
+  },
+  "titan_arthropleura.crash": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.crash",
+    "sounds": [
+      "finalera:titan_arthropleura/crash"
+    ]
+  },
+  "titan_arthropleura.crust": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.crust",
+    "sounds": [
+      "finalera:titan_arthropleura/crust"
+    ]
+  },
+  "titan_arthropleura.curl_warn": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.curl_warn",
+    "sounds": [
+      "finalera:titan_arthropleura/curl_warn"
+    ]
+  },
+  "titan_arthropleura.death": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.death",
+    "sounds": [
+      "finalera:titan_arthropleura/death"
+    ]
+  },
+  "titan_arthropleura.dig": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.dig",
+    "sounds": [
+      "finalera:titan_arthropleura/dig"
+    ]
+  },
+  "titan_arthropleura.erupt_warn": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.erupt_warn",
+    "sounds": [
+      "finalera:titan_arthropleura/erupt_warn"
+    ]
+  },
+  "titan_arthropleura.hurt": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.hurt",
+    "sounds": [
+      "finalera:titan_arthropleura/hurt1",
+      "finalera:titan_arthropleura/hurt2"
+    ]
+  },
+  "titan_arthropleura.roar": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.roar",
+    "sounds": [
+      "finalera:titan_arthropleura/roar"
+    ]
+  },
+  "titan_arthropleura.roll": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.roll",
+    "sounds": [
+      "finalera:titan_arthropleura/roll1",
+      "finalera:titan_arthropleura/roll2"
+    ]
+  },
+  "titan_arthropleura.siege_warn": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.siege_warn",
+    "sounds": [
+      "finalera:titan_arthropleura/siege_warn"
+    ]
+  },
+  "titan_arthropleura.step": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.step",
+    "sounds": [
+      "finalera:titan_arthropleura/step1",
+      "finalera:titan_arthropleura/step2",
+      "finalera:titan_arthropleura/step3"
+    ]
+  },
+  "titan_arthropleura.stunned": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.stunned",
+    "sounds": [
+      "finalera:titan_arthropleura/stunned"
+    ]
+  },
+  "titan_arthropleura.thrash": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.thrash",
+    "sounds": [
+      "finalera:titan_arthropleura/thrash"
+    ]
+  },
+  "titan_arthropleura.thrash_warn": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.thrash_warn",
+    "sounds": [
+      "finalera:titan_arthropleura/thrash_warn"
+    ]
+  },
+  "titan_arthropleura.trapped": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.trapped",
+    "sounds": [
+      "finalera:titan_arthropleura/trapped"
+    ]
+  },
+  "titan_arthropleura.tunnel": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.tunnel",
+    "sounds": [
+      "finalera:titan_arthropleura/tunnel1",
+      "finalera:titan_arthropleura/tunnel2"
+    ]
+  },
+  "titan_arthropleura.wildfire": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.wildfire",
+    "sounds": [
+      "finalera:titan_arthropleura/wildfire"
+    ]
+  },
+  "titan_arthropleura.wildfire_warn": {
+    "subtitle": "subtitles.finalera.titan_arthropleura.wildfire_warn",
+    "sounds": [
+      "finalera:titan_arthropleura/wildfire_warn"
+    ]
+  },
+  "titan_meganeura.bolt": {
+    "subtitle": "subtitles.finalera.titan_meganeura.bolt",
+    "sounds": [
+      "finalera:titan_meganeura/bolt"
+    ]
+  },
+  "titan_meganeura.buck_warn": {
+    "subtitle": "subtitles.finalera.titan_meganeura.buck_warn",
+    "sounds": [
+      "finalera:titan_meganeura/buck_warn"
+    ]
+  },
+  "titan_meganeura.charged": {
+    "subtitle": "subtitles.finalera.titan_meganeura.charged",
+    "sounds": [
+      "finalera:titan_meganeura/charged"
+    ]
+  },
+  "titan_meganeura.chase": {
+    "subtitle": "subtitles.finalera.titan_meganeura.chase",
+    "sounds": [
+      "finalera:titan_meganeura/chase"
+    ]
+  },
+  "titan_meganeura.crash": {
+    "subtitle": "subtitles.finalera.titan_meganeura.crash",
+    "sounds": [
+      "finalera:titan_meganeura/crash"
+    ]
+  },
+  "titan_meganeura.death": {
+    "subtitle": "subtitles.finalera.titan_meganeura.death",
+    "sounds": [
+      "finalera:titan_meganeura/death"
+    ]
+  },
+  "titan_meganeura.discharge": {
+    "subtitle": "subtitles.finalera.titan_meganeura.discharge",
+    "sounds": [
+      "finalera:titan_meganeura/discharge"
+    ]
+  },
+  "titan_meganeura.discharge_warn": {
+    "subtitle": "subtitles.finalera.titan_meganeura.discharge_warn",
+    "sounds": [
+      "finalera:titan_meganeura/discharge_warn"
+    ]
+  },
+  "titan_meganeura.dive": {
+    "subtitle": "subtitles.finalera.titan_meganeura.dive",
+    "sounds": [
+      "finalera:titan_meganeura/dive"
+    ]
+  },
+  "titan_meganeura.dive_warn": {
+    "subtitle": "subtitles.finalera.titan_meganeura.dive_warn",
+    "sounds": [
+      "finalera:titan_meganeura/dive_warn"
+    ]
+  },
+  "titan_meganeura.flap": {
+    "subtitle": "subtitles.finalera.titan_meganeura.flap",
+    "sounds": [
+      "finalera:titan_meganeura/flap1",
+      "finalera:titan_meganeura/flap2"
+    ]
+  },
+  "titan_meganeura.gust": {
+    "subtitle": "subtitles.finalera.titan_meganeura.gust",
+    "sounds": [
+      "finalera:titan_meganeura/gust"
+    ]
+  },
+  "titan_meganeura.gust_warn": {
+    "subtitle": "subtitles.finalera.titan_meganeura.gust_warn",
+    "sounds": [
+      "finalera:titan_meganeura/gust_warn"
+    ]
+  },
+  "titan_meganeura.hurt": {
+    "subtitle": "subtitles.finalera.titan_meganeura.hurt",
+    "sounds": [
+      "finalera:titan_meganeura/hurt1",
+      "finalera:titan_meganeura/hurt2"
+    ]
+  },
+  "titan_meganeura.perch": {
+    "subtitle": "subtitles.finalera.titan_meganeura.perch",
+    "sounds": [
+      "finalera:titan_meganeura/perch"
+    ]
+  },
+  "titan_meganeura.roar": {
+    "subtitle": "subtitles.finalera.titan_meganeura.roar",
+    "sounds": [
+      "finalera:titan_meganeura/roar"
+    ]
+  },
+  "titan_meganeura.scream": {
+    "subtitle": "subtitles.finalera.titan_meganeura.scream",
+    "sounds": [
+      "finalera:titan_meganeura/scream"
+    ]
+  },
+  "titan_meganeura.snatch": {
+    "subtitle": "subtitles.finalera.titan_meganeura.snatch",
+    "sounds": [
+      "finalera:titan_meganeura/snatch"
+    ]
+  },
+  "titan_meganeura.spark": {
+    "subtitle": "subtitles.finalera.titan_meganeura.spark",
+    "sounds": [
+      "finalera:titan_meganeura/spark"
+    ]
+  },
+  "titan_meganeura.stunned": {
+    "subtitle": "subtitles.finalera.titan_meganeura.stunned",
+    "sounds": [
+      "finalera:titan_meganeura/stunned1",
+      "finalera:titan_meganeura/stunned2"
+    ]
+  },
+  "titan_meganeura.swerve": {
+    "subtitle": "subtitles.finalera.titan_meganeura.swerve",
+    "sounds": [
+      "finalera:titan_meganeura/swerve"
+    ]
+  },
+  "titan_meganeura.swerve_warn": {
+    "subtitle": "subtitles.finalera.titan_meganeura.swerve_warn",
+    "sounds": [
+      "finalera:titan_meganeura/swerve_warn"
+    ]
+  },
+  "titan_meganeura.tempest_warn": {
+    "subtitle": "subtitles.finalera.titan_meganeura.tempest_warn",
+    "sounds": [
+      "finalera:titan_meganeura/tempest_warn"
+    ]
+  },
+  "titan_meganeura.tip": {
+    "subtitle": "subtitles.finalera.titan_meganeura.tip",
+    "sounds": [
+      "finalera:titan_meganeura/tip"
+    ]
+  },
+  "titan_pholiderpeton.beached": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.beached",
+    "sounds": [
+      "finalera:titan_pholiderpeton/beached1",
+      "finalera:titan_pholiderpeton/beached2"
+    ]
+  },
+  "titan_pholiderpeton.bite": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.bite",
+    "sounds": [
+      "finalera:titan_pholiderpeton/bite"
+    ]
+  },
+  "titan_pholiderpeton.bite_warn": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.bite_warn",
+    "sounds": [
+      "finalera:titan_pholiderpeton/bite_warn"
+    ]
+  },
+  "titan_pholiderpeton.breathe": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.breathe",
+    "sounds": [
+      "finalera:titan_pholiderpeton/breathe"
+    ]
+  },
+  "titan_pholiderpeton.bubbles": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.bubbles",
+    "sounds": [
+      "finalera:titan_pholiderpeton/bubbles1",
+      "finalera:titan_pholiderpeton/bubbles2",
+      "finalera:titan_pholiderpeton/bubbles3"
+    ]
+  },
+  "titan_pholiderpeton.death": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.death",
+    "sounds": [
+      "finalera:titan_pholiderpeton/death"
+    ]
+  },
+  "titan_pholiderpeton.drag": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.drag",
+    "sounds": [
+      "finalera:titan_pholiderpeton/drag"
+    ]
+  },
+  "titan_pholiderpeton.eat": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.eat",
+    "sounds": [
+      "finalera:titan_pholiderpeton/eat1",
+      "finalera:titan_pholiderpeton/eat2"
+    ]
+  },
+  "titan_pholiderpeton.gas_burst": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.gas_burst",
+    "sounds": [
+      "finalera:titan_pholiderpeton/gas_burst"
+    ]
+  },
+  "titan_pholiderpeton.hurt": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.hurt",
+    "sounds": [
+      "finalera:titan_pholiderpeton/hurt1",
+      "finalera:titan_pholiderpeton/hurt2"
+    ]
+  },
+  "titan_pholiderpeton.land": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.land",
+    "sounds": [
+      "finalera:titan_pholiderpeton/land"
+    ]
+  },
+  "titan_pholiderpeton.leap": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.leap",
+    "sounds": [
+      "finalera:titan_pholiderpeton/leap"
+    ]
+  },
+  "titan_pholiderpeton.leap_warn": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.leap_warn",
+    "sounds": [
+      "finalera:titan_pholiderpeton/leap_warn"
+    ]
+  },
+  "titan_pholiderpeton.release": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.release",
+    "sounds": [
+      "finalera:titan_pholiderpeton/release"
+    ]
+  },
+  "titan_pholiderpeton.roar": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.roar",
+    "sounds": [
+      "finalera:titan_pholiderpeton/roar"
+    ]
+  },
+  "titan_pholiderpeton.spit": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.spit",
+    "sounds": [
+      "finalera:titan_pholiderpeton/spit"
+    ]
+  },
+  "titan_pholiderpeton.spit_warn": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.spit_warn",
+    "sounds": [
+      "finalera:titan_pholiderpeton/spit_warn"
+    ]
+  },
+  "titan_pholiderpeton.splat": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.splat",
+    "sounds": [
+      "finalera:titan_pholiderpeton/splat"
+    ]
+  },
+  "titan_pholiderpeton.stranded": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.stranded",
+    "sounds": [
+      "finalera:titan_pholiderpeton/stranded1",
+      "finalera:titan_pholiderpeton/stranded2"
+    ]
+  },
+  "titan_pholiderpeton.swat": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.swat",
+    "sounds": [
+      "finalera:titan_pholiderpeton/swat"
+    ]
+  },
+  "titan_pholiderpeton.tail": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.tail",
+    "sounds": [
+      "finalera:titan_pholiderpeton/tail"
+    ]
+  },
+  "titan_pholiderpeton.tail_warn": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.tail_warn",
+    "sounds": [
+      "finalera:titan_pholiderpeton/tail_warn"
+    ]
+  },
+  "titan_pholiderpeton.wave": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.wave",
+    "sounds": [
+      "finalera:titan_pholiderpeton/wave"
+    ]
+  },
+  "titan_pholiderpeton.wave_run": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.wave_run",
+    "sounds": [
+      "finalera:titan_pholiderpeton/wave_run"
+    ]
+  },
+  "titan_pholiderpeton.wave_warn": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.wave_warn",
+    "sounds": [
+      "finalera:titan_pholiderpeton/wave_warn"
+    ]
+  },
+  "titan_pholiderpeton.whirl": {
+    "subtitle": "subtitles.finalera.titan_pholiderpeton.whirl",
+    "sounds": [
+      "finalera:titan_pholiderpeton/whirl"
+    ]
   }
 }

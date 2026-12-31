@@ -5,6 +5,7 @@ import io.github.yol17.finalera.item.SetArmorItem;
 import io.github.yol17.finalera.registry.ModArmor;
 import io.github.yol17.finalera.registry.ModEffects;
 import io.github.yol17.finalera.registry.ModItems;
+import io.github.yol17.finalera.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -21,7 +22,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -346,8 +346,8 @@ public class TitanMeganeura extends Titan {
             combo = 0;
             calm = 50;
             free(true);
-            sound(SoundEvents.PHANTOM_DEATH, 5.0F, 0.5F);
-            sound(SoundEvents.LIGHTNING_BOLT_THUNDER, 6.0F, 0.7F);
+            sound(ModSounds.titan("titan_meganeura.scream"), 5.0F, 1.0F);
+            sound(ModSounds.titan("titan_meganeura.bolt"), 6.0F, 0.9F);
             act(Act.RISE);
         }
         switch (act()) {
@@ -385,8 +385,7 @@ public class TitanMeganeura extends Titan {
 
     private void roar() {
         if (stateTicks == 8) {
-            sound(SoundEvents.PHANTOM_AMBIENT, 5.0F, 0.4F);
-            sound(SoundEvents.RAVAGER_ROAR, 3.0F, 1.3F);
+            sound(ModSounds.titan("titan_meganeura.roar"), 5.0F, 1.0F);
         }
         if (stateTicks >= 48) {
             act(Act.RISE);
@@ -480,7 +479,7 @@ public class TitanMeganeura extends Titan {
     /** Cambia de rumbo de golpe. Una soga clavada no lo aguanta. */
     private void swerve() {
         if (stateTicks == 1) {
-            sound(SoundEvents.PHANTOM_AMBIENT, 4.0F, 1.1F);
+            sound(ModSounds.titan("titan_meganeura.swerve_warn"), 4.0F, 1.0F);
         }
         if (stateTicks < span()) {
             orbit(27.0, TitanConfig.SKY_SPEED.get() * wings(), prey == null ? 24.0 : prey.getY() - home().getY() + 6.0);
@@ -488,7 +487,7 @@ public class TitanMeganeura extends Titan {
         }
         if (stateTicks == span()) {
             steady = 0;
-            sound(SoundEvents.PHANTOM_SWOOP, 5.0F, 0.8F);
+            sound(ModSounds.titan("titan_meganeura.swerve"), 5.0F, 1.0F);
             from = flat(speed).normalize().scale(-0.4).add(0.0, 0.7, 0.0).add(heading(getYRot() + 100.0F).scale(0.8));
         }
         speed = speed.lerp(from.scale(TitanConfig.SKY_SPEED.get() * 1.6), 0.35);
@@ -546,20 +545,17 @@ public class TitanMeganeura extends Titan {
         int total = stateTicks == warned + 1 && stateTicks < 3 ? hurried(TitanConfig.SKY_WARNING.get()) * 2 / 3 : hurried(TitanConfig.SKY_WARNING.get());
         if (warned == 0) {
             entityData.set(SIGN, total);
-            sound(SoundEvents.PHANTOM_AMBIENT, 5.0F, 0.6F);
+            sound(ModSounds.titan("titan_meganeura.dive_warn"), 5.0F, Mth.clamp(26.0F / total, 0.9F, 1.6F));
             begin(TitanMove.PASS, prey);
         }
         total = Math.max(1, entityData.get(SIGN));
         warned++;
-        if (warned % 6 == 0) {
-            sound(SoundEvents.PHANTOM_FLAP, 4.0F, 0.5F + warned * 0.01F);
-        }
         if (warned >= total) {
             Vec3 way = prey.position().subtract(position());
             aim = prey.position().add(0.0, seen == 3 ? -0.4 : 0.6, 0.0);
             speed = way.normalize().scale(TitanConfig.SKY_DASH.get() * wings());
             touched = false;
-            sound(SoundEvents.PHANTOM_SWOOP, 5.0F, 0.5F);
+            sound(ModSounds.titan("titan_meganeura.dive"), 5.0F, 0.95F + random.nextFloat() * 0.1F);
             act(Act.DASH);
         }
     }
@@ -598,8 +594,8 @@ public class TitanMeganeura extends Titan {
                 finish(TitanMove.PASS);
                 combo = 0;
                 fury = 0;
-                sound(SoundEvents.LIGHTNING_BOLT_IMPACT, 5.0F, 1.0F);
-                sound(SoundEvents.PHANTOM_DEATH, 5.0F, 0.7F);
+                sound(ModSounds.titan("titan_meganeura.discharge"), 5.0F, 1.0F);
+                sound(ModSounds.titan("titan_meganeura.scream"), 5.0F, 1.0F);
                 discover();
                 act(Act.SHOCK);
                 return;
@@ -611,7 +607,7 @@ public class TitanMeganeura extends Titan {
                 finish(TitanMove.PASS);
                 begin(TitanMove.CARRY, player);
                 player.hurt(damageSources().mobAttack(this), (float) (TitanConfig.SKY_DAMAGE.get() * 0.5));
-                sound(SoundEvents.PHANTOM_BITE, 4.0F, 0.6F);
+                sound(ModSounds.titan("titan_meganeura.snatch"), 4.0F, 1.0F);
                 act(Act.CARRY);
                 return;
             }
@@ -654,7 +650,7 @@ public class TitanMeganeura extends Titan {
             speed = Vec3.ZERO;
             face(across());
             restHealth = getHealth();
-            sound(SoundEvents.WOOD_STEP, 3.0F, 0.5F);
+            sound(ModSounds.titan("titan_meganeura.perch"), 3.0F, 1.0F);
             warned = 0;
             taken = 0;
             act(Act.REST);
@@ -672,7 +668,7 @@ public class TitanMeganeura extends Titan {
         if (taken >= 3) {
             hop();
         } else if (warned + stateTicks >= TitanConfig.SKY_REST.get()) {
-            sound(SoundEvents.PHANTOM_FLAP, 4.0F, 0.5F);
+            sound(ModSounds.titan("titan_meganeura.flap"), 4.0F, 0.95F + random.nextFloat() * 0.1F);
             act(Act.RISE);
         } else if (close && warned == 0 && stateTicks > 30) {
             warned = stateTicks;
@@ -690,7 +686,7 @@ public class TitanMeganeura extends Titan {
     private void hop() {
         warned = 0;
         taken = 0;
-        sound(SoundEvents.PHANTOM_FLAP, 4.0F, 0.7F);
+        sound(ModSounds.titan("titan_meganeura.flap"), 4.0F, 0.95F + random.nextFloat() * 0.1F);
         if (hops++ < 2 && prey != null) {
             settleOn(6.0, BlockPos.containing(post));
         } else {
@@ -702,11 +698,10 @@ public class TitanMeganeura extends Titan {
     private void gust(List<Player> fighters) {
         int warning = span();
         if (stateTicks == 1) {
-            sound(SoundEvents.PHANTOM_HURT, 3.0F, 0.5F);
-            sound(SoundEvents.ELYTRA_FLYING, 1.5F, 1.6F);
+            sound(ModSounds.titan("titan_meganeura.gust_warn"), 4.0F, Mth.clamp(18.0F / warning, 0.9F, 1.6F));
         }
         if (stateTicks == warning) {
-            sound(SoundEvents.PHANTOM_SWOOP, 4.0F, 0.6F);
+            sound(ModSounds.titan("titan_meganeura.gust"), 4.0F, 1.0F);
             sparkle(ParticleTypes.SWEEP_ATTACK, position().add(0.0, 1.5, 0.0), 12, 3.5, 0.0);
             for (Player player : fighters) {
                 Vec3 way = flat(player.position().subtract(position()));
@@ -733,13 +728,10 @@ public class TitanMeganeura extends Titan {
         int warning = span();
         double reach = TitanConfig.SKY_DISCHARGE_REACH.get();
         if (stateTicks == 1) {
-            sound(SoundEvents.PHANTOM_AMBIENT, 4.0F, 1.4F);
+            sound(ModSounds.titan("titan_meganeura.discharge_warn"), 4.0F, Mth.clamp(20.0F / warning, 0.9F, 1.6F));
         }
         if (stateTicks < warning) {
             sparkle(ParticleTypes.ELECTRIC_SPARK, position().add(0.0, 2.0, 0.0), 3 + stateTicks, 1.8, 0.05);
-            if (stateTicks % 4 == 0) {
-                sound(SoundEvents.AMETHYST_BLOCK_RESONATE, 4.0F, 0.6F + 1.2F * stateTicks / warning);
-            }
         } else if (stateTicks == warning) {
             shockAround(fighters, reach);
         } else if (stateTicks >= warning + 10) {
@@ -749,7 +741,7 @@ public class TitanMeganeura extends Titan {
     }
 
     private void shockAround(List<Player> fighters, double reach) {
-        sound(SoundEvents.LIGHTNING_BOLT_IMPACT, 4.0F, 1.4F);
+        sound(ModSounds.titan("titan_meganeura.discharge"), 4.0F, 1.0F);
         for (int i = 0; i < 40; i++) {
             double way = i * Math.PI / 20.0;
             show(ParticleTypes.ELECTRIC_SPARK, position().add(Math.cos(way) * reach, 1.0, Math.sin(way) * reach), 2, 0.3, 0.2);
@@ -788,7 +780,7 @@ public class TitanMeganeura extends Titan {
             double turn = fuse * 0.9;
             show(LIGHT, spot.add(Math.cos(turn) * reach, 0.2, Math.sin(turn) * reach), 1, 0.05, 0.0);
             if (fuse % Math.max(3, fuse / 5) == 0) {
-                level().playSound(null, spot.x, spot.y, spot.z, SoundEvents.AMETHYST_BLOCK_CHIME, getSoundSource(), 4.0F, 0.6F + hurry * 1.2F);
+                level().playSound(null, spot.x, spot.y, spot.z, ModSounds.titan("titan_meganeura.tip"), getSoundSource(), 4.0F, 0.75F + hurry * 0.85F);
             }
             // Los que están cerca se tienen que correr, o estar preparados.
             begin(TitanMove.BOLT, fighters.stream().filter(player -> player.position().distanceTo(spot) < reach + 1.5).toList());
@@ -797,11 +789,12 @@ public class TitanMeganeura extends Titan {
         fuse = -1;
         calm = 70;
         bolt(spot);
+        level().playSound(null, spot.x, spot.y, spot.z, ModSounds.titan("titan_meganeura.bolt"), getSoundSource(), 5.0F, 1.0F);
         for (Player player : fighters) {
             if (player.position().distanceTo(spot) < reach) {
                 if (SetArmorItem.wears(player, ModArmor.CHITIN)) {
                     player.addEffect(new MobEffectInstance(ModEffects.CHARGED, TitanConfig.SKY_CHARGED.get(), 0, false, false, false));
-                    level().playSound(null, spot.x, spot.y, spot.z, SoundEvents.TRIDENT_THUNDER.value(), getSoundSource(), 3.0F, 1.5F);
+                    level().playSound(null, spot.x, spot.y, spot.z, ModSounds.titan("titan_meganeura.charged"), getSoundSource(), 3.0F, 1.0F);
                 } else {
                     landed(TitanMove.BOLT, player);
                     player.hurt(damageSources().lightningBolt(), TitanConfig.SKY_BOLT.get().floatValue());
@@ -812,7 +805,7 @@ public class TitanMeganeura extends Titan {
         if (!busy && position().distanceTo(spot) < TitanConfig.SKY_LURE.get()) {
             // A ella el rayo no la lastima: la carga.
             fury = TitanConfig.SKY_FURY.get();
-            sound(SoundEvents.PHANTOM_AMBIENT, 5.0F, 1.3F);
+            sound(ModSounds.titan("titan_meganeura.charged"), 5.0F, 0.8F);
         }
         tip = null;
     }
@@ -840,7 +833,7 @@ public class TitanMeganeura extends Titan {
         orbit(20.0, TitanConfig.SKY_SPEED.get() * 1.3 * wings(), prey == null ? 30.0 : prey.getY() - home().getY() + 13.0);
         if (prey != null && stateTicks > 10 && stateTicks < span() - 14 && stateTicks % 9 == 0) {
             sparks.add(new Spark(prey.position()));
-            sound(SoundEvents.AMETHYST_BLOCK_RESONATE, 4.0F, 1.6F);
+            sound(ModSounds.titan("titan_meganeura.chase"), 4.0F, 0.95F + random.nextFloat() * 0.1F);
         }
         if (stateTicks >= span()) {
             finish(TitanMove.CHASER);
@@ -862,7 +855,7 @@ public class TitanMeganeura extends Titan {
                 show(LIGHT, spark.spot.add(random.nextGaussian() * 0.2, i * 0.8, random.nextGaussian() * 0.2), 1, 0.1, 0.0);
             }
             show(ParticleTypes.ELECTRIC_SPARK, spark.spot.add(0.0, 0.3, 0.0), 30, 1.0, 0.4);
-            level().playSound(null, spark.spot.x, spark.spot.y, spark.spot.z, SoundEvents.LIGHTNING_BOLT_IMPACT, getSoundSource(), 2.0F, 1.7F);
+            level().playSound(null, spark.spot.x, spark.spot.y, spark.spot.z, ModSounds.titan("titan_meganeura.spark"), getSoundSource(), 3.0F, 0.95F + random.nextFloat() * 0.1F);
             for (Player player : fighters) {
                 if (player.position().distanceTo(spark.spot) < 2.2) {
                     // Es de ella, no del cielo: la quitina no lo para.
@@ -878,18 +871,16 @@ public class TitanMeganeura extends Titan {
     private void gather(List<Player> fighters) {
         if (stateTicks == 1) {
             begin(TitanMove.TEMPEST, fighters);
-            sound(SoundEvents.PHANTOM_DEATH, 6.0F, 0.4F);
+            // Se va a ochenta bloques de alto: desde ahí no se oiría, así que cada uno lo escucha al lado.
+            for (Player player : fighters) {
+                player.playNotifySound(ModSounds.titan("titan_meganeura.tempest_warn"), getSoundSource(), 1.0F, Mth.clamp(84.0F / span(), 0.8F, 1.4F));
+            }
         }
         fly(middle().add(0.0, 80.0, 0.0), 1.1, 0.12);
         float k = (float) stateTicks / span();
         for (BlockPos pos : arena().points(TitanArena.TIP)) {
             if (tickCount % 2 == 0) {
                 glow(Vec3.atBottomCenterOf(pos), k);
-            }
-        }
-        if (stateTicks % Math.max(6, (int) (22 - 16 * k)) == 0) {
-            for (Player player : fighters) {
-                level().playSound(null, player.getX(), player.getY() + 8.0, player.getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, getSoundSource(), 1.0F + k, 0.5F + 0.4F * k);
             }
         }
         if (stateTicks >= span()) {
@@ -909,6 +900,7 @@ public class TitanMeganeura extends Titan {
                     continue;
                 }
                 bolt(player.position());
+                level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.titan("titan_meganeura.spark"), getSoundSource(), 3.0F, 0.95F + random.nextFloat() * 0.1F);
                 player.invulnerableTime = 0;
                 strike(TitanMove.TEMPEST, player, TitanConfig.SKY_DAMAGE.get() * 0.9, new Vec3(0.0, 0.2, 0.0));
             }
@@ -966,7 +958,7 @@ public class TitanMeganeura extends Titan {
         sparkle(ParticleTypes.SMOKE, position().add(0.0, 2.0, 0.0), 6, 1.0, 0.02);
         if (t >= 1.0) {
             face(across());
-            sound(SoundEvents.GENERIC_BIG_FALL, 4.0F, 0.5F);
+            sound(ModSounds.titan("titan_meganeura.crash"), 4.0F, 1.0F);
             sparkle(ParticleTypes.CLOUD, position(), 30, 3.0, 0.05);
             restHealth = getHealth();
             act(Act.STUNNED);
@@ -980,7 +972,7 @@ public class TitanMeganeura extends Titan {
         if (stateTicks % 16 == 0) {
             // Se la tiene que poder encontrar de lejos.
             show(ParticleTypes.END_ROD, position().add(0.0, 4.0, 0.0), 12, 0.6, 0.08);
-            sound(SoundEvents.PHANTOM_HURT, 3.0F, 0.5F);
+            sound(ModSounds.titan("titan_meganeura.stunned"), 3.0F, 0.95F + random.nextFloat() * 0.1F);
         }
         if (stateTicks >= TitanConfig.SKY_STUN.get()) {
             // Al que se quedó, un chispazo antes de irse.
@@ -1019,7 +1011,7 @@ public class TitanMeganeura extends Titan {
             }
             finish(TitanMove.CARRY);
             free(false);
-            sound(SoundEvents.PHANTOM_FLAP, 4.0F, 0.7F);
+            sound(ModSounds.titan("titan_meganeura.flap"), 4.0F, 0.95F + random.nextFloat() * 0.1F);
             speed = heading(getYRot()).scale(0.5);
             angle = Math.atan2(getZ() - home().getZ() - 0.5, getX() - home().getX() - 0.5);
             act(Act.CIRCLE);
@@ -1043,7 +1035,7 @@ public class TitanMeganeura extends Titan {
         drop(TitanMove.PASS);
         finish(TitanMove.CHASER);
         discover();
-        sound(SoundEvents.PHANTOM_HURT, 4.0F, 0.6F);
+        sound(ModSounds.titan("titan_meganeura.hurt"), 4.0F, 0.9F);
         angle = Math.atan2(getZ() - home().getZ() - 0.5, getX() - home().getX() - 0.5);
         act(Act.RIDDEN);
     }
@@ -1062,7 +1054,7 @@ public class TitanMeganeura extends Titan {
                 begin(TitanMove.DISCHARGE, riders);
                 act(Act.SHED, TitanConfig.SKY_DISCHARGE_WARNING.get() + 6);
             } else {
-                sound(SoundEvents.PHANTOM_DEATH, 4.0F, 0.8F);
+                sound(ModSounds.titan("titan_meganeura.buck_warn"), 4.0F, 1.0F);
                 begin(TitanMove.BUCK, riders);
                 bucks++;
                 act(Act.BUCK);
@@ -1086,7 +1078,7 @@ public class TitanMeganeura extends Titan {
             return;
         }
         if (stateTicks % 5 == 0) {
-            sound(SoundEvents.PHANTOM_FLAP, 4.0F, 0.9F);
+            sound(ModSounds.titan("titan_meganeura.flap"), 4.0F, 1.2F);
         }
         for (Player rider : riders()) {
             if (!HookItem.isGripping(rider)) {
@@ -1099,7 +1091,7 @@ public class TitanMeganeura extends Titan {
             if (bucks == 2 && !getPassengers().isEmpty()) {
                 bucks++;
                 begin(TitanMove.BUCK, riders());
-                sound(SoundEvents.PHANTOM_DEATH, 4.0F, 1.0F);
+                sound(ModSounds.titan("titan_meganeura.buck_warn"), 4.0F, 1.1F);
                 act(Act.BUCK);
             } else {
                 act(getPassengers().isEmpty() ? Act.CIRCLE : Act.RIDDEN);
@@ -1118,8 +1110,8 @@ public class TitanMeganeura extends Titan {
         orbit(35.0, TitanConfig.SKY_SPEED.get(), 40.0);
         if (stateTicks < span()) {
             sparkle(ParticleTypes.ELECTRIC_SPARK, position().add(0.0, 3.0, 0.0), 3 + stateTicks, 1.8, 0.05);
-            if (stateTicks % 4 == 0) {
-                sound(SoundEvents.AMETHYST_BLOCK_RESONATE, 4.0F, 0.6F + 1.2F * stateTicks / span());
+            if (stateTicks == 1) {
+                sound(ModSounds.titan("titan_meganeura.discharge_warn"), 4.0F, Mth.clamp(20.0F / span(), 0.7F, 1.6F));
             }
             return;
         }
@@ -1385,12 +1377,12 @@ public class TitanMeganeura extends Titan {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.PHANTOM_HURT;
+        return ModSounds.titan("titan_meganeura.hurt");
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PHANTOM_DEATH;
+        return ModSounds.titan("titan_meganeura.death");
     }
 
     @Override

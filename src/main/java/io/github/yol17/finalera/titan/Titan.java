@@ -5,6 +5,7 @@ import io.github.yol17.finalera.entity.Motion;
 import io.github.yol17.finalera.entity.Wildlife;
 import io.github.yol17.finalera.notebook.TitanNotes;
 import io.github.yol17.finalera.registry.ModBlocks;
+import io.github.yol17.finalera.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -26,7 +27,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -457,8 +457,7 @@ public abstract class Titan extends Mob implements Wildlife {
         Vec3 spot = box.clip(from, box.getCenter()).orElse(box.getCenter());
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, spot.x, spot.y, spot.z, 14, 0.15, 0.15, 0.15, 0.35);
         level.sendParticles(ParticleTypes.CRIT, spot.x, spot.y, spot.z, 8, 0.1, 0.1, 0.1, 0.3);
-        level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.SHIELD_BLOCK, getSoundSource(), 1.0F, 0.55F);
-        level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.ANVIL_LAND, getSoundSource(), 0.35F, 1.7F);
+        level.playSound(null, spot.x, spot.y, spot.z, ModSounds.titan("titan_arthropleura.clang"), getSoundSource(), 1.5F, 0.95F + random.nextFloat() * 0.1F);
         if (source.isDirect()) {
             player.knockback(0.45, getX() - player.getX(), getZ() - player.getZ());
             player.hurtMarked = true;
@@ -643,8 +642,7 @@ public abstract class Titan extends Mob implements Wildlife {
             ServerLevel level = (ServerLevel) level();
             level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.COAL_BLOCK.defaultBlockState()), spot.x, spot.y, spot.z, 90, 0.9, 0.5, 0.9, 0.2);
             level.sendParticles(ParticleTypes.LAVA, spot.x, spot.y, spot.z, 14, 0.8, 0.3, 0.8, 0.0);
-            level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.DEEPSLATE_BREAK, getSoundSource(), 2.5F, 0.5F);
-            level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.TURTLE_EGG_CRACK, getSoundSource(), 2.5F, 0.5F);
+            level.playSound(null, spot.x, spot.y, spot.z, ModSounds.titan("titan_arthropleura.crust"), getSoundSource(), 2.5F, 0.95F + random.nextFloat() * 0.1F);
         }
         setHealth(getMaxHealth() * (0.5F + 0.5F * crusts() / allCrusts()));
     }

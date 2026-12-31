@@ -2104,11 +2104,37 @@ for e in FAUNA: js(ASSETS / f"models/item/{e}_spawn_egg.json", {"parent": "minec
 SUBTITULOS = {"roar": ("roars", "ruge"), "ambient": ("growls", "gruñe"), "hurt": ("hurts", "se queja de dolor"), "death": ("dies", "muere"),
               "stunned": ("is stunned", "queda aturdido"), "snort": ("snorts", "resopla"), "snap": ("bites", "muerde"), "baby": ("chick squeaks", "(cría) chilla")}
 CAVERNA = {"drip": ("Water drips", "Gotea agua"), "echo": ("Cavern echoes", "Eco en la caverna"), "rumble": ("Distant collapse", "Derrumbe a lo lejos")}
+# Los titanes. Lo que empieza con mayúscula no lleva el nombre adelante.
+TITAN = {"roar": ("awakens", "se despierta"), "charge_warn": ("scrapes the ground", "rasca el piso"), "charge": ("charges", "embiste"),
+         "step": ("scurries", "corretea"), "crash": ("crashes", "se estrella"), "stunned": ("is stunned", "queda aturdido"),
+         "dig": ("digs in", "se entierra"), "tunnel": ("tunnels", "avanza bajo tierra"), "erupt_warn": ("The ground trembles", "El piso tiembla"),
+         "siege_warn": ("The ground trembles", "El piso tiembla"), "burst": ("bursts out", "sale de abajo"), "thrash_warn": ("rattles", "cascabelea"),
+         "thrash": ("thrashes", "se sacude"), "curl_warn": ("curls up", "se enrosca"), "roll": ("rolls", "rueda"),
+         "trapped": ("is trapped", "queda en el pozo"), "wildfire_warn": ("kindles", "se enciende"), "wildfire": ("The peat blazes", "Arde la turba"),
+         "crust": ("Crust breaks", "Se quiebra una costra"), "clang": ("Blow glances off", "El golpe rebota"), "hurt": ("hurts", "se queja de dolor"),
+         "death": ("dies", "muere"), "bite_warn": ("rattles its throat", "hace un traqueteo"), "bite": ("bites", "muerde"),
+         "leap_warn": ("crouches", "se encoge"), "leap": ("leaps", "salta"), "land": ("lands", "cae"), "stranded": ("flounders", "patina"),
+         "tail_warn": ("raises its tail", "levanta la cola"), "tail": ("lashes its tail", "da un coletazo"), "wave_warn": ("puffs up", "se infla"),
+         "wave": ("raises a wave", "levanta una ola"), "wave_run": ("Mud wave rolls", "Avanza la ola"), "spit_warn": ("gargles", "hace gárgaras"),
+         "spit": ("spits", "escupe"), "splat": ("Mud splats", "Se estrella el barro"), "eat": ("eats", "come"), "drag": ("drags", "arrastra"),
+         "release": ("lets go", "te suelta"), "breathe": ("breathes", "toma aire"), "swat": ("swats", "da un manotazo"),
+         "gas_burst": ("Gas bursts", "Revienta el gas"), "beached": ("groans", "gime"), "whirl": ("Whirlpool churns", "Gira el remolino"),
+         "bubbles": ("Bubbles rise", "Suben burbujas"), "swerve_warn": ("clicks its wings", "chasquea las alas"), "swerve": ("swerves", "pega un volantazo"),
+         "dive_warn": ("buzzes", "zumba"), "dive": ("dives", "se tira en picada"), "snatch": ("snatches", "atrapa"), "perch": ("perches", "se posa"),
+         "flap": ("flaps", "aletea"), "gust_warn": ("beats its wings", "bate las alas"), "gust": ("blows a gust", "larga un ventarrón"),
+         "discharge_warn": ("charges up", "se carga"), "discharge": ("discharges", "se descarga"), "tip": ("A branch tip hums", "Zumba una punta"),
+         "bolt": ("Lightning strikes", "Cae un rayo"), "charged": ("Electricity crackles", "Chisporrotea la electricidad"),
+         "chase": ("Sparks gather", "Se juntan chispas"), "spark": ("Spark strikes", "Cae un chispazo"),
+         "tempest_warn": ("gathers the storm", "junta la tormenta"), "buck_warn": ("shakes", "se sacude"), "scream": ("screeches", "chilla")}
+def subtitulo(bicho, clase):
+    if bicho == "cavern": return CAVERNA[clase]
+    nombre = bicho.removeprefix("titan_").capitalize()
+    return tuple(x if x[0].isupper() else f"{nombre} {x}" for x in (TITAN if bicho.startswith("titan_") else SUBTITULOS)[clase])
 sonidos = {}
 for f in sorted((ASSETS / "sounds").glob("*/*.ogg")):
     bicho, clase = f.parent.name, f.stem.rstrip("0123456789")
     sonidos.setdefault(f"{bicho}.{clase}", {"subtitle": f"subtitles.{MOD}.{bicho}.{clase}", "sounds": []})["sounds"].append(f"{MOD}:{bicho}/{f.stem}")
-    EN[f"subtitles.{MOD}.{bicho}.{clase}"], ES[f"subtitles.{MOD}.{bicho}.{clase}"] = CAVERNA[clase] if bicho == "cavern" else (f"{bicho.capitalize()} {s}" for s in SUBTITULOS[clase])
+    EN[f"subtitles.{MOD}.{bicho}.{clase}"], ES[f"subtitles.{MOD}.{bicho}.{clase}"] = subtitulo(bicho, clase)
 js(ASSETS / "sounds.json", sonidos)
 for l, t in (("en_us", EN), ("es_es", ES), ("es_ar", ES)):
     js(ASSETS / f"lang/{l}.json", t)

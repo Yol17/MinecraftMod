@@ -235,6 +235,7 @@ public class ObjetosTests {
         PathfinderMob hunter = type.create(level);
         hunter.setPersistenceRequired();
         hunter.moveTo(center.getX() - 7.5, center.getY(), center.getZ() + 0.5, 0.0F, 0.0F);
+        hunter.goalSelector.removeAllGoals(goal -> goal.getClass().getSimpleName().equals("SleepGoal"));
         level.addFreshEntity(hunter);
         ItemEntity bait = new ItemEntity(level, center.getX() + 5.5, center.getY() + 0.3, center.getZ() + 0.5, ModItems.BAIT.toStack(), 0.0, 0.0, 0.0);
         level.addFreshEntity(bait);
@@ -268,8 +269,10 @@ public class ObjetosTests {
         eats(helper, 2, ModEntities.PHOLIDERPETON.get());
     }
 
-    @GameTest(template = "prueba_vacia", timeoutTicks = 900)
+    /** De noche, que es cuando duerme: por eso eats le saca el sueño. Dormido, la carnada no lo despierta. */
+    @GameTest(template = "prueba_vacia", batch = "carnada_de_noche", timeoutTicks = 900)
     public static void elCarnotaurusVaALaCarnada(GameTestHelper helper) {
+        helper.getLevel().setDayTime(18000);
         eats(helper, 3, ModEntities.CARNOTAURUS.get());
     }
 

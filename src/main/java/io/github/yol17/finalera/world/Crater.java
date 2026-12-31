@@ -82,7 +82,7 @@ public final class Crater extends TitanField {
     // --- las cuentas ---
 
     @Override
-    double end() {
+    public double end() {
         return END;
     }
 

@@ -70,7 +70,7 @@ public final class MudLagoon extends TitanField {
     }
 
     @Override
-    double end() {
+    public double end() {
         return END;
     }
 

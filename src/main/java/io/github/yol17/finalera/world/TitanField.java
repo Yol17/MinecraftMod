@@ -64,7 +64,7 @@ public abstract class TitanField {
     }
 
     /** Hasta dónde se cambia el terreno, sin contar los caminos. */
-    abstract double end();
+    public abstract double end();
 
     /** Hasta qué profundidad necesita roca maciza, contando desde el centro. */
     abstract int depth();

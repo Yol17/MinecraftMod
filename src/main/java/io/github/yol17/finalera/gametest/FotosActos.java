@@ -249,9 +249,8 @@ final class FotosActos {
                 }
             })));
         }
-        land(one, tell, "huele", 40, TitanPholiderpeton.Act.SNIFF, new Vec3(-9, 2, 12), new Vec3(0, 0, 37));
         land(one, tell, "come", 40, TitanPholiderpeton.Act.EAT, new Vec3(-9, 2, 12), new Vec3(0, 0, 37));
-        land(one, tell, "mordisco", 40, TitanPholiderpeton.Act.BITE, new Vec3(-11, 2.5, 9), new Vec3(0, 0, 34.6));
+        land(one, tell, "varado", 40, TitanPholiderpeton.Act.STRANDED, new Vec3(-11, 2.5, 9), new Vec3(0, 0, 34.6));
         land(one, tell, "coletazo", 38, TitanPholiderpeton.Act.SWEEP, new Vec3(-12, 9, -4), new Vec3(5, 0, 24));
         TAKES.add(new Take("gas", 110, new Vec3(-15, 5, 4), tell.andThen(t -> {
             if (t == 0) {

@@ -1,39 +1,57 @@
 package io.github.yol17.finalera.titan;
 
+import io.github.yol17.finalera.entity.ThrownGasBottle;
 import io.github.yol17.finalera.item.HookItem;
 import io.github.yol17.finalera.registry.ModBlocks;
+import io.github.yol17.finalera.registry.ModEffects;
 import io.github.yol17.finalera.registry.ModFluids;
 import io.github.yol17.finalera.registry.ModItems;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
 
 /**
- * El anfibio de la laguna de barro. Hundido no se lo lastima: hay que sacarlo. Primero sale por carne; después desconfía y agarra; al final no sale
- * más, y solo lo echa el gas que revienta en el barro.
+ * El anfibio de la laguna de barro. Hundido no se lo lastima, y persigue más rápido de lo que uno corre: busca la espalda, corta el paso y engaña.
+ * Primero sale por carne, si no nota a nadie; después la carnada es uno, y queda varado si le erra por poco; al final solo sirve un frasco en la boca,
+ * cuando sale a respirar. El remolino no se esquiva: hay que engancharse a algo firme.
  */
 public class TitanPholiderpeton extends Titan {
     /** El orden se guarda en los mundos: sumar siempre al final. */
-    public enum Act { SLEEP, ROAR, LURK, WARN, LUNGE, SINK, COME, SNIFF, EAT, CHASE, BITE, SWEEP, RETURN, DRAG, BLOWN, BEACHED, LEAVE }
+    public enum Act { SLEEP, ROAR, LURK, WARN, LUNGE, SINK, COME, SNIFF, EAT, CHASE, BITE, SWEEP, RETURN, DRAG, BLOWN, BEACHED, LEAVE, COIL, LEAP, STRANDED, HEAVE, SPIT, LASH, FEINT, BREATHE, SWAT, WHIRL }
 
     public static final String[] CRUST_BONES = {"f1", "body", "b1", "b2", "b3"};
     private static final double[] ALONG = {7.2, 4.6, 2.2, -0.2, -2.8, -5.8};
@@ -45,6 +63,8 @@ public class TitanPholiderpeton extends Titan {
     private static final int LUNGE_TICKS = 11;
     private static final double LUNGE_SPEED = 0.75;
     private static final int FLIGHT = 24;
+    private static final int LEAP_TICKS = 17;
+    private static final BlockParticleOption MUD = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MUD.defaultBlockState());
     /** Lo que tarda en volver a esconderse, y cada cuánto lastima al que tiene agarrado. */
     private static final int SINKING = 30;
     private static final int HOLD = 30;
@@ -54,16 +74,34 @@ public class TitanPholiderpeton extends Titan {
 
     private Player prey;
     private int seen = 1;
-    /** Ticks hasta que vuelva a morder, y hasta que vuelva a tener hambre. */
-    private int biteRest;
+    /** Ticks hasta el próximo ataque, y hasta que vuelva a tener hambre. */
+    private int rest;
     private int fullness;
-    private int ashore;
+    /** Cuántos ataques más van pegados a este. */
+    private int chain;
+    private int count;
+    private int lastWhirl;
+    private int lastBreath;
+    private Act last = Act.LURK;
+    /** Hace cuánto que no nota a nadie. */
+    private int unnoticed;
     private int struggle;
     private boolean letGo;
     private double flood;
     private Vec3 from = Vec3.ZERO;
     private Vec3 to = Vec3.ZERO;
+    /** El salto pasó cerca: el que estaba ahí se corrió a último momento. */
+    private boolean narrow;
+    /** Lo que muerde ahora viene de un engaño. */
+    private boolean tricked;
     private ItemEntity meat;
+    /** Las olas y las escupidas que andan sueltas. No se guardan: duran un instante. */
+    private final List<Wave> waves = new ArrayList<>();
+    private final List<Glob> globs = new ArrayList<>();
+    private int bottles;
+    private int bottleTick;
+    private Entity bottle;
+    private List<Mound> mounds;
     /** Hasta dónde llega el barro para cada lado: sin crecer y crecido. */
     private double[] shore;
     private double[] edge;
@@ -72,6 +110,36 @@ public class TitanPholiderpeton extends Titan {
 
     public TitanPholiderpeton(EntityType<? extends TitanPholiderpeton> type, Level level) {
         super(type, level, 0.0875);
+    }
+
+    private static final class Wave {
+        private final Vec3 middle;
+        private double reach = 4.0;
+        private final Set<UUID> hit = new HashSet<>();
+
+        private Wave(Vec3 middle) {
+            this.middle = middle;
+        }
+    }
+
+    private static final class Glob {
+        private Vec3 spot;
+        private Vec3 way;
+        private int life = 60;
+
+        private Glob(Vec3 spot, Vec3 way) {
+            this.spot = spot;
+            this.way = way;
+        }
+    }
+
+    /** Una loma seca adentro de lo que se inunda. */
+    private static final class Mound {
+        private final List<BlockPos> columns = new ArrayList<>();
+        private Vec3 middle = Vec3.ZERO;
+        /** Hace cuánto que alguien la pisa, y cuánto falta para que vuelva. */
+        private int worn;
+        private int gone;
     }
 
     // --- quién es ---
@@ -135,16 +203,10 @@ public class TitanPholiderpeton extends Titan {
     @Override
     protected boolean isExposed(TitanPart part) {
         return switch (act()) {
-            case EAT, CHASE, BITE, SWEEP, BEACHED -> true;
-            case COME, RETURN -> !isMud(getX(), getZ());
+            case EAT, STRANDED, BEACHED -> true;
             case DRAG -> part.index <= 1;
             default -> false;
         };
-    }
-
-    @Override
-    protected String bounceHint() {
-        return "message.finalera.titan_bounce_mud";
     }
 
     @Override
@@ -160,7 +222,15 @@ public class TitanPholiderpeton extends Titan {
         prey = null;
         meat = null;
         seen = 1;
-        biteRest = 0;
+        rest = 0;
+        chain = 0;
+        count = 0;
+        lastWhirl = 0;
+        lastBreath = 0;
+        unnoticed = 0;
+        waves.clear();
+        globs.clear();
+        mounds = null;
         fullness = 0;
         flood = 0.0;
         shore = null;
@@ -179,6 +249,10 @@ public class TitanPholiderpeton extends Titan {
         free(false);
         setHealth(getMaxHealth() * (phase <= 1 ? 1.0F : phase == 2 ? 0.66F : 0.33F));
         seen = phase;
+        count = 0;
+        lastWhirl = 0;
+        lastBreath = 0;
+        rest = 0;
         fullness = 0;
         act(isMud(getX(), getZ()) ? Act.ROAR : Act.RETURN);
     }
@@ -189,32 +263,83 @@ public class TitanPholiderpeton extends Titan {
         return isAlive() && !isAsleep() && act() != Act.LEAVE && seen >= 2;
     }
 
+    @Override
+    public void force(TitanMove move) {
+        prey = nearest(fighters());
+        chain = 0;
+        tricked = false;
+        switch (move) {
+            case BITE -> start(Act.WARN);
+            case LEAP -> start(Act.COIL);
+            case WAVE -> start(Act.HEAVE);
+            case SPIT -> start(Act.SPIT);
+            case TAIL -> start(Act.LASH);
+            case FEINT -> start(Act.FEINT);
+            case DRAG -> {
+                letGo = false;
+                prey.startRiding(this, true);
+                begin(move, prey);
+                act(Act.DRAG);
+            }
+            case SWAT -> {
+                begin(move, prey);
+                act(Act.SWAT, 5);
+            }
+            case WHIRLPOOL -> act(Act.WHIRL, TitanConfig.MUD_WHIRL_WARNING.get());
+            default -> throw new IllegalArgumentException(move + " no es de este titán");
+        }
+    }
+
+    /** A cuánto está la ola más cercana que todavía no le pasó por abajo, o mucho si no viene ninguna. */
+    public double nextWave(Player player) {
+        double least = 99.0;
+        for (Wave wave : waves) {
+            double gap = flat(player.position().subtract(wave.middle)).length() - wave.reach;
+            least = gap > -0.8 ? Math.min(least, gap) : least;
+        }
+        return least;
+    }
+
+    /** Dónde tiene la boca. */
+    public Vec3 maw() {
+        return mouth().add(0.0, 1.0, 0.0);
+    }
+
     // --- la pelea ---
+
+    public void act(Act act, int span) {
+        setState(act.ordinal(), span);
+    }
 
     @Override
     protected void fight(List<Player> fighters) {
         setDeltaMovement(Vec3.ZERO);
         measure();
-        biteRest--;
+        rest--;
         fullness--;
         setCrustMask((1 << Mth.ceil(allCrusts() * getHealth() / getMaxHealth())) - 1);
         if (prey != null && !fighters.contains(prey)) {
             prey = null;
         }
-        if (prey == null || act() == Act.LURK && stateTicks % 60 == 0) {
+        if (prey == null) {
             prey = nearest(fighters);
         }
+        unnoticed = fighters.stream().anyMatch(this::notices) ? 0 : unnoticed + 1;
         if (floods() && tickCount % 10 == 0) {
             rise();
         }
+        roll();
+        spatter();
+        wear(fighters);
         // Al cambiar de fase deja todo y se mete en el barro.
-        if (phase() > seen && act() != Act.BLOWN) {
+        if (phase() > seen && act() != Act.BLOWN && act() != Act.LEAP) {
             seen = phase();
             free(true);
+            count = 0;
+            lastWhirl = 0;
+            lastBreath = 0;
             sound(SoundEvents.RAVAGER_ROAR, 3.0F, 0.45F);
-            fullness = 60;
             act(Act.RETURN);
-            tell(fighters, seen == 2 ? "message.finalera.titan_mud_rises" : "message.finalera.titan_mud_stays");
         }
         switch (act()) {
             case SLEEP -> sleep(fighters);
@@ -224,16 +349,23 @@ public class TitanPholiderpeton extends Titan {
             case LUNGE -> lunge();
             case SINK -> sink();
             case COME -> come();
-            case SNIFF -> sniff(fighters);
             case EAT -> eat(fighters);
-            case CHASE -> chase();
-            case BITE -> bite();
             case SWEEP -> sweep();
-            case RETURN -> goBack();
             case DRAG -> drag();
             case BLOWN -> fly();
             case BEACHED -> beached();
             case LEAVE -> leave();
+            case COIL -> coil();
+            case LEAP -> leap(fighters);
+            case STRANDED -> stranded(fighters);
+            case HEAVE -> heave();
+            case SPIT -> spit();
+            case LASH -> lash();
+            case FEINT -> feint();
+            case BREATHE -> breathe();
+            case SWAT -> swat();
+            case WHIRL -> whirl(fighters);
+            default -> goBack();
         }
     }
 
@@ -259,29 +391,144 @@ public class TitanPholiderpeton extends Titan {
         }
     }
 
-    /** Acecha: sigue al jugador por adentro del barro, con los ojos afuera. */
+    // --- persigue ---
+
+    /** Agachado y lejos, no lo nota. */
+    private boolean notices(Player player) {
+        double far = flat(player.position().subtract(position())).length();
+        return !player.isShiftKeyDown() || far < TitanConfig.MUD_STEALTH.get() || isMud(player.getX(), player.getZ()) && player.getY() < home().getY() + 0.5;
+    }
+
+    /** Persigue por adentro del barro. Mientras nada, burbujea; cuando va a atacar, el barro se queda quieto. */
     private void lurk() {
-        settle(0.08);
-        if (seen < 3 && fullness <= 0 && stateTicks % 10 == 0) {
+        settle(0.16, prey != null && unnoticed == 0 ? DRAFT + 0.7 : DRAFT);
+        bubble(position().add(heading(getYRot()).scale(5.0)), 3);
+        if (seen == 1 && fullness <= 0 && unnoticed > 30 && stateTicks % 5 == 0) {
             meat = smell();
             if (meat != null) {
                 act(Act.COME);
                 return;
             }
         }
-        if (prey == null) {
+        if (prey == null || unnoticed > 25) {
+            // Perdió el rastro: da vueltas.
+            double angle = tickCount * 0.02;
+            Vec3 goal = center().add(Math.cos(angle) * 5.0, 0.0, Math.sin(angle) * 5.0);
+            turnTo(goal, 3.0F);
+            slide(goal, TitanConfig.MUD_SWIM.get() * 0.4);
             return;
         }
-        Vec3 way = flat(prey.position().subtract(center()));
-        double far = way.length();
-        double reach = Math.max(0.0, Math.min(limit(prey.position()), far) - MOUTH - 1.5);
-        Vec3 goal = far < 0.1 ? center() : center().add(way.scale(reach / far));
-        float off = turnTo(prey.position(), 3.0F);
-        slide(goal, TitanConfig.MUD_SWIM.get());
+        Vec3 goal = ambush();
         double distance = flat(prey.position().subtract(position())).length();
-        if (stateTicks > 20 && biteRest <= 0 && off < 8.0F && distance < MOUTH + LUNGE_TICKS * LUNGE_SPEED + 0.5) {
-            act(Act.WARN);
+        turnTo(flat(goal.subtract(position())).length() > 5.0 ? goal : prey.position(), 7.0F);
+        slide(goal, TitanConfig.MUD_SWIM.get() / hurry());
+        if (rest <= 0 && stateTicks > 6) {
+            if (flat(goal.subtract(position())).length() < 3.0 || distance < MOUTH + 4.0 || stateTicks > 60) {
+                choose(distance);
+            }
         }
+    }
+
+    /** El mejor lugar para atacar: en el barro, a tiro, y si se puede a espaldas del jugador. Apunta a donde va a estar. */
+    private Vec3 ambush() {
+        Vec3 target = prey.position().add(pace(prey).scale(14.0));
+        Vec3 look = flat(prey.getLookAngle());
+        Vec3 best = null;
+        double most = -999.0;
+        for (int i = 0; i < 16; i++) {
+            double angle = i * Math.PI / 8.0;
+            Vec3 way = new Vec3(Math.cos(angle), 0.0, Math.sin(angle));
+            Vec3 spot = target.add(way.scale(MOUTH + 1.5));
+            if (!isMud(spot.x, spot.z)) {
+                continue;
+            }
+            double score = -way.dot(look) * 5.0 - flat(spot.subtract(position())).length() * 0.25;
+            if (score > most) {
+                most = score;
+                best = spot;
+            }
+        }
+        if (best != null) {
+            return best;
+        }
+        Vec3 way = flat(target.subtract(center()));
+        double far = way.length();
+        double reach = Math.max(0.0, Math.min(limit(target), far) - MOUTH - 1.0);
+        return far < 0.1 ? center() : center().add(way.scale(reach / far));
+    }
+
+    private void bubble(Vec3 spot, int amount) {
+        if (tickCount % 2 == 0 && isMud(spot.x, spot.z)) {
+            Vec3 top = new Vec3(spot.x, home().getY() + 0.05, spot.z);
+            sparkle(ParticleTypes.BUBBLE_POP, top, amount, 1.0, 0.02);
+            if (tickCount % 8 == 0) {
+                level().playSound(null, top.x, top.y, top.z, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, getSoundSource(), 2.0F, 0.5F);
+            }
+        }
+    }
+
+    /** Qué hace ahora. Nunca dos veces lo mismo, y cada tanto dos o tres seguidas. */
+    private void choose(double distance) {
+        count++;
+        tricked = false;
+        if (chain <= 0) {
+            chain = random.nextInt(3) == 0 ? 0 : seen;
+        } else {
+            chain--;
+        }
+        if (seen >= 2 && (count - lastWhirl >= 7 && random.nextInt(2) == 0 || count - lastWhirl >= 9)) {
+            lastWhirl = count;
+            chain = 0;
+            act(Act.WHIRL, TitanConfig.MUD_WHIRL_WARNING.get());
+            return;
+        }
+        if (seen == 3 && count - lastBreath >= 3) {
+            lastBreath = count;
+            chain = 0;
+            act(Act.BREATHE, TitanConfig.MUD_BREATH.get());
+            return;
+        }
+        boolean dry = !isMud(prey.getX(), prey.getZ());
+        boolean bites = distance < MOUTH + LUNGE_TICKS * LUNGE_SPEED + 1.0;
+        boolean leaps = dry && distance < 21.0;
+        Act next = last;
+        for (int i = 0; i < 20 && next == last; i++) {
+            next = switch (random.nextInt(seen == 2 ? 9 : 7)) {
+                case 0 -> bites ? Act.WARN : last;
+                case 1 -> leaps ? Act.COIL : last;
+                case 2 -> Act.HEAVE;
+                case 3 -> distance > 7.0 ? Act.SPIT : last;
+                case 4 -> distance < 10.0 ? Act.LASH : last;
+                case 5 -> Act.FEINT;
+                case 6 -> bites ? Act.WARN : leaps ? Act.COIL : last;
+                // En la fase 2 la carnada es uno: salta el doble.
+                default -> leaps ? Act.COIL : last;
+            };
+        }
+        start(next);
+    }
+
+    private void start(Act next) {
+        last = next;
+        switch (next) {
+            case WARN -> {
+                begin(TitanMove.BITE, prey);
+                act(next, hurried(TitanConfig.MUD_WARNING.get()));
+            }
+            case COIL -> act(next, hurried(TitanConfig.MUD_LEAP_WARNING.get()));
+            case HEAVE -> act(next, hurried(TitanConfig.MUD_WAVE_WARNING.get()));
+            case SPIT -> act(next, hurried(TitanConfig.MUD_SPIT_WARNING.get()));
+            case LASH -> act(next, hurried(TitanConfig.MUD_TAIL_WARNING.get()));
+            case FEINT -> act(next, 34);
+            default -> act(Act.LURK);
+        }
+    }
+
+    /** Terminó un ataque: o sigue con otro, o descansa. */
+    private void after() {
+        prey = fighters().size() > 1 ? fighters().get(random.nextInt(fighters().size())) : prey;
+        rest = chain > 0 ? 2 : hurried(TitanConfig.MUD_REST.get());
+        act(Act.LURK);
     }
 
     /** La carne más cercana que esté en tierra, no muy lejos del barro. */
@@ -291,31 +538,26 @@ public class TitanPholiderpeton extends Titan {
                 .stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
     }
 
-    /** El barro burbujea por donde va a morder. */
+    // --- mordisco ---
+
+    /** El barro deja de burbujear, y asoma la boca. */
     private void warn() {
-        settle(0.08);
-        int total = TitanConfig.MUD_WARNING.get();
-        if (prey != null && stateTicks < total - 9) {
-            turnTo(prey.position(), 3.0F);
+        settle(0.2);
+        if (prey != null && stateTicks < span() - 7) {
+            turnTo(prey.position(), 7.0F);
         }
         if (stateTicks == 1) {
             sound(SoundEvents.FROG_AMBIENT, 3.0F, 0.3F);
-            sound(SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, 3.0F, 0.5F);
         }
-        Vec3 way = heading(getYRot());
-        for (double far = MOUTH - 2.0; far < MOUTH + LUNGE_TICKS * LUNGE_SPEED + 1.0; far += 0.8) {
-            Vec3 spot = position().add(way.scale(far)).add(random.nextGaussian() * 0.8, 0.0, random.nextGaussian() * 0.8);
-            double top = isMud(spot.x, spot.z) ? home().getY() : ground(spot.x, spot.z, home().getY());
-            sparkle(stateTicks % 2 == 0 ? ParticleTypes.BUBBLE_POP : ParticleTypes.SPLASH, new Vec3(spot.x, top + 0.1, spot.z), 2, 0.4, 0.02);
-            if (stateTicks % 3 == 0) {
-                sparkle(ParticleTypes.CRIT, new Vec3(spot.x, top + 0.15, spot.z), 1, 0.5, 0.0);
-            }
-        }
-        if (stateTicks >= total) {
+        if (stateTicks >= span()) {
             sound(SoundEvents.RAVAGER_ATTACK, 3.0F, 0.6F);
             sound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 3.0F, 0.5F);
             act(Act.LUNGE);
         }
+    }
+
+    private TitanMove bite() {
+        return tricked ? TitanMove.FEINT : TitanMove.BITE;
     }
 
     private void lunge() {
@@ -329,67 +571,362 @@ public class TitanPholiderpeton extends Titan {
             if (seen >= 2 && victim instanceof Player player && grab(player)) {
                 return;
             }
-            strike(victim, TitanConfig.MUD_DAMAGE.get(), heading(getYRot()).scale(1.0).add(0.0, 0.4, 0.0));
-            biteRest = TitanConfig.MUD_REST.get();
+            strike(bite(), victim, TitanConfig.MUD_DAMAGE.get(), heading(getYRot()).scale(1.0).add(0.0, 0.4, 0.0));
+            finish(bite());
             act(Act.SINK);
             return;
         }
         if (stateTicks >= LUNGE_TICKS) {
-            biteRest = TitanConfig.MUD_REST.get();
+            finish(bite());
             act(Act.SINK);
         }
     }
 
     private void sink() {
         settle(0.1);
-        slide(position().subtract(heading(getYRot()).scale(4.0)), 0.12);
-        if (stateTicks >= SINKING) {
-            act(Act.LURK);
+        slide(position().subtract(heading(getYRot()).scale(4.0)), 0.16);
+        if (stateTicks >= (chain > 0 ? SNAP + 3 : SINKING)) {
+            after();
+        }
+    }
+
+    // --- el salto a tierra ---
+
+    /** Se junta como un resorte, con los ojos encendidos. */
+    private void coil() {
+        settle(0.2, DRAFT - 0.6);
+        if (stateTicks == 1) {
+            begin(TitanMove.LEAP, prey);
+            sound(SoundEvents.FROG_LONG_JUMP, 3.0F, 0.3F);
+            sound(SoundEvents.RAVAGER_STEP, 3.0F, 0.4F);
+        }
+        if (prey == null) {
+            after();
+            return;
+        }
+        turnTo(prey.position(), 10.0F);
+        if (stateTicks >= span()) {
+            Vec3 goal = prey.position().add(pace(prey).scale(LEAP_TICKS * 0.55));
+            Vec3 way = flat(goal.subtract(position()));
+            // Cae con el pecho encima.
+            double far = Math.min(22.0, Math.max(0.0, way.length() - 3.0));
+            from = position();
+            Vec3 land = position().add(way.normalize().scale(far));
+            to = new Vec3(land.x, isMud(land.x, land.z) ? home().getY() - DRAFT : ground(land.x, land.z, home().getY() + 1.0), land.z);
+            narrow = false;
+            sound(SoundEvents.RAVAGER_ROAR, 3.0F, 0.9F);
+            sound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 3.0F, 0.5F);
+            sparkle(ParticleTypes.SPLASH, position().add(0.0, 2.5, 0.0), 120, 3.0, 0.4);
+            act(Act.LEAP);
+        }
+    }
+
+    /** Lo que va a aplastar: el pecho y la cabeza. */
+    private boolean isUnder(Vec3 spot) {
+        Vec3 way = heading(getYRot());
+        Vec3 off = flat(spot.subtract(to));
+        double along = off.dot(way);
+        return along > -4.0 && along < MOUTH + 1.0 && off.subtract(way.scale(along)).length() < 2.4 && Math.abs(spot.y - to.y) < 3.0;
+    }
+
+    private void leap(List<Player> fighters) {
+        double t = Math.min(1.0, (double) stateTicks / LEAP_TICKS);
+        Vec3 spot = from.lerp(to, t);
+        setPos(spot.x, spot.y + Math.sin(t * Math.PI) * 5.5, spot.z);
+        // Diez ticks antes de caer todavía estaba abajo: lo esquivó a último momento.
+        if (stateTicks == LEAP_TICKS - 10) {
+            narrow = fighters.stream().anyMatch(player -> isUnder(player.position()));
+        }
+        if (t < 1.0) {
+            return;
+        }
+        sound(SoundEvents.GENERIC_BIG_FALL, 4.0F, 0.4F);
+        sparkle(ParticleTypes.CAMPFIRE_COSY_SMOKE, position().add(heading(getYRot()).scale(3.0)), 24, 3.0, 0.03);
+        boolean hit = false;
+        for (LivingEntity victim : victims(new AABB(to, to).inflate(MOUTH + 2.0, 3.0, MOUTH + 2.0))) {
+            if (isUnder(victim.position())) {
+                Vec3 side = new Vec3(-heading(getYRot()).z, 0.0, heading(getYRot()).x);
+                strike(TitanMove.LEAP, victim, TitanConfig.MUD_DAMAGE.get() * 1.1, side.scale(Math.signum(side.dot(victim.position().subtract(to)) + 0.01)).add(0.0, 0.45, 0.0));
+                hit |= victim instanceof Player;
+            }
+        }
+        finish(TitanMove.LEAP);
+        crumble(to);
+        if (isMud(getX(), getZ())) {
+            act(Act.SINK);
+        } else if (seen == 2 && !hit && narrow) {
+            discover();
+            act(Act.STRANDED, TitanConfig.MUD_STRANDED.get());
+        } else {
+            // Si cayó en tierra, antes de volver barre con la cola.
+            begin(TitanMove.TAIL, fighters.stream().filter(player -> gap(player) < 8.0).toList());
+            act(Act.SWEEP, hurried(TitanConfig.MUD_TAIL_WARNING.get()));
+        }
+    }
+
+    /** Le erró por nada y quedó patinando en el barro seco. */
+    private void stranded(List<Player> fighters) {
+        settle(0.3);
+        if (stateTicks % 9 == 0) {
+            sound(SoundEvents.FROG_HURT, 2.0F, 0.5F);
+            sparkle(ParticleTypes.CAMPFIRE_COSY_SMOKE, position(), 6, 3.0, 0.03);
+        }
+        if (stateTicks >= span()) {
+            counter(fighters);
+        }
+    }
+
+    /** Al que se quedó pegándole de más, un coletazo antes de volver. */
+    private void counter(List<Player> fighters) {
+        List<Player> close = fighters.stream().filter(player -> gap(player) < 5.5).toList();
+        if (close.isEmpty()) {
+            act(Act.RETURN);
+        } else {
+            begin(TitanMove.TAIL, close);
+            act(Act.SWEEP, 11);
+        }
+    }
+
+    private double gap(LivingEntity one) {
+        double least = 99.0;
+        for (TitanPart part : parts) {
+            least = Math.min(least, flat(part.position().subtract(one.position())).length());
+        }
+        return least;
+    }
+
+    // --- el coletazo ---
+
+    /** En tierra, y después vuelve. */
+    private void sweep() {
+        settle(0.15);
+        if (swing()) {
+            act(Act.RETURN);
+        }
+    }
+
+    /** Desde el barro: le da el costado y barre la orilla. */
+    private void lash() {
+        settle(0.2, DRAFT - 1.0);
+        if (stateTicks == 1) {
+            begin(TitanMove.TAIL, prey);
+        }
+        if (prey != null && stateTicks < span() - 6) {
+            // La cola es la que mira al jugador.
+            face(Mth.approachDegrees(getYRot(), yawTo(prey.position()) + 180.0F, 24.0F));
+            slide(prey.position(), 0.22);
+        }
+        if (swing()) {
+            after();
+        }
+    }
+
+    private boolean swing() {
+        int warning = span();
+        if (stateTicks == 1) {
+            sound(SoundEvents.RAVAGER_STEP, 2.5F, 0.4F);
+            sound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 3.0F, 0.4F);
+        }
+        if (stateTicks == warning) {
+            sound(SoundEvents.PLAYER_ATTACK_SWEEP, 3.0F, 0.4F);
+            sparkle(ParticleTypes.SPLASH, position().subtract(heading(getYRot()).scale(6.0)).add(0.0, 1.5, 0.0), 60, 4.0, 0.3);
+            for (LivingEntity victim : victims(getBoundingBox().inflate(10.0, 2.5, 10.0))) {
+                Vec3 way = flat(victim.position().subtract(position()));
+                // Barre todo menos lo que tiene justo adelante. La cola llega más lejos.
+                double front = way.normalize().dot(heading(getYRot()));
+                if (way.length() < (front < 0.0 ? 9.5 : 7.0) && front < 0.72) {
+                    strike(TitanMove.TAIL, victim, TitanConfig.MUD_DAMAGE.get(), way.normalize().scale(1.1).add(0.0, 0.4, 0.0));
+                }
+            }
+        }
+        if (stateTicks >= warning + 10) {
+            finish(TitanMove.TAIL);
+            return true;
+        }
+        return false;
+    }
+
+    // --- la ola ---
+
+    /** Se para, hincha el cuello y cae de panza: la ola sale para todos lados y hay que saltarla. */
+    private void heave() {
+        settle(0.3, stateTicks < span() - 3 ? 0.0 : DRAFT);
+        if (stateTicks == 1) {
+            begin(TitanMove.WAVE, fighters());
+            sound(SoundEvents.FROG_AMBIENT, 4.0F, 0.2F);
+        }
+        if (stateTicks == span()) {
+            sound(SoundEvents.GENERIC_BIG_FALL, 4.0F, 0.4F);
+            sound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 4.0F, 0.4F);
+            waves.add(new Wave(position()));
+            // Más adelante, vienen de a dos.
+        } else if (seen >= 2 && stateTicks == span() + 16) {
+            sound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 4.0F, 0.5F);
+            waves.add(new Wave(position()));
+        }
+        if (stateTicks >= span() + (seen >= 2 ? 26 : 12)) {
+            after();
+        }
+    }
+
+    /** Mueve las olas. Le pega al que tiene los pies en el suelo cuando pasa. */
+    private void roll() {
+        for (Wave wave : List.copyOf(waves)) {
+            wave.reach += TitanConfig.MUD_WAVE_SPEED.get();
+            int steps = (int) (wave.reach * 2.6);
+            for (int i = 0; i < steps; i++) {
+                double angle = (i + random.nextDouble()) * Math.PI * 2.0 / steps;
+                double x = wave.middle.x + Math.cos(angle) * wave.reach;
+                double z = wave.middle.z + Math.sin(angle) * wave.reach;
+                double y = isMud(x, z) ? home().getY() : ground(x, z, home().getY() + 1.0);
+                show(i % 3 == 0 ? ParticleTypes.SPLASH : MUD, new Vec3(x, y + 0.4, z), 1, 0.25, 0.08);
+            }
+            if (tickCount % 6 == 0) {
+                level().playSound(null, wave.middle.x, wave.middle.y + 3.0, wave.middle.z, SoundEvents.GENERIC_SWIM, getSoundSource(), 4.0F, 0.4F);
+            }
+            for (LivingEntity victim : victims(new AABB(wave.middle, wave.middle).inflate(wave.reach + 1.0, 5.0, wave.reach + 1.0))) {
+                Vec3 way = flat(victim.position().subtract(wave.middle));
+                if (Math.abs(way.length() - wave.reach) > 0.8 || !wave.hit.add(victim.getUUID())) {
+                    continue;
+                }
+                double floor = isMud(victim.getX(), victim.getZ()) ? home().getY() - 0.4 : ground(victim.getX(), victim.getZ(), victim.getY());
+                if (victim.getY() - floor < 0.4) {
+                    strike(TitanMove.WAVE, victim, TitanConfig.MUD_DAMAGE.get() * 0.9, way.normalize().scale(0.8).add(0.0, 0.5, 0.0));
+                }
+            }
+            if (wave.reach > radius()) {
+                waves.remove(wave);
+                if (waves.isEmpty()) {
+                    finish(TitanMove.WAVE);
+                }
+            }
+        }
+    }
+
+    // --- la escupida ---
+
+    private void spit() {
+        settle(0.2, 1.2);
+        if (stateTicks == 1) {
+            begin(TitanMove.SPIT, prey);
+            sound(SoundEvents.LLAMA_ANGRY, 3.0F, 0.4F);
+        }
+        if (prey == null) {
+            after();
+            return;
+        }
+        turnTo(prey.position(), 9.0F);
+        int shot = stateTicks - span();
+        if (shot >= 0 && shot % 7 == 0 && shot <= 7 * (seen - 1)) {
+            sound(SoundEvents.LLAMA_SPIT, 4.0F, 0.4F);
+            Vec3 start = mouth().add(0.0, 1.0, 0.0);
+            Vec3 goal = prey.getEyePosition().add(pace(prey).scale(6.0));
+            double time = Math.max(4.0, goal.distanceTo(start) / 1.15);
+            // Va en arco.
+            globs.add(new Glob(start, goal.subtract(start).scale(1.0 / time).add(0.0, 0.03 * time / 2.0, 0.0)));
+        }
+        if (shot > 7 * (seen - 1) + 6) {
+            after();
+        }
+    }
+
+    private void spatter() {
+        for (Glob glob : List.copyOf(globs)) {
+            Vec3 next = glob.spot.add(glob.way);
+            boolean wall = level().clip(new ClipContext(glob.spot, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS;
+            LivingEntity hit = null;
+            for (LivingEntity victim : victims(new AABB(glob.spot, next).inflate(0.7))) {
+                hit = victim;
+            }
+            for (int i = 0; i < 3; i++) {
+                show(MUD, glob.spot.lerp(next, i / 3.0), 3, 0.18, 0.02);
+            }
+            if (hit != null) {
+                if (strike(TitanMove.SPIT, hit, TitanConfig.MUD_DAMAGE.get() * 0.45, glob.way.multiply(0.3, 0.0, 0.3))) {
+                    hit.addEffect(new MobEffectInstance(ModEffects.MUD_EYES, TitanConfig.MUD_BLIND.get(), 0, false, false, false));
+                }
+                level().playSound(null, next.x, next.y, next.z, SoundEvents.MUD_BREAK, getSoundSource(), 2.0F, 0.6F);
+            }
+            glob.spot = next;
+            glob.way = glob.way.add(0.0, -0.03, 0.0);
+            if (hit != null || wall || --glob.life <= 0) {
+                show(MUD, next, 24, 0.5, 0.1);
+                globs.remove(glob);
+                if (globs.isEmpty()) {
+                    finish(TitanMove.SPIT);
+                }
+            }
+        }
+    }
+
+    // --- las burbujas falsas ---
+
+    /** Se hunde del todo. Las burbujas suben de un lado, y él sale del otro: el de verdad no hace ninguna. */
+    private void feint() {
+        settle(0.2, DRAFT + 2.5);
+        if (prey == null) {
+            after();
+            return;
+        }
+        if (stateTicks == 1) {
+            begin(TitanMove.FEINT, prey);
+            // Donde mira el jugador, para que mire ahí.
+            Vec3 look = flat(prey.getLookAngle()).normalize();
+            Vec3 best = null;
+            for (int i = 0; i < 16; i++) {
+                double angle = i * Math.PI / 8.0;
+                Vec3 spot = prey.position().add(Math.cos(angle) * 8.0, 0.0, Math.sin(angle) * 8.0);
+                if (isMud(spot.x, spot.z) && (best == null || flat(spot.subtract(prey.position())).dot(look) > flat(best.subtract(prey.position())).dot(look))) {
+                    best = spot;
+                }
+            }
+            from = best == null ? center() : best;
+        }
+        for (int i = 0; i < 3; i++) {
+            bubble(from.add(random.nextGaussian() * 1.4, 0.0, random.nextGaussian() * 1.4), 6);
+        }
+        if (stateTicks % 9 == 0) {
+            level().playSound(null, from.x, home().getY(), from.z, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, getSoundSource(), 3.0F, 0.6F);
+        }
+        // Mientras, da la vuelta.
+        Vec3 away = flat(prey.position().subtract(from)).normalize();
+        Vec3 goal = prey.position().add(away.scale(MOUTH + 1.5));
+        if (!isMud(goal.x, goal.z)) {
+            goal = ambush();
+        }
+        turnTo(prey.position(), 12.0F);
+        slide(goal, TitanConfig.MUD_SWIM.get() * 1.6);
+        if (stateTicks >= span()) {
+            tricked = true;
+            if (flat(prey.position().subtract(position())).length() < MOUTH + LUNGE_TICKS * LUNGE_SPEED + 1.5) {
+                act(Act.WARN, 12);
+            } else {
+                drop(TitanMove.FEINT);
+                start(Act.COIL);
+            }
         }
     }
 
     // --- por la carne ---
 
     private void come() {
-        if (meat == null || !meat.isAlive() || stateTicks > 400) {
+        if (meat == null || !meat.isAlive() || stateTicks > 300 || unnoticed == 0) {
+            // Vio a alguien: era una trampa.
+            fullness = 40;
+            meat = null;
             act(Act.RETURN);
             return;
         }
-        turnTo(meat.position(), 3.0F);
+        turnTo(meat.position(), 5.0F);
         double far = flat(meat.position().subtract(position())).length();
         if (far > MOUTH - 0.4) {
-            crawl(0.13);
+            crawl(TitanConfig.MUD_CRAWL.get() * 1.6);
         } else if (far < MOUTH - 2.5) {
-            crawl(-0.1);
+            crawl(-0.12);
         } else {
-            settle(0.15);
-            if (seen == 1) {
-                act(Act.EAT);
-            } else {
-                act(Act.SNIFF);
-            }
+            act(Act.EAT, TitanConfig.MUD_EAT.get());
         }
-        settle(0.15);
-    }
-
-    /** Aprendió: si hay alguien al lado de la carne, es una trampa. */
-    private void sniff(List<Player> fighters) {
-        settle(0.15);
-        if (stateTicks == 6 || stateTicks == 22) {
-            sound(SoundEvents.SNIFFER_SNIFFING, 2.5F, 0.5F);
-        }
-        if (stateTicks < 40) {
-            return;
-        }
-        double trap = TitanConfig.MUD_SUSPICION.get();
-        if (meat != null && meat.isAlive() && fighters.stream().noneMatch(player -> flat(player.position().subtract(meat.position())).length() < trap)) {
-            act(Act.EAT);
-            return;
-        }
-        fullness = 100;
-        tell(fighters, "message.finalera.titan_mud_learned");
-        sound(SoundEvents.FROG_TONGUE, 2.5F, 0.4F);
-        act(Act.RETURN);
+        settle(0.2);
     }
 
     /** Termina de salir: arrastra todo el cuerpo a la orilla. */
@@ -401,91 +938,25 @@ public class TitanPholiderpeton extends Titan {
         }
     }
 
+    /** Con la cabeza en la carne no mira a nadie. Dura poco, y al que se queda le tira un coletazo. */
     private void eat(List<Player> fighters) {
         settle(0.15);
         haul();
-        if (stateTicks == 1) {
-            tell(fighters, "message.finalera.titan_mud_out");
-        }
         if (stateTicks % 8 == 0) {
             sound(SoundEvents.GENERIC_EAT, 2.5F, 0.5F);
         }
-        if (stateTicks >= 40) {
-            if (meat != null && meat.isAlive()) {
-                ItemStack left = meat.getItem().copy();
-                left.shrink(1);
-                meat.setItem(left);
-                if (left.isEmpty()) {
-                    meat.discard();
-                }
+        if (stateTicks == 40 && meat != null && meat.isAlive()) {
+            ItemStack left = meat.getItem().copy();
+            left.shrink(1);
+            meat.setItem(left);
+            if (left.isEmpty()) {
+                meat.discard();
             }
+        }
+        if (stateTicks >= span()) {
             meat = null;
             fullness = TitanConfig.MUD_FULL.get();
-            ashore = TitanConfig.MUD_ASHORE.get();
-            act(Act.CHASE);
-        }
-    }
-
-    /** En tierra es lento y pesado: muerde adelante y barre con la cola. */
-    private void chase() {
-        settle(0.15);
-        haul();
-        if (--ashore <= 0 || prey == null) {
-            act(Act.RETURN);
-            return;
-        }
-        float off = turnTo(prey.position(), 1.6F);
-        double far = flat(prey.position().subtract(position())).length();
-        if (stateTicks > 16 && off < 24.0F && flat(prey.position().subtract(mouth())).length() < 2.8) {
-            act(Act.BITE);
-        } else if (stateTicks > 30 && off > 40.0F && far < 7.5) {
-            act(Act.SWEEP);
-        } else if (far > 5.0) {
-            crawl(TitanConfig.MUD_CRAWL.get());
-        }
-    }
-
-    private void bite() {
-        settle(0.15);
-        ashore--;
-        if (stateTicks == 1) {
-            sound(SoundEvents.FROG_AMBIENT, 2.5F, 0.4F);
-        }
-        if (stateTicks < 18) {
-            sparkle(ParticleTypes.CRIT, mouth(), 2, 0.9, 0.05);
-        } else if (stateTicks == 18) {
-            sound(SoundEvents.RAVAGER_ATTACK, 2.5F, 0.7F);
-            for (LivingEntity victim : victims(new AABB(mouth(), mouth()).inflate(1.9, 1.6, 1.9))) {
-                strike(victim, TitanConfig.MUD_DAMAGE.get(), heading(getYRot()).scale(0.9).add(0.0, 0.35, 0.0));
-            }
-        } else if (stateTicks >= 40) {
-            act(Act.CHASE);
-        }
-    }
-
-    private void sweep() {
-        settle(0.15);
-        ashore--;
-        if (stateTicks == 1) {
-            sound(SoundEvents.RAVAGER_STEP, 2.5F, 0.4F);
-        }
-        if (stateTicks < 20) {
-            // Barre todo menos lo que tiene justo adelante.
-            for (int i = 0; i < 6; i++) {
-                float yaw = getYRot() + 180.0F + random.nextInt(270) - 135;
-                Vec3 spot = position().add(heading(yaw).scale(7.0));
-                sparkle(ParticleTypes.CRIT, new Vec3(spot.x, getY() + 0.3, spot.z), 1, 0.2, 0.0);
-            }
-        } else if (stateTicks == 20) {
-            sound(SoundEvents.PLAYER_ATTACK_SWEEP, 3.0F, 0.4F);
-            for (LivingEntity victim : victims(getBoundingBox().inflate(7.0, 1.0, 7.0))) {
-                Vec3 way = flat(victim.position().subtract(position()));
-                if (way.length() < 7.5 && way.normalize().dot(heading(getYRot())) < 0.72) {
-                    strike(victim, TitanConfig.MUD_DAMAGE.get(), way.normalize().scale(1.1).add(0.0, 0.4, 0.0));
-                }
-            }
-        } else if (stateTicks >= 38) {
-            act(Act.CHASE);
+            counter(fighters);
         }
     }
 
@@ -494,12 +965,11 @@ public class TitanPholiderpeton extends Titan {
         turnTo(center(), 6.0F);
         Vec3 way = flat(center().subtract(position()));
         if (way.length() > 0.5) {
-            Vec3 next = position().add(way.normalize().scale(0.22));
+            Vec3 next = position().add(way.normalize().scale(0.34));
             setPos(next.x, getY(), next.z);
         }
-        if (isMud(getX(), getZ()) && way.length() < 7.0) {
-            biteRest = 40;
-            act(Act.LURK);
+        if (isMud(getX(), getZ()) && way.length() < Math.max(7.0, limit(position()) - 6.0)) {
+            after();
         }
     }
 
@@ -510,9 +980,11 @@ public class TitanPholiderpeton extends Titan {
         if (!player.startRiding(this, true)) {
             return false;
         }
+        finish(bite());
+        landed(bite(), player);
+        begin(TitanMove.DRAG, player);
         player.hurt(damageSources().mobAttack(this), (float) (TitanConfig.MUD_DAMAGE.get() * 0.5));
         struggle = 0;
-        player.displayClientMessage(Component.translatable("message.finalera.titan_mud_grab"), true);
         act(Act.DRAG);
         return true;
     }
@@ -521,7 +993,7 @@ public class TitanPholiderpeton extends Titan {
         Entity victim = getFirstPassenger();
         if (victim == null || !victim.isAlive()) {
             free(false);
-            biteRest = TitanConfig.MUD_REST.get();
+            drop(TitanMove.DRAG);
             act(Act.SINK);
             return;
         }
@@ -531,13 +1003,19 @@ public class TitanPholiderpeton extends Titan {
             settle(0.14, 20.0);
         }
         if (stateTicks % HOLD == 0) {
-            victim.hurt(damageSources().mobAttack(this), TitanConfig.MUD_DRAG_DAMAGE.get().floatValue());
+            victim.invulnerableTime = 0;
+            strike(TitanMove.DRAG, (LivingEntity) victim, TitanConfig.MUD_DRAG_DAMAGE.get(), Vec3.ZERO);
             sound(SoundEvents.FROG_EAT, 2.0F, 0.5F);
         }
-        if (victim instanceof Player player && stateTicks > 5 && HookItem.isHooked(player) || struggle >= TitanConfig.MUD_STRUGGLE.get() || stateTicks > 130) {
+        boolean freed = victim instanceof Player player && stateTicks > 5 && HookItem.isHooked(player) || struggle >= TitanConfig.MUD_STRUGGLE.get();
+        if (freed || stateTicks > 130) {
+            if (freed) {
+                begin(TitanMove.DRAG, (Player) victim);
+            }
+            finish(TitanMove.DRAG);
             free(true);
             sound(SoundEvents.RAVAGER_STUNNED, 2.5F, 0.7F);
-            biteRest = TitanConfig.MUD_REST.get() * 2;
+            chain = 0;
             act(Act.SINK);
         }
     }
@@ -569,25 +1047,86 @@ public class TitanPholiderpeton extends Titan {
         }
     }
 
+    // --- respira: ahí, y solo ahí, le entra el gas ---
+
+    /** Saca la cabeza lo más cerca del jugador que puede, abre la boca y toma aire. */
+    private void breathe() {
+        settle(0.45, 0.2);
+        if (stateTicks == 1) {
+            sound(SoundEvents.PLAYER_BREATH, 4.0F, 0.3F);
+            sound(SoundEvents.PLAYER_SPLASH, 3.0F, 0.5F);
+        }
+        if (prey != null) {
+            turnTo(prey.position(), 3.0F);
+        }
+        sparkle(ParticleTypes.CLOUD, mouth().add(0.0, 1.2, 0.0), 1, 0.5, 0.01);
+        if (stateTicks >= span()) {
+            bottles = 0;
+            act(Act.SINK);
+        }
+    }
+
+    /** Si un frasco que pasa por ahí le entra en la boca. */
+    public boolean swallows(Vec3 spot) {
+        return act() == Act.BREATHE && stateTicks > 2 && spot.distanceTo(mouth().add(0.0, 1.0, 0.0)) < TitanConfig.MUD_GAS_REACH.get();
+    }
+
+    /** Vio venir un frasco. Uno lo deja pasar; si le tiran seguido, lo devuelve. */
+    public void onBottle(Entity thrown) {
+        if (seen < 3 || isAsleep() || act() == Act.SWAT || act() == Act.BREATHE || act() == Act.BLOWN || act() == Act.BEACHED || act() == Act.WHIRL || act() == Act.LEAP) {
+            return;
+        }
+        bottles = tickCount - bottleTick < 100 ? bottles + 1 : 1;
+        bottleTick = tickCount;
+        if (bottles >= 2) {
+            bottle = thrown;
+            act(Act.SWAT, 5);
+        }
+    }
+
+    private void swat() {
+        settle(0.4, 0.8);
+        if (stateTicks == 1) {
+            sound(SoundEvents.RAVAGER_STEP, 3.0F, 0.5F);
+        }
+        if (stateTicks == span() && bottle != null && bottle.isAlive()) {
+            Player thrower = bottle instanceof ThrownGasBottle one && one.getOwner() instanceof Player player ? player : prey;
+            sound(SoundEvents.PLAYER_ATTACK_SWEEP, 3.0F, 0.5F);
+            if (thrower != null && bottle instanceof ThrownGasBottle one) {
+                begin(TitanMove.SWAT, thrower);
+                one.sendBack(this, thrower.position().add(0.0, 0.8, 0.0));
+            }
+        }
+        if (stateTicks >= 34) {
+            finish(TitanMove.SWAT);
+            bottle = null;
+            after();
+        }
+    }
+
+    public List<LivingEntity> caught(AABB box) {
+        return victims(box);
+    }
+
+    /** Le explotó en la cara el frasco devuelto. */
+    public void onReturned(LivingEntity victim) {
+        strike(TitanMove.SWAT, victim, TitanConfig.MUD_DAMAGE.get(), flat(victim.position().subtract(position())).normalize().scale(0.8).add(0.0, 0.5, 0.0));
+    }
+
     // --- el gas ---
 
+    /** Fuera de cuando respira, el gas no le hace nada. */
     @Override
     public void onGas(Vec3 spot) {
-        if (isAsleep() || !isAlive() || act() == Act.LEAVE || act() == Act.BLOWN || act() == Act.BEACHED) {
+        if (seen < 3 || isAsleep() || !isAlive() || !swallows(spot)) {
             return;
         }
-        double near = 99.0;
-        for (TitanPart part : parts) {
-            near = Math.min(near, flat(part.position().subtract(spot)).length());
-        }
-        if (near > TitanConfig.MUD_GAS_REACH.get()) {
-            return;
-        }
-        if (seen == 1) {
-            sound(SoundEvents.FROG_HURT, 2.5F, 0.4F);
-            fighters().forEach(player -> player.displayClientMessage(Component.translatable("message.finalera.titan_mud_deep"), true));
-            return;
-        }
+        blowUp();
+    }
+
+    /** Le reventó adentro de la boca. */
+    public void blowUp() {
+        discover();
         free(true);
         from = position();
         Vec3 way = flat(position().subtract(center()));
@@ -615,7 +1154,6 @@ public class TitanPholiderpeton extends Titan {
         if (t >= 1.0) {
             sound(SoundEvents.GENERIC_BIG_FALL, 3.0F, 0.4F);
             sparkle(ParticleTypes.CAMPFIRE_COSY_SMOKE, position(), 20, 3.0, 0.02);
-            tell(fighters(), "message.finalera.titan_mud_beached");
             act(Act.BEACHED);
         }
     }
@@ -626,7 +1164,7 @@ public class TitanPholiderpeton extends Titan {
             sound(SoundEvents.FROG_HURT, 2.0F, 0.4F);
         }
         if (stateTicks >= TitanConfig.MUD_BEACHED.get()) {
-            act(Act.RETURN);
+            counter(fighters());
         }
     }
 
@@ -642,8 +1180,181 @@ public class TitanPholiderpeton extends Titan {
         }
     }
 
-    private static void tell(List<Player> fighters, String key) {
-        fighters.forEach(player -> player.displayClientMessage(Component.translatable(key), true));
+    // --- el remolino: no se esquiva, hay que clavar el gancho ---
+
+    private void whirl(List<Player> fighters) {
+        int warning = span();
+        settle(0.2, stateTicks < warning ? DRAFT - 1.0 : DRAFT);
+        if (stateTicks == 1) {
+            begin(TitanMove.WHIRLPOOL, fighters);
+        }
+        if (flat(center().subtract(position())).length() > 0.6) {
+            slide(center(), TitanConfig.MUD_SWIM.get() * 1.4);
+        }
+        // Cada vez gira más rápido.
+        double k = Math.min(1.0, (double) stateTicks / warning);
+        face(getYRot() + (float) (6.0 + 26.0 * k));
+        if (stateTicks % Math.max(4, (int) (16 - 12 * k)) == 0) {
+            sound(SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_AMBIENT, 4.0F, (float) (0.5 + 0.5 * k));
+            sound(SoundEvents.PLAYER_SWIM, 4.0F, (float) (0.4 + 0.3 * k));
+        }
+        double edge = limit(center().add(1.0, 0.0, 0.0));
+        for (int i = 0; i < 6 + (int) (22 * k); i++) {
+            double far = 3.0 + random.nextDouble() * (edge - 3.0);
+            double angle = random.nextInt(4) * Math.PI / 2.0 + tickCount * 0.35 + far * 0.28;
+            show(i % 2 == 0 ? ParticleTypes.SPLASH : MUD, new Vec3(center().x + Math.cos(angle) * far, home().getY() + 0.15, center().z + Math.sin(angle) * far), 1, 0.2, 0.05);
+        }
+        if (stateTicks < warning) {
+            return;
+        }
+        for (Player player : fighters) {
+            Vec3 way = flat(center().subtract(player.position()));
+            double far = way.length();
+            if (!HookItem.isHooked(player)) {
+                // Tira más fuerte que lo que uno corre, y sube los escalones.
+                Vec3 in = way.normalize();
+                Vec3 spin = new Vec3(-in.z, 0.0, in.x);
+                double pull = 0.62;
+                drag(player, in.scale(pull).add(spin.scale(0.22)));
+            }
+            if (far < 6.5 && stateTicks % 10 == 0) {
+                player.invulnerableTime = 0;
+                strike(TitanMove.WHIRLPOOL, player, TitanConfig.MUD_DAMAGE.get() * 1.1, new Vec3(0.0, 0.1, 0.0));
+            }
+        }
+        if (stateTicks >= warning + TitanConfig.MUD_WHIRL.get()) {
+            finish(TitanMove.WHIRLPOOL);
+            chain = 0;
+            act(Act.SINK);
+        }
+    }
+
+    /** Lo arrastra a esa velocidad, haga lo que haga con las piernas. */
+    private void drag(Player player, Vec3 speed) {
+        Vec3 ahead = player.position().add(speed.normalize().scale(0.8));
+        boolean step = player.onGround() && !level().noBlockCollision(player, player.getBoundingBox().move(ahead.subtract(player.position())));
+        player.setDeltaMovement(speed.x, step ? 0.42 : Math.min(0.1, player.getDeltaMovement().y), speed.z);
+        player.hurtMarked = true;
+    }
+
+    // --- las lomas ---
+
+    /** Busca las partes secas adentro de lo que se inunda. */
+    private List<Mound> mounds() {
+        if (mounds != null) {
+            return mounds;
+        }
+        mounds = new ArrayList<>();
+        int far = Mth.ceil(java.util.Arrays.stream(edge).max().orElse(0.0));
+        Set<BlockPos> dry = new LinkedHashSet<>();
+        for (int dx = -far; dx <= far; dx++) {
+            for (int dz = -far; dz <= far; dz++) {
+                Vec3 way = new Vec3(dx, 0.0, dz);
+                int side = side(way);
+                BlockPos pos = home().offset(dx, -1, dz);
+                if (way.length() > shore[side] + 0.8 && way.length() < edge[side] - 0.3 && isSoft(level().getBlockState(pos))) {
+                    dry.add(pos);
+                }
+            }
+        }
+        while (!dry.isEmpty()) {
+            Mound mound = new Mound();
+            ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(dry.iterator().next()));
+            dry.remove(next.peek());
+            while (!next.isEmpty()) {
+                BlockPos pos = next.poll();
+                mound.columns.add(pos);
+                mound.middle = mound.middle.add(Vec3.atBottomCenterOf(pos));
+                for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 0, 1))) {
+                    if (dry.remove(near)) {
+                        next.add(near.immutable());
+                    }
+                }
+            }
+            mound.middle = mound.middle.scale(1.0 / mound.columns.size());
+            // Un borde desparejo no es una loma.
+            if (mound.columns.size() >= 6 && mound.columns.size() <= 90) {
+                mounds.add(mound);
+            }
+        }
+        return mounds;
+    }
+
+    private static boolean isSoft(BlockState state) {
+        return state.is(Blocks.MUD) || state.is(Blocks.PACKED_MUD) || state.is(Blocks.CLAY) || state.is(ModBlocks.PEAT.get()) || state.is(BlockTags.DIRT);
+    }
+
+    /** Las lomas que siguen en pie, para los que las buscan. */
+    public List<Vec3> dryLand() {
+        measure();
+        return mounds().stream().filter(mound -> mound.gone <= 0).map(mound -> mound.middle).toList();
+    }
+
+    /** Se gastan de estar arriba: tiemblan, y se deshacen. Al rato vuelven a asomar. */
+    private void wear(List<Player> fighters) {
+        if (!floods()) {
+            return;
+        }
+        for (Mound mound : mounds()) {
+            if (mound.gone > 0) {
+                if (--mound.gone == 0) {
+                    scars().heal((ServerLevel) level(), pos -> isOn(mound, pos));
+                    fighters.forEach(this::unstick);
+                }
+                continue;
+            }
+            boolean used = fighters.stream().anyMatch(player -> player.getY() < home().getY() + 5.0 && isOn(mound, player.blockPosition()));
+            mound.worn = Math.max(0, mound.worn + (used ? 1 : tickCount % 3 == 0 ? -1 : 0));
+            int most = TitanConfig.MUD_MOUND.get();
+            if (mound.worn > most / 2 && tickCount % 4 == 0) {
+                sparkle(MUD, mound.middle.add(0.0, 1.6, 0.0), 10, 1.6, 0.05);
+                if (tickCount % 12 == 0) {
+                    level().playSound(null, mound.middle.x, mound.middle.y, mound.middle.z, SoundEvents.MUD_BREAK, getSoundSource(), 2.0F, 0.5F);
+                }
+            }
+            if (mound.worn >= most) {
+                melt(mound);
+            }
+        }
+    }
+
+    private static boolean isOn(Mound mound, BlockPos pos) {
+        return mound.columns.stream().anyMatch(column -> column.getX() == pos.getX() && column.getZ() == pos.getZ());
+    }
+
+    /** Donde cae él, no queda loma: pero recién cuando se va. */
+    private void crumble(Vec3 spot) {
+        if (floods()) {
+            mounds().stream().filter(mound -> mound.gone <= 0 && flat(mound.middle.subtract(spot)).length() < 7.0).forEach(mound -> mound.worn = Math.max(mound.worn, TitanConfig.MUD_MOUND.get() - TitanConfig.MUD_STRANDED.get() - 12));
+        }
+    }
+
+    private void melt(Mound mound) {
+        ServerLevel level = (ServerLevel) level();
+        mound.worn = 0;
+        mound.gone = TitanConfig.MUD_MOUND_BACK.get();
+        for (BlockPos column : mound.columns) {
+            for (int up = 4; up >= 1; up--) {
+                BlockPos pos = column.above(up);
+                if (isSoft(level.getBlockState(pos)) && level.isEmptyBlock(pos.above())) {
+                    scars().set(level, pos, Blocks.AIR.defaultBlockState());
+                }
+            }
+            if (isSoft(level.getBlockState(column)) && level.isEmptyBlock(column.above()) && level.getBlockState(column.below()).blocksMotion()) {
+                scars().set(level, column, ModBlocks.FLOOD_MUD.get().defaultBlockState());
+            }
+        }
+        level.playSound(null, mound.middle.x, mound.middle.y, mound.middle.z, SoundEvents.MUD_BREAK, getSoundSource(), 4.0F, 0.4F);
+        sparkle(MUD, mound.middle.add(0.0, 1.0, 0.0), 60, 2.0, 0.1);
+    }
+
+    /** Partículas que se ven de lejos: las normales se cortan a los 32 bloques. */
+    private void show(ParticleOptions kind, Vec3 spot, int amount, double spread, double pace) {
+        for (ServerPlayer player : ((ServerLevel) level()).players()) {
+            if (player.distanceToSqr(spot) < 6400.0) {
+                ((ServerLevel) level()).sendParticles(player, kind, true, spot.x, spot.y, spot.z, amount, spread, spread, spread, pace);
+            }
+        }
     }
 
     // --- la laguna ---
@@ -887,7 +1598,17 @@ public class TitanPholiderpeton extends Titan {
             case SLEEP -> TitanClip.loop("lurk", 1.0, 8);
             case ROAR -> TitanClip.once("roar", t, 5);
             case LURK -> TitanClip.loop(moving ? "swim" : "lurk", 1.0, 5);
-            case WARN -> TitanClip.once("lunge_warn", t * 30.0 / TitanConfig.MUD_WARNING.get(), 3);
+            case WARN -> TitanClip.once("lunge_warn", t * 30.0 / span(), 3);
+            case COIL -> TitanClip.once("lunge_warn", t * 22.0 / span(), 3);
+            case LEAP -> TitanClip.once("lunge", 3.0 + t * 0.6, 1);
+            case STRANDED -> TitanClip.loop("run", 1.6, 2);
+            case HEAVE -> TitanClip.once("roar", t * 20.0 / span(), 3);
+            case SPIT -> t < span() ? TitanClip.once("lunge_warn", t * 26.0 / span(), 3) : TitanClip.once("bite", 8 + (t - span()) % 7, 1);
+            case FEINT -> TitanClip.loop("swim", 1.4, 3);
+            // La boca abierta de par en par, tragando aire.
+            case BREATHE -> t < 8 ? TitanClip.once("lunge_warn", t * 28.0 / 8.0, 2) : TitanClip.once("lunge_warn", 25.0 + 3.0 * Mth.sin(t * 0.5F), 2);
+            case SWAT -> TitanClip.once("tail_sweep", TitanClip.hit(t, span(), 14.0), 1);
+            case WHIRL -> TitanClip.loop("swim", 1.5 + 2.0 * Math.min(1.0, (double) t / span()), 4);
             case LUNGE -> TitanClip.once("lunge", t * (double) SNAP / LUNGE_TICKS, 1);
             case SINK -> {
                 // Primero termina lo que hacía: cerrar la boca, o soltar de dolor.
@@ -901,9 +1622,9 @@ public class TitanPholiderpeton extends Titan {
             }
             case DRAG -> t < 7 ? TitanClip.once("grab", 5 + t, 1) : TitanClip.loop("drag", 24.0 / HOLD, 3);
             case SNIFF -> TitanClip.once("sniff", t, 4);
-            case EAT -> TitanClip.once("eat", t * 48.0 / 40.0, 4);
+            case EAT -> TitanClip.once("eat", (t % 40) * 48.0 / 40.0, 4);
             case BITE -> TitanClip.once("bite", TitanClip.hit(t, 18.0, 11.0), 2);
-            case SWEEP -> TitanClip.once("tail_sweep", TitanClip.hit(t, 20.0, 14.0), 2);
+            case SWEEP, LASH -> TitanClip.once("tail_sweep", TitanClip.hit(t, span(), 14.0), 2);
             case BLOWN -> TitanClip.once("gas_burst", t * 24.0 / FLIGHT, 1);
             case BEACHED -> TitanClip.loop("beached", 1.0, 3);
             case COME, CHASE -> TitanClip.loop(moving ? "walk" : "idle", 1.3, 5);
@@ -918,9 +1639,9 @@ public class TitanPholiderpeton extends Titan {
     public float flash(float partialTick) {
         float time = stateTime(partialTick);
         return isDeadOrDying() ? 0.0F : switch (act()) {
-            case WARN -> Mth.clamp(time / TitanConfig.MUD_WARNING.get(), 0.0F, 1.0F) * (0.7F + 0.3F * Mth.sin(time * 1.4F));
+            case WARN, COIL, HEAVE, SPIT, WHIRL -> Mth.clamp(time / span(), 0.0F, 1.0F) * (0.7F + 0.3F * Mth.sin(time * 1.4F));
             case BITE -> Mth.clamp(time / 18.0F, 0.0F, 1.0F) * 0.8F * (time < 24.0F ? 1.0F : 0.0F);
-            case SWEEP -> Mth.clamp(time / 20.0F, 0.0F, 1.0F) * 0.8F * (time < 26.0F ? 1.0F : 0.0F);
+            case SWEEP, LASH, SWAT -> Mth.clamp(time / span(), 0.0F, 1.0F) * 0.8F * (time < span() + 6 ? 1.0F : 0.0F);
             default -> 0.0F;
         };
     }
@@ -951,7 +1672,7 @@ public class TitanPholiderpeton extends Titan {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("PhaseSeen", seen);
-        tag.putInt("Ashore", ashore);
+        tag.putIntArray("Count", new int[] {count, lastWhirl, lastBreath, rest, chain});
         tag.putInt("Fullness", fullness);
         tag.putDouble("Flood", flood);
         tag.putLongArray("Flight", new long[] {Double.doubleToLongBits(from.x), Double.doubleToLongBits(from.y), Double.doubleToLongBits(from.z), Double.doubleToLongBits(to.x),
@@ -962,7 +1683,18 @@ public class TitanPholiderpeton extends Titan {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         seen = Math.max(1, tag.getInt("PhaseSeen"));
-        ashore = tag.getInt("Ashore");
+        int[] counts = tag.getIntArray("Count");
+        if (counts.length == 5) {
+            count = counts[0];
+            lastWhirl = counts[1];
+            lastBreath = counts[2];
+            rest = counts[3];
+            chain = counts[4];
+        }
+        // Al que tenía agarrado no lo guarda.
+        if (act() == Act.DRAG) {
+            act(Act.SINK);
+        }
         fullness = tag.getInt("Fullness");
         flood = tag.getDouble("Flood");
         long[] flight = tag.getLongArray("Flight");

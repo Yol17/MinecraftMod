@@ -110,7 +110,7 @@ final class FotosMega {
         int after = switch (now) {
             case "a_arbol" -> 30;
             case "e_punta" -> 150;
-            case "h_en_el_lomo" -> 40;
+            case "h_en_el_lomo" -> 72;
             default -> 34;
         };
         mc.options.hideGui = !(now.equals("c_posada") || now.equals("h_en_el_lomo") || now.equals("j_planeador_yo"));
@@ -210,30 +210,38 @@ final class FotosMega {
     }
 
     /** Tira el gancho con la tecla, espera estar arriba, cambia a la lanza y pega con la mira. */
-    private static void real(Minecraft mc) {
+    private static void real(Minecraft mc) throws Exception {
         if (since == 8) {
             Vec3 way = titan.getParts()[1].getBoundingBox().getCenter().subtract(mc.player.getEyePosition());
             mc.player.setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
             mc.player.setXRot((float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
         }
         if (since == 10) {
+            mc.options.keyUse.setDown(true);
             mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
         }
-        if (since == 20) {
+        if (since == 15 || since == 19) {
+            Fotografo.shoot(mc, "h_a_soga" + since);
+        }
+        if (since >= 10 && since < 46 && since % 4 == 0) {
+            System.out.println("FOTO soga tick " + since + " a " + mc.player.distanceTo(titan) + ", montado " + (mc.player.getVehicle() != null));
+        }
+        if (since == 46) {
+            mc.options.keyUse.setDown(false);
             System.out.println("FOTO gancho de verdad: montado " + (mc.player.getVehicle() == null ? "no" : mc.player.getVehicle().getType()) + " " + titan.act());
             mc.gameMode.releaseUsingItem(mc.player);
             mc.player.getInventory().selected = 1;
             mc.player.setXRot(70.0F);
             mc.player.setYRot(titan.getYRot());
         }
-        if (since == 28) {
+        if (since == 54) {
             boolean aimed = mc.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof io.github.yol17.finalera.titan.TitanPart;
             System.out.println("FOTO desde el lomo la mira da en ella: " + aimed + ", vida antes " + titan.getHealth());
             if (aimed) {
                 mc.gameMode.attack(mc.player, ((EntityHitResult) mc.hitResult).getEntity());
             }
         }
-        if (since == 32) {
+        if (since == 58) {
             System.out.println("FOTO después del golpe " + titan.getHealth());
             mc.player.setXRot(20.0F);
         }

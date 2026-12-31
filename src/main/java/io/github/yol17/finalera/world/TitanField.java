@@ -256,6 +256,11 @@ public abstract class TitanField {
         return built.getOrDefault(ChunkPos.asLong(pos), Map.of()).containsKey(pos);
     }
 
+    /** Lo que va en ese lugar, o aire. */
+    final BlockState at(BlockPos pos) {
+        return built.getOrDefault(ChunkPos.asLong(pos), Map.of()).getOrDefault(pos, Blocks.AIR.defaultBlockState());
+    }
+
     final void remove(BlockPos pos) {
         built.getOrDefault(ChunkPos.asLong(pos), new HashMap<>()).remove(pos);
     }

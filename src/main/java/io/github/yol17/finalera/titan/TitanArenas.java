@@ -23,6 +23,8 @@ public class TitanArenas extends SavedData {
         private UUID guard;
         private boolean beaten;
         private boolean test;
+        /** Lo que rompió la pelea. */
+        public final TitanScars scars = new TitanScars();
         /** Ticks que hace que no se encuentra al titán, con el lugar ya cargado. */
         int missing;
 
@@ -119,6 +121,7 @@ public class TitanArenas extends SavedData {
                 site.beaten = saved.getBoolean("Beaten");
                 site.test = saved.getBoolean("Test");
                 site.guard = saved.hasUUID("Guard") ? saved.getUUID("Guard") : null;
+                site.scars.load(saved.getCompound("Scars"));
                 all.sites.add(site);
             });
         }
@@ -135,6 +138,9 @@ public class TitanArenas extends SavedData {
             saved.putBoolean("Test", site.test);
             if (site.guard != null) {
                 saved.putUUID("Guard", site.guard);
+            }
+            if (!site.scars.isEmpty()) {
+                saved.put("Scars", site.scars.save());
             }
             list.add(saved);
         }

@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.notebook;
 
+import io.github.yol17.finalera.titan.Titan;
 import io.github.yol17.finalera.registry.ModAttachments;
 import io.github.yol17.finalera.registry.ModItems;
 import io.github.yol17.finalera.world.Era;
@@ -31,7 +32,7 @@ public final class Observer {
     }
 
     public static void onTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % EVERY != 0 || player.isSpectator()
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % EVERY != 0 || player.isSpectator() || Titan.isFighting(player)
                 || !player.getInventory().contains(stack -> stack.is(ModItems.FIELD_NOTEBOOK.get()))) {
             return;
         }

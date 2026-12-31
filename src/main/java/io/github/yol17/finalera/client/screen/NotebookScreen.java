@@ -3,6 +3,10 @@ package io.github.yol17.finalera.client.screen;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.notebook.FieldNotes;
 import io.github.yol17.finalera.notebook.Page;
+import io.github.yol17.finalera.notebook.TitanLore;
+import io.github.yol17.finalera.titan.TitanKind;
+import io.github.yol17.finalera.titan.TitanMove;
+import io.github.yol17.finalera.titan.TitanSecret;
 import io.github.yol17.finalera.registry.ModItems;
 import io.github.yol17.finalera.world.Era;
 import io.github.yol17.finalera.world.Period;
@@ -47,6 +51,12 @@ public class NotebookScreen extends Screen {
     private Era episode;
     private Page selected;
     private int sheet = -1;
+    /** El titán que se está mirando, lo elegido de su página, y lo que se anotó desde la última vez. */
+    private TitanKind titan;
+    private String entry;
+    private final List<String> news;
+    private static final ResourceLocation HAND = ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "handwriting");
+    private static final String FACTS = "facts";
 
     private record Link(int x, int y, int width, int height, Runnable action) {
         boolean contains(double mouseX, double mouseY) {
@@ -56,19 +66,57 @@ public class NotebookScreen extends Screen {
 
     public NotebookScreen() {
         super(Component.translatable("item.finalera.field_notebook"));
+        TitanLore lore = TitanLore.of(net.minecraft.client.Minecraft.getInstance().player);
+        news = lore.glows() ? new ArrayList<>(lore.fresh()) : new ArrayList<>();
+        // Si hay algo nuevo, va derecho ahí.
+        for (String key : news) {
+            for (TitanKind kind : TitanKind.values()) {
+                if (entries(kind).contains(key) || TitanLore.key(kind).equals(key)) {
+                    openTitan(kind, TitanLore.key(kind).equals(key) ? FACTS : key);
+                    return;
+                }
+            }
+        }
     }
 
     public void openIndex() {
+        titan = null;
         episode = null;
         sheet = -1;
     }
 
     public void openChapter(int first) {
+        titan = null;
         episode = null;
         sheet = first;
     }
 
+    /** "what" es la marca de un ataque o de un punto débil, o nulo. */
+    public void openTitan(TitanKind kind, String what) {
+        titan = kind;
+        episode = null;
+        sheet = -1;
+        entry = what;
+    }
+
+    public TitanKind titan() {
+        return titan;
+    }
+
+    public String entry() {
+        return entry;
+    }
+
+    /** Todo lo que puede tener la página de un titán, en orden. */
+    public static List<String> entries(TitanKind kind) {
+        List<String> all = new ArrayList<>();
+        TitanMove.of(kind).forEach(move -> all.add(TitanLore.key(move)));
+        TitanSecret.of(kind).forEach(secret -> all.add(TitanLore.key(secret)));
+        return all;
+    }
+
     public void openEpisode(Era era, Page page) {
+        titan = null;
         episode = era;
         sheet = -1;
         selected = page;
@@ -88,7 +136,9 @@ public class NotebookScreen extends Screen {
         int right = width / 2 + MARGIN - 4;
         int top = (height - HEIGHT) / 2 + 14;
         FieldNotes notes = FieldNotes.of(minecraft.player);
-        if (episode != null) {
+        if (titan != null) {
+            renderTitan(graphics, left, right, top, mouseX, mouseY);
+        } else if (episode != null) {
             renderEpisode(graphics, notes, left, right, top, mouseX, mouseY);
         } else if (sheet >= 0) {
             int sheets = notes.visited(Era.PANTANO) ? SHEETS : BEFORE_FALL;
@@ -171,6 +221,148 @@ public class NotebookScreen extends Screen {
             }
             y += 24;
         }
+        List<TitanKind> titans = java.util.Arrays.stream(TitanKind.values()).filter(kind -> part.stops.contains(kind.era.millions)).toList();
+        if (!titans.isEmpty()) {
+            graphics.drawString(font, Component.translatable("screen.finalera.titans"), right, y, FADED, false);
+            y += 10;
+            for (TitanKind kind : titans) {
+                y = link(graphics, Component.translatable("entity.finalera.titan_" + kind.getSerializedName()), right, y, mouseX, mouseY, () -> openTitan(kind, null)) + 1;
+            }
+        }
+    }
+
+    // --- los titanes ---
+
+    private static Component hand(String key) {
+        return Component.translatable(key).withStyle(style -> style.withFont(HAND));
+    }
+
+    /** A mano: renglones más apretados, y ninguno perfectamente derecho. */
+    private int scribble(GuiGraphics graphics, String key, int x, int y, int color) {
+        int row = 0;
+        for (FormattedCharSequence line : font.split(hand(key), COLUMN)) {
+            graphics.drawString(font, line, x + (key.length() + row * 7) % 3 - 1, y, color, false);
+            y += 9;
+            row++;
+        }
+        return y;
+    }
+
+    private static void sketch(GuiGraphics graphics, String name, int x, int y, int wide) {
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        graphics.blit(ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "textures/gui/titans/" + name + ".png"), x, y, wide, wide * 9 / 16, 0.0F, 0.0F, 384, 216, 384, 216);
+    }
+
+    private void renderTitan(GuiGraphics graphics, int left, int right, int top, int mouseX, int mouseY) {
+        TitanLore lore = TitanLore.of(minecraft.player);
+        String name = titan.getSerializedName();
+        boolean done = lore.beat(titan);
+        graphics.drawString(font, hand("entity.finalera.titan_" + name), left, top - 2, RUST, false);
+        if (done) {
+            Component beaten = hand("screen.finalera.titan_done");
+            graphics.drawString(font, beaten, left + COLUMN - font.width(beaten), top - 2, 0xFF5E8A3A, false);
+        }
+        graphics.fill(left, top + 9, left + COLUMN, top + 10, FADED);
+        sketch(graphics, name + (done ? "_full" : "_shadow"), left + (COLUMN - 104) / 2, top + 11, 104);
+        int y = top + 70;
+        for (TitanMove move : TitanMove.of(titan)) {
+            String key = TitanLore.key(move);
+            if (lore.level(move) > 0) {
+                y = row(graphics, key, "notebook.finalera.move." + move.id(), left + 6, y, mouseX, mouseY);
+            }
+        }
+        List<TitanSecret> secrets = TitanSecret.of(titan).stream().filter(secret -> lore.level(secret) > 0).toList();
+        int bottom = top + HEIGHT - 38;
+        int x = right;
+        if (!secrets.isEmpty()) {
+            // Los puntos débiles, abajo de la otra página.
+            Component label = hand("screen.finalera.titan_secrets");
+            graphics.drawString(font, label, x, bottom - 2, FADED, false);
+            x += font.width(label) + 6;
+            for (TitanSecret secret : secrets) {
+                String key = TitanLore.key(secret);
+                Component number = Component.literal(String.valueOf(secret.phase)).withStyle(style -> style.withFont(HAND));
+                tab(graphics, number, x, bottom - 2, key, mouseX, mouseY);
+                x += 11;
+            }
+        }
+        if (done) {
+            tab(graphics, hand("screen.finalera.titan_facts"), left + 40, bottom - 2, FACTS, mouseX, mouseY);
+        }
+        renderEntry(graphics, lore, right, top);
+    }
+
+    private void tab(GuiGraphics graphics, Component text, int x, int y, String key, int mouseX, int mouseY) {
+        Link link = new Link(x - 1, y - 1, font.width(text) + 2, 11, () -> entry = key);
+        links.add(link);
+        graphics.drawString(font, text, x, y, key.equals(entry) || link.contains(mouseX, mouseY) || news.contains(key) ? RUST : INK, false);
+        if (key.equals(entry)) {
+            graphics.fill(x, y + 9, x + font.width(text), y + 10, RUST);
+        }
+    }
+
+    private int row(GuiGraphics graphics, String key, String text, int x, int y, int mouseX, int mouseY) {
+        Component name = hand(text);
+        Link link = new Link(x, y - 1, font.width(name), 10, () -> entry = key);
+        links.add(link);
+        boolean lit = key.equals(entry) || link.contains(mouseX, mouseY);
+        graphics.drawString(font, name, x, y, lit ? RUST : INK, false);
+        if (news.contains(key)) {
+            // Lo nuevo, con una marca al margen.
+            graphics.drawString(font, "*", x - 7, y + 1, RUST, false);
+        }
+        return y + 10;
+    }
+
+    private void renderEntry(GuiGraphics graphics, TitanLore lore, int x, int top) {
+        if (entry == null) {
+            if (TitanMove.of(titan).stream().noneMatch(move -> lore.level(move) > 0)) {
+                scribble(graphics, "screen.finalera.titan_empty", x, top, FADED);
+                return;
+            }
+            entry = TitanLore.key(TitanMove.of(titan).stream().filter(move -> lore.level(move) > 0).findFirst().orElseThrow());
+        }
+        if (entry.equals(FACTS)) {
+            graphics.drawString(font, hand("screen.finalera.titan_facts"), x, top - 2, RUST, false);
+            graphics.fill(x, top + 9, x + COLUMN, top + 10, FADED);
+            int y = scribble(graphics, "notebook.finalera.titan." + titan.getSerializedName() + ".real", x, top + 14, INK);
+            scribble(graphics, "notebook.finalera.titan." + titan.getSerializedName() + ".invented", x, y + 7, RUST);
+            return;
+        }
+        for (TitanMove move : TitanMove.of(titan)) {
+            if (TitanLore.key(move).equals(entry)) {
+                int y = heading(graphics, "notebook.finalera.move." + move.id(), move.id(), x, top);
+                int level = lore.level(move);
+                if (level >= TitanLore.CLUE) {
+                    y = scribble(graphics, "notebook.finalera.move." + move.id() + ".clue", x, y, INK) + 4;
+                }
+                if (level >= TitanLore.KNOWN) {
+                    scribble(graphics, "notebook.finalera.move." + move.id() + ".how", x, y, 0xFF2E4A66);
+                }
+                if (level == TitanLore.SEEN) {
+                    scribble(graphics, "screen.finalera.titan_seen", x, y, FADED);
+                }
+            }
+        }
+        for (TitanSecret secret : TitanSecret.of(titan)) {
+            if (TitanLore.key(secret).equals(entry)) {
+                boolean found = lore.level(secret) >= TitanLore.FOUND;
+                if (found) {
+                    int y = heading(graphics, "notebook.finalera.secret." + secret.id(), secret.id(), x, top);
+                    scribble(graphics, "notebook.finalera.secret." + secret.id() + ".found", x, y, 0xFF2E4A66);
+                } else {
+                    // Una pista no trae dibujo: todavía no lo vio.
+                    scribble(graphics, "notebook.finalera.secret." + secret.id() + ".hint", x, top + 4, INK);
+                }
+            }
+        }
+    }
+
+    private int heading(GuiGraphics graphics, String title, String picture, int x, int top) {
+        graphics.drawString(font, hand(title), x, top - 2, RUST, false);
+        graphics.fill(x, top + 9, x + COLUMN, top + 10, FADED);
+        sketch(graphics, picture, x + (COLUMN - 116) / 2, top + 11, 116);
+        return top + 79;
     }
 
     private void renderSheet(GuiGraphics graphics, int number, int x, int top) {

@@ -4,6 +4,7 @@ import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.registry.ModEntities;
 import java.util.ArrayList;
 import java.util.List;
+import io.github.yol17.finalera.world.TestTree;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -35,6 +36,14 @@ public final class TitanWatch {
     private static void check(ServerLevel level, TitanArenas.Site site) {
         TitanArena arena = site.arena();
         BlockPos center = arena.center();
+        // Si quedó algo roto y ya nadie pelea ahí, se arregla solo.
+        if (!site.scars.isEmpty() && isLoaded(level, arena) && (site.guard() == null || level.getEntity(site.guard()) instanceof Titan titan && titan.isAsleep())) {
+            site.scars.healAll(level);
+            TitanArenas.get(level).setDirty();
+        }
+        if (arena.titan() == TitanKind.MEGANEURA && !site.isTest() && !site.isBeaten() && arena.points(TitanArena.HOLLOW).isEmpty() && isLoaded(level, arena) && level.players().stream().anyMatch(player -> isNear(player, arena))) {
+            TestTree.hollowOut(level, center);
+        }
         if (site.isBeaten() || typeOf(arena.titan()) == null || !isLoaded(level, arena) || level.players().stream().noneMatch(player -> isNear(player, arena))) {
             site.missing = 0;
             return;

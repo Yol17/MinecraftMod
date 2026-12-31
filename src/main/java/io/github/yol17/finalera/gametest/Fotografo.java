@@ -91,6 +91,10 @@ public final class Fotografo {
         }
         ticks++;
         mc.options.hideGui = !EndingScene.isPlaying();
+        if (SCENE.equals("titan_libro")) {
+            FotosLibro.run(mc);
+            return;
+        }
         if (SCENE.startsWith("titan_actos_")) {
             FotosActos.run(mc, SCENE);
             return;

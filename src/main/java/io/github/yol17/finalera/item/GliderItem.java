@@ -51,7 +51,7 @@ public class GliderItem extends Item {
         Player player = event.getEntity();
         InteractionHand hand = hand(player);
         // Mientras tira el gancho, manda el gancho.
-        if (hand == null || HookItem.isHooked(player)) {
+        if (hand == null || HookItem.isPulled(player)) {
             return;
         }
         Vec3 move = player.getDeltaMovement();

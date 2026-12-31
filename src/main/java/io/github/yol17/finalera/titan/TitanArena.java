@@ -41,6 +41,9 @@ public record TitanArena(TitanKind titan, BlockPos center, int radius, Map<Strin
     /** Ramas y copas que frenan una caída. */
     public static final String BRANCH = "rama";
 
+    /** Un hueco en el tronco donde se entra parado: ahí no llegan los rayos. */
+    public static final String HOLLOW = "hueco";
+
     public static final Codec<TitanArena> CODEC = RecordCodecBuilder.create(all -> all.group(
             TitanKind.CODEC.fieldOf("titan").forGetter(TitanArena::titan),
             BlockPos.CODEC.fieldOf("center").forGetter(TitanArena::center),

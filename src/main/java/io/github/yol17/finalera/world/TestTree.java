@@ -26,7 +26,12 @@ public final class TestTree {
             }
         }
         return TitanArena.at(TitanKind.MEGANEURA, center, StormTree.RADIUS).with(TitanArena.CLIMB, tree.hooks()).with(TitanArena.TIP, tree.tips())
-                .with(TitanArena.PERCH, tree.decks().stream().filter(StormTree.Deck::perch).map(StormTree.Deck::feet).toList()).with(TitanArena.BRANCH, tree.mats());
+                .with(TitanArena.PERCH, tree.decks().stream().filter(StormTree.Deck::perch).map(StormTree.Deck::feet).toList()).with(TitanArena.BRANCH, tree.mats()).with(TitanArena.HOLLOW, tree.hollows());
+    }
+
+    /** Para los árboles generados antes de que hubiera huecos. */
+    public static void hollowOut(ServerLevel level, BlockPos center) {
+        StormTree.hollowOut(level, center);
     }
 
     private TestTree() {

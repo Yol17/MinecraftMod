@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.item;
 
+import io.github.yol17.finalera.notebook.TitanNotes;
 import io.github.yol17.finalera.client.screen.ClientScreens;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -14,6 +15,9 @@ import net.minecraft.world.level.Level;
 
 /** Cuaderno de campo. */
 public class FieldNotebookItem extends Item {
+    /** Si el del jugador de esta pantalla tiene algo nuevo para leer. Solo lo cambia el cliente. */
+    public static boolean glows;
+
     public FieldNotebookItem(Properties properties) {
         super(properties);
     }
@@ -22,8 +26,16 @@ public class FieldNotebookItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (level.isClientSide) {
             ClientScreens.openNotebook();
+        } else {
+            // La pantalla ya se quedó con la lista de lo nuevo.
+            TitanNotes.read(player);
         }
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
+    }
+
+    @Override
+    public boolean isFoil(ItemStack stack) {
+        return glows || super.isFoil(stack);
     }
 
     @Override

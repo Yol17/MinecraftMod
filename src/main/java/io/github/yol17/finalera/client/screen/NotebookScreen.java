@@ -321,7 +321,7 @@ public class NotebookScreen extends Screen {
         int wide = font.width(big);
         float fit = Math.min(1.0F, COLUMN / (float) wide);
         graphics.pose().pushPose();
-        graphics.pose().translate(x, TOP - 5 + 10 * (1 - fit), 0.0F);
+        graphics.pose().translate(x, TOP + 1 + 10 * (1 - fit), 0.0F);
         graphics.pose().scale(fit, fit, 1.0F);
         graphics.drawString(font, big, 0, 0, color, false);
         graphics.pose().popPose();
@@ -565,7 +565,7 @@ public class NotebookScreen extends Screen {
     private void renderPart(GuiGraphics graphics, FieldNotes notes, int mouseX, int mouseY) {
         title(graphics, part.title(), LEFT, RUST);
         Component number = styled(Component.translatable("screen.finalera.part", part.ordinal() + 1), HAND);
-        graphics.drawString(font, number, LEFT + COLUMN - font.width(number), TOP + 3, FADED, false);
+        graphics.drawString(font, number, LEFT + COLUMN - font.width(number), TOP + 5, FADED, false);
         image(graphics, picture("art/" + part.name().toLowerCase(Locale.ROOT)), LEFT + 17, TOP + 20, 130, 73);
         int y = text(graphics, part.description(), LEFT, TOP + 97, COLUMN, INK) + 4;
         List<TitanKind> titans = Arrays.stream(TitanKind.values()).filter(kind -> part.stops.contains(kind.era.millions)).toList();
@@ -592,7 +592,7 @@ public class NotebookScreen extends Screen {
             }
         }
         int each = Math.min(58, (BOTTOM - TOP + 8) / part.stops.size());
-        int wide = part.stops.size() > 3 ? 62 : 72;
+        int wide = 62;
         y = TOP + 3;
         for (int i = 0; i < part.stops.size(); i++) {
             int millions = part.stops.get(i);
@@ -615,7 +615,7 @@ public class NotebookScreen extends Screen {
                 image(graphics, picture("cell"), RIGHT + 1, y + 2, wide + 2, high + 2);
                 graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
                 Component unknown = styled(Component.literal("?"), TITLE);
-                graphics.drawString(font, unknown, RIGHT + 2 + (wide - font.width(unknown)) / 2, y + high / 2 - 8, FADED, false);
+                graphics.drawString(font, unknown, RIGHT + 2 + (wide - font.width(unknown)) / 2, y + high / 2 - 3, FADED, false);
                 small(graphics, Component.translatable("screen.finalera.not_there"), x, below, room, FADED);
             }
             y += each;
@@ -665,7 +665,7 @@ public class NotebookScreen extends Screen {
         }
         count(graphics, notes, episode, LEFT + COLUMN, y);
         if (found == all) {
-            image(graphics, picture("done"), LEFT + COLUMN - 14, TOP - 4, 14, 12);
+            image(graphics, picture("done"), LEFT + COLUMN - 14, TOP - 1, 14, 12);
         }
         renderShelf(graphics, notes, shelf(episode, shelf), TOP + 103, mouseX, mouseY);
         renderPage(graphics, notes, mouseX, mouseY);
@@ -733,7 +733,7 @@ public class NotebookScreen extends Screen {
             image(graphics, picture("cell"), RIGHT + 27, TOP + 28, 110, 66);
             graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
             Component unknown = styled(Component.literal("?"), TITLE);
-            graphics.drawString(font, unknown, RIGHT + (COLUMN - font.width(unknown)) / 2, TOP + 52, FADED, false);
+            graphics.drawString(font, unknown, RIGHT + (COLUMN - font.width(unknown)) / 2, TOP + 56, FADED, false);
             text(graphics, Component.translatable("screen.finalera.hint." + selected.kind.name().toLowerCase(Locale.ROOT)), RIGHT, TOP + 106, COLUMN, FADED);
             return;
         }

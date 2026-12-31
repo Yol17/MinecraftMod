@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -43,6 +44,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
+import org.joml.Vector3f;
 
 /**
  * El anfibio de la laguna de barro. Hundido no se lo lastima, y persigue más rápido de lo que uno corre: busca la espalda, corta el paso y engaña.
@@ -64,6 +66,10 @@ public class TitanPholiderpeton extends Titan {
     private static final double LUNGE_SPEED = 0.75;
     private static final int FLIGHT = 24;
     private static final int LEAP_TICKS = 17;
+    /** Espuma y barro, en manchas grandes: se tienen que ver desde la otra orilla. */
+    private static final DustParticleOptions FOAM = new DustParticleOptions(new Vector3f(0.74F, 0.6F, 0.42F), 4.0F);
+    private static final DustParticleOptions SLUDGE = new DustParticleOptions(new Vector3f(0.3F, 0.21F, 0.13F), 4.0F);
+    private static final DustParticleOptions BUBBLE = new DustParticleOptions(new Vector3f(0.66F, 0.52F, 0.36F), 1.7F);
     private static final BlockParticleOption MUD = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MUD.defaultBlockState());
     /** Lo que tarda en volver a esconderse, y cada cuánto lastima al que tiene agarrado. */
     private static final int SINKING = 30;
@@ -462,6 +468,7 @@ public class TitanPholiderpeton extends Titan {
         if (tickCount % 2 == 0 && isMud(spot.x, spot.z)) {
             Vec3 top = new Vec3(spot.x, home().getY() + 0.05, spot.z);
             sparkle(ParticleTypes.BUBBLE_POP, top, amount, 1.0, 0.02);
+            sparkle(BUBBLE, top.add(0.0, 0.1, 0.0), 1 + amount / 3, 0.9, 0.0);
             if (tickCount % 8 == 0) {
                 level().playSound(null, top.x, top.y, top.z, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, getSoundSource(), 2.0F, 0.5F);
             }
@@ -789,7 +796,10 @@ public class TitanPholiderpeton extends Titan {
                 double x = wave.middle.x + Math.cos(angle) * wave.reach;
                 double z = wave.middle.z + Math.sin(angle) * wave.reach;
                 double y = isMud(x, z) ? home().getY() : ground(x, z, home().getY() + 1.0);
-                show(i % 3 == 0 ? ParticleTypes.SPLASH : MUD, new Vec3(x, y + 0.4, z), 1, 0.25, 0.08);
+                show(i % 3 == 0 ? FOAM : SLUDGE, new Vec3(x, y + (i % 3 == 0 ? 0.85 : 0.35), z), 1, 0.15, 0.0);
+                if (i % 4 == 0) {
+                    show(MUD, new Vec3(x, y + 0.7, z), 1, 0.25, 0.08);
+                }
             }
             if (tickCount % 6 == 0) {
                 level().playSound(null, wave.middle.x, wave.middle.y + 3.0, wave.middle.z, SoundEvents.GENERIC_SWIM, getSoundSource(), 4.0F, 0.4F);
@@ -850,6 +860,7 @@ public class TitanPholiderpeton extends Titan {
             }
             for (int i = 0; i < 3; i++) {
                 show(MUD, glob.spot.lerp(next, i / 3.0), 3, 0.18, 0.02);
+                show(SLUDGE, glob.spot.lerp(next, i / 3.0), 1, 0.08, 0.0);
             }
             if (hit != null) {
                 if (strike(TitanMove.SPIT, hit, TitanConfig.MUD_DAMAGE.get() * 0.45, glob.way.multiply(0.3, 0.0, 0.3))) {
@@ -1209,10 +1220,11 @@ public class TitanPholiderpeton extends Titan {
             sound(SoundEvents.PLAYER_SWIM, 4.0F, (float) (0.4 + 0.3 * k));
         }
         double edge = limit(center().add(1.0, 0.0, 0.0));
-        for (int i = 0; i < 6 + (int) (22 * k); i++) {
-            double far = 3.0 + random.nextDouble() * (edge - 3.0);
-            double angle = random.nextInt(4) * Math.PI / 2.0 + tickCount * 0.35 + far * 0.28;
-            show(i % 2 == 0 ? ParticleTypes.SPLASH : MUD, new Vec3(center().x + Math.cos(angle) * far, home().getY() + 0.15, center().z + Math.sin(angle) * far), 1, 0.2, 0.05);
+        // Tres brazos que se van cerrando hacia el medio.
+        for (int i = 0; i < 8 + (int) (34 * k); i++) {
+            double far = 2.5 + random.nextDouble() * (edge - 2.5);
+            double angle = random.nextInt(3) * Math.PI * 2.0 / 3.0 + tickCount * (0.12 + 0.16 * k) + far * 0.26;
+            show(i % 5 == 0 ? MUD : i % 2 == 0 ? FOAM : SLUDGE, new Vec3(center().x + Math.cos(angle) * far, home().getY() + 0.2, center().z + Math.sin(angle) * far), 1, 0.12, 0.0);
         }
         if (stateTicks < warning) {
             return;

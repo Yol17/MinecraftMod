@@ -49,7 +49,7 @@ public final class CaveWater {
         int shore = mix(spot.mud * 0.55, 0x4A7468, 0x4B5F42);
         // Lo que trae el río enturbia el mar más lejos.
         int color = mix(Relief.fade(-130.0, -5.0, out), land, shore);
-        color = mix(Relief.fade(-5.0 + spot.mud * 25.0, 150.0 + spot.mud * 130.0, out), color, 0x3A8C8C);
+        color = mix(Relief.fade(-10.0 + spot.mud * 25.0, 75.0 + spot.mud * 120.0, out), color, 0x3A8C8C);
         color = mix(Relief.fade(430.0, 720.0, out), color, 0x1F4F6E);
         return usual & 0xFF000000 | color;
     }

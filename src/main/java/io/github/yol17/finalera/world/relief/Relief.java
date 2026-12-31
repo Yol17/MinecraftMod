@@ -574,9 +574,6 @@ public final class Relief {
             double part = ledge - Math.floor(ledge);
             hill += (smooth(0.55, 0.85, part) - part) * 17.0 * cliff * 0.8;
         }
-        if (!first && base > 88.0) {
-            hill = crag(x, z, hill, base, steep, (e1 + e0 + n1 + n0) / 4.0 - base, river == 0.0 ? nearest(x, n) : river, spot);
-        }
 
         // --- la llanura ---
         double broad = noise.at(x, z, 170.0, 91);
@@ -739,6 +736,12 @@ public final class Relief {
             // Une la ladera con el valle sin quiebre.
             height = gap > soft ? cut : gap < -soft ? height : height - (gap + soft) * (gap + soft) / (4.0 * soft);
             height = Math.max(height, land > 0.0 ? mix(smooth(8.0, 50.0, land), Math.min(bank, height + 0.4), bank) : height);
+        }
+        if (!first && base > 88.0 && closest > 0.0) {
+            // Va después de que el río cavó su valle, así también se rompen las laderas que dejó.
+            double carved = cut < 1.0E8 && height > cut - 3.0 ? 0.3 + 0.35 * peak + Math.max(0.0, closest - spot.wide * 0.7 - 1.5) * 0.02 : 0.0;
+            double broken = crag(x, z, height, base, Math.max(steep, carved), (e1 + e0 + n1 + n0) / 4.0 - base, Math.min(closest, Rivers.REACH), spot);
+            height = closest < 24.0 ? Math.max(broken, Math.min(bank, height)) : broken;
         }
         spot.water = height < SEA ? SEA : 0;
         if (level > 0 && (land > -30.0)) {

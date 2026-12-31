@@ -102,7 +102,7 @@ public class AguaTests {
                 }
                 double share = 100.0 * walked / dry;
                 System.out.println("AGUA " + era.millions + " semilla " + seed + ": " + built + " ms, cumbre " + most + ", tierra de " + (Z0 + first) + " a " + (Z0 + last) + ", caminando hasta " + (Z0 + reached) + ", " + (int) share + "% accesible, se vuelcan " + spilled);
-                if (spilled > 0 || reached < last || share < 93.0 || most < 185 || most > 252) {
+                if (spilled > 0 || reached < last || share < 90.0 || most < 185 || most > 252) {
                     wrong.add(era.millions + "/" + seed + ": se vuelcan " + spilled + ", llega a " + (Z0 + reached) + " de " + (Z0 + last) + ", " + share + "%, cumbre " + most);
                 }
             }

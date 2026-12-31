@@ -568,4 +568,7 @@ def meganeura(p, ps):
     def tonel(f):
         t = f * T; k = meseta(t, 0, .2, .75, T); return suma(mezcla(aletea(t, 5, .5, .1), alas(.5, .15, 0, .12, .38), k), {f"{h}.r": (.05 * k, .11 * k * s(TAU * 1.2 * t - .5 * i), 0) for i, h in enumerate(abd)}, muerde(.7 * k), {"body.p": (0, -8 * pico(t, .1, .15), 0), "body.r": (-.12 * k, 0, 0), "head.r": (.1 * k, 0, .25 * k)})
     A["buck_roll"] = rueda_(en_aire(T, False, tonel, lambda f, q, x, z: cesta(x, z), 50), lambda t: TAU * suave((t - .1) / .75))
+    # Terminada la vuelta, el ángulo vuelve a cero de un salto: si no, al pasar a la que sigue giraría toda para atrás.
+    q = A["buck_roll"]["huesos"]["body"]["r"]; i = next(i for i, k in enumerate(q) if k[0] >= .86); t_, v, e = q[i]
+    A["buck_roll"]["huesos"]["body"]["r"] = q[:i + 1] + [(k + (.0004 if j == 0 else 0), (w[0], w[1], w[2] - TAU), z) for j, (k, w, z) in enumerate(q[i:])]
     return A

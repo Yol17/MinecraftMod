@@ -743,9 +743,9 @@ public abstract class Titan extends Mob implements Wildlife {
     /** Deja la grieta y, para cada uno que peleó, su premio. */
     private void leave(ServerLevel level) {
         mend();
-        List<Player> all = new ArrayList<>(level.players());
-        all.addAll(guests);
-        all.stream().filter(player -> fought.contains(player.getUUID()) && player.isAlive()).forEach(player -> {
+        List<Player> winners = new ArrayList<>(level.players());
+        winners.addAll(guests);
+        winners.stream().filter(player -> fought.contains(player.getUUID()) && player.isAlive()).forEach(player -> {
             TitanNotes.won(player, kind());
             TitanNotes.announce(player);
         });

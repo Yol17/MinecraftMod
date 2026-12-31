@@ -9,6 +9,7 @@ import io.github.yol17.finalera.notebook.TitanLore;
 import io.github.yol17.finalera.registry.ModAttachments;
 import io.github.yol17.finalera.registry.ModEffects;
 import io.github.yol17.finalera.titan.Titan;
+import io.github.yol17.finalera.titan.TitanMeganeura;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
@@ -28,6 +29,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /** Lo que se ve en pantalla en las peleas: el barro en los ojos, la soga del gancho, y el cuaderno cuando tiene algo nuevo. */
@@ -85,6 +87,20 @@ public final class TitanScreenEffects {
                 TIPS.put(player, new Vec3[] {last == null ? player.getEyePosition() : last[1], tip});
             }
         }
+    }
+
+    /** Arriba de la Meganeura, el corcoveo sacude la vista. Respeta la opción del juego que baja los efectos de pantalla. */
+    @SubscribeEvent
+    public static void onCamera(ViewportEvent.ComputeCameraAngles event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || !(mc.player.getVehicle() instanceof TitanMeganeura titan)) {
+            return;
+        }
+        float partial = (float) event.getPartialTick();
+        float shake = titan.shaking(partial) * mc.options.screenEffectScale().get().floatValue();
+        float time = titan.stateTime(partial);
+        event.setRoll(event.getRoll() + Mth.sin(time * 1.1F) * 14.0F * shake);
+        event.setPitch(event.getPitch() + Mth.sin(time * 1.7F) * 5.0F * shake);
     }
 
     @SubscribeEvent

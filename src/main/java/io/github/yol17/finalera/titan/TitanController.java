@@ -18,8 +18,8 @@ public class TitanController extends GaitController<Titan> {
         super.adjustTick(tick);
         TitanClip clip = animatable.clip();
         if (clip.clock() >= 0.0 && animationState == State.RUNNING && clip.animation().equals(currentRawAnimation)) {
-            // Al arrancar se pone en hora; después corrige de a poco, sin tirones.
-            phase = enters ? clip.clock() : Mth.lerp(0.3, phase, clip.clock());
+            // Al arrancar, o si el reloj volvió a empezar, se pone en hora; después corrige de a poco, sin tirones.
+            phase = enters || Math.abs(clip.clock() - phase) > 4.0 ? clip.clock() : Mth.lerp(0.3, phase, clip.clock());
         }
         return phase;
     }

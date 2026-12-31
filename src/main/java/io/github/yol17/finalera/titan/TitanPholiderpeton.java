@@ -1621,16 +1621,15 @@ public class TitanPholiderpeton extends Titan {
             case ROAR -> TitanClip.once("roar", t, 5);
             case LURK -> TitanClip.loop(moving ? "swim" : "lurk", 1.0, 5);
             case WARN -> TitanClip.once("lunge_warn", t * 30.0 / span(), 3);
-            case COIL -> TitanClip.once("lunge_warn", t * 22.0 / span(), 3);
-            case LEAP -> TitanClip.once("lunge", 3.0 + t * 0.6, 1);
-            case STRANDED -> TitanClip.loop("run", 1.6, 2);
-            case HEAVE -> TitanClip.once("roar", t * 20.0 / span(), 3);
-            case SPIT -> t < span() ? TitanClip.once("lunge_warn", t * 26.0 / span(), 3) : TitanClip.once("bite", 8 + (t - span()) % 7, 1);
+            case COIL -> TitanClip.once("coil", t * 18.0 / span(), 3);
+            case LEAP -> TitanClip.once("leap", t * 17.0 / LEAP_TICKS, 1);
+            case STRANDED -> TitanClip.loop("stranded", 1.0, 2);
+            case HEAVE -> TitanClip.once("heave", TitanClip.hit(t, span(), 24.0), 3);
+            case SPIT -> t < span() ? TitanClip.once("spit_warn", t * 16.0 / span(), 3) : TitanClip.beat("spit", (t - span()) % 7, 0);
             case FEINT -> TitanClip.loop("swim", 1.4, 3);
-            // La boca abierta de par en par, tragando aire.
-            case BREATHE -> t < 8 ? TitanClip.once("lunge_warn", t * 28.0 / 8.0, 2) : TitanClip.once("lunge_warn", 25.0 + 3.0 * Mth.sin(t * 0.5F), 2);
-            case SWAT -> TitanClip.once("tail_sweep", TitanClip.hit(t, span(), 14.0), 1);
-            case WHIRL -> TitanClip.loop("swim", 1.5 + 2.0 * Math.min(1.0, (double) t / span()), 4);
+            case BREATHE -> TitanClip.once("breathe", t * 36.0 / span(), 2);
+            case SWAT -> TitanClip.once("swat", TitanClip.hit(t, span(), 5.0), 1);
+            case WHIRL -> TitanClip.loop("whirl", 0.8 + 1.2 * Math.min(1.0, (double) t / span()), 5);
             case LUNGE -> TitanClip.once("lunge", t * (double) SNAP / LUNGE_TICKS, 1);
             case SINK -> {
                 // Primero termina lo que hacía: cerrar la boca, o soltar de dolor.
@@ -1646,7 +1645,9 @@ public class TitanPholiderpeton extends Titan {
             case SNIFF -> TitanClip.once("sniff", t, 4);
             case EAT -> TitanClip.once("eat", (t % 40) * 48.0 / 40.0, 4);
             case BITE -> TitanClip.once("bite", TitanClip.hit(t, 18.0, 11.0), 2);
-            case SWEEP, LASH -> TitanClip.once("tail_sweep", TitanClip.hit(t, span(), 14.0), 2);
+            // Desde el barro avisa con la cola parada, y a último momento la baja y barre.
+            case LASH -> t < span() - 3 ? TitanClip.once("tail_warn", t * 16.0 / (span() - 3), 3) : TitanClip.once("tail_sweep", TitanClip.hit(t, span(), 14.0), 2);
+            case SWEEP -> TitanClip.once("tail_sweep", TitanClip.hit(t, span(), 14.0), 2);
             case BLOWN -> TitanClip.once("gas_burst", t * 24.0 / FLIGHT, 1);
             case BEACHED -> TitanClip.loop("beached", 1.0, 3);
             case COME, CHASE -> TitanClip.loop(moving ? "walk" : "idle", 1.3, 5);

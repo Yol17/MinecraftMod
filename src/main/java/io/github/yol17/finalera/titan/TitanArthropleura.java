@@ -1298,12 +1298,13 @@ public class TitanArthropleura extends Titan {
             case ERUPT -> TitanClip.once("emerge", t, 0);
             case CURL -> TitanClip.once("curl", t * 36.0 / span(), 3);
             case ROLL -> TitanClip.loop("roll", 1.0, 2);
-            case BREACH -> t < 14 ? TitanClip.once("emerge", t * 1.3, 0) : TitanClip.once("dig", (t - 13) * 24.0 / 9.0, 2);
+            case BREACH -> TitanClip.once("breach", t * 22.0 / BREACH_TICKS, 0);
             case UNCURL -> TitanClip.once("uncurl", t, 0);
-            // Se retuerce de punta a punta: lo mismo que cuando choca, dos veces seguidas.
-            case THRASH -> t < span() ? TitanClip.loop("stunned", 3.0, 2) : TitanClip.once("crash", t - span(), 1);
-            case KINDLE, BLAZE -> TitanClip.loop("exposed", 1.0 + 1.5 * Math.min(1.0, t / 40.0), 8);
-            case OPEN -> t >= CRASH ? TitanClip.loop("exposed") : rolled() ? TitanClip.once("uncurl", t, 0) : TitanClip.once("crash", t, 1);
+            case THRASH -> t < span() ? TitanClip.once("hiss", t * 12.0 / span(), 2) : TitanClip.once("thrash", t - span(), 0);
+            case KINDLE -> TitanClip.once("kindle", t * 64.0 / span(), 4);
+            case BLAZE -> TitanClip.loop("blaze", 1.0, 4);
+            // Rodando, lo único que la abre es caerse en un pozo.
+            case OPEN -> rolled() ? t < 7 ? TitanClip.once("uncurl", t, 0) : TitanClip.loop("snared", 1.0, 5) : t < CRASH ? TitanClip.once("crash", t, 1) : TitanClip.loop("exposed");
             default -> TitanClip.loop("idle");
         };
     }
@@ -1319,6 +1320,12 @@ public class TitanArthropleura extends Titan {
         return isDeadOrDying() || act() != Act.OPEN ? 0.0F : Mth.clamp(time / 10.0F, 0.0F, 1.0F) * (0.72F + 0.28F * Mth.sin(time * 0.45F));
     }
 
+    /** Al pararse, las grietas se le encienden de abajo hacia arriba. "part" va de 0, la cola, a 3, la cabeza. */
+    public float kindled(int part, float partialTick) {
+        float time = stateTime(partialTick);
+        return isDeadOrDying() || act() != Act.KINDLE ? 0.0F : Mth.clamp(time / span() * 4.4F - part, 0.0F, 1.0F) * (0.8F + 0.2F * Mth.sin(time * 0.9F));
+    }
+
     /** Dormido, las brasas laten despacio. Antes de embestir y al enroscarse se avivan. */
     @Override
     public float flash(float partialTick) {
@@ -1327,7 +1334,6 @@ public class TitanArthropleura extends Titan {
             case SLEEP -> 0.3F + 0.3F * Mth.sin(time * Mth.TWO_PI / 120.0F);
             case WINDUP -> Mth.clamp(time / span(), 0.0F, 1.0F) * (0.7F + 0.3F * Mth.sin(time * 1.4F));
             case CURL -> Mth.clamp(time / span(), 0.0F, 1.0F) * 0.8F;
-            case KINDLE -> Mth.clamp(time / span(), 0.0F, 1.0F) * (0.75F + 0.25F * Mth.sin(time * 0.9F));
             case BLAZE -> 1.0F;
             case THRASH -> 0.8F;
             case CHARGE, ROLL -> 0.6F;

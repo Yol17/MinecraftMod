@@ -185,6 +185,55 @@ def arthropleura(p, ps):
         # De a poco deja la rueda y toma la pose de la que sigue, pasándose un poco.
         return {h: tuple(a * k + b * u * (rebote if h.split(".")[0] in ALZA else 1) for a, b in zip(r.get(h, m0), base.get(h, m0))) for h in {*r, *base}} | {"body.p": tuple(a + b * u for a, b in zip((x, y, z), base["body.p"]))}
     A["uncurl"] = B_.mover(p, {}, T, False, abre, None, 24)
+    # --- salta afuera del piso, muerde el aire y se mete de cabeza, como un delfín. El juego la sube y la baja 5 bloques
+    T = 1.1
+    def asalta(f):
+        t = f * T; k = sube_(t, -.12, .26) * (1 - sube_(t, .5, .78)); u = sube_(t, .5, .92); r = {"body.p": (0, -10 * k, -10 * k + 8 * u), "body.r": (-.42 * k + .5 * u, 0, .1 * s(TAU * 1.6 * t) * k), **cara(t, 1.15 * k * (1 - pico(t, .47, .1)) + .1, -.8, 5)}
+        for n, a in ALZA.items(): r[f"{n}.r"] = (a * 1.05 * k + ({"f1": .16, "f2": .2, "f3": .2, "f4": .16, "f5": .1}.get(n, .1)) * u, .1 * k * s(TAU * 2 * t - idx.get(n, -1) * .35), 0)
+        for i in range(1, 9): r[f"b{i}.r"] = ((-.1 if i < 3 else -.16) * k + (.02 - .1 * pico(t, .8 + .02 * i, .3)) * u, .07 * s(TAU * 2.2 * t - .6 * i), 0)
+        return {**r, **pala(lambda q, i, g: (.45 * s(TAU * (4 * t - .16 * i)), .35 * k + .3 + .2 * c(TAU * (4 * t - .16 * i)), .1))}
+    A["breach"] = B_.mover(p, {}, T, False, asalta, None, 36)
+
+    # --- aviso de la sacudida: se arquea como un gato, con las dos puntas para el mismo lado, y le tiembla todo
+    T = .6; LOMA = {"f5": -.42, "f4": -.3, "f3": .06, "f2": .28, "f1": .24, "b1": -.22, "b2": -.26, "b3": -.14, "b4": .06, "b5": .2, "b6": .28, "b7": .3, "b8": .28}
+    alto_de = {"f1": 24, "f2": 14, "f3": 5, "body": 27, "b1": 25, "b2": 16, "b3": 7}
+    def curva_(n, w): return (1 if n[0] == "f" else -1) * w
+    def eriza(k, t, w, vibra=1.):
+        """k: cuánto se arquea. w: para qué lado junta las puntas."""
+        q = s(TAU * 15 * t) * vibra; r = {"body.p": (1.2 * q, -27 * k, 0), "head.r": (-.34 * k + .05 * q, 1.5 * w * k, .06 * q), **cara(t, 1.1 * k + .12 * q, -1.0 * k, 7)}
+        for n, a in LOMA.items(): r[f"{n}.r"] = (a * k + .02 * q * (-1) ** idx[n], curva_(n, w * k) + .025 * q, 0)
+        def garra(q_, i, g): h = alto_de.get(tramo(q_), 0) / 27 * k; return (.12 * s(TAU * (6 * t - .2 * i)) * vibra, -.34 * h + (.2 * k if tramo(q_) in ("f5", "b7", "b8") else 0), -.3 * h)
+        return {**r, **pala(garra)}
+    A["hiss"] = B_.mover(p, {}, T, False, lambda f: eriza(suave(f * T / .3), f * T, .24, sube_(f * T, .1, .3)), None, 30)
+    # --- y el latigazo: arranca pegando, cruza para el otro lado y vuelve
+    LAT = [(0, .24), (.13, -.27), (.31, .2), (.46, -.06), (T, 0.)]
+    def latiguea(f):
+        t = f * T; w = lambda d: valor([(a, (b, 0, 0), SUAVE) for a, b in LAT], max(0, t - d))[0]; k = 1 - sube_(t, 0, .22); g = 1 - sube_(t, .34, T); r = eriza(k, t, .24, k); r["body.p"] = (-60 * w(0) * g, -27 * k - 9 * pico(t, .2, .1), 0); r["body.r"] = (0, .5 * w(.02), .9 * w(.03)); r["head.r"] = (-.2 * g, 1.6 * w(.05), .8 * w(.04)); r |= cara(t, 1.0 * g + .08, -.8 * g, 6)
+        for n, a in LOMA.items(): far = abs(idx[n] - 5); r[f"{n}.r"] = (a * k, curva_(n, w(.012 * far)) * (1 + .05 * far), 0)
+        return {**r, **pala(lambda q, i, g_: (.4 * s(TAU * (5 * t - .2 * i)) * g, .3 * abs(s(TAU * (2.5 * t - .1 * i))) * g, -.05 * g))}
+    A["thrash"] = B_.mover(p, {}, T, False, latiguea, None, 36)
+
+    # --- el incendio: se para sobre la mitad de atrás, derecha como una torre. Las grietas se le encienden de abajo hacia arriba en el juego
+    TORRE = {"f1": -.36, "f2": -.4, "f3": -.36, "f4": -.24, "f5": -.06, "head": .34}
+    def torre(k, t, v, brazos, meneo):
+        r = {"body.r": (-.2 * k, 0, 0), "body.p": (0, -6 * k, 4 * k), "b1.r": (.12 * k, 0, 0), "b2.r": (.08 * k, 0, 0), **cara(t, .95 * k * brazos, -1.0 * k, 3)}
+        for j, (n, a) in enumerate(TORRE.items()): r[f"{n}.r"] = (a * k + .02 * meneo * s(TAU * v * t - .5 * j), .05 * meneo * s(TAU * v / 2 * t - .4 * j), 0)
+        return {**r, **pala(lambda q, i, g: None if atras(q) else (.1 * s(TAU * (v * t - .1 * i)) * k, (.2 + .45 * brazos + .08 * s(TAU * (v * t - .12 * i))) * k, (.5 - .55 * brazos) * k))}
+    T = 3.2
+    A["kindle"] = mover_atras(T, False, lambda f: torre(suave(f * T / 1.0) * (1 + .05 * pico(f * T, 1.0, .25)), f * T, 1 + 2 * f, .15 + .85 * sube_(f * T, .8, 3.0), .3 + 1.2 * f), 64)
+    def arde(f):
+        r = torre(1, f * 1.5, 2 / 1.5 * 2, 1, 1.5); q = s(TAU * 9 * f); r["body.p"] = (.9 * q, -6 - 1.5 * abs(s(TAU * 2 * f)), 4); r["head.r"] = (.1 + .08 * s(TAU * 2 * f), .25 * s(TAU * f), .05 * q); return r
+    A["blaze"] = mover_atras(1.5, True, arde, 45)
+
+    # --- trabada en el pozo: del medio para atrás está abajo de la turba, y solo asoma la punta de la cola
+    def trabada(f):
+        t = f * 3.0; tira = max(0, s(TAU * 2 * f)) ** 2; r = {"body.p": (3 * s(TAU * f), -12 - 7 * tira, 0), "body.r": (-.12 - .06 * tira, .05 * s(TAU * f), .06 * s(TAU * f - .4)), **cara(t, .5 + .4 * s(TAU * 4 * f), .35, 1, .3)}
+        for j, (n, a) in enumerate(ALZA.items()): r[f"{n}.r"] = (a * (.95 + .12 * tira) + .03 * s(TAU * 4 * f - .5 * j), .1 * s(TAU * f - .35 * j), 0)
+        r["head.r"] = (.25 - .3 * tira, .3 * s(TAU * f - 1.6), .2 * s(TAU * 2 * f - 1))
+        for i, a in enumerate((-.02, -.02, .0, .14, .3, .34, .26, .16)): r[f"b{i + 1}.r"] = (a + .03 * tira, (.16 if i > 3 else .02) * s(TAU * 2 * f - .5 * i), 0)
+        # Patalea en el aire: las de adelante, a contratiempo de un lado y del otro.
+        return {**r, **pala(lambda q, i, g: (.6 * s(TAU * (4 * f - .17 * i) + (math.pi if g < 0 else 0)), .5 + .38 * c(TAU * (4 * f - .17 * i) + (math.pi if g < 0 else 0)), .1 + .3 * s(TAU * (4 * f - .17 * i))))}
+    A["snared"] = B_.mover(p, {}, 3.0, True, trabada, None, 72)
     return A
 
 
@@ -282,6 +331,103 @@ def pholiderpeton(p, P, con_patas, recoge, cosas):
         t = f * 2.5; r = volcado(1, t, 1.2); r["body.r"] = (0, .04 * s(TAU * f), math.pi + .13 * s(TAU * f)); jadeo = max(0, s(TAU * 3 * f))
         return {**r, "body.p": (4 * s(TAU * f), -5 - .8 * jadeo, 0), "f1.r": (.05 * s(TAU * 2 * f), .16 * s(TAU * f - .5), 0), "head.r": (.1 + .1 * s(TAU * 2 * f), .24 * s(TAU * f - 1), 0), "jaw.r": (.3 + .25 * jadeo, 0, 0), "throat.p": (0, 4 * jadeo, 0), "tongue.r": (-.1, .1 * s(TAU * f), 0), **cola(lambda i: (0, (.05 + .02 * i) * s(TAU * f * (2 if i > 3 else 1) - .5 * i), 0))}
     A["beached"] = ciclo(p, 2.5, 50, varado)
+
+    # ---------------- los ataques nuevos (0.50)
+    def patas_(fn):
+        """fn(hueso, signo, j) -> (adelante o atrás, para afuera, codo): patas que no pisan."""
+        r = {}
+        for j, h in enumerate(("r_arm", "l_leg", "l_arm", "r_leg")): a, b, d = fn(h, 1 if h[0] == "r" else -1, j); g = 1 if h[0] == "r" else -1; r[f"{h}.r"] = (a, 0, g * b); r[f"{h}2.r"] = (d, 0, -g * .3 * b)
+        return r
+    def infla(k, cuello=None):
+        """El buche y los cachetes: k de 0 a 1."""
+        return {"buche.p": (0, 8 * (k if cuello is None else cuello), 0), "r_cheek.p": (-13 * k, 0, 0), "l_cheek.p": (13 * k, 0, 0)}
+    luego = lambda *v: {f"b{i + 1}.r": e for i, e in enumerate(v)}
+
+    # --- aviso del salto: se junta como un resorte. El lomo arqueado bien alto, la cola en zigzag y la cabeza metida para atrás
+    T = .9
+    def resorte(f):
+        t = f * T; k = suave(t / .55); u = sube_(t, .6, T); q = s(TAU * 13 * t) * sube_(t, .4, .7); z = [0, -.34, .5, -.62, .7, -.7, .5, -.3]
+        r = {"body.p": (.7 * q, -17 * k + 3 * u, (28 + 8 * u) * k), "body.r": (.46 * k, 0, .02 * q), "f1.r": (-.4 * k, 0, 0), "head.r": (-.5 * k, 0, .03 * q), "jaw.r": (.05 * k, 0, 0)}
+        for i, (x, y) in enumerate(zip((-.26, -.6, -.4, .22, .22, .12, .1, .08), z)): r[f"b{i + 1}.r"] = (x * k, y * k * (1 + .1 * u) + .02 * q, 0); r[f"b{i + 1}.p"] = (0, 0, -4 * k)
+        return {**r, **patas_(lambda h, g, j: (-.5 * k if h.endswith("arm") else .55 * k, .35 * k, .3 * k)), **cosas(f, 9, .12 * k)}
+    A["coil"] = en_barro(T, False, resorte, 36)
+
+    # --- por el aire, con las patas abiertas: cae de pecho justo al final
+    T = .85
+    def planea(f):
+        t = f * T; k = sube_(t, 0, .16); cae = sube_(t, .5, T); g = 1 - suave(t / .22)
+        r = {"body.p": (0, 4 * cae, 14 * g), "body.r": (-.5 * k * (1 - cae) + .2 * cae, 0, .06 * s(TAU * 1.2 * t)), "f1.r": (-.2 * k + .02 * cae, 0, 0), "head.r": (-.3 * k + .1 * cae, 0, 0), "jaw.r": (.95 * k * (1 - .35 * cae), 0, 0), "tongue.r": (-.15 * k, .1 * s(TAU * 2 * t), 0)}
+        for i in range(8): r[f"b{i + 1}.r"] = ((.1 if i < 3 else .03) * k * (1 - cae) + (-.03 if i < 3 else .1) * cae, .11 * s(TAU * 1.5 * t - .6 * i) * (i > 1), 0)
+        return {**r, **patas_(lambda h, g_, j: ((-.75 if h.endswith("arm") else .8) * k + .12 * s(TAU * 3 * t - j), 1.15 * k, -.35 * k)), **cosas(f, 3, .45)}
+    A["leap"] = en_barro(T, False, planea, 34)
+
+    # --- en lo seco: panza al piso, y las cuatro patas patinando sin avanzar
+    def patina(f):
+        w = s(TAU * f); r = {"body.p": (4 * w, 9.5 - .8 * abs(s(TAU * 2 * f)), 2 * s(TAU * 2 * f)), "body.r": (0, .1 * w, .09 * s(TAU * f - .8)), "f1.r": (-.08, .14 * s(TAU * f - .5), 0), "head.r": (-.16 + .12 * s(TAU * 2 * f), .22 * s(TAU * f - 1), .08 * w), "jaw.r": (.34 + .28 * max(0, s(TAU * 2 * f)), 0, 0), "throat.p": (0, 3 * max(0, s(TAU * 2 * f - 1)), 0)}
+        for i in range(8): r[f"b{i + 1}.r"] = ((.03 if i > 2 else 0), (.05 + .035 * i) * s(TAU * f - .7 * i - .6), 0)
+        return {**r, **patas_(lambda h, g, j: (.95 * s(TAU * 2 * f - 1.6 * j), .95 + .3 * c(TAU * 2 * f - 1.6 * j), .5 * s(TAU * 2 * f - 1.6 * j - 1))), **cosas(f, 2, .22)}
+    A["stranded"] = ciclo(p, 1.2, 36, patina)
+
+    # --- la ola: se para sobre las patas de atrás, infla el cuello y se tira de panza. Pega a los 1,2
+    T = 1.2
+    def para(f):
+        t = f * T; k = suave(t / .55) * (1 - sube_(t, 1.0, T) ** 2); u = sube_(t, 1.03, T); hincha = sube_(t, .3, .95) * (1 - u); q = s(TAU * 12 * t) * sube_(t, .6, .9) * (1 - u)
+        r = {"body.p": (.6 * q, -38 * k + 8 * u, 16 * k), "body.r": (-.95 * k + .05 * u, 0, .02 * q), "f1.r": (-.2 * k, 0, 0), "head.r": (.35 * k - .12 * u, 0, .02 * q), "jaw.r": (.04 + .5 * u, 0, 0), "throat.p": (0, 4 * hincha, 0), **infla(.55 * hincha, 1.5 * hincha),
+             **luego((.22 * k, 0, 0), (.3 * k, 0, 0), (.28 * k, 0, 0), (.13 * k, .1 * k, 0), (.02, .16 * k, 0), (.05 * u, .2 * k, 0), (.08 * u, .22 * k, 0), (.1 * u, .2 * k, 0))}
+        return {**r, **patas_(lambda h, g, j: ((-.55 * k + .1 * s(TAU * 3 * t + j) * k - .5 * u, .75 * k + 1.1 * u, -.5 * k) if h.endswith("arm") else (.85 * k, .35 * k + .8 * u, -.35 * k))), **cosas(f, 6, .2)}
+    A["heave"] = en_barro(T, False, para, 48)
+
+    # --- aviso de la escupida: la cabeza bien para atrás, los cachetes como dos globos y la boca cerrada
+    T = .8
+    carga = {"body.p": (0, -8, 14), "body.r": (-.2, 0, 0), "f1.r": (-.42, 0, 0), "head.r": (-.5, 0, 0), "b1.r": (.12, 0, 0), "b2.r": (.08, 0, 0)}
+    def junta(f):
+        t = f * T; k = suave(t / .4); g = sube_(t, .15, .62); q = s(TAU * 12 * t) * sube_(t, .5, .7); glu = max(0, s(TAU * 3.5 * t)) * .12
+        r = {h: tuple(e * k for e in v) for h, v in carga.items()}; r["head.r"] = (-.5 * k, .03 * q, .03 * q)
+        return {**r, **infla(min(1.1, g * (1 + glu))), "throat.p": (0, 6 * g, 0), "jaw.r": (0, 0, 0), "lids.p": (0, -2.5 * g, 0), **ondea(t, .2, 1.2), **cosas(f, 5, .12)}
+    A["spit_warn"] = en_barro(T, False, junta, 32)
+    # --- escupe: latigazo para adelante, y vuelve a la misma pose. Se repite cada 0,35, que es cuando sale otra
+    T = .35
+    def escupe(f):
+        t = f * T; k = 1 - suave(t / .05) if t < .05 else sube_(t, .13, .33); b = pico(t, .06, .1); r = {h: tuple(e * k for e in v) for h, v in carga.items()}
+        r["body.p"] = (0, -8 * k, 14 * k - 9 * (1 - k)); r["head.r"] = (-.5 * k + .12 * (1 - k), 0, 0); r["f1.r"] = (-.42 * k + .06 * (1 - k), 0, 0)
+        return {**r, **infla(1.0 * k), "throat.p": (0, 6 * k, 0), "jaw.r": (.8 * b, 0, 0), "tongue.r": (-.2 * b, 0, 0), "lids.p": (0, -2.5, 0), **ondea(.8, .2, 1.2), **cosas(1, 5, .12)}
+    A["spit"] = en_barro(T, True, escupe, 21)
+
+    # --- aviso del coletazo: de espaldas, la cola sube como un mástil y se dobla para un costado
+    T = .8
+    def mastil(f):
+        t = f * T; k = suave(t / .5); u = sube_(t, .35, T); q = s(TAU * 11 * t) * sube_(t, .45, .65)
+        r = {"body.p": (0, 3 * k, -4 * k), "body.r": (.04 * k, .1 * u, 0), "f1.r": (0, -.1 * u, 0), "head.r": (.05 * k, -.25 * u, 0)}
+        for i, x in enumerate((.02, .12, .3, .36, .36, .24, .05, 0)): r[f"b{i + 1}.r"] = (x * k, .02 * q * (i > 2), 0)
+        # Doblada, la punta mira al costado del que va a venir el golpe.
+        for i, y in ((5, -.3), (6, -.85), (7, -.75)): a, b_, d = r[f"b{i + 1}.r"]; r[f"b{i + 1}.r"] = (a, y * u + .03 * q, 0)
+        return {**r, **cosas(f, 4, .15)}
+    A["tail_warn"] = en_barro(T, False, mastil, 32)
+
+    # --- respira: el cuerpo queda abajo, y la cabeza sale derecha para arriba con la boca abierta al cielo
+    T = 1.8
+    def respira(f):
+        t = f * T; k = suave(t / .3); a = sube_(t, .12, .42); q = (.5 - .5 * c(TAU * 2.5 * max(0, t - .3))) * sube_(t, .3, .5)
+        r = {"body.p": (0, 17 * k - 3 * q, -26 * k), "body.r": (-.72 * k, 0, .03 * s(TAU * .9 * t) * k), "f1.r": (-.55 * k - .05 * q, 0, 0), "head.r": (-.5 * k + .07 * q, .08 * s(TAU * .9 * t) * k, 0), "jaw.r": (1.6 * a + .12 * q, 0, 0), "tongue.r": (.1 + .22 * q, 0, 0), "throat.p": (0, 7 * q, 0), "buche.p": (0, 12 * q, 0), "r_cheek.p": (-4 * q, 0, 0), "l_cheek.p": (4 * q, 0, 0),
+             **luego((.3 * k, 0, 0), (.28 * k, 0, 0), (.1 * k, 0, 0), *((0, .06 * s(TAU * 1.1 * t - .6 * i), 0) for i in range(5)))}
+        return {**r, **cosas(f, 4, .1)}
+    A["breathe"] = en_barro(T, False, respira, 54)
+
+    # --- devuelve el frasco: un coletazo cortito por arriba, a los 0,25
+    T = .7; PALA = [(0, 0.), (.13, -.8), (.25, .55), (.33, .85), (.5, .2), (T, 0.)]
+    def devuelve(f):
+        t = f * T; w = lambda d: valor([(a, (b, 0, 0), SUAVE) for a, b in PALA], t - d)[0]; k = meseta(t, 0, .12, .38, T)
+        r = {"body.r": (.1 * k, -.12 * w(0), .16 * w(0)), "body.p": (0, 2 * k, -4 * k), "f1.r": (-.05 * k, .1 * w(0), 0), "head.r": (-.12 * k, .22 * w(0), 0)}
+        for i in range(8): r[f"b{i + 1}.r"] = ((.02, .1, .2, .24, .22, .16, .1, .06)[i] * k, (.03 + .045 * i) * w(.008 * i) * (1.35 if i > 2 else 1), 0)
+        return {**r, **cosas(f, 2, .25 * k)}
+    A["swat"] = en_barro(T, False, devuelve, 28)
+
+    # --- el remolino: cerrado como una medialuna, para el lado al que gira
+    def medialuna(f):
+        r = {"body.p": (0, 1.5 * s(TAU * f), 0), "body.r": (0, 0, .22 + .05 * s(TAU * f)), "f1.r": (-.04, .24, 0), "head.r": (-.06, .3 + .05 * s(TAU * f), .08), "jaw.r": (.16 + .06 * s(TAU * 2 * f), 0, 0)}
+        for i in range(8): r[f"b{i + 1}.r"] = (0, -.25 + (.05 + .012 * i) * s(TAU * 2 * f - .75 * i), 0)
+        return {**r, **cosas(f, 2, .3)}
+    A["whirl"] = en_barro(1.0, True, medialuna, 32, rema=.3)
     return A
 
 
@@ -372,4 +518,54 @@ def meganeura(p, ps):
     def corcovea(f):
         t = f * 1.2; a = s(TAU * 2 * f); return suma(aletea(t, 5, .55, .15), {f"{h}.r": (.13 * s(TAU * 2 * f - .35 * i - .6), .05 * s(TAU * f - .3 * i), 0) for i, h in enumerate(abd)}, muerde(.5 * max(0, a)), {"body.p": (6 * s(TAU * f), -11 * c(TAU * 2 * f), 0), "body.r": (-.5 * a, .12 * s(TAU * f), .38 * s(TAU * f)), "head.r": (.3 * a, 0, .15 * s(TAU * f - 1))})
     A["buck"] = en_aire(1.2, True, corcovea, lambda f, q, x, z: cesta(x, z), 60)
+
+    # ---------------- los ataques nuevos (0.50)
+    # --- aviso de la descarga, posada: parada en puntas de pie, las cuatro alas juntas para arriba como una mariposa, y todo erizado
+    T = 1.0; parada = lambda f: 10 * suave(f * T / .35)
+    def eriza(k, t, q):
+        r = suma(alas(1.42 * k + .05 * q, -.05 * k, -.5 * k, .02 * k + .03 * q, 1.36 * k - .05 * q, .02 * q), {f"{h}.r": (((.16 if i % 2 else -.1) + .01 * i) * k + .02 * q * (-1) ** i, 0, 0) for i, h in enumerate(abd)}, muerde(.75 * k))
+        return suma(r, {"body.r": (.1 * k, 0, .03 * q), "head.r": (.35 * k, 0, .05 * q)})
+    def carga(f): t = f * T; k = suave(t / .35); return {**eriza(k, t, s(TAU * (6 * t + 7 * t * t)) * (.4 + .9 * f)), "body.p": (.8 * s(TAU * 17 * t) * f, -parada(f), 0)}
+    A["charge_up"] = en_aire(T, False, carga, lambda f, q, x, z: (x * .9, z * .92, 0), 50)
+    # --- y suelta todo de golpe: las alas en cruz, las patas estiradas
+    T = .5
+    def suelta(f):
+        t = f * T; k = 1 - suave(t / .07); g = (1 - k) * (1 - sube_(t, .28, T)); q = s(TAU * 16 * t) * g; r = suma(eriza(k, t, q), alas(-.16 * g + .06 * q, -.22 * g, .1 * g, -.05 * g, .1 * g - .06 * q), arco(.1 * g, 0, 0), muerde(.8 * g))
+        r["body.p"] = (.8 * q, -10 * k - 15 * g, 0); r["body.r"] = (.1 * k - .16 * g, 0, .04 * q); r["head.r"] = (.35 * k - .3 * g, 0, 0); return r
+    A["discharge"] = en_aire(T, False, suelta, lambda f, q, x, z: (x * (1 + .16 * sube_(f * T, 0, .07) * (1 - sube_(f * T, .28, T))), z, 0), 30)
+
+    def rueda_(anim, fn):
+        """Suma un giro de costado al cuerpo ya con las patas puestas: así giran con él."""
+        q = anim["huesos"]["body"]["r"]; anim["huesos"]["body"]["r"] = [(t, (v[0], v[1], v[2] + fn(t)), e) for t, v, e in q]; return anim
+    # --- volantazo: se vuelca de costado, clava las alas y dobla en el lugar a los 0,5, siempre a la derecha
+    T = 1.2
+    def vuelca(f):
+        t = f * T; k = sube_(t, .12, .45) * (1 - sube_(t, .72, T)); g = pico(t, .52, .22); a = mezcla(aletea(t, 5, .5, .1), alas(.62, -.3, -.35, .1, .5), min(1, 1.2 * k))
+        return suma(a, {f"{h}.r": (-.03 * k, -.13 * meseta(t, .3, .55, .75, 1.1) + .1 * pico(t, .25, .2), 0) for h in abd}, muerde(.5 * g), {"body.p": (0, -4 * g, 6 * g), "body.r": (-.3 * g, .35 * g, 0), "head.r": (.1 * k, .4 * k, -.5 * k)})
+    A["swerve"] = rueda_(en_aire(T, False, vuelca, lambda f, q, x, z: cesta(x, z), 42), lambda t: -1.35 * sube_(t, .12, .45) * (1 - sube_(t, .72, 1.2)))
+
+    # --- los rayos que persiguen: vuela con el abdomen doblado para abajo, como un aguijón que apunta
+    def apunta(f): return suma(aletea(f * .4, 5, .5, .16), {f"{h}.r": ((-.1, -.2, -.28, -.3, -.26, -.18, -.1, -.05)[i] + .015 * s(TAU * f - .5 * i), .03 * s(TAU * f - .5 * i), 0) for i, h in enumerate(abd)}, {"body.p": (0, 1.6 * s(TAU * f), 0), "body.r": (-.1, 0, 0), "head.r": (.38, 0, 0), **muerde(.2)})
+    A["chase"] = en_aire(.4, True, apunta, lambda f, q, x, z: cesta(x, z), 20)
+
+    # --- junta la tormenta: quieta arriba de todo, las cuatro alas en cruz y el abdomen parado para arriba
+    ALTO = (.18, .26, .3, .28, .22, .14, .06, .02)
+    def convoca(k, t, q):
+        r = {f"{l}_{a}.r": ((.0 if a == "wing" else .0), v * ((-.62 if a == "wing" else .5) * k), v * ((.24 if a == "wing" else .1) * k + .05 * q)) for a in ("wing", "hind") for l, v in LADOS} | {f"{l}_{a}{n}.r": (0, 0, v * (.05 * k + .03 * q)) for a in ("wing", "hind") for n in (2, 3) for l, v in LADOS}
+        return suma(r, {f"{h}.r": (e * k + .012 * q, .02 * q, 0) for h, e in zip(abd, ALTO)}, muerde(.7 * k), {"body.r": (.3 * k, 0, .03 * q), "head.r": (-.55 * k, 0, 0)})
+    colgadas = lambda k: lambda f, q, x, z: cambia(cesta(x, z), (x * .95, z * .9, 16.), k(f))
+    T = 4.2
+    def llama(f):
+        t = f * T; k = suave(t / .9); q = s(TAU * 9 * t) * sube_(t, 1.0, T); r = suma(mezcla(aletea(t, 5, .45), {}, k), convoca(k, t, q)); r["body.p"] = (.8 * q, 4 * s(TAU * .8 * t) * k, 0); return r
+    A["summon"] = en_aire(T, False, llama, colgadas(lambda f: suave(f * T / .9)), 105)
+    # --- la tempestad: lo mismo, con un sacudón por cada rayo, al principio de cada vuelta
+    def truena(f):
+        g = max(0, 1 - f / .4) ** 2 * min(1, f / .04); q = s(TAU * 12 * f) * (.35 + 1.6 * g); r = convoca(1, f, q); r = suma(r, alas(.3 * g, 0, 0, .1 * g, .25 * g), {f"{h}.r": (-.09 * g, 0, 0) for h in abd}); x, y, z = r["body.r"]; r["body.r"] = (x - .25 * g, 0, z); r["body.p"] = (.8 * q, 9 * g, 0); return r
+    A["tempest"] = en_aire(1.0, True, truena, colgadas(lambda f: 1), 48)
+
+    # --- el segundo corcoveo: una vuelta entera de costado
+    T = 1.0
+    def tonel(f):
+        t = f * T; k = meseta(t, 0, .2, .75, T); return suma(mezcla(aletea(t, 5, .5, .1), alas(.5, .15, 0, .12, .38), k), {f"{h}.r": (.05 * k, .11 * k * s(TAU * 1.2 * t - .5 * i), 0) for i, h in enumerate(abd)}, muerde(.7 * k), {"body.p": (0, -8 * pico(t, .1, .15), 0), "body.r": (-.12 * k, 0, 0), "head.r": (.1 * k, 0, .25 * k)})
+    A["buck_roll"] = rueda_(en_aire(T, False, tonel, lambda f, q, x, z: cesta(x, z), 50), lambda t: TAU * suave((t - .1) / .75))
     return A

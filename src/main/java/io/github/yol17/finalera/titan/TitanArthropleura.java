@@ -538,14 +538,13 @@ public class TitanArthropleura extends Titan {
 
     private void tunnel() {
         setDeltaMovement(Vec3.ZERO);
-        // Si no hay a quién seguir, o si salir acá rompería algo, busca el centro.
         double floor = ground(getX(), getZ(), getY() + DEEP);
-        Vec3 goal = prey == null || !arenaHolds(prey.position(), -2.0) ? Vec3.atBottomCenterOf(home()) : prey.position();
+        Vec3 goal = under(prey == null ? Vec3.atBottomCenterOf(home()) : prey.position());
         double dx = goal.x - getX();
         double dz = goal.z - getZ();
         double distance = Math.sqrt(dx * dx + dz * dz);
         boolean clear = level().noBlockCollision(null, new AABB(getX() - 1.8, floor + 1.2, getZ() - 1.8, getX() + 1.8, floor + 2.8, getZ() + 1.8));
-        if (stateTicks > 12 && clear && (distance < 1.3 || stateTicks > 200)) {
+        if (stateTicks > 12 && (clear || stateTicks > 90) && (distance < 1.3 || stateTicks > 200)) {
             begin(TitanMove.ERUPTION, prey);
             act(Act.RUMBLE, hurried(TitanConfig.ERUPT_WARNING.get()));
             return;
@@ -629,6 +628,14 @@ public class TitanArthropleura extends Titan {
         dent(getX(), floor, getZ());
     }
 
+    /** Lo más cerca de ahí que puede salir: pegarse al borde no salva a nadie. */
+    private Vec3 under(Vec3 spot) {
+        Vec3 middle = Vec3.atBottomCenterOf(home());
+        Vec3 way = spot.subtract(middle).multiply(1.0, 0.0, 1.0);
+        double most = radius() - 2.5;
+        return way.length() <= most ? spot : middle.add(way.normalize().scale(most)).add(0.0, spot.y - middle.y, 0.0);
+    }
+
     // --- el acoso: sale abajo de uno, se mete y vuelve a salir ---
 
     private void stalk() {
@@ -637,9 +644,7 @@ public class TitanArthropleura extends Titan {
         double floor = ground(getX(), getZ(), getY() + DEEP);
         // Adivina para dónde va.
         Vec3 goal = prey == null ? Vec3.atBottomCenterOf(home()) : prey.position().add(pace(prey).scale(9.0));
-        if (!arenaHolds(goal, -2.0)) {
-            goal = Vec3.atBottomCenterOf(home());
-        }
+        goal = under(goal);
         Vec3 way = goal.subtract(position()).multiply(1.0, 0.0, 1.0);
         double far = way.length();
         double step = Math.min(TitanConfig.TUNNEL_SPEED.get() * 1.7, far);

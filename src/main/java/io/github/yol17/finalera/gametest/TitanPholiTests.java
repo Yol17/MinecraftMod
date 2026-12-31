@@ -112,6 +112,9 @@ public class TitanPholiTests {
                     acts.merge(before[0], 1, Integer::sum);
                 }
                 bot.play();
+                if (titan.tickCount % 2500 == 0) {
+                    FinalEra.LOGGER.info("TITAN barro va por la fase {} con {} de vida, {} golpes dados y {} recibidos {}", titan.phase(), titan.getHealth(), bot.hitsGiven, bot.hitsTaken, acts);
+                }
                 if (titan.phase() == 2 && titan.tickCount % 100 == 0) {
                     most[0] = Math.max(most[0], stage.count(ModBlocks.FLOOD_MUD.get()));
                 }

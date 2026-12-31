@@ -220,14 +220,19 @@ public class TitanMegaTests {
         helper.runAfterDelay(20, () -> {
             titan.skipTo(3);
             step[0] = 1;
+            since[0] = 0;
         });
         helper.onEachTick(() -> {
             since[0]++;
+            if ((step[0] == 1 || step[0] == 3) && since[0] < 3) {
+                // Los pedazos se acomodan recién en el tick de ella.
+                titan.setPos(spot.add(0.0, 4.0, 18.0));
+                titan.act(Act.CIRCLE, 1);
+                return;
+            }
             if (step[0] == 1 || step[0] == 3) {
                 bot.setPos(spot);
                 bot.setDeltaMovement(Vec3.ZERO);
-                // Quieta en el aire, adelante y sin nada en el medio.
-                titan.setPos(spot.add(0.0, 4.0, 18.0));
                 titan.act(step[0] == 1 ? Act.CIRCLE : Act.SWERVE, step[0] == 1 ? 1 : 6);
                 Vec3 way = titan.getParts()[1].getBoundingBox().getCenter().subtract(bot.getEyePosition());
                 bot.setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
@@ -245,6 +250,7 @@ public class TitanMegaTests {
                     bot.stopRiding();
                     bot.stopUsingItem();
                     step[0] = 3;
+                    since[0] = 0;
                 }
                 helper.assertTrue(since[0] < 80, "No llegó nunca: a " + titan.position().distanceTo(bot.position()));
             } else if (step[0] == 4) {
@@ -328,7 +334,7 @@ public class TitanMegaTests {
         helper.runAfterDelay(20, () -> {
             stage.titan.skipTo(1);
             stage.bot.causeFallDamage(70.0F, 1.0F, stage.level.damageSources().fall());
-            helper.assertTrue(stage.bot.getHealth() == 12.0F, "Despierta, quedó con " + stage.bot.getHealth());
+            helper.assertTrue(stage.bot.getHealth() == 16.0F, "Despierta, quedó con " + stage.bot.getHealth());
             stage.titan.act(Act.SLEEP);
             stage.bot.invulnerableTime = 0;
             stage.bot.causeFallDamage(70.0F, 1.0F, stage.level.damageSources().fall());

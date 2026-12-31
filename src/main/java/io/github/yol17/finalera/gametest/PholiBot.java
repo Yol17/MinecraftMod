@@ -143,7 +143,7 @@ public class PholiBot extends Player {
     private void hide(Act act) {
         if ((bait == null || !bait.isAlive()) && act == Act.LURK && busy > 3) {
             Vec3 spot = out(wet() + 3.0);
-            bait = new ItemEntity(level(), spot.x, titan.home().getY() + 0.1, spot.z, new ItemStack(Items.BEEF), 0.0, 0.0, 0.0);
+            bait = new ItemEntity(level(), spot.x, feet(spot) + 0.2, spot.z, new ItemStack(Items.BEEF), 0.0, 0.0, 0.0);
             level().addFreshEntity(bait);
             meats++;
         }

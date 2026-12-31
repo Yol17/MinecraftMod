@@ -16,6 +16,8 @@ public class NovatoBot extends Player {
     private final Titan titan;
     private int swing;
     private int flee;
+    private int age;
+    private double turn = 1.0;
     private float health = 20.0F;
     public int hitsTaken;
     public int hitsGiven;
@@ -68,8 +70,17 @@ public class NovatoBot extends Player {
             return;
         }
         Vec3 way = near.position().subtract(position()).multiply(1.0, 0.0, 1.0);
+        // Va y viene: se arrima a pegar un rato, y otro rato le da vueltas mirando qué hace.
+        int mood = ++age % 130;
+        if (mood == 0) {
+            turn = -turn;
+        }
+        double wanted = mood < 45 ? 2.0 : 9.0;
         if (way.length() > 0.5) {
-            Vec3 step = way.normalize().scale(flee > 0 ? -0.28 : Math.min(0.28, Math.max(0.0, way.length() - 2.0)));
+            Vec3 ahead = way.normalize();
+            double close = flee > 0 ? -1.0 : Math.clamp((way.length() - wanted) / 2.0, -1.0, 1.0);
+            Vec3 walk = ahead.scale(close).add(new Vec3(-ahead.z, 0.0, ahead.x).scale(mood < 45 ? 0.0 : turn));
+            Vec3 step = walk.length() < 0.05 ? Vec3.ZERO : walk.normalize().scale(0.26);
             Vec3 next = position().add(step);
             Vec3 out = next.subtract(Vec3.atBottomCenterOf(titan.home())).multiply(1.0, 0.0, 1.0);
             if (out.length() < titan.radius() - 1.0) {

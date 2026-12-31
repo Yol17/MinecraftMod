@@ -168,6 +168,9 @@ public class TitanTests {
                     acts.merge(before[0], 1, Integer::sum);
                 }
                 bot.play();
+                if (titan.tickCount % 2500 == 0) {
+                    FinalEra.LOGGER.info("TITAN tierra va por la fase {} con {} de vida, {} golpes dados y {} recibidos {}", titan.phase(), titan.getHealth(), bot.hitsGiven, bot.hitsTaken, acts);
+                }
                 if (titan.stateTime(0.0F) > 260.0F && !titan.isAsleep()) {
                     helper.fail("Se trabó en " + titan.act() + " en " + titan.position().subtract(Vec3.atBottomCenterOf(stage.center)) + ", el bot en " + bot.position().subtract(Vec3.atBottomCenterOf(stage.center)) + " " + acts);
                 }

@@ -18,6 +18,9 @@ final class NovatoTests {
             }
             ticks[0]++;
             bot.play();
+            if (ticks[0] == 5800) {
+                FinalEra.LOGGER.info("TITAN novato contra {}: sigue vivo, fase {}, vida del titán {}, dados {}, recibidos {}", titan.kind(), titan.phase(), titan.getHealth() / titan.getMaxHealth(), bot.hitsGiven, bot.hitsTaken);
+            }
             if (!bot.isAlive()) {
                 FinalEra.LOGGER.info("TITAN novato contra {}: murió a los {} segundos, fase {}, golpes dados {}, recibidos {}", titan.kind(), ticks[0] / 20, titan.phase(), bot.hitsGiven, bot.hitsTaken);
                 helper.assertTrue(titan.phase() < 3 && titan.isAlive(), "El novato llegó a la fase " + titan.phase());

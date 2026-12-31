@@ -9,6 +9,8 @@ import io.github.yol17.finalera.titan.TitanMove;
 import io.github.yol17.finalera.titan.TitanSecret;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.function.UnaryOperator;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -60,10 +62,17 @@ public final class TitanNotes {
         change(player, TitanLore::read);
     }
 
+    /** Cuándo murió cada uno: el juego a veces avisa dos veces de la misma muerte. */
+    private static final Map<Player, Long> DIED = new WeakHashMap<>();
+
     /** Qué lo mató, y en qué fase. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        Long last = DIED.put(player, level.getGameTime());
+        if (last != null && last == level.getGameTime()) {
             return;
         }
         List<Titan> near = new ArrayList<>();

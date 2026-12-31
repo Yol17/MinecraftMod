@@ -394,7 +394,7 @@ public final class StormTree extends TitanField {
     private void den(int half) {
         cave(pos(at(0.0, half * 10.6, -1.0)), at(0.0, -half, 0.0).subtract(at(0.0, 0.0, 0.0)), 4.2);
         Vec3 heart = at(0.0, half * 10.6, -1.0);
-        for (double out = 1.0; out < 5.0; out += 0.5) {
+        for (double out = 1.0; out < 7.5; out += 0.5) {
             for (double side = -1.0; side <= 1.0; side += 0.5) {
                 BlockPos floor = pos(heart.add(at(side, -half * out, 0.0).subtract(at(0.0, 0.0, 0.0))));
                 for (int up = 1; up <= 3; up++) {

@@ -114,7 +114,7 @@ public class TitanPholiderpeton extends Titan {
 
     private static final class Wave {
         private final Vec3 middle;
-        private double reach = 4.0;
+        private double reach = 1.5;
         private final Set<UUID> hit = new HashSet<>();
 
         private Wave(Vec3 middle) {
@@ -277,6 +277,7 @@ public class TitanPholiderpeton extends Titan {
             case FEINT -> start(Act.FEINT);
             case DRAG -> {
                 letGo = false;
+                struggle = 0;
                 prey.startRiding(this, true);
                 begin(move, prey);
                 act(Act.DRAG);

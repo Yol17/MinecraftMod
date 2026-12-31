@@ -22,3 +22,5 @@ Baja al 42% cuando suena cualquier `titan_*..._warn` o `breathe`. Antes de arran
 
 Cada tema tiene que decir contra qué se pelea y dónde (pedido de Dai): el del Pholiderpeton, aprobado, suena a pantano y a algo pesado. El primero del Arthropleura era una marcha épica y no servía; ahora son olas de patas, algo que repta y turba encendida (aprobado). El de la Meganeura se rehízo igual: dos pares de alas a destiempo, el árbol que silba, corridas y caídas.
 Los dos primeros quedaron guardados para un tráiler en `tools/sonidos/guardadas`.
+
+Música de los tres titanes aprobada por Dai (31/12/2026), con el tema de la tormenta de la Meganeura (`meganeura_gather` y `meganeura_tempest`). Los sonidos del Arthropleura, el Pholiderpeton y la Meganeura, también.

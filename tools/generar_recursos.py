@@ -2133,6 +2133,8 @@ def subtitulo(bicho, clase):
 sonidos = {}
 for f in sorted((ASSETS / "sounds").glob("*/*.ogg")):
     bicho, clase = f.parent.name, f.stem.rstrip("0123456789")
+    if bicho == "music":  # cada capa va aparte y sin subtítulo
+        sonidos[f"music.{f.stem}"] = {"sounds": [f"{MOD}:music/{f.stem}"]}; continue
     sonidos.setdefault(f"{bicho}.{clase}", {"subtitle": f"subtitles.{MOD}.{bicho}.{clase}", "sounds": []})["sounds"].append(f"{MOD}:{bicho}/{f.stem}")
     EN[f"subtitles.{MOD}.{bicho}.{clase}"], ES[f"subtitles.{MOD}.{bicho}.{clase}"] = subtitulo(bicho, clase)
 js(ASSETS / "sounds.json", sonidos)

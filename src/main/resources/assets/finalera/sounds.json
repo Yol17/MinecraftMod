@@ -77,6 +77,51 @@
       "finalera:cavern/rumble2"
     ]
   },
+  "music.arthropleura_1": {
+    "sounds": [
+      "finalera:music/arthropleura_1"
+    ]
+  },
+  "music.arthropleura_2": {
+    "sounds": [
+      "finalera:music/arthropleura_2"
+    ]
+  },
+  "music.arthropleura_3": {
+    "sounds": [
+      "finalera:music/arthropleura_3"
+    ]
+  },
+  "music.meganeura_1": {
+    "sounds": [
+      "finalera:music/meganeura_1"
+    ]
+  },
+  "music.meganeura_2": {
+    "sounds": [
+      "finalera:music/meganeura_2"
+    ]
+  },
+  "music.meganeura_3": {
+    "sounds": [
+      "finalera:music/meganeura_3"
+    ]
+  },
+  "music.pholiderpeton_1": {
+    "sounds": [
+      "finalera:music/pholiderpeton_1"
+    ]
+  },
+  "music.pholiderpeton_2": {
+    "sounds": [
+      "finalera:music/pholiderpeton_2"
+    ]
+  },
+  "music.pholiderpeton_3": {
+    "sounds": [
+      "finalera:music/pholiderpeton_3"
+    ]
+  },
   "titan_arthropleura.burst": {
     "subtitle": "subtitles.finalera.titan_arthropleura.burst",
     "sounds": [

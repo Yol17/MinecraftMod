@@ -14,3 +14,8 @@ El Arthropleura no puede tener raspados con notas de menos de 1500 Hz: suenan a 
 Los avisos se apuran con el tono cuando el ataque avisa menos tiempo, así terminan justo en el golpe.
 
 **En el campo de un titán se callan los canales AMBIENT y NEUTRAL** (`client/ArenaMood`). Un `Mob` cualquiera es NEUTRAL, y por eso los titanes no se oían en su propio campo hasta la 0.53.1. Todo lo que tenga que oírse ahí va por HOSTILE, PLAYERS, BLOCKS o WEATHER.
+
+## Música de las peleas (0.54)
+
+`tools/sonidos/musica.py` hace tres capas por titán, del mismo largo. `client/TitanMusic` las arranca juntas y la fase decide cuáles se oyen. Va por el volumen de Música.
+Baja al 42% cuando suena cualquier `titan_*..._warn` o `breathe`. Antes de arrancar carga los archivos en silencio, para que las capas no queden corridas entre sí.

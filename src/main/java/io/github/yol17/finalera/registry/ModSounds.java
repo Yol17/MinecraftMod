@@ -48,6 +48,9 @@ public final class ModSounds {
                 sound("titan_pholiderpeton.spit_warn"), sound("titan_pholiderpeton.splat"), sound("titan_pholiderpeton.stranded"), sound("titan_pholiderpeton.swat"),
                 sound("titan_pholiderpeton.tail"), sound("titan_pholiderpeton.tail_warn"), sound("titan_pholiderpeton.wave"), sound("titan_pholiderpeton.wave_run"),
                 sound("titan_pholiderpeton.wave_warn"), sound("titan_pholiderpeton.whirl"));
+        titans(sound("music.arthropleura_1"), sound("music.arthropleura_2"), sound("music.arthropleura_3"),
+                sound("music.pholiderpeton_1"), sound("music.pholiderpeton_2"), sound("music.pholiderpeton_3"),
+                sound("music.meganeura_1"), sound("music.meganeura_2"), sound("music.meganeura_3"));
     }
 
     /** El sonido de un titán por su nombre, como "titan_meganeura.dive_warn". tools/verificar.py controla que existan. */

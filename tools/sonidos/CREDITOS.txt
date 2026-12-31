@@ -18,3 +18,5 @@ SONIDOS DE LAS CAVERNAS: sintetizados con cavernas.py, sin grabaciones.
 SONIDOS DE LOS TITANES: titanes.py.
 Arthropleura y Meganeura son sintetizados, sin grabaciones.
 El Pholiderpeton usa las grabaciones CC0 de arriba (toros, vaca_b, vaca_c, vaca_d, chancho_a, chancho_grito) más barro y burbujas sintetizados.
+
+MÚSICA DE LOS TITANES: compuesta y sintetizada con musica.py, sin grabaciones ni melodías de otros.

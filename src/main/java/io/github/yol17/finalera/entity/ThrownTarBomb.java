@@ -8,6 +8,7 @@ import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
@@ -41,5 +42,11 @@ public class ThrownTarBomb extends ThrowableItemProjectile {
             level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ModItems.TAR.toStack()), getX(), getY() + 0.2, getZ(), 30, 0.6, 0.2, 0.6, 0.12);
             discard();
         }
+    }
+
+    /** Es del jugador: en el campo de un titán, donde los animales están callados, se tiene que oír igual. */
+    @Override
+    public SoundSource getSoundSource() {
+        return SoundSource.PLAYERS;
     }
 }

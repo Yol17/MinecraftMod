@@ -4,6 +4,7 @@ import io.github.yol17.finalera.item.DnaDartItem;
 import io.github.yol17.finalera.registry.ModEntities;
 import io.github.yol17.finalera.registry.ModItems;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -48,5 +49,11 @@ public class ThrownDart extends ThrowableItemProjectile {
             spawnAtLocation(ModItems.DNA_DART.toStack());
             discard();
         }
+    }
+
+    /** Es del jugador: en el campo de un titán, donde los animales están callados, se tiene que oír igual. */
+    @Override
+    public SoundSource getSoundSource() {
+        return SoundSource.PLAYERS;
     }
 }

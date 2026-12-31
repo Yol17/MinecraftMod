@@ -25,6 +25,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -60,6 +61,16 @@ public class TitanTests {
         TitanArenas.Site site = TitanGround.build(level, TitanKind.ARTHROPLEURA, center);
         TitanArthropleura titan = (TitanArthropleura) TitanWatch.spawn(level, site);
         return new Stage(level, center, site, titan, new TitanBot(level, Vec3.atBottomCenterOf(center.offset(0, 0, -26)), titan));
+    }
+
+    /** En su campo se callan los animales: si un titán, o lo que se le tira, contara como animal, la pelea sería muda. */
+    @GameTest(template = "prueba_vacia", batch = "titanes_sonido")
+    public static void titansAreHeardInTheirField(GameTestHelper helper) {
+        for (var type : List.of(ModEntities.TITAN_ARTHROPLEURA, ModEntities.TITAN_PHOLIDERPETON, ModEntities.TITAN_MEGANEURA, ModEntities.GAS_BOTTLE, ModEntities.TAR_BOMB, ModEntities.DNA_DART, ModEntities.BOLAS)) {
+            SoundSource source = type.get().create(helper.getLevel()).getSoundSource();
+            helper.assertTrue(source != SoundSource.NEUTRAL && source != SoundSource.AMBIENT, type.getId() + " queda mudo en el campo: " + source);
+        }
+        helper.succeed();
     }
 
     private static void done(GameTestHelper helper, Stage stage) {

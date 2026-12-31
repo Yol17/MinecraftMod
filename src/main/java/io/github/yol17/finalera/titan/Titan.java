@@ -27,6 +27,7 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -708,6 +709,12 @@ public abstract class Titan extends Mob implements Wildlife {
 
     protected void sparkle(ParticleOptions kind, Vec3 spot, int count, double spread, double speed) {
         ((ServerLevel) level()).sendParticles(kind, spot.x, spot.y, spot.z, count, spread, spread * 0.4, spread, speed);
+    }
+
+    /** Va con los monstruos. Si no, el juego lo cuenta como un animal más, y en su propio campo los animales están callados (client/ArenaMood). */
+    @Override
+    public SoundSource getSoundSource() {
+        return SoundSource.HOSTILE;
     }
 
     protected void sound(SoundEvent sound, float volume, float pitch) {

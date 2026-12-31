@@ -147,10 +147,10 @@ final class ReliefGround {
             return;
         }
         BlockState deep = BasinRocks.seabed(biome, x, z, Relief.SEA - 1 - top, fuzz);
-        double near = Relief.fade(-215.0, -125.0, spot.coast);
+        double near = Relief.fade(-270.0, -200.0, spot.coast);
         if (0.5 + fuzz * 0.35 + tongue(spot, x, z) * 0.2 < near) {
-            deep = switch (shore(spot, x, z, fuzz)) {
-                case SAND -> (spot.mud > pick(spot, x, z) - 0.13 ? Blocks.GRAVEL : top >= 58 && ripple(x, z) ? ModBlocks.RIPPLED_SAND.get() : fuzz > 0.55 ? ModBlocks.FUSULINID_LIMESTONE.get() : Blocks.SAND).defaultBlockState();
+            deep = switch (floor(spot, x, z, fuzz)) {
+                case SAND -> (murk(spot) > pick(spot, x, z) - 0.12 ? Blocks.GRAVEL : top >= 58 && ripple(x, z) ? ModBlocks.RIPPLED_SAND.get() : fuzz > 0.55 ? ModBlocks.FUSULINID_LIMESTONE.get() : Blocks.SAND).defaultBlockState();
                 case MUD -> silt(spot, x, z).defaultBlockState();
                 case ROCK -> roll < 0.5 ? BasinRocks.folded(x, top, z, spot.spine) : (roll < 0.75 ? Blocks.GRAVEL : Blocks.SAND).defaultBlockState();
             };
@@ -163,14 +163,25 @@ final class ReliefGround {
         return relief.noise(x + noise(x, z, 27.0, 214) * 12.0, spot.coast * 0.26, 12.0, 213);
     }
 
+    /** El barro que largan los ríos se va posando: cuanto más adentro del mar, menos queda. */
+    private static double murk(Spot spot) {
+        return spot.mud * (1.0 - Relief.fade(10.0, 150.0, -spot.coast));
+    }
+
+    /** Como en la playa, pero para el fondo. */
+    private Spot.Shore floor(Spot spot, int x, int z, double fuzz) {
+        Spot.Shore shore = shore(spot, x, z, fuzz);
+        return shore == Spot.Shore.MUD && murk(spot) < pick(spot, x, z) ? Spot.Shore.SAND : shore;
+    }
+
     private double pick(Spot spot, int x, int z) {
         return Math.clamp(0.5 + noise(x, z, 26.0, 201) * 0.24 + tongue(spot, x, z) * 0.42 + noise(x, z, 15.0, 212) * 0.2, 0.06, 0.94);
     }
 
     /** Abajo del agua el barro no termina de golpe: hacia la arena se va aclarando en franjas. */
     private Block silt(Spot spot, int x, int z) {
-        double deep = spot.mud - pick(spot, x, z);
-        return deep < 0.13 ? Blocks.PACKED_MUD : Blocks.MUD;
+        double deep = murk(spot) - pick(spot, x, z);
+        return deep < 0.2 ? Blocks.PACKED_MUD : Blocks.MUD;
     }
 
     /** De qué es la costa en ese bloque: donde se junta la arena con el barro o la piedra, una entra en la otra en lenguas y manchas enteras. */

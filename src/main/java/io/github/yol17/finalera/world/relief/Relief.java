@@ -498,10 +498,10 @@ public final class Relief {
         if (high > 0.0) {
             double wall = high * (0.3 + 0.7 * smooth(0.2, 0.6, steep));
             // Los bancos duros sobresalen y los blandos se gastan. No están acostados: siguen la inclinación de la roca.
-            double tilt = hill + spot.spine * 0.19 + x * 0.12 + noise.at(x, z, 74.0, 131) * 15.0 + noise.at(x, z, 23.0, 132) * 3.0;
+            double tilt = hill + spot.spine * 0.19 + x * 0.12 + noise.at(x, z, 74.0, 131) * 15.0 + noise.at(x, z, 41.0, 130) * 9.0 + noise.at(x, z, 23.0, 132) * 3.0;
             double thick = noise.at(x, z, 260.0, 133) > 0.0 ? 9.0 : 14.0;
             double part = tilt / thick - Math.floor(tilt / thick);
-            double whole = smooth(-0.55, -0.1, noise.at(x, z, 39.0, 134) + noise.at(x, z, 13.0, 135) * 0.4);
+            double whole = smooth(-0.35, 0.1, noise.at(x, z, 39.0, 134) + noise.at(x, z, 13.0, 135) * 0.4);
             hill += (smooth(0.5, 0.86, part) - part) * thick * wall * whole * 0.95;
             // Donde la pared se partió, los pedazos quedaron unos más adentro que otros.
             double broken = wall * (0.2 + 0.8 * smooth(-0.25, 0.2, noise.at(x, z, 64.0, 136)));
@@ -737,10 +737,11 @@ public final class Relief {
             height = gap > soft ? cut : gap < -soft ? height : height - (gap + soft) * (gap + soft) / (4.0 * soft);
             height = Math.max(height, land > 0.0 ? mix(smooth(8.0, 50.0, land), Math.min(bank, height + 0.4), bank) : height);
         }
+        double sheer = steep;
         if (!first && base > 88.0 && closest > 0.0) {
             // Va después de que el río cavó su valle, así también se rompen las laderas que dejó.
             double carved = cut < 1.0E8 && height > cut - 3.0 ? 0.3 + 0.35 * peak + Math.max(0.0, closest - spot.wide * 0.7 - 1.5) * 0.02 : 0.0;
-            double broken = crag(x, z, height, base, Math.max(steep, carved), (e1 + e0 + n1 + n0) / 4.0 - base, Math.min(closest, Rivers.REACH), spot);
+            double broken = crag(x, z, height, base, sheer = Math.max(steep, carved), (e1 + e0 + n1 + n0) / 4.0 - base, Math.min(closest, Rivers.REACH), spot);
             height = closest < 24.0 ? Math.max(broken, Math.min(bank, height)) : broken;
         }
         spot.water = height < SEA ? SEA : 0;
@@ -754,7 +755,7 @@ public final class Relief {
         spot.base = base;
         spot.reedy = !dry && plain > 0.7 && broad + patch * 0.25 > 0.06;
         spot.firm = base < 74.0 || land < 60.0 || closest < 14.0;
-        spot.slope = steep;
+        spot.slope = sheer;
         spot.upX = east;
         spot.upZ = -north;
     }

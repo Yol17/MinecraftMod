@@ -1457,7 +1457,7 @@ public final class Fotografo {
                         case "mar" -> -Math.abs(spot.coast + 90.0) - (spot.shore == shore ? 0.0 : 500.0);
                         case "arena", "barro", "piedra" -> spot.water == 0 && spot.river > 40.0 && spot.shore == shore && Math.abs(spot.coast - 30.0) < 14.0 && relief.at(x + 60, z).shore == shore && relief.at(x - 60, z).shore == shore && relief.at(x + 60, z).coast > -20.0 ? 50.0 - Math.abs(relief.at(x + 60, z).coast - 30.0) : -1.0E9;
                         case "canales" -> spot.clear && spot.water == 63 && spot.coast > 230.0 && spot.river > 12.0 && relief.at(x + 14, z).reedy && relief.at(x - 14, z).reedy && !relief.at(x + 9, z).clear && !relief.at(x - 9, z).clear ? spot.wet : -1.0E9;
-                        case "boca" -> spot.river < -4.0 && !spot.still && Math.abs(spot.coast - 105.0) < 16.0 ? spot.wide : -1.0E9;
+                        case "boca" -> spot.river < -4.0 && !spot.still && Math.abs(spot.coast - 60.0) < 16.0 ? spot.wide : -1.0E9;
                         case "pedregal" -> spot.scree > 0.6 && spot.height > 105.0 && spot.height < 165.0 ? relief.at(x + (int) (spot.upX * 3.0), z + (int) (spot.upZ * 3.0)).height - spot.height : -1.0E9;
                         case "penon" -> -1.0E9;
                         case "lomas" -> spot.base > 72.0 && spot.base < 84.0 && spot.spine > 0.0 ? spot.height - spot.base : -1.0E9;
@@ -1543,6 +1543,13 @@ public final class Fotografo {
                 Vec3 to = Vec3.atCenterOf(peak).add(0.0, -45.0, 0.0);
                 FRAMES.add(new Frame(eye, to, name));
                 System.out.println("FOTO " + name + " en " + peak.toShortString());
+                continue;
+            }
+            if (name.equals("boca")) {
+                // Desde el mar, mirando río arriba.
+                Vec3 sea = eye.add(Math.cos(turn) * 130.0, 22.0, Math.sin(turn) * 130.0);
+                FRAMES.add(new Frame(sea, Vec3.atCenterOf(best).add(Math.cos(turn) * 20.0, 0.0, Math.sin(turn) * 20.0), name));
+                System.out.println("FOTO " + name + " en " + best.toShortString());
                 continue;
             }
             FRAMES.add(new Frame(eye, eye.add(Math.cos(turn) * 100.0, -down, Math.sin(turn) * 100.0), name));

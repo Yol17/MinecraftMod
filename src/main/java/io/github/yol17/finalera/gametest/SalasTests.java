@@ -156,7 +156,7 @@ public class SalasTests {
         ServerLevel inside = PasadoTests.world(helper, Interior.LEVEL);
         ServerPlayer smith = player(inside, base(helper, 531));
         var sharp = inside.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PROTECTION);
-        for (Craft craft : Craft.of(Room.WORKSHOP).stream().filter(any -> any.from() != null && !any.tempers() && any.item().asItem() != ModItems.MUD_BOOTS.get()).toList()) {
+        for (Craft craft : Craft.of(Room.WORKSHOP).stream().filter(any -> any.from() != null && !any.tempers()).toList()) {
             smith.getInventory().clearContent();
             ItemStack old = new ItemStack(craft.from());
             old.enchant(sharp, 3);

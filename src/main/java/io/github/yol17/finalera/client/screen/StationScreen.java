@@ -107,12 +107,6 @@ public class StationScreen extends Screen {
             String name = font.plainSubstrByWidth(craft.title().getString(), LIST - 6);
             graphics.drawString(font, name, left() + 9, y + 1, !open ? 0xFF77707C : craft.isReady(minecraft.player) ? 0xFF8FCB6A : 0xFFF4EBDD);
         }
-        if (crafts.size() > SHOWN) {
-            int track = SHOWN * ROW;
-            int bar = track * SHOWN / crafts.size();
-            int at = top() + 23 + (track - bar) * first / (crafts.size() - SHOWN);
-            graphics.fill(left() + 2, at, left() + 4, at + bar, 0xFFB4703C);
-        }
         Craft craft = crafts.get(chosen);
         int x = left() + LIST + 16;
         int wide = WIDTH - LIST - 24;

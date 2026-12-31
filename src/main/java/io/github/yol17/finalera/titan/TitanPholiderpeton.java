@@ -1,6 +1,5 @@
 package io.github.yol17.finalera.titan;
 
-import io.github.yol17.finalera.entity.GaitController;
 import io.github.yol17.finalera.item.HookItem;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModFluids;
@@ -27,8 +26,6 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.RawAnimation;
 
 /**
  * El anfibio de la laguna de barro. Hundido no se lo lastima: hay que sacarlo. Primero sale por carne; después desconfía y agarra; al final no sale
@@ -48,15 +45,12 @@ public class TitanPholiderpeton extends Titan {
     private static final int LUNGE_TICKS = 11;
     private static final double LUNGE_SPEED = 0.75;
     private static final int FLIGHT = 24;
+    /** Lo que tarda en volver a esconderse, y cada cuánto lastima al que tiene agarrado. */
+    private static final int SINKING = 30;
+    private static final int HOLD = 30;
+    /** En qué tick de su animación cierra la boca, y lo que le queda después. */
+    private static final int SNAP = 14;
     private static final int SIDES = 64;
-
-    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
-    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
-    private static final RawAnimation RUN = RawAnimation.begin().thenLoop("run");
-    private static final RawAnimation SWIM = RawAnimation.begin().thenLoop("swim");
-    private static final RawAnimation STALK = RawAnimation.begin().thenLoop("lurk");
-    private static final RawAnimation ROAR = RawAnimation.begin().thenPlayAndHold("roar");
-    private static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("death");
 
     private Player prey;
     private int seen = 1;
@@ -73,8 +67,6 @@ public class TitanPholiderpeton extends Titan {
     /** Hasta dónde llega el barro para cada lado: sin crecer y crecido. */
     private double[] shore;
     private double[] edge;
-    private float jaw;
-    private float jawBefore;
     private float roll;
     private float rollBefore;
 
@@ -351,7 +343,7 @@ public class TitanPholiderpeton extends Titan {
     private void sink() {
         settle(0.1);
         slide(position().subtract(heading(getYRot()).scale(4.0)), 0.12);
-        if (stateTicks >= 30) {
+        if (stateTicks >= SINKING) {
             act(Act.LURK);
         }
     }
@@ -538,7 +530,7 @@ public class TitanPholiderpeton extends Titan {
             slide(center().subtract(heading(getYRot()).scale(MOUTH * 0.6)), 0.25);
             settle(0.14, 20.0);
         }
-        if (stateTicks % 30 == 0) {
+        if (stateTicks % HOLD == 0) {
             victim.hurt(damageSources().mobAttack(this), TitanConfig.MUD_DRAG_DAMAGE.get().floatValue());
             sound(SoundEvents.FROG_EAT, 2.0F, 0.5F);
         }
@@ -875,15 +867,8 @@ public class TitanPholiderpeton extends Titan {
             return;
         }
         Act act = isDeadOrDying() ? Act.SLEEP : act();
-        jawBefore = jaw;
         rollBefore = roll;
-        boolean wide = act == Act.LUNGE || act == Act.WARN && stateTicks > 14 || act == Act.BITE && stateTicks < 18 || act == Act.BLOWN;
-        jaw = Mth.approach(jaw, wide ? 1.0F : act == Act.DRAG || act == Act.BEACHED ? 0.4F : act == Act.EAT && stateTicks % 8 < 4 ? 0.6F : 0.0F, wide ? 0.12F : 0.3F);
         roll = Mth.approach(roll, act == Act.BLOWN || act == Act.BEACHED ? 1.0F : 0.0F, 0.06F);
-    }
-
-    public float jaw(float partialTick) {
-        return Mth.lerp(partialTick, jawBefore, jaw);
     }
 
     /** Cuánto está panza arriba, de 0 a 1. */
@@ -891,38 +876,53 @@ public class TitanPholiderpeton extends Titan {
         return Mth.lerp(partialTick, rollBefore, roll);
     }
 
-    /** Hacia dónde barre la cola en este momento, de -1 a 1. */
-    public float whip(float partialTick) {
-        if (act() != Act.SWEEP) {
-            return 0.0F;
+    @Override
+    public TitanClip clip() {
+        if (isDeadOrDying()) {
+            return TitanClip.once("death", -1.0, 4);
         }
-        float t = stateTime(partialTick);
-        return t < 18.0F ? -t / 18.0F : t < 24.0F ? -1.0F + (t - 18.0F) / 3.0F : Math.max(0.0F, 1.0F - (t - 24.0F) / 12.0F);
+        int t = stateTicks;
+        boolean moving = motion().pace() > 0.02;
+        return switch (act()) {
+            case SLEEP -> TitanClip.loop("lurk", 1.0, 8);
+            case ROAR -> TitanClip.once("roar", t, 5);
+            case LURK -> TitanClip.loop(moving ? "swim" : "lurk", 1.0, 5);
+            case WARN -> TitanClip.once("lunge_warn", t * 30.0 / TitanConfig.MUD_WARNING.get(), 3);
+            case LUNGE -> TitanClip.once("lunge", t * (double) SNAP / LUNGE_TICKS, 1);
+            case SINK -> {
+                // Primero termina lo que hacía: cerrar la boca, o soltar de dolor.
+                if (t < SNAP && before() == Act.LUNGE.ordinal()) {
+                    yield TitanClip.once("lunge", SNAP + t, 1);
+                }
+                if (t < SNAP && before() == Act.DRAG.ordinal()) {
+                    yield TitanClip.once("release", t, 1);
+                }
+                yield TitanClip.once("submerge", Math.max(0, t - SNAP) * 20.0 / (SINKING - SNAP), 3);
+            }
+            case DRAG -> t < 7 ? TitanClip.once("grab", 5 + t, 1) : TitanClip.loop("drag", 24.0 / HOLD, 3);
+            case SNIFF -> TitanClip.once("sniff", t, 4);
+            case EAT -> TitanClip.once("eat", t * 48.0 / 40.0, 4);
+            case BITE -> TitanClip.once("bite", TitanClip.hit(t, 18.0, 11.0), 2);
+            case SWEEP -> TitanClip.once("tail_sweep", TitanClip.hit(t, 20.0, 14.0), 2);
+            case BLOWN -> TitanClip.once("gas_burst", t * 24.0 / FLIGHT, 1);
+            case BEACHED -> TitanClip.loop("beached", 1.0, 3);
+            case COME, CHASE -> TitanClip.loop(moving ? "walk" : "idle", 1.3, 5);
+            // Después de estar panza arriba, tarda en darse vuelta.
+            case RETURN -> TitanClip.loop("run", 1.0, before() == Act.BEACHED.ordinal() ? 10 : 5);
+            case LEAVE -> TitanClip.loop("swim");
+        };
     }
 
+    /** El aviso del salto, y los otros golpes: los ojos y lo que tiene encendido se avivan. */
     @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new GaitController<>(this, "body", 5, state -> {
-            if (isDeadOrDying()) {
-                return state.setAndContinue(DEATH);
-            }
-            boolean moving = motion().pace() > 0.02;
-            return state.setAndContinue(switch (act()) {
-                case ROAR -> ROAR;
-                case SLEEP, WARN, SINK -> STALK;
-                case LURK -> moving ? SWIM : STALK;
-                case LUNGE, DRAG, BLOWN, BEACHED, LEAVE -> SWIM;
-                case COME, CHASE -> moving ? WALK : IDLE;
-                case RETURN -> RUN;
-                default -> IDLE;
-            });
-        }).setAnimationSpeedHandler(owner -> owner.isDeadOrDying() ? 1.0 : switch (owner.act()) {
-            case LUNGE, BLOWN -> 3.0;
-            case DRAG -> 1.8;
-            case BEACHED -> 2.2;
-            case COME, CHASE -> 1.3;
-            default -> 1.0;
-        }));
+    public float flash(float partialTick) {
+        float time = stateTime(partialTick);
+        return isDeadOrDying() ? 0.0F : switch (act()) {
+            case WARN -> Mth.clamp(time / TitanConfig.MUD_WARNING.get(), 0.0F, 1.0F) * (0.7F + 0.3F * Mth.sin(time * 1.4F));
+            case BITE -> Mth.clamp(time / 18.0F, 0.0F, 1.0F) * 0.8F * (time < 24.0F ? 1.0F : 0.0F);
+            case SWEEP -> Mth.clamp(time / 20.0F, 0.0F, 1.0F) * 0.8F * (time < 26.0F ? 1.0F : 0.0F);
+            default -> 0.0F;
+        };
     }
 
     @Override

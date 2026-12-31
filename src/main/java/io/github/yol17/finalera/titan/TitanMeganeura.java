@@ -1,6 +1,5 @@
 package io.github.yol17.finalera.titan;
 
-import io.github.yol17.finalera.entity.GaitController;
 import io.github.yol17.finalera.item.HookItem;
 import io.github.yol17.finalera.registry.ModItems;
 import java.util.ArrayList;
@@ -13,6 +12,9 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -33,8 +35,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.RawAnimation;
 
 /**
  * La del árbol de los rayos. Volando no se la alcanza: primero hay que esperar a que se pose; después, hacer que el rayo la agarre al lado de una
@@ -51,12 +51,10 @@ public class TitanMeganeura extends Titan {
     private static final int GRIP = 16;
     private static final int FALLING = 26;
 
-    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
-    private static final RawAnimation FLY = RawAnimation.begin().thenLoop("fly");
-    private static final RawAnimation HOVER = RawAnimation.begin().thenLoop("hover");
-    private static final RawAnimation GLIDE = RawAnimation.begin().thenLoop("glide");
-    private static final RawAnimation ROAR = RawAnimation.begin().thenPlayAndHold("roar");
-    private static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("death");
+    /** Lo que muestra además de lo que hace: los ticks que dura el aviso de la pasada, o que abrió las patas para agarrar. */
+    private static final EntityDataAccessor<Integer> SIGN = SynchedEntityData.defineId(TitanMeganeura.class, EntityDataSerializers.INT);
+    private static final int GRABBING = -1;
+    private static final int SHOCKED = 14;
 
     private Player prey;
     private int seen = 1;
@@ -81,6 +79,7 @@ public class TitanMeganeura extends Titan {
     private float bankBefore;
     private float pitch;
     private float pitchBefore;
+    private int signTicks;
 
     public TitanMeganeura(EntityType<? extends TitanMeganeura> type, Level level) {
         super(type, level, 0.3);
@@ -120,6 +119,7 @@ public class TitanMeganeura extends Titan {
 
     public void act(Act act) {
         setState(act.ordinal());
+        entityData.set(SIGN, 0);
     }
 
     @Override
@@ -334,6 +334,7 @@ public class TitanMeganeura extends Titan {
         int dive = Mth.ceil(position().distanceTo(prey.position()) / TitanConfig.SKY_DASH.get());
         int total = tip != null ? Math.max(20, TitanConfig.SKY_STORM.get() - dive) : TitanConfig.SKY_WARNING.get();
         if (warned == 0) {
+            entityData.set(SIGN, total);
             sound(SoundEvents.PHANTOM_AMBIENT, 5.0F, 0.6F);
             if (tip != null) {
                 fuse = TitanConfig.SKY_STORM.get();
@@ -375,6 +376,9 @@ public class TitanMeganeura extends Titan {
             speed = new Vec3(speed.x, Math.min(0.5, speed.y + 0.05), speed.z);
         }
         go(speed);
+        // Abre las patas justo antes de llegar; si le erra, sigue de largo.
+        boolean near = position().distanceTo(aim) < pace * 7.0;
+        entityData.set(SIGN, seen == 3 && near ? GRABBING : 0);
         sparkle(ParticleTypes.CLOUD, position().add(0.0, 1.5, 0.0), 4, 2.5, 0.02);
         for (Player player : fighters) {
             if (player.position().distanceTo(position()) < 7.0 && player.getVehicle() != this) {
@@ -541,7 +545,7 @@ public class TitanMeganeura extends Titan {
     private void shocked() {
         speed = Vec3.ZERO;
         sparkle(ParticleTypes.ELECTRIC_SPARK, position().add(0.0, 2.0, 0.0), 24, 2.5, 0.3);
-        if (stateTicks >= 14) {
+        if (stateTicks >= SHOCKED) {
             from = position();
             // Se desploma en la plataforma más cercana que tenga abajo; si no hay, en el suelo.
             BlockPos under = arena().points(TitanArena.PERCH).stream().filter(pos -> pos.getY() < getY() - 1.0)
@@ -803,7 +807,7 @@ public class TitanMeganeura extends Titan {
     protected void placeParts() {
         Vec3 way = heading(yBodyRot);
         for (int i = 0; i < parts.length; i++) {
-            parts[i].place(position().add(way.scale(BODY[i][0])).add(0.0, BODY[i][1], 0.0));
+            parts[i].place(position().add(way.scale(BODY[i][0])).add(0.0, BODY[i][1] - (act() == Act.STUNNED ? 0.9 : 0.0), 0.0));
         }
     }
 
@@ -815,6 +819,7 @@ public class TitanMeganeura extends Titan {
         if (!level().isClientSide) {
             return;
         }
+        signTicks++;
         bankBefore = bank;
         pitchBefore = pitch;
         Act act = isDeadOrDying() ? Act.SLEEP : act();
@@ -836,39 +841,67 @@ public class TitanMeganeura extends Titan {
         return Mth.lerp(partialTick, pitchBefore, pitch);
     }
 
-    /** Cuánto se sacude, de 0 a 1. */
-    public float shake() {
-        return act() == Act.SHOCK ? 1.0F : act() == Act.STUNNED ? 0.25F : 0.0F;
-    }
-
-    /** El corcoveo, de -1 a 1. */
-    public float bucking(float partialTick) {
-        if (act() != Act.BUCK) {
-            return 0.0F;
-        }
-        float t = stateTime(partialTick);
-        return Mth.sin(t * 0.8F) * (t < GRIP_WARNING ? 0.25F : 1.0F);
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SIGN, 0);
     }
 
     @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new GaitController<>(this, "body", 5, state -> {
-            if (isDeadOrDying()) {
-                return state.setAndContinue(DEATH);
-            }
-            return state.setAndContinue(switch (act()) {
-                case ROAR, GUST -> ROAR;
-                case RISE, CIRCLE, CARRY, RIDDEN, BUCK, APPROACH, LEAVE -> FLY;
-                case AIM -> HOVER;
-                case DASH, FALL -> GLIDE;
-                default -> IDLE;
-            });
-        }).setAnimationSpeedHandler(owner -> owner.isDeadOrDying() ? 1.0 : switch (owner.act()) {
-            case BUCK -> 1.8;
-            case SHOCK, STUNNED -> 3.0;
-            case CARRY -> 1.3;
-            default -> 1.0;
-        }));
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (SIGN.equals(key) && level().isClientSide) {
+            signTicks = 0;
+        }
+    }
+
+    @Override
+    public TitanClip clip() {
+        if (isDeadOrDying()) {
+            return TitanClip.once("death", -1.0, 4);
+        }
+        int t = stateTicks;
+        int sign = entityData.get(SIGN);
+        return switch (act()) {
+            case SLEEP -> TitanClip.loop("idle", 1.0, 8);
+            case ROAR -> TitanClip.once("roar", t, 5);
+            case RISE -> t < 12 && isPerched(before()) ? TitanClip.once("takeoff", t, 2) : TitanClip.loop("fly");
+            case AIM -> sign > 0 ? TitanClip.once("dive_warn", signTicks * 32.0 / sign, 3) : TitanClip.loop("hover", 1.0, 5);
+            case DASH -> sign == GRABBING ? TitanClip.once("snatch", Math.min(signTicks, 6), 2) : TitanClip.loop("dive", 1.0, 3);
+            case CARRY -> t < 7 ? TitanClip.once("snatch", 7 + t, 1) : TitanClip.loop("carry", 1.0, 3);
+            case REST -> t < 16 && before() == Act.APPROACH.ordinal() ? TitanClip.once("land", t, 2) : TitanClip.loop("rest", 1.0, 5);
+            case GUST -> TitanClip.once("gust", TitanClip.hit(t, TitanConfig.SKY_WARNING.get() - 6.0, 16.0), 3);
+            case SHOCK -> TitanClip.once("shocked", t * 20.0 / SHOCKED, 0);
+            case FALL -> TitanClip.loop("fall", 1.0, 3);
+            case STUNNED -> TitanClip.loop("stunned", 1.0, 3);
+            case BUCK -> t < GRIP_WARNING ? TitanClip.once("buck_warn", t * 22.0 / GRIP_WARNING, 3) : TitanClip.loop("buck", 1.0, 2);
+            default -> TitanClip.loop("fly");
+        };
+    }
+
+    private static boolean isPerched(int state) {
+        return state == Act.SLEEP.ordinal() || state == Act.ROAR.ordinal() || state == Act.REST.ordinal() || state == Act.GUST.ordinal() || state == Act.STUNNED.ordinal();
+    }
+
+    /** El abdomen, mientras se le puede pegar. */
+    @Override
+    public float exposedGlow(float partialTick) {
+        return isDeadOrDying() || !isExposed(parts[4]) ? 0.0F : 0.65F + 0.35F * Mth.sin((tickCount + partialTick) * 0.4F);
+    }
+
+    /** Las venas de las alas: relampaguean con el rayo y se avivan antes de cada ataque. */
+    @Override
+    public float flash(float partialTick) {
+        float time = stateTime(partialTick);
+        int sign = entityData.get(SIGN);
+        return isDeadOrDying() ? 0.0F : switch (act()) {
+            case SHOCK -> Mth.sin(time * 5.0F) > -0.3F ? 1.0F : 0.15F;
+            case STUNNED -> Mth.sin(time * 1.7F) * Mth.sin(time * 0.37F) > 0.55F ? 0.9F : 0.0F;
+            case AIM -> sign > 0 ? Mth.clamp((signTicks + partialTick) / sign, 0.0F, 1.0F) : 0.0F;
+            case GUST -> Mth.clamp(time / 20.0F, 0.0F, 1.0F) * (time < TitanConfig.SKY_WARNING.get() ? 1.0F : 0.0F);
+            case BUCK -> Mth.clamp(time / GRIP_WARNING, 0.0F, 1.0F);
+            default -> 0.0F;
+        };
     }
 
     @Override

@@ -1,6 +1,7 @@
 package io.github.yol17.finalera.client;
 
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.titan.Titan;
 import io.github.yol17.finalera.titan.TitanMeganeura;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -12,12 +13,14 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
-/** La Meganeura titán: se inclina al doblar, y tiembla y corcovea, mientras no tenga sus propias animaciones. */
+/** La Meganeura titán: se inclina al doblar y al subir o bajar. */
 public class TitanMegaRenderer extends GeoEntityRenderer<TitanMeganeura> {
     public TitanMegaRenderer(EntityRendererProvider.Context context) {
         super(context, new Model());
         shadowRadius = 1.6F;
         addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        addRenderLayer(new TitanGlowLayer<>(this, "_glowmask", Titan::flash));
+        addRenderLayer(new TitanGlowLayer<>(this, "_exposed", Titan::exposedGlow));
     }
 
     @Override
@@ -45,16 +48,13 @@ public class TitanMegaRenderer extends GeoEntityRenderer<TitanMeganeura> {
             if (titan.isDeadOrDying()) {
                 return;
             }
-            float time = titan.tickCount + partial;
-            float shake = titan.shake();
-            float buck = titan.bucking(partial);
             GeoBone body = getAnimationProcessor().getBone("body");
-            body.setRotX(body.getRotX() + titan.pitch(partial) + buck * 0.35F);
-            body.setRotZ(body.getRotZ() - titan.bank(partial) + Mth.sin(time * 3.1F) * 0.08F * shake + buck * 0.25F);
+            body.setRotX(body.getRotX() + titan.pitch(partial));
+            body.setRotZ(body.getRotZ() - titan.bank(partial));
             for (int i = 1; i <= 8; i++) {
                 GeoBone link = getAnimationProcessor().getBone("b" + i);
                 link.setRotY(link.getRotY() - titan.motion().bend(i, partial) * Mth.DEG_TO_RAD * 0.5F);
-                link.setRotX(link.getRotX() - titan.pitch(partial) * 0.05F - buck * 0.06F);
+                link.setRotX(link.getRotX() - titan.pitch(partial) * 0.05F);
             }
         }
     }

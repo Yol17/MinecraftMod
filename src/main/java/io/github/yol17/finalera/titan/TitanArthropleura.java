@@ -1,6 +1,5 @@
 package io.github.yol17.finalera.titan;
 
-import io.github.yol17.finalera.entity.GaitController;
 import io.github.yol17.finalera.gas.GasPocket;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModItems;
@@ -26,8 +25,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.RawAnimation;
 
 /**
  * El milpiés del cráter de turba. Primero está cubierto de costras: hay que hacerlo chocar contra los troncos. Después se entierra, y el gas lo saca.
@@ -46,16 +43,12 @@ public class TitanArthropleura extends Titan {
     private static final double DEEP = 5.0;
     private static final int SINK = 24;
     private static final int RISE = 7;
+    /** Lo que se ve del golpe contra el tronco, o de cuando se desenrosca. */
+    private static final int CRASH = 12;
     /** Radio de la rueda. */
     public static final float WHEEL = 3.7F;
     /** Cuánto se levanta cada tramo de adelante cuando muestra la panza, sumando los anteriores. */
     private static final double[] LIFT = {0.2, 0.54, 0.88, 1.1, 0.96};
-
-    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
-    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
-    private static final RawAnimation RUN = RawAnimation.begin().thenLoop("run");
-    private static final RawAnimation ROAR = RawAnimation.begin().thenPlayAndHold("roar");
-    private static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("death");
 
     private static final DustParticleOptions GLOW = new DustParticleOptions(new Vector3f(1.0F, 0.42F, 0.08F), 2.2F);
 
@@ -70,8 +63,6 @@ public class TitanArthropleura extends Titan {
     // Solo para el dibujo
     private float curl;
     private float curlBefore;
-    private float open;
-    private float openBefore;
     private float turn;
     private float turnBefore;
 
@@ -795,18 +786,19 @@ public class TitanArthropleura extends Titan {
         }
         Act act = isDeadOrDying() ? Act.SLEEP : act();
         curlBefore = curl;
-        openBefore = open;
         turnBefore = turn;
         curl = Mth.approach(curl, act == Act.CURL || act == Act.ROLL ? 1.0F : 0.0F, act == Act.CURL ? 0.045F : 0.1F);
-        open = Mth.approach(open, act == Act.OPEN || act == Act.ERUPT && stateTicks < 26 ? 1.0F : 0.0F, 0.12F);
         if (act == Act.ROLL) {
             turn += (float) (Math.sqrt(distanceToSqr(xo, yo, zo)) / WHEEL);
         } else {
-            // Termina la vuelta, para desenroscarse derecho.
-            float full = Mth.TWO_PI * Mth.ceil(turn / Mth.TWO_PI - 0.001F);
-            turn = Mth.approach(turn, full, 0.35F);
-            if (turn >= full) {
-                turnBefore -= turn;
+            // Completa la vuelta, o la desanda si le falta menos, para desenroscarse derecho.
+            float whole = Mth.floor(turn / Mth.TWO_PI) * Mth.TWO_PI;
+            turn -= whole;
+            turnBefore -= whole;
+            float full = turn > Mth.PI ? Mth.TWO_PI : 0.0F;
+            turn = Mth.approach(turn, full, 0.5F);
+            if (full > 0.0F && turn >= full) {
+                turnBefore -= full;
                 turn = 0.0F;
             }
         }
@@ -817,36 +809,55 @@ public class TitanArthropleura extends Titan {
         return Mth.lerp(partialTick, curlBefore, curl);
     }
 
-    /** Cuánto levanta la parte de adelante, de 0 a 1. */
-    public float open(float partialTick) {
-        return Mth.lerp(partialTick, openBefore, open);
-    }
-
     /** Lo que lleva girado la rueda, en radianes. */
     public float turn(float partialTick) {
         return Mth.lerp(partialTick, turnBefore, turn);
     }
 
     @Override
-    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new GaitController<>(this, "body", 4, state -> {
-            if (isDeadOrDying()) {
-                return state.setAndContinue(DEATH);
-            }
-            return state.setAndContinue(switch (act()) {
-                case ROAR -> ROAR;
-                case CHARGE -> RUN;
-                case AIM, WINDUP -> WALK;
-                default -> IDLE;
-            });
-        }).setAnimationSpeedHandler(owner -> owner.isDeadOrDying() ? 1.0 : switch (owner.act()) {
-            case CHARGE -> 2.0;
-            // Patalea en el lugar mientras apunta.
-            case WINDUP -> 2.2;
-            case AIM -> 1.2;
-            case STUN -> 2.0;
-            default -> 1.0;
-        }));
+    public TitanClip clip() {
+        if (isDeadOrDying()) {
+            return TitanClip.once("death", -1.0, 4);
+        }
+        int t = stateTicks;
+        return switch (act()) {
+            case SLEEP -> TitanClip.loop("sleep", 1.0, 10);
+            case ROAR -> TitanClip.once("roar", t, 5);
+            case AIM -> TitanClip.loop("walk", 1.2, 4);
+            case WINDUP -> TitanClip.once("windup", t * 30.0 / TitanConfig.CHARGE_WARNING.get(), 3);
+            case CHARGE -> TitanClip.loop("charge", TitanConfig.CHARGE_SPEED.get() / 0.85, 2);
+            case STUN -> t < CRASH ? TitanClip.once("crash", t, 1) : TitanClip.loop("stunned");
+            case DIG, LEAVE -> TitanClip.once("dig", t * 24.0 / SINK, 2);
+            case ERUPT -> TitanClip.once("emerge", t, 0);
+            case CURL -> TitanClip.once("curl", t * 36.0 / TitanConfig.CURL_WARNING.get(), 3);
+            case ROLL -> TitanClip.loop("roll", 1.0, 2);
+            case OPEN -> t >= CRASH ? TitanClip.loop("exposed") : rolled() ? TitanClip.once("uncurl", t, 0) : TitanClip.once("crash", t, 1);
+            default -> TitanClip.loop("idle");
+        };
+    }
+
+    private boolean rolled() {
+        return before() == Act.ROLL.ordinal() || before() == Act.CURL.ordinal();
+    }
+
+    /** La panza: late fuerte mientras está a la vista. */
+    @Override
+    public float exposedGlow(float partialTick) {
+        float time = stateTime(partialTick);
+        return isDeadOrDying() || act() != Act.OPEN ? 0.0F : Mth.clamp(time / 10.0F, 0.0F, 1.0F) * (0.72F + 0.28F * Mth.sin(time * 0.45F));
+    }
+
+    /** Dormido, las brasas laten despacio. Antes de embestir y al enroscarse se avivan. */
+    @Override
+    public float flash(float partialTick) {
+        float time = stateTime(partialTick);
+        return isDeadOrDying() ? 0.0F : switch (act()) {
+            case SLEEP -> 0.3F + 0.3F * Mth.sin(time * Mth.TWO_PI / 120.0F);
+            case WINDUP -> Mth.clamp(time / TitanConfig.CHARGE_WARNING.get(), 0.0F, 1.0F) * (0.7F + 0.3F * Mth.sin(time * 1.4F));
+            case CURL -> Mth.clamp(time / TitanConfig.CURL_WARNING.get(), 0.0F, 1.0F) * 0.8F;
+            case CHARGE, ROLL -> 0.6F;
+            default -> 0.0F;
+        };
     }
 
     // --- voz ---

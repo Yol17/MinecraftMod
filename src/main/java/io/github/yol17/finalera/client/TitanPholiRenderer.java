@@ -1,6 +1,7 @@
 package io.github.yol17.finalera.client;
 
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.titan.Titan;
 import io.github.yol17.finalera.titan.TitanPholiderpeton;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -12,12 +13,13 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
-/** El Pholiderpeton titán: la boca, el coletazo y la panza arriba se arman acá mientras no tengan su propia animación. */
+/** El Pholiderpeton titán: pierde las costras y la cola sigue al cuerpo cuando dobla. */
 public class TitanPholiRenderer extends GeoEntityRenderer<TitanPholiderpeton> {
     public TitanPholiRenderer(EntityRendererProvider.Context context) {
         super(context, new Model());
         shadowRadius = 1.6F;
         addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        addRenderLayer(new TitanGlowLayer<>(this, "_glowmask", Titan::flash));
     }
 
     @Override
@@ -49,18 +51,10 @@ public class TitanPholiRenderer extends GeoEntityRenderer<TitanPholiderpeton> {
                 return;
             }
             float roll = titan.roll(partial);
-            float whip = titan.whip(partial);
             for (int i = 1; i <= 8; i++) {
                 GeoBone link = bone("b" + i);
-                link.setRotY(link.getRotY() - titan.motion().bend(i, partial) * Mth.DEG_TO_RAD * (1.0F - roll) + whip * 0.22F);
+                link.setRotY(link.getRotY() - titan.motion().bend(i, partial) * Mth.DEG_TO_RAD * (1.0F - roll));
             }
-            float open = titan.jaw(partial);
-            GeoBone jaw = bone("jaw");
-            jaw.setRotX(jaw.getRotX() - 0.75F * open);
-            GeoBone head = bone("head");
-            head.setRotX(head.getRotX() + 0.3F * open);
-            GeoBone body = bone("body");
-            body.setRotZ(body.getRotZ() + Mth.PI * roll * roll * (3.0F - 2.0F * roll));
         }
 
         private GeoBone bone(String name) {

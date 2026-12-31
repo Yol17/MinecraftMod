@@ -66,6 +66,9 @@ public abstract class Titan extends Mob implements Wildlife {
     protected final TitanPart[] parts;
     /** Ticks que lleva en lo que está haciendo. En el cliente también corre. */
     protected int stateTicks;
+    /** Lo que se ve ahora y lo que hacía antes, para encadenar las animaciones. */
+    private int shown;
+    private int before;
     private BlockPos home;
     private int radius = 32;
     /** Lo puso un campo de batalla, y no un huevo o un comando. */
@@ -259,6 +262,10 @@ public abstract class Titan extends Mob implements Wildlife {
         motion.tick(false);
         if (level().isClientSide) {
             stateTicks++;
+            if (shown != state()) {
+                before = shown;
+                shown = state();
+            }
         }
         placeParts();
     }
@@ -711,7 +718,25 @@ public abstract class Titan extends Mob implements Wildlife {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        motion.register(this, controllers, false, false);
+        controllers.add(new TitanController(this));
+    }
+
+    /** Qué animación le toca en este momento. */
+    public abstract TitanClip clip();
+
+    /** Lo que estaba haciendo antes de esto. Solo en el cliente. */
+    protected int before() {
+        return before;
+    }
+
+    /** Cuánto se enciende lo que hay que pegarle, de 0 a 1. */
+    public float exposedGlow(float partialTick) {
+        return 0.0F;
+    }
+
+    /** Cuánto más de lo normal brilla todo lo encendido, de 0 a 1. */
+    public float flash(float partialTick) {
+        return 0.0F;
     }
 
     public float stateTime(float partialTick) {

@@ -1,6 +1,7 @@
 package io.github.yol17.finalera.client;
 
 import io.github.yol17.finalera.FinalEra;
+import io.github.yol17.finalera.titan.Titan;
 import io.github.yol17.finalera.titan.TitanArthropleura;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -12,12 +13,14 @@ import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
-/** El Arthropleura titán: esconde las costras que perdió, y arma la rueda y la panza al aire mientras no tengan su propia animación. */
+/** El Arthropleura titán: esconde las costras que perdió, y hace girar la rueda. */
 public class TitanRenderer extends GeoEntityRenderer<TitanArthropleura> {
     public TitanRenderer(EntityRendererProvider.Context context) {
         super(context, new Model());
         shadowRadius = 2.2F;
         addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        addRenderLayer(new TitanGlowLayer<>(this, "_glowmask", Titan::flash));
+        addRenderLayer(new TitanGlowLayer<>(this, "_exposed", Titan::exposedGlow));
     }
 
     @Override
@@ -32,12 +35,8 @@ public class TitanRenderer extends GeoEntityRenderer<TitanArthropleura> {
     }
 
     private static class Model extends DefaultedEntityGeoModel<TitanArthropleura> {
-        /** Grados que dobla cada tramo para cerrar el círculo. */
-        private static final float LINK = 0.46F;
         /** Del centro de la rueda al lomo, en píxeles. */
         private static final float SPINE = 44.0F;
-        /** Lo que levanta cada tramo de adelante; el último es la cabeza, que vuelve a mirar al frente. */
-        private static final float[] LIFT = {0.2F, 0.34F, 0.34F, 0.22F, -0.14F, -0.5F};
 
         Model() {
             super(ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "titan_arthropleura"));
@@ -58,28 +57,16 @@ public class TitanRenderer extends GeoEntityRenderer<TitanArthropleura> {
                 return;
             }
             float curl = ease(titan.curl(partial));
-            float open = ease(titan.open(partial)) * (1.0F - curl);
             for (int i = 1; i <= 8; i++) {
                 GeoBone link = bone("b" + i);
                 link.setRotY(link.getRotY() - titan.motion().bend(i, partial) * Mth.DEG_TO_RAD * (1.0F - curl));
-                link.setRotX(link.getRotX() + LINK * curl);
             }
-            for (int i = 1; i <= 5; i++) {
-                GeoBone link = bone("f" + i);
-                link.setRotX(link.getRotX() - LINK * curl + LIFT[i - 1] * open);
-            }
-            GeoBone head = bone("head");
-            head.setRotX(head.getRotX() - 0.7F * curl + LIFT[5] * open);
-            for (int side = -1; side <= 1; side += 2) {
-                GeoBone jaw = bone(side > 0 ? "r_jaw" : "l_jaw");
-                jaw.setRotY(jaw.getRotY() + side * 0.5F * open);
-            }
-            // La rueda gira alrededor de su centro, que va siempre a la misma altura.
+            // Las animaciones dejan la rueda quieta y cerrada: acá gira alrededor de su centro.
             GeoBone body = bone("body");
             float spin = -titan.turn(partial);
             body.setRotX(body.getRotX() + spin);
-            body.setPosY(body.getPosY() + (TitanArthropleura.WHEEL * 16.0F + SPINE * Mth.cos(spin) - 28.0F) * curl);
-            body.setPosZ(body.getPosZ() + (SPINE * Mth.sin(spin) + 20.0F) * curl);
+            body.setPosY(body.getPosY() + SPINE * (Mth.cos(spin) - 1.0F) * curl);
+            body.setPosZ(body.getPosZ() + SPINE * Mth.sin(spin) * curl);
         }
 
         private static float ease(float value) {

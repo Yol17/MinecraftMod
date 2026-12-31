@@ -25,6 +25,11 @@ public record TitanClip(RawAnimation animation, double clock, double speed, int 
         return new TitanClip(ONCE.computeIfAbsent(name, key -> RawAnimation.begin().thenPlayAndHold(key)), clock, 1.0, blend);
     }
 
+    /** Se repite, pero cada vuelta empieza cuando lo dice el reloj. */
+    public static TitanClip beat(String name, double clock, int blend) {
+        return new TitanClip(LOOPS.computeIfAbsent(name, key -> RawAnimation.begin().thenLoop(key)), clock, 1.0, blend);
+    }
+
     /** El golpe de la animación cae en "drawn" y el del juego en "real": hasta ahí se estira, y después sigue a su velocidad. */
     public static double hit(double time, double real, double drawn) {
         return time < real ? time * drawn / real : drawn + time - real;

@@ -1229,6 +1229,13 @@ public class TitanMeganeura extends Titan {
     protected void positionRider(Entity rider, MoveFunction move) {
         Vec3 way = heading(yBodyRot);
         Vec3 spot = act() == Act.CARRY ? position().add(way.scale(0.9)).add(0.0, -0.6, 0.0) : position().add(way.scale(0.1)).add(0.0, 3.3, 0.0);
+        double spin = act() == Act.BUCK && level().isClientSide ? stateTicks - 2 * GRIP_WARNING - GRIP : 0.0;
+        if (spin > 0.0) {
+            // En la vuelta entera, el jinete gira con ella.
+            double turned = Mth.clamp((spin / GRIP - 0.1) / 0.75, 0.0, 1.0);
+            double roll = Math.PI * 2.0 * turned * turned * (3.0 - 2.0 * turned);
+            spot = spot.add(new Vec3(way.z, 0.0, -way.x).scale(0.8 * Math.sin(roll))).add(0.0, 0.8 * (Math.cos(roll) - 1.0), 0.0);
+        }
         move.accept(rider, spot.x, spot.y, spot.z);
     }
 
@@ -1279,7 +1286,8 @@ public class TitanMeganeura extends Titan {
         };
         float spin = Mth.wrapDegrees(yBodyRot - yBodyRotO);
         double rise = getY() - yo;
-        bank += ((flying ? Mth.clamp(spin * 0.12F, -0.7F, 0.7F) : 0.0F) - bank) * 0.2F;
+        // En el volantazo ya se vuelca la animación.
+        bank += ((flying && act != Act.SWERVE ? Mth.clamp(spin * 0.12F, -0.7F, 0.7F) : 0.0F) - bank) * 0.2F;
         pitch += ((flying ? (float) Mth.clamp(rise * 0.9, -0.7, 0.6) : 0.0F) - pitch) * 0.2F;
     }
 
@@ -1321,14 +1329,24 @@ public class TitanMeganeura extends Titan {
             case CARRY -> t < 7 ? TitanClip.once("snatch", 7 + t, 1) : TitanClip.loop("carry", 1.0, 3);
             case REST -> t < 16 && before() == Act.APPROACH.ordinal() ? TitanClip.once("land", t, 2) : TitanClip.loop("rest", 1.0, 5);
             case GUST -> TitanClip.once("gust", TitanClip.hit(t, span(), 16.0), 3);
-            // Se eriza y tiembla: primero de a poco, y al final entera.
-            case DISCHARGE -> t < span() ? TitanClip.loop("stunned", 1.0 + 3.0 * t / span(), 3) : TitanClip.once("shocked", t - span(), 0);
-            case SHED -> TitanClip.loop("buck_warn", 1.5, 3);
-            case SUMMON, TEMPEST -> TitanClip.loop("hover", 2.0, 5);
+            case DISCHARGE -> t < span() ? TitanClip.once("charge_up", t * 20.0 / span(), 3) : TitanClip.once("discharge", t - span(), 0);
+            // Lo mismo que posada: si el jinete ve las alas juntas, tiene que tirarse.
+            case SHED -> TitanClip.once("charge_up", t * 20.0 / span(), 3);
+            case SWERVE -> TitanClip.once("swerve", TitanClip.hit(t, span(), 10.0), 3);
+            case CHASER -> TitanClip.loop("chase", 1.0, 5);
+            case SUMMON -> TitanClip.once("summon", t * 84.0 / span(), 6);
+            // Un sacudón por cada tanda de rayos.
+            case TEMPEST -> TitanClip.beat("tempest", Math.floorMod(t - 1, 14) * 20.0 / 14.0, 3);
             case SHOCK -> TitanClip.once("shocked", t * 20.0 / SHOCKED, 0);
             case FALL -> TitanClip.loop("fall", 1.0, 3);
             case STUNNED -> TitanClip.loop("stunned", 1.0, 3);
-            case BUCK -> t < GRIP_WARNING ? TitanClip.once("buck_warn", t * 22.0 / GRIP_WARNING, 3) : TitanClip.loop("buck", 1.0, 2);
+            case BUCK -> {
+                // Si corcovea dos veces seguidas, acá el reloj sigue de largo.
+                int again = t - GRIP_WARNING - GRIP;
+                int warned = again < 0 ? t : again;
+                yield warned < GRIP_WARNING ? TitanClip.once("buck_warn", warned * 22.0 / GRIP_WARNING, 3) : again < 0 ? TitanClip.loop("buck", 1.0, 2) : TitanClip.once("buck_roll", (warned - GRIP_WARNING) * 20.0 / GRIP, 1);
+            }
+            case CIRCLE -> t < 10 && before() == Act.SHED.ordinal() ? TitanClip.once("discharge", t, 0) : TitanClip.loop("fly");
             default -> TitanClip.loop("fly");
         };
     }
@@ -1340,6 +1358,11 @@ public class TitanMeganeura extends Titan {
     /** El abdomen, mientras se le puede pegar. */
     @Override
     public float exposedGlow(float partialTick) {
+        if (!isDeadOrDying() && (act() == Act.DISCHARGE || act() == Act.SHED) && stateTicks < span()) {
+            // Titila cada vez más rápido.
+            float full = stateTime(partialTick) / span();
+            return Mth.sin(Mth.TWO_PI * full * (1.5F + 5.0F * full)) > 0.0F ? 0.5F + 0.5F * full : 0.05F;
+        }
         return isDeadOrDying() || !isExposed(parts[4]) ? 0.0F : 0.65F + 0.35F * Mth.sin((tickCount + partialTick) * 0.4F);
     }
 

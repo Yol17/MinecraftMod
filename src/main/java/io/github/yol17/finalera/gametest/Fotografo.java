@@ -100,7 +100,7 @@ public final class Fotografo {
             FotosLibro.run(mc);
             return;
         }
-        if (SCENE.startsWith("titan_actos_")) {
+        if (SCENE.startsWith("titan_actos_") || SCENE.startsWith("titan_extra_")) {
             FotosActos.run(mc, SCENE);
             return;
         }

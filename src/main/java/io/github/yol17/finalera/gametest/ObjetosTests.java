@@ -282,7 +282,11 @@ public class ObjetosTests {
     public static void elOrthacanthusVaALaCarnadaEnElAgua(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos corner = new BlockPos(41600, 120, 41000);
-        level.setChunkForced(corner.getX() >> 4, corner.getZ() >> 4, true);
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                level.setChunkForced((corner.getX() >> 4) + x, (corner.getZ() >> 4) + z, true);
+            }
+        }
         for (BlockPos pos : BlockPos.betweenClosed(corner.offset(0, 0, 4), corner.offset(15, 5, 12))) {
             boolean wall = pos.getX() == corner.getX() || pos.getX() == corner.getX() + 15 || pos.getZ() == corner.getZ() + 4 || pos.getZ() == corner.getZ() + 12 || pos.getY() == corner.getY();
             level.setBlock(pos, wall ? Blocks.STONE.defaultBlockState() : Blocks.WATER.defaultBlockState(), 2);
@@ -296,7 +300,11 @@ public class ObjetosTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(!bait.isAlive(), "No se la comió: está a " + Math.sqrt(shark.distanceToSqr(bait)));
             shark.discard();
-            level.setChunkForced(corner.getX() >> 4, corner.getZ() >> 4, false);
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    level.setChunkForced((corner.getX() >> 4) + x, (corner.getZ() >> 4) + z, false);
+                }
+            }
         });
     }
 

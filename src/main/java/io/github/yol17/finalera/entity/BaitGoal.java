@@ -53,14 +53,21 @@ public class BaitGoal extends Goal {
             return false;
         }
         bait = null;
-        // El que vive en el agua solo va a la que cayó en el agua.
         for (ItemEntity item : hunter.level().getEntitiesOfClass(ItemEntity.class, hunter.getBoundingBox().inflate(SMELL, 8.0, SMELL),
-                item -> item.getItem().is(ModItems.BAIT.get()) && (item.isInWater() ? hunter.isInWater() || hunter instanceof Pholiderpeton : item.onGround() && !(hunter instanceof WaterFauna)))) {
+                item -> item.getItem().is(ModItems.BAIT.get()) && reaches(item))) {
             if (bait == null || hunter.distanceToSqr(item) < hunter.distanceToSqr(bait)) {
                 bait = item;
             }
         }
         return bait != null;
+    }
+
+    /** En el agua, los que están en el agua; en tierra, los que caminan, y el Pholiderpeton cuando salió. */
+    private boolean reaches(ItemEntity item) {
+        if (item.isInWater()) {
+            return hunter.isInWater();
+        }
+        return item.onGround() && !hunter.isInWater() && (!(hunter instanceof WaterFauna) || hunter instanceof Pholiderpeton);
     }
 
     @Override

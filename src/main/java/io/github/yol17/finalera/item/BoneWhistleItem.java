@@ -25,7 +25,7 @@ public class BoneWhistleItem extends Item {
     /** @return cuántos hicieron caso */
     public static int call(Player player, boolean stay) {
         List<Dinosaur> own = player.level().getEntitiesOfClass(Dinosaur.class, player.getBoundingBox().inflate(REACH),
-                one -> one.isClone() && one.isOwnedBy(player) && one.getTrust() >= Dinosaur.TRUST_OBEY && !one.isVehicle());
+                one -> one.isClone() && player.getUUID().equals(one.getOwnerUUID()) && one.getTrust() >= Dinosaur.TRUST_OBEY && !one.isVehicle());
         for (Dinosaur one : own) {
             one.setTarget(null);
             if (one.isSleeping()) {

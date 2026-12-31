@@ -457,7 +457,8 @@ public class TitanMeganeura extends Titan {
 
     private void choose() {
         turn++;
-        if (seen >= 2 && (turn - lastTempest >= 6 && random.nextInt(2) == 0 || turn - lastTempest >= 8)) {
+        // En la última fase no falta: la primera cosa después de haberse cansado una vez, y después cada tanto.
+        if (seen == 3 && (lastTempest == 0 ? turn >= 3 : turn - lastTempest >= 5) || seen == 2 && (turn - lastTempest >= 6 && random.nextInt(2) == 0 || turn - lastTempest >= 8)) {
             lastTempest = turn;
             summon();
             return;

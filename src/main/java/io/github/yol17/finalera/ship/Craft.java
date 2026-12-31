@@ -36,10 +36,16 @@ public record Craft(Room room, int stage, ItemLike item, int count, Trait trait,
         if (all == null) {
             all = List.of(
                     make(Room.WORKSHOP, 1, ModItems.CHITIN_SPEAR, 1, of(ModItems.CHITIN, 4), of(ModBlocks.LEPIDODENDRON_PLANKS, 6), of(Items.COPPER_INGOT, 2)),
+                    make(Room.WORKSHOP, 1, ModItems.CHITIN_PICKAXE, 1, of(ModItems.CHITIN, 5), of(ModBlocks.LEPIDODENDRON_PLANKS, 4), of(Items.COPPER_INGOT, 2)),
+                    make(Room.WORKSHOP, 1, ModItems.SCALE_SHIELD, 1, of(ModItems.HARD_SCALE, 8), of(ModBlocks.LEPIDODENDRON_PLANKS, 4), of(Items.COPPER_INGOT, 3)),
                     make(Room.WORKSHOP, 1, ModItems.CHITIN_HELMET, 1, of(ModItems.CHITIN, 5), of(Items.COPPER_INGOT, 3)),
                     make(Room.WORKSHOP, 1, ModItems.CHITIN_CHESTPLATE, 1, of(ModItems.CHITIN, 8), of(Items.COPPER_INGOT, 5)),
                     make(Room.WORKSHOP, 1, ModItems.CHITIN_LEGGINGS, 1, of(ModItems.CHITIN, 7), of(Items.COPPER_INGOT, 4)),
                     make(Room.WORKSHOP, 1, ModItems.CHITIN_BOOTS, 1, of(ModItems.CHITIN, 4), of(Items.COPPER_INGOT, 3)),
+                    make(Room.WORKSHOP, 1, ModItems.BLACK_CHITIN_HELMET, 1, of(ModItems.CHITIN_HELMET, 1), of(ModItems.ARTHROPLEURA_PLATE, 1), of(ModItems.ANTHRACITE, 4), of(ModItems.RESIN, 2)),
+                    make(Room.WORKSHOP, 1, ModItems.BLACK_CHITIN_CHESTPLATE, 1, of(ModItems.CHITIN_CHESTPLATE, 1), of(ModItems.ARTHROPLEURA_PLATE, 1), of(ModItems.ANTHRACITE, 4), of(ModItems.RESIN, 2)),
+                    make(Room.WORKSHOP, 1, ModItems.BLACK_CHITIN_LEGGINGS, 1, of(ModItems.CHITIN_LEGGINGS, 1), of(ModItems.ARTHROPLEURA_PLATE, 1), of(ModItems.ANTHRACITE, 4), of(ModItems.RESIN, 2)),
+                    make(Room.WORKSHOP, 1, ModItems.BLACK_CHITIN_BOOTS, 1, of(ModItems.CHITIN_BOOTS, 1), of(ModItems.ARTHROPLEURA_PLATE, 1), of(ModItems.ANTHRACITE, 4), of(ModItems.RESIN, 2)),
                     make(Room.WORKSHOP, 1, ModItems.MUD_BOOTS, 1, of(ModItems.CHITIN_BOOTS, 1), of(ModItems.PHOLIDERPETON_HIDE, 5), of(ModItems.RESIN, 4)),
                     make(Room.WORKSHOP, 1, ModItems.GLIDER, 1, of(ModItems.MEGANEURA_WING, 4), of(ModItems.CHITIN, 4), of(ModItems.RESIN, 4)),
                     make(Room.WORKSHOP, 1, ModItems.DIVER_HELMET, 1, of(ModItems.NACRE_SHELL, 5), of(Items.GLASS, 2), of(ModItems.CHITIN, 2)),
@@ -93,6 +99,23 @@ public record Craft(Room room, int stage, ItemLike item, int count, Trait trait,
         return player.isCreative() || needs.stream().allMatch(need -> player.getInventory().countItem(need.item().asItem()) >= need.count());
     }
 
+    /** Si se mejora una pieza de armadura, la nueva se queda con los encantamientos y el nombre de la que se gasta. */
+    private ItemStack inherit(Player player, ItemStack made) {
+        for (Supply need : needs) {
+            if (need.item().asItem() instanceof net.minecraft.world.item.ArmorItem old) {
+                for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+                    ItemStack worn = player.getInventory().getItem(slot);
+                    if (worn.is(old)) {
+                        made.set(net.minecraft.core.component.DataComponents.ENCHANTMENTS, worn.getEnchantments());
+                        made.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, worn.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME));
+                        return made;
+                    }
+                }
+            }
+        }
+        return made;
+    }
+
     /** Cobra los materiales y entrega. */
     public boolean perform(Player player) {
         if (!isReady(player)) {
@@ -100,7 +123,7 @@ public record Craft(Room room, int stage, ItemLike item, int count, Trait trait,
         }
         List<ItemStack> given = new ArrayList<>();
         if (trait == null) {
-            given.add(icon());
+            given.add(inherit(player, icon()));
         } else {
             ItemStack egg = player.getInventory().removeItem(egg(player.getInventory()), 1);
             egg.set(ModDataComponents.TRAIT.get(), trait);

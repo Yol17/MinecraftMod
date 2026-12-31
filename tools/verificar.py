@@ -43,7 +43,7 @@ assert len(epocas) == 10
 claves += [f"message.finalera.welcome.{e}" for e in epocas]
 D = Path("src/main/resources/data/finalera")
 fauna = re.findall(r'ENTITIES\.register\("(\w+)"', (J / "registry/ModEntities.java").read_text())
-fauna = [f for f in fauna if f not in ("bolas", "gas_bottle")]  # se dibuja con su objeto
+fauna = [f for f in fauna if f not in ("bolas", "gas_bottle", "dna_dart")]  # se dibuja con su objeto
 for a in fauna:
     claves.append(f"entity.finalera.{a}"); existe("textures", f"finalera:entity/{a}")
 rasgos = re.findall(r'FEATURES\.register\("(\w+)"', (J / "registry/ModFeatures.java").read_text())

@@ -13,7 +13,11 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.ArmorItem;
+import io.github.yol17.finalera.item.BloodDartItem;
 import io.github.yol17.finalera.item.BolasItem;
+import io.github.yol17.finalera.item.DnaDartItem;
+import io.github.yol17.finalera.item.ScaleShieldItem;
+import net.minecraft.world.item.PickaxeItem;
 import io.github.yol17.finalera.item.HookItem;
 import io.github.yol17.finalera.item.VolcanicAxeItem;
 import io.github.yol17.finalera.item.GliderItem;
@@ -127,6 +131,19 @@ public final class ModItems {
     public static final DeferredItem<Item> PHOLIDERPETON_HIDE = ITEMS.registerSimpleItem("pholiderpeton_hide", new Item.Properties().rarity(Rarity.RARE).fireResistant());
     /** Una placa del Arthropleura titán: deja cuatro, una por pieza de la armadura de quitina negra. */
     public static final DeferredItem<Item> ARTHROPLEURA_PLATE = ITEMS.registerSimpleItem("arthropleura_plate", new Item.Properties().rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<SetArmorItem> BLACK_CHITIN_HELMET = ITEMS.registerItem("black_chitin_helmet", properties -> new SetArmorItem(ModArmor.BLACK_CHITIN, ArmorItem.Type.HELMET, properties, "black_chitin"),
+            new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(28)).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<SetArmorItem> BLACK_CHITIN_CHESTPLATE = ITEMS.registerItem("black_chitin_chestplate", properties -> new SetArmorItem(ModArmor.BLACK_CHITIN, ArmorItem.Type.CHESTPLATE, properties, "black_chitin"),
+            new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(28)).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<SetArmorItem> BLACK_CHITIN_LEGGINGS = ITEMS.registerItem("black_chitin_leggings", properties -> new SetArmorItem(ModArmor.BLACK_CHITIN, ArmorItem.Type.LEGGINGS, properties, "black_chitin"),
+            new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(28)).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<SetArmorItem> BLACK_CHITIN_BOOTS = ITEMS.registerItem("black_chitin_boots", properties -> new SetArmorItem(ModArmor.BLACK_CHITIN, ArmorItem.Type.BOOTS, properties, "black_chitin"),
+            new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(28)).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<PickaxeItem> CHITIN_PICKAXE = ITEMS.registerItem("chitin_pickaxe", properties -> new PickaxeItem(ModArmor.CHITIN_TIER, properties),
+            new Item.Properties().attributes(PickaxeItem.createAttributes(ModArmor.CHITIN_TIER, 1.0F, -2.8F)));
+    public static final DeferredItem<ScaleShieldItem> SCALE_SHIELD = ITEMS.registerItem("scale_shield", ScaleShieldItem::new, new Item.Properties().durability(480));
+    public static final DeferredItem<DnaDartItem> DNA_DART = ITEMS.registerItem("dna_dart", DnaDartItem::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<BloodDartItem> BLOOD_DART = ITEMS.registerItem("blood_dart", BloodDartItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> MILLIPEDE_SPINE = ITEMS.registerSimpleItem("millipede_spine");
     /** Escama en rombo del Megalichthys, dura como un hueso. */
     public static final DeferredItem<Item> HARD_SCALE = ITEMS.registerSimpleItem("hard_scale");

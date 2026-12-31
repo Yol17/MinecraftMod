@@ -37,7 +37,14 @@ public class FinalEraClient {
         modBus.addListener(FinalEraClient::registerRenderers);
         modBus.addListener(FinalEraClient::registerFluids);
         modBus.addListener(FinalEraClient::registerScreens);
+        modBus.addListener(FinalEraClient::registerPoses);
         TravelEffects.register(modBus, NeoForge.EVENT_BUS);
+    }
+
+    /** El escudo se levanta al usarlo. */
+    private static void registerPoses(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+        event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(io.github.yol17.finalera.registry.ModItems.SCALE_SHIELD.get(),
+                ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "blocking"), (stack, level, holder, seed) -> holder != null && holder.isUsingItem() && holder.getUseItem() == stack ? 1.0F : 0.0F));
     }
 
     private static void registerScreens(RegisterMenuScreensEvent event) {
@@ -47,6 +54,7 @@ public class FinalEraClient {
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.BOLAS.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.3F, false));
+        event.registerEntityRenderer(ModEntities.DNA_DART.get(), context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 0.8F, false));
         event.registerBlockEntityRenderer(ModBlockEntities.TIME_MACHINE.get(), context -> new TimeMachineRenderer());
         event.registerEntityRenderer(ModEntities.GASPARINISAURA.get(), context -> new GeoDinosaurRenderer<>(context, Species.GASPARINISAURA, 1.0F));
         event.registerEntityRenderer(ModEntities.AMARGASAURUS.get(), context -> new GeoDinosaurRenderer<>(context, Species.AMARGASAURUS, 1.6F));

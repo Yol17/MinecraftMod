@@ -20,10 +20,13 @@ public class StationScreen extends Screen {
     private static final int HEIGHT = 204;
     private static final int LIST = 116;
     private static final int ROW = 13;
+    private static final int SHOWN = 13;
     private final BlockPos pos;
     private final Room room;
     private final List<Craft> crafts;
     private int chosen;
+    /** La primera que se ve: con la rueda se baja por la lista. */
+    private int first;
     private Button make;
 
     public StationScreen(BlockPos pos, Room room) {
@@ -60,12 +63,18 @@ public class StationScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int row = (int) Math.floor((mouseY - top() - 24) / ROW);
-        if (mouseX >= left() + 6 && mouseX < left() + LIST + 6 && row >= 0 && row < crafts.size()) {
-            chosen = row;
+        if (mouseX >= left() + 6 && mouseX < left() + LIST + 6 && row >= 0 && row < SHOWN && first + row < crafts.size()) {
+            chosen = first + row;
             tick();
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double sideways, double up) {
+        first = Math.clamp(first - (int) Math.signum(up), 0, Math.max(0, crafts.size() - SHOWN));
+        return true;
     }
 
     @Override
@@ -81,15 +90,21 @@ public class StationScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         int stage = stage();
         graphics.drawCenteredString(font, title, width / 2, top() + 8, 0xFFFFBE50);
-        for (int i = 0; i < crafts.size(); i++) {
+        for (int i = first; i < Math.min(crafts.size(), first + SHOWN); i++) {
             Craft craft = crafts.get(i);
-            int y = top() + 24 + i * ROW;
+            int y = top() + 24 + (i - first) * ROW;
             boolean open = craft.stage() <= stage;
             if (i == chosen) {
                 graphics.fill(left() + 5, y - 1, left() + LIST + 6, y + ROW - 2, 0x70B4703C);
             }
             String name = font.plainSubstrByWidth(craft.title().getString(), LIST - 6);
             graphics.drawString(font, name, left() + 9, y + 1, !open ? 0xFF77707C : craft.isReady(minecraft.player) ? 0xFF8FCB6A : 0xFFF4EBDD);
+        }
+        if (crafts.size() > SHOWN) {
+            int track = SHOWN * ROW;
+            int bar = track * SHOWN / crafts.size();
+            int at = top() + 23 + (track - bar) * first / (crafts.size() - SHOWN);
+            graphics.fill(left() + 2, at, left() + 4, at + bar, 0xFFB4703C);
         }
         Craft craft = crafts.get(chosen);
         int x = left() + LIST + 16;

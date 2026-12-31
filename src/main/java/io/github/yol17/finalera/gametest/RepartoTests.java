@@ -112,6 +112,18 @@ public class RepartoTests {
                 Pair<BlockPos, Holder<Biome>> found = past.findClosestBiome3d(biome -> biome.is(key), new BlockPos(place * 5000, 80, 0), 6400, 64, 64);
                 helper.assertTrue(found != null, "No aparece " + key.location());
                 BlockPos center = found.getFirst();
+                var relief = io.github.yol17.finalera.world.ReliefTerrain.of(past);
+                if (relief != null && ModBiomes.isRange(found.getSecond())) {
+                    // La cordillera de verdad, no la primera loma suelta.
+                    for (int i = 0; i < 20000; i++) {
+                        int x = place * 5000 + (int) (Math.cos(i * 2.4) * Math.sqrt(i) * 30.0);
+                        int z = (int) (Math.sin(i * 2.4) * Math.sqrt(i) * 30.0);
+                        if (relief.at(x, z).base > 104.0 && relief.at(x + 90, z).base > 92.0 && relief.at(x - 90, z).base > 92.0 && relief.at(x, z + 90).base > 92.0 && relief.at(x, z - 90).base > 92.0) {
+                            center = new BlockPos(x, 80, z);
+                            break;
+                        }
+                    }
+                }
                 // Hacia adentro, si se puede: en el borde se mezclan los del bioma de al lado.
                 for (int[] step : new int[][] {{0, 160}, {0, -160}, {160, 0}, {-160, 0}, {0, 80}, {0, -80}, {80, 0}, {-80, 0}}) {
                     if (past.getBiome(center.offset(step[0], 0, step[1])).is(key) && past.getBiome(center.offset(step[0] * 3 / 2, 0, step[1] * 3 / 2)).is(key)) {

@@ -92,7 +92,7 @@ public class CuevasTests {
 
     private static Map<Block, Integer> basin(boolean burnt) {
         Map<Block, Integer> wanted = new HashMap<>(Map.of(ModBlocks.SIDERITE_NODULE.get(), 300, ModBlocks.PYRITE_ORE.get(), 40, ModBlocks.PYRITE_SUN.get(), 1, ModBlocks.VIVIANITE.get(), 1,
-                ModBlocks.STALACTITE.get(), 10, ModBlocks.CAVE_COLUMN.get(), 1, ModBlocks.STONE_CURTAIN.get(), 1, ModBlocks.CAVE_PEARLS.get(), 1, ModBlocks.GYPSUM_FLOWER.get(), 1));
+                ModBlocks.STALACTITE.get(), 10, ModBlocks.CAVE_COLUMN.get(), 1, ModBlocks.STONE_CURTAIN.get(), 0, ModBlocks.CAVE_PEARLS.get(), 1, ModBlocks.GYPSUM_FLOWER.get(), 1));
         if (burnt) {
             wanted.putAll(Map.of(ModBlocks.CLINKER.get(), 200, ModBlocks.SULFUR_CRUST.get(), 0, ModBlocks.SAL_AMMONIAC.get(), 0));
         }

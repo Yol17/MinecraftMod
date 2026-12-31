@@ -79,7 +79,7 @@ public final class Fotografo {
                 mc.options.pauseOnLostFocus = false;
                 mc.options.gamma().set(1.0);
                 mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
-                mc.options.renderDistance().set(SCENE.equals("carnotaurus") ? 6 : SCENE.startsWith("sitio_altura") ? 14 : 10);
+                mc.options.renderDistance().set(SCENE.equals("carnotaurus") ? 6 : SCENE.startsWith("sitio_altura") ? 16 : 10);
                 LevelSettings settings = new LevelSettings("foto", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT);
                 mc.createWorldOpenFlows().createFreshLevel("foto", settings, new WorldOptions(1L, false, false),
                         registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
@@ -1276,11 +1276,25 @@ public final class Fotografo {
         }
     }
 
+    /** Desde lo alto, la niebla de la época no deja ver el relieve: en esas fotos se la corre. La del horizonte es como se ve jugando. */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST, receiveCanceled = true)
+    public static void onFog(net.neoforged.neoforge.client.event.ViewportEvent.RenderFog event) {
+        int shot = arrived < 1100 ? 0 : 1 + (arrived - 1100) / 800;
+        if (ON && SCENE.startsWith("sitio_altura") && shot < FRAMES.size() && !FRAMES.get(shot).name.equals("horizonte")) {
+            event.setNearPlaneDistance(170.0F);
+            event.setFarPlaneDistance(265.0F);
+            event.setCanceled(true);
+        }
+    }
+
     private static void shootFrames(Minecraft mc) throws Exception {
         arrived++;
         // La primera espera más: hay que cargar el lugar.
-        int shot = arrived < 700 ? 0 : 1 + (arrived - 700) / 240;
-        int since = arrived < 700 ? arrived : (arrived - 700) % 240;
+        boolean wide = SCENE.startsWith("sitio_altura");
+        int first = wide ? 1100 : 700;
+        int each = wide ? 800 : 240;
+        int shot = arrived < first ? 0 : 1 + (arrived - first) / each;
+        int since = arrived < first ? arrived : (arrived - first) % each;
         if (shot >= FRAMES.size()) {
             System.out.println("FOTO listo");
             mc.stop();
@@ -1299,7 +1313,7 @@ public final class Fotografo {
         if (frame.name.equals("derrumbe") && since == 180) {
             onServer(mc, player -> io.github.yol17.finalera.block.CrackedRockBlock.shake(player.serverLevel(), BlockPos.containing(frame.target)));
         }
-        if (since == (shot == 0 ? 690 : 225)) {
+        if (since == (shot == 0 ? first - 10 : each - 15)) {
             shoot(mc, SCENE + "_" + (char) ('a' + shot) + "_" + frame.name);
         }
     }
@@ -1398,7 +1412,11 @@ public final class Fotografo {
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
         past.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, player.server);
-        String[] wanted = SCENE.endsWith("a") ? new String[] {"llanura", "canaveral", "arena", "barro", "horizonte"} : new String[] {"lomas", "cumbres", "valle", "piedra", "camino"};
+        String[] wanted = switch (SCENE.charAt(SCENE.length() - 1)) {
+            case 'a' -> new String[] {"llanura", "canaveral", "horizonte", "lomas"};
+            case 'b' -> new String[] {"cumbres", "valle", "falda"};
+            default -> new String[] {"arena", "barro", "piedra", "laguna", "mar"};
+        };
         for (String name : wanted) {
             BlockPos best = null;
             double most = -1.0E9;
@@ -1410,16 +1428,31 @@ public final class Fotografo {
                     double score = switch (name) {
                         case "llanura" -> plain && !spot.reedy ? -Math.abs(spot.river - 22.0) + Math.min(24.0, spot.wide) * 2.0 : -1.0E9;
                         case "canaveral" -> plain && (spot.reedy || relief.isDry() && spot.river < 14.0) ? spot.wet * 40.0 - Math.max(0.0, 12.0 - spot.river) + (relief.isDry() ? spot.wide : 0.0) : -1.0E9;
-                        case "arena", "barro", "piedra" -> spot.shore == shore && Math.abs(spot.coast - 30.0) < 14.0 && relief.at(x + 60, z).shore == shore && relief.at(x - 60, z).shore == shore && relief.at(x + 60, z).coast > -20.0 ? 50.0 - Math.abs(relief.at(x + 60, z).coast - 30.0) : -1.0E9;
+                        case "laguna" -> !relief.isDry() && Math.abs(spot.coast + 60.0) < 12.0 && spot.shore == io.github.yol17.finalera.world.relief.Spot.Shore.MUD ? 0.0 : -1.0E9;
+                        case "mar" -> -Math.abs(spot.coast + 90.0) - (spot.shore == shore ? 0.0 : 500.0);
+                        case "arena", "barro", "piedra" -> spot.water == 0 && spot.river > 40.0 && spot.shore == shore && Math.abs(spot.coast - 30.0) < 14.0 && relief.at(x + 60, z).shore == shore && relief.at(x - 60, z).shore == shore && relief.at(x + 60, z).coast > -20.0 ? 50.0 - Math.abs(relief.at(x + 60, z).coast - 30.0) : -1.0E9;
                         case "lomas" -> spot.base > 72.0 && spot.base < 84.0 && spot.spine > 0.0 ? spot.height - spot.base : -1.0E9;
                         case "cumbres" -> spot.height;
                         case "valle" -> spot.water > 100 && spot.water < 135 && spot.river < 0.0 ? spot.wide * 4.0 + relief.at(x + 70, z).height + relief.at(x - 70, z).height - spot.height * 2.0 : -1.0E9;
-                        case "camino" -> spot.height > 105.0 && spot.height < 135.0 && spot.river < 20.0 && spot.spine > 0.0 ? spot.slope * -100.0 : -1.0E9;
+                        case "falda" -> spot.height > 112.0 && spot.height < 125.0 && spot.spine > 0.0 ? relief.at(x + (int) (spot.upX * 8.0), z + (int) (spot.upZ * 8.0)).height : -1.0E9;
                         default -> spot.base > 68.0 && spot.base < 71.0 && spot.spine > 1100.0 ? spot.height : -1.0E9;
                     };
                     if (score > most) {
                         most = score;
                         best = new BlockPos(x, spot.feet(), z);
+                    }
+                }
+            }
+            if (best == null) {
+                continue;
+            }
+            BlockPos peak = best;
+            if (name.equals("cumbres")) {
+                // Desde el valle de al lado, a media altura.
+                for (int i = 0; i < 24; i++) {
+                    BlockPos away = peak.offset((int) (Math.cos(i * Math.PI / 12.0) * 150.0), 0, (int) (Math.sin(i * Math.PI / 12.0) * 150.0));
+                    if (relief.at(away.getX(), away.getZ()).height < relief.at(best.getX(), best.getZ()).height) {
+                        best = away;
                     }
                 }
             }
@@ -1433,7 +1466,8 @@ public final class Fotografo {
                     sum += switch (name) {
                         case "llanura", "canaveral" -> spot.water > 0 ? 1.0 : 0.0;
                         case "arena", "barro", "piedra" -> spot.beach > 0.6 && spot.coast > 0.0 ? 1.0 : 0.0;
-                        case "horizonte" -> -Math.sin(angle) * -1.0;
+                        case "horizonte" -> Math.sin(angle);
+                        case "laguna", "mar" -> spot.coast > 0.0 ? 1.0 : 0.0;
                         default -> spot.height / 100.0;
                     };
                 }
@@ -1444,13 +1478,20 @@ public final class Fotografo {
             }
             double up = switch (name) {
                 case "cumbres" -> 24.0;
-                case "valle", "camino" -> 16.0;
+                case "valle", "falda" -> 34.0;
                 case "horizonte" -> 40.0;
                 case "arena", "barro", "piedra" -> 20.0;
                 default -> 36.0;
             };
             Vec3 eye = Vec3.atBottomCenterOf(best).add(0.0, up, 0.0);
-            double down = name.equals("horizonte") ? 4.0 : name.equals("valle") || name.equals("camino") ? 6.0 : up * 1.1;
+            double down = name.equals("horizonte") ? 4.0 : name.equals("valle") || name.equals("falda") ? 12.0 : up * 1.1;
+            if (name.equals("cumbres")) {
+                eye = new Vec3(eye.x, Math.max(eye.y, peak.getY() - 15.0), eye.z);
+                Vec3 to = Vec3.atCenterOf(peak).add(0.0, -45.0, 0.0);
+                FRAMES.add(new Frame(eye, to, name));
+                System.out.println("FOTO " + name + " en " + peak.toShortString());
+                continue;
+            }
             FRAMES.add(new Frame(eye, eye.add(Math.cos(turn) * 100.0, -down, Math.sin(turn) * 100.0), name));
             System.out.println("FOTO " + name + " en " + best.toShortString());
         }

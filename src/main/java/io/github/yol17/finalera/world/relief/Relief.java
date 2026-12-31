@@ -446,7 +446,10 @@ public final class Relief {
         double patch = noise.at(x, z, 58.0, 92);
         double wet = Math.clamp(0.52 + broad * 1.0 + patch * 0.4 - (dry ? 0.42 : 0.0), 0.0, 1.0);
         double flat = SEA + 1.55 + patch * 0.75 + noise.at(x, z, 24.0, 93) * 0.5 + noise.at(x, z, 9.0, 94) * 0.25 - smooth(0.3, 0.7, wet) * 2.0 + broad * -0.4;
-        if (dry) {
+        if (!dry) {
+            // El cañaveral está casi siempre con el agua a la rodilla.
+            flat -= smooth(0.04, 0.22, broad + patch * 0.25) * 0.55;
+        } else {
             // Cinco millones de años después el mar bajó: la misma llanura queda más alta y ondulada.
             flat = SEA + 3.4 + broad * 2.6 + patch * 1.6 + noise.at(x, z, 24.0, 93) * 0.5 + noise.at(x, z, 9.0, 94) * 0.2 - smooth(0.45, 0.8, wet) * 3.4;
         }
@@ -498,7 +501,7 @@ public final class Relief {
             // Playo hasta bien adentro, después la plataforma y al final el océano.
             double depth = 0.35 + out / 24.0;
             depth = out > 110.0 ? 4.9 + (out - 110.0) / 60.0 : depth;
-            depth = out > 520.0 ? 11.7 + (out - 520.0) / 24.0 : depth;
+            depth = out > 520.0 ? 11.7 + (out - 520.0) / 11.0 : depth;
             depth = Math.min(depth, 44.0) + noise.at(x, z, 60.0, 121) * Math.min(3.0, out / 90.0) + noise.at(x, z, 19.0, 122) * Math.min(0.8, out / 60.0);
             // Bancos de arena paralelos a la costa.
             depth -= Math.max(0.0, Math.sin(out / 15.0 + noise.at(x, z, 80.0, 123) * 2.0)) * smooth(12.0, 40.0, out) * (1.0 - smooth(110.0, 200.0, out)) * 0.9;

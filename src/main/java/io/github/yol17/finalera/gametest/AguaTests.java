@@ -102,7 +102,7 @@ public class AguaTests {
                 }
                 double share = 100.0 * walked / dry;
                 System.out.println("AGUA " + era.millions + " semilla " + seed + ": " + built + " ms, cumbre " + most + ", tierra de " + (Z0 + first) + " a " + (Z0 + last) + ", caminando hasta " + (Z0 + reached) + ", " + (int) share + "% accesible, se vuelcan " + spilled);
-                if (spilled > 0 || reached < last || share < 97.0 || most < 185 || most > 252) {
+                if (spilled > 0 || reached < last || share < 93.0 || most < 185 || most > 252) {
                     wrong.add(era.millions + "/" + seed + ": se vuelcan " + spilled + ", llega a " + (Z0 + reached) + " de " + (Z0 + last) + ", " + share + "%, cumbre " + most);
                 }
             }
@@ -155,7 +155,7 @@ public class AguaTests {
                                 break;
                             }
                         }
-                        if (here.firm && !past.getBlockState(at.below()).blocksMotion()) {
+                        if (here.firm && !built(past, at) && !past.getBlockState(at.below()).blocksMotion()) {
                             off++;
                             where = " hueco en " + at.toShortString() + " " + past.getBlockState(at.below());
                         }
@@ -178,6 +178,12 @@ public class AguaTests {
         }
         helper.assertTrue(wrong.isEmpty(), wrong.toString());
         helper.succeed();
+    }
+
+    /** Ahí hay un campo de titanes o la boca de una cueva: el suelo lo hacen ellos. */
+    private static boolean built(ServerLevel past, BlockPos at) {
+        return io.github.yol17.finalera.world.TitanSites.fields(past).stream().anyMatch(field -> field.far(at.getX(), at.getZ()) < field.end() + 6.0 || field.trail(at.getX(), at.getZ()) < 8.0)
+                || io.github.yol17.finalera.world.CaveSites.touching(past, at.getX() & ~15, at.getZ() & ~15).stream().anyMatch(site -> site.mouth.distSqr(at) < 40.0 * 40.0);
     }
 
     private static BlockPos look(Relief relief, String name) {

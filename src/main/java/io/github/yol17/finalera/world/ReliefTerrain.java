@@ -82,6 +82,7 @@ public final class ReliefTerrain {
                 case RANGE -> 0.8;
             };
             case EROSION -> place == Place.WET && !relief.isDry() ? 0.8 : 0.0;
+            case WEIRDNESS -> place == Place.FOREST ? -0.5 : 0.0;
             default -> place == Place.WET ? 0.5 : place == Place.FOREST ? -0.5 : 0.0;
         };
     }
@@ -140,7 +141,9 @@ public final class ReliefTerrain {
                 case SOLID -> context.blockY() < map.at(x, z).feet() ? 1.0 : -1.0;
                 case GUARD -> {
                     Spot spot = map.at(x, z);
-                    yield spot.firm && context.blockY() > spot.feet() - 11 ? 8.0 : 0.0;
+                    // Una cueva nunca queda con un techo finito ni socava una ladera: cuanto más empinado, más adentro empieza.
+                    double cover = spot.firm ? 11.0 : 9.0 + Math.min(30.0, spot.slope * 18.0);
+                    yield context.blockY() > spot.feet() - cover ? 8.0 : 0.0;
                 }
                 case NEAR -> (map.at(x, z).height - context.blockY()) * 0.1;
                 default -> climate(map, read, x, z);

@@ -362,7 +362,7 @@ final class FotosActos {
                 bot.setPos(spot(Math.sin(t * 0.03) * 12.0, 0, 8 + Math.cos(t * 0.03) * 12.0));
             }
         })));
-        TAKES.add(new Take("pozo", 120, new Vec3(-14, 6, 14), tell.andThen(t -> {
+        TAKES.add(new Take("pozo", 100, new Vec3(-14, 8, 14), tell.andThen(t -> {
             if (t == 0 && !one.pits().isEmpty()) {
                 Vec3 pit = Vec3.atBottomCenterOf(one.pits().getLast());
                 Vec3 way = spot(0, 0, 0).subtract(pit).multiply(1.0, 0.0, 1.0);
@@ -480,7 +480,7 @@ final class FotosActos {
                 one.act(TitanMeganeura.Act.SWERVE, 10);
             }
         })));
-        TAKES.add(new Take("tempestad", 150, new Vec3(-11, 3, 9), tell.andThen(t -> {
+        TAKES.add(new Take("tempestad", 150, new Vec3(-11, 7, 9), tell.andThen(t -> {
             if (t == 0) {
                 one.skipTo(2);
                 one.setPos(spot(0, 78, 0));
@@ -496,7 +496,8 @@ final class FotosActos {
                 bot.startUsingItem(InteractionHand.MAIN_HAND);
                 one.mount(bot);
             }
-            if (t == 15 || t == 45) {
+            // El segundo, antes de que termine el primero: así encadena los dos, como en la pelea.
+            if (t == 15 || t == 44) {
                 one.act(TitanMeganeura.Act.BUCK);
             }
             if (t == 78) {

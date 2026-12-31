@@ -91,7 +91,7 @@ def pholiderpeton():
     p |= A_.boca(17, 6, 48, 4, 0, 27); p["tongue"] = ("jaw", (0, -.8, -6), m0, [(-5, 0, -26, 10, 2, 26), (-3.5, .2, -32, 7, 2, 7)], "lengua"); p["throat"] = ("jaw", (0, 6, -2), m0, [(-10, -2, -24, 20, 6, 25), (-7, 2, -20, 14, 4, 18)], "mandibula")
     # Adentro del cuello y de la cabeza, escondidos: salen cuando infla el buche o los cachetes.
     p["buche"] = ("f1", (0, 0, 0), m0, [(-13, -10, -12, 26, 22, 13), (-10, -8, -14, 20, 20, 16)], "mandibula")
-    for l, g in (("r", -1), ("l", 1)): p[f"{l}_cheek"] = ("head", (g * 5, 0, -12), m0, [(-7 if g > 0 else -6, -7, -7, 13, 13, 16), (-6 if g > 0 else -7, -5, -9, 13, 9, 20)], "mandibula")
+    for l, g in (("r", -1), ("l", 1)): p[f"{l}_cheek"] = ("head", (g * 5, 0, -12), m0, [(-7 if g > 0 else -6, -10, -7, 13, 13, 16), (-6 if g > 0 else -7, -8, -9, 13, 9, 20)], "mandibula")
     t = lambda x, zs, y, sube=False: [(q * x - 1, y - (l if sube else 0), z, 2, l, 2) for z, l in zs for q in (-1, 1)]
     p["teeth"] = ("head", (0, 3, 0), m0, t(8.6, ((-45, 4), (-41, 6), (-37.5, 3), (-34, 4)), 0) + t(11, ((-31, 7), (-27, 4), (-23.5, 5), (-20, 3)), 0) + [(-6.5, 0, -50, 3, 9, 3), (3.5, 0, -50, 3, 4, 3), (-2.5, 0, -51, 2, 3, 2), (.5, 0, -51, 2, 3, 2)], "diente")
     p["teeth2"] = ("jaw", m0, m0, t(7.4, ((-46, 9), (-42, 3), (-38.5, 5), (-35, 3), (-31.5, 4), (-28, 3)), .3, True), "diente")
@@ -147,7 +147,7 @@ def piel_pholi():
             # Cicatrices viejas en el hocico, tres zarpazos en diagonal.
             if z == "cabeza" and px > -2 and -44 < lz < -24 and abs((lz * .6 + ly * 1.4 + 200) % 6) < 1 and -10 < ly < 1: return (186, 146, 116), .05
             if z == "cabeza" and grieta(px, py, pz, .3, 15, .03): return (36, 40, 32), 0           # surcos del hueso
-        if z == "cabeza" and cara == "down" and abs(px) < 11: return ((176, 82, 88) if r > .28 else (142, 58, 68)), (r - .5) * .2 - (.14 if abs(px) < 1.2 else 0)      # el paladar: se ve cuando respira
+        if (z == "cabeza" and cara == "down" or i["hueso"] == "jaw" and cara == "up") and abs(px) < 11: return ((176, 82, 88) if r > .28 else (142, 58, 68)), (r - .5) * .2 - (.14 if abs(px) < 1.2 else 0)      # el paladar: se ve cuando respira
         if z in ("cuerpo", "cabeza", "mandibula", "pata", "pie") and cara != "down":
             # El barro le llega hasta donde se hunde, y chorrea.
             nivel = 14 - 8 * (g - .3) - 5 * max(0, ruido(px * .5, 0, pz * .5, 12) - .55) * 4

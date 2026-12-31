@@ -105,6 +105,11 @@ public final class TitanWatch {
         near.forEach(titan -> titan.onGas(center));
     }
 
+    /** Si ese lugar es del campo de un titán. Las cuevas de abajo no cuentan. */
+    public static boolean isField(ServerLevel level, BlockPos pos) {
+        return TitanArenas.get(level).all().stream().anyMatch(site -> site.arena().contains(pos.getX(), pos.getZ(), 2.0) && pos.getY() > site.arena().center().getY() - 12);
+    }
+
     /** Si ese barro de más todavía tiene que estar: hay un titán peleando que creció su laguna hasta ahí. */
     public static boolean isFlooded(ServerLevel level, BlockPos pos) {
         for (TitanArenas.Site site : TitanArenas.get(level).all()) {

@@ -55,7 +55,10 @@ public final class TitanNotes {
 
     /** Ya terminó: si hay algo nuevo, el cuaderno brilla. */
     public static void announce(Player player) {
-        change(player, TitanLore::glowing);
+        // Sin nada anotado no hay nada que avisar, y preguntarlo ya le mandaría datos.
+        if (player.hasData(ModAttachments.TITAN_LORE)) {
+            change(player, TitanLore::glowing);
+        }
     }
 
     public static void read(Player player) {

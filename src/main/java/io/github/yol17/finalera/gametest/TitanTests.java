@@ -197,6 +197,19 @@ public class TitanTests {
         });
     }
 
+    /** El gas de un frasco, adentro de un pozo y rodeado de turba, explota sin romper el piso. */
+    @GameTest(template = "prueba_vacia", batch = BATCH)
+    public static void elGasNoRompeElCampo(GameTestHelper helper) {
+        Stage stage = stage(helper, 11);
+        BlockPos hole = stage.center.offset(4, -1, 4);
+        stage.level.setBlock(hole, ModBlocks.SWAMP_GAS.get().defaultBlockState(), 2);
+        int peat = count(stage, ModBlocks.PEAT.get().defaultBlockState());
+        io.github.yol17.finalera.gas.GasPocket.ignite(stage.level, hole);
+        helper.assertTrue(stage.level.isEmptyBlock(hole), "No explotó");
+        helper.assertTrue(count(stage, ModBlocks.PEAT.get().defaultBlockState()) == peat, "Rompió el piso del campo");
+        done(helper, stage);
+    }
+
     private static void catchRift(GameTestHelper helper, Stage stage, BlockPos rift) {
         TitanRifts rifts = TitanRifts.get(stage.level.getServer());
         rifts.forget(TitanKind.ARTHROPLEURA);

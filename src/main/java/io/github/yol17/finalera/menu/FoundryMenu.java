@@ -92,6 +92,8 @@ public class FoundryMenu extends AbstractContainerMenu {
             Smelt smelt = Smelt.all().get(id);
             Depot depot = Depot.supplier(player);
             int first = (smelt.chamber() - 1) * SLOTS;
+            // Primero el fuego: la antracita sirve también para lo que se agrega.
+            fetch(player, depot, slots.get(first + FoundryBlockEntity.FUEL), Smelt.fuel(smelt.chamber()), Math.ceilDiv(BATCH, Smelt.burns(smelt.chamber())));
             if (smelt.restores()) {
                 fetchRusted(player, slots.get(first));
             } else {
@@ -100,7 +102,6 @@ public class FoundryMenu extends AbstractContainerMenu {
             if (smelt.extra() != null) {
                 fetch(player, depot, slots.get(first + FoundryBlockEntity.EXTRA), smelt.extra(), BATCH);
             }
-            fetch(player, depot, slots.get(first + FoundryBlockEntity.FUEL), Smelt.fuel(smelt.chamber()), Math.ceilDiv(BATCH, Smelt.burns(smelt.chamber())));
         }
         return true;
     }

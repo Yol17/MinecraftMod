@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 public enum Room {
     WORKSHOP("workshop", -2, 28, 19, new int[] {7, 8, 9}, new int[] {11, 14, 17}),
     /** Con la incubación adentro. El cuarto nivel es la cámara de titanes, abajo: está hecha, pero pide iridio. */
-    LABORATORY("laboratory", -1, 1, 20, new int[] {7, 8, 9, 9}, new int[] {10, 12, 14, 14}),
+    LABORATORY("laboratory", -1, 1, 20, new int[] {7, 8, 9, 9}, new int[] {12, 16, 18, 18}),
     CORRAL("corral", -1, 0, 28, new int[] {13, 21, 34}, new int[] {10, 14, 24}),
     /** Solo en las bases que ya la tenían: ahora la incubación está en el laboratorio. */
     INCUBATOR("incubator", -1, -1, 20, new int[] {5, 7, 9}, new int[] {6, 7, 8}),

@@ -70,7 +70,7 @@ public final class Lab {
 
     /** Entre costilla y costilla, estantes; cada tanto, un panel de ámbar que alumbra. */
     private static BlockState shelf(int y, BlockState base, int angle) {
-        if (y < 1 || y > 9 || base.is(ModBlocks.NACRE_RIB.get()) || y == DECK - 1) {
+        if (y < 1 || y > 12 || base.is(ModBlocks.NACRE_RIB.get()) || y == DECK - 1) {
             return null;
         }
         return (angle / 24 % 3 == 1 ? ModBlocks.AMBER_PANEL : ModBlocks.LAB_SHELF).get().defaultBlockState();
@@ -96,7 +96,7 @@ public final class Lab {
 
     /** El entrepiso, pegado a los estantes, y la rampa que sube. */
     private static BlockState deck(int y, double far, int angle, int radius) {
-        double inner = radius - 3.0;
+        double inner = radius - 3.2;
         if (far < inner || angle > FOOT && angle < 360.0 - FOOT) {
             return null;
         }

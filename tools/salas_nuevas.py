@@ -23,7 +23,7 @@ TEXTOS = {
 "screen.fetch": ("Click: load it from the backpack and the storage", "Clic: lo carga de la mochila y del depósito"),
 "screen.needs_hand": ("Hold it in your hand", "Tenelo en la mano"), "screen.needs_base": ("Missing: %s", "Falta: %s"),
 "screen.collection.minerals": ("Minerals of the deep", "Minerales de lo hondo"), "screen.collection.fossils": ("Older than the Carboniferous", "Más viejos que el Carbonífero"), "screen.collection.trophies": ("Titans", "Titanes"),
-"screen.collection_later": ("Its pieces are not in this version yet", "Sus piezas todavía no están en esta versión"),
+"screen.collection_later": ("Not in this version yet", "Todavía no están en esta versión"),
 "craft.chitin_pickaxe": ("The only one that breaks anthracite out.", "El único que saca la antracita."), "craft.black_chitin_pickaxe": ("Faster, and lasts twice as long.", "Más rápido, y dura el doble."), "craft.black_chitin_spear": ("Same reach, hits harder.", "El mismo alcance, y pega más fuerte."),
 **{f"craft.black_chitin_{p}": (C_EN, C_ES) for p in ("helmet", "chestplate", "leggings", "boots")},
 "craft.temper.title": ("Temper", "Templar"), "craft.temper": ("What you hold lasts half longer. Only once, and it keeps everything it had.", "Lo que tenés en la mano dura la mitad más. Una sola vez, y conserva todo lo que tenía."),

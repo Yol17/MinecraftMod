@@ -324,7 +324,7 @@ public class SalasTests {
                 }
                 inside.setBlock(at, then, 2 | 16);
                 double t = pos.getX() * room.dx + pos.getZ() * room.dz;
-                if (pos.getY() == 0 && then.isAir() && t > room.start + 2.5 && Math.floorMod(pos.getX() * 3 + pos.getZ() * 5, 6) == 0) {
+                if (pos.getY() == 0 && then.isAir() && t > room.start + 2.5 && Math.floorMod(pos.getX() * 3 + pos.getZ() * 5, 7) == 0) {
                     if (Math.floorMod(pos.getX() + pos.getZ(), 2) == 0) {
                         inside.setBlock(at, (chests % 3 == 0 ? Blocks.CHEST : Blocks.BARREL).defaultBlockState(), 2);
                         ((Container) inside.getBlockEntity(at)).setItem(4, new ItemStack(Items.DIAMOND, 1 + chests % 50));

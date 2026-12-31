@@ -155,7 +155,7 @@ public class AguaTests {
                                 break;
                             }
                         }
-                        if (here.firm && !built(past, at) && !past.getBlockState(at.below()).blocksMotion()) {
+                        if (here.firm && !built(past, at) && !past.getBlockState(at.below()).blocksMotion() && !pond(past, at)) {
                             off++;
                             where = " hueco en " + at.toShortString();
                             for (int y = 2; y > -6; y--) {
@@ -182,6 +182,16 @@ public class AguaTests {
         }
         helper.assertTrue(wrong.isEmpty(), wrong.toString());
         helper.succeed();
+    }
+
+    /** Las lagunitas sueltas del pantano ahuecan el suelo, pero tienen agua. */
+    private static boolean pond(ServerLevel past, BlockPos at) {
+        for (int y = 1; y < 6; y++) {
+            if (!past.getFluidState(at.below(y)).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Ahí hay un campo de titanes o la boca de una cueva: el suelo lo hacen ellos. */

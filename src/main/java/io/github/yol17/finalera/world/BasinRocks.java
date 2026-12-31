@@ -103,7 +103,7 @@ public final class BasinRocks {
         double dip = y * 0.75 + spine * 0.62 + x * 0.17 + Dunes.noise(x / 95.0, z / 95.0 + 40.0) * 24.0 + Dunes.noise(x / 31.0 + 9.0, z / 31.0) * 4.0;
         // El límite entre un banco y otro no es una raya.
         double at = dip + (Math.floorMod(x * 31 + y * 17 + z * 57, 7) - 3) * 0.35;
-        double part = at - Math.floor(at / 58.0) * 58.0;
+        double part = at * 1.3 - Math.floor(at * 1.3 / 58.0) * 58.0;
         // Las vetas de cuarzo y calcita aparecen y se cortan.
         if (part > 27.0 && part < 28.4 && Dunes.noise(x / 13.0 + 70.0, z / 13.0 + y / 9.0) > 0.12) {
             return Blocks.CALCITE.defaultBlockState();

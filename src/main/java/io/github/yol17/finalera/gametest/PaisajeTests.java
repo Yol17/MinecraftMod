@@ -133,7 +133,7 @@ public class PaisajeTests {
                 }
             }
             Map<Block, Integer> count = count(past, center, range, 96, 62);
-            check(helper, range.location().getPath() + " " + center.toShortString(), count, 40, ModBlocks.CORDAITES_LOG.get(), ModBlocks.WALCHIA_LOG.get(), Blocks.TUFF, Blocks.GRANITE, Blocks.CALCITE);
+            check(helper, range.location().getPath() + " " + center.toShortString(), count, 40, ModBlocks.CORDAITES_LOG.get(), ModBlocks.WALCHIA_LOG.get(), Blocks.TUFF, Blocks.GRANITE, Blocks.ANDESITE);
             helper.assertTrue(count.getOrDefault(ModBlocks.LEPIDODENDRON_LOG.get(), 0) < 30 && count.getOrDefault(Blocks.GRASS_BLOCK, 0) < 40, "Árboles de pantano o pasto en la montaña");
         }
         helper.succeed();

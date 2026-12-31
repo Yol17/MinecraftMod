@@ -201,6 +201,18 @@ public class TitanMeganeura extends Titan {
         act(Act.AIM);
     }
 
+    /** Avisa y se tira desde donde está. Para las fotos. */
+    public void threaten() {
+        hover();
+        warned = 0;
+    }
+
+    /** Va a posarse ahí. Para las fotos. */
+    public void land(Vec3 perch) {
+        post = perch;
+        act(Act.APPROACH);
+    }
+
     // --- la pelea ---
 
     @Override

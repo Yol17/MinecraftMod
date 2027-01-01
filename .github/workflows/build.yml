@@ -77,13 +77,13 @@ jobs:
         run: |
           cd src/main/java/io/github/yol17/finalera/gametest
           for f in *Tests.java; do case $f in Carbonifero*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
-      # Con [solo eventos] en el mensaje: solo los eventos del mundo.
+      # Con [solo eventos] en el mensaje: los eventos del mundo, y lo que tocan: el fuego y el cuaderno.
       - name: Dejar solo las pruebas de eventos
         if: contains(github.event.head_commit.message, '[solo eventos]')
         shell: bash
         run: |
           cd src/main/java/io/github/yol17/finalera/gametest
-          for f in *Tests.java; do case $f in Eventos*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
+          for f in *Tests.java; do case $f in Eventos*|Fuego*|Cuaderno*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
       # Con [solo ruina]: la ruina, las conchas, el viaje y el cuaderno.
       - name: Dejar solo las pruebas de la ruina
         if: contains(github.event.head_commit.message, '[solo ruina]')

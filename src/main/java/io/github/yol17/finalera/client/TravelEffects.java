@@ -270,7 +270,7 @@ public final class TravelEffects {
         EraWeather.Climate climate = climate(mc);
         if (climate != null && event.getType() == FogType.NONE) {
             float partial = (float) event.getPartialTick();
-            float sight = EraWeather.sight(climate, mc.level.getGameTime(), partial, mc.level.getRainLevel(partial));
+            float sight = EventSky.sight(EraWeather.sight(climate, mc.level.getGameTime(), partial, mc.level.getRainLevel(partial)));
             if (sight < far) {
                 near = event.getMode() == FogRenderer.FogMode.FOG_SKY ? 0.0F : sight * 0.08F;
                 far = sight;

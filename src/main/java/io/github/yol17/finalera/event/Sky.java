@@ -39,6 +39,10 @@ final class Sky {
     private record Drop(BlockPos from, BlockPos ground, BlockPos tree, BlockState block, int at, boolean fire) {
     }
 
+    /** Cuántos árboles quema una misma tormenta, como mucho. */
+    private static final int MOST_TREES = 10;
+    /** Cuántos ya quemó. */
+    int trees;
     private final List<Drop> coming = new ArrayList<>();
     private int time;
 
@@ -99,8 +103,9 @@ final class Sky {
         int x = center.getX() + (int) Math.round(Math.cos(angle) * far);
         int z = center.getZ() + (int) Math.round(Math.sin(angle) * far);
         BlockPos tree = null;
-        // Lo más alto de por ahí atrae al rayo.
-        for (int i = 0; i < 10 && tree == null; i++) {
+        boolean chance = level.random.nextInt(3) == 0;
+        // A veces lo atrae un árbol de por ahí. Con un tope: una tormenta no quema medio bosque.
+        for (int i = 0; i < 60 && tree == null && trees < MOST_TREES && chance; i++) {
             tree = trunk(level, x + level.random.nextInt(13) - 6, z + level.random.nextInt(13) - 6);
         }
         BlockPos ground = tree != null ? tree.below() : EventGround.ground(level, x, z);
@@ -131,6 +136,7 @@ final class Sky {
             }
         }
         if (drop.tree != null) {
+            trees++;
             scorch(level, drop.tree);
         }
         if (drop.fire) {

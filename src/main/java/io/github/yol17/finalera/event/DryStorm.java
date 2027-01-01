@@ -161,7 +161,7 @@ public final class DryStorm extends WorldEvent {
                 Wildfires.ember(level, fire, wind);
             }
             // La columna de humo se acuesta con el viento: de lejos se ve de dónde viene.
-            if (burning % 4 == 0) {
+            if (burning % 2 == 0) {
                 BlockPos head = heads.get(level.random.nextInt(heads.size()));
                 for (ServerPlayer player : around(level, REACH)) {
                     level.sendParticles(player, ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, head.getX() + level.random.nextDouble(), head.getY() + 1.5 + level.random.nextDouble() * 3.0, head.getZ() + level.random.nextDouble(),

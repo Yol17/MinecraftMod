@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 /** Las fotos de los eventos del mundo, en el terreno de verdad. Adelanta el evento en el servidor para no esperar. */
 final class FotosEventos {
     /** Para que se genere y se dibuje el lugar. */
-    private static final int WAIT = 900;
+    private static final int WAIT = 1500;
     private static BlockPos home;
     private static int began = -1;
 
@@ -52,15 +52,19 @@ final class FotosEventos {
             case STORM -> {
                 at(mc, step, 190, kind, "1_silencio");
                 jump(mc, step, 200, GiantStorm.HUSH - 190);
-                for (int i = 0; i < 6; i++) {
-                    at(mc, step, 420 + i * 37, kind, "2_tormenta_" + i);
+                // Con un rayo a la vista.
+                if (step > 420 && step < 1400 && began < 4 && step % 2 == 0 && java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
+                        .anyMatch(one -> one instanceof net.minecraft.world.entity.LightningBolt && mc.player.getViewVector(1.0F).dot(one.position().subtract(mc.player.position()).multiply(1, 0, 1).normalize()) > 0.7)) {
+                    began = Math.max(began, 0) + 1;
+                    shoot(mc, kind, "2_rayo_" + began);
                 }
-                jump(mc, step, 660, GiantStorm.RAGE + 400);
-                if (step == 680) {
+                at(mc, step, 600, kind, "2_tormenta");
+                jump(mc, step, 1400, GiantStorm.RAGE + 400);
+                if (step == 1420) {
                     Fotografo.onServer(mc, player -> showBlock(player, "resina", state -> state.is(ModBlocks.RESIN_SCAR.get()), 3.4, 0.4));
                 }
-                at(mc, step, 1000, kind, "3_resina");
-                end(mc, step, 1010);
+                at(mc, step, 1600, kind, "3_resina");
+                end(mc, step, 1610);
             }
             case FLOOD -> {
                 jump(mc, step, 20, 1000);
@@ -81,7 +85,7 @@ final class FotosEventos {
                 if (step == 70) {
                     Fotografo.onServer(mc, player -> {
                         BlockPos crack = EventDirector.get(player.server).now().center();
-                        stand(player, crack.offset(9, 9, 7), Vec3.atCenterOf(crack.below(4)));
+                        stand(player, crack.offset(9, 10, 7), Vec3.atCenterOf(crack.below(4)));
                     });
                 }
                 at(mc, step, 260, kind, "2_grieta");
@@ -89,7 +93,8 @@ final class FotosEventos {
                     Fotografo.onServer(mc, player -> {
                         Quake quake = (Quake) EventDirector.get(player.server).now();
                         BlockPos deep = quake.hole().stream().min(java.util.Comparator.comparingInt(BlockPos::getY)).orElseThrow();
-                        stand(player, deep.above(3), Vec3.atCenterOf(quake.center().atY(deep.getY() + 5)));
+                        Vec3 along = quake.hole().stream().filter(pos -> pos.getY() == deep.getY() + 4).map(Vec3::atCenterOf).max(java.util.Comparator.comparingDouble(pos -> pos.distanceToSqr(Vec3.atCenterOf(deep)))).orElse(Vec3.atCenterOf(quake.center()));
+                        stand(player, deep.above(1), along);
                     });
                 }
                 at(mc, step, 420, kind, "3_adentro");
@@ -107,13 +112,13 @@ final class FotosEventos {
             case AMPHIBIANS -> {
                 jump(mc, step, 20, AmphibianNight.CHORUS);
                 for (int i = 0; i < 4; i++) {
-                    at(mc, step, 500 + i * 200, kind, "1_noche_" + i);
+                    at(mc, step, 900 + i * 250, kind, "1_noche_" + i);
                 }
-                if (step == 1110) {
+                if (step == 1660) {
                     Fotografo.onServer(mc, player -> showBlock(player, "huevas", state -> state.is(ModBlocks.AMPHIBIAN_EGGS.get()), 2.6, 1.9));
                 }
-                at(mc, step, 1250, kind, "2_huevas");
-                end(mc, step, 1260);
+                at(mc, step, 1800, kind, "2_huevas");
+                end(mc, step, 1810);
             }
             case LAST_POOL -> {
                 for (int i = 0; i < 3; i++) {
@@ -256,7 +261,7 @@ final class FotosEventos {
         BlockPos best = pool.offset(13, 7, 0);
         int least = Integer.MAX_VALUE;
         for (int i = 0; i < 16; i++) {
-            BlockPos eye = pool.offset(Mth.floor(Math.cos(i * Math.PI / 8.0) * 13.0), 7, Mth.floor(Math.sin(i * Math.PI / 8.0) * 13.0));
+            BlockPos eye = pool.offset(Mth.floor(Math.cos(i * Math.PI / 8.0) * 10.0), 6, Mth.floor(Math.sin(i * Math.PI / 8.0) * 10.0));
             int hidden = 0;
             for (int part = 0; part <= 20; part++) {
                 Vec3 spot = Vec3.atCenterOf(eye).lerp(Vec3.atCenterOf(pool.above()), part / 20.0);
@@ -288,7 +293,10 @@ final class FotosEventos {
         Vec3 target = Vec3.atCenterOf(found);
         for (int i = 0; i < 16; i++) {
             Vec3 eye = target.add(Math.cos(i * Math.PI / 8.0) * far, high, Math.sin(i * Math.PI / 8.0) * far);
-            if (level.isEmptyBlock(BlockPos.containing(eye)) && level.isEmptyBlock(BlockPos.containing(eye.lerp(target, 0.5)))) {
+            if (level.isEmptyBlock(BlockPos.containing(eye)) && java.util.stream.IntStream.range(1, 8).allMatch(part -> {
+                BlockPos at = BlockPos.containing(eye.lerp(target, part / 10.0));
+                return level.isEmptyBlock(at) || at.distManhattan(BlockPos.containing(target)) == 0;
+            })) {
                 stand(player, level, eye.subtract(0.0, 1.62, 0.0), target);
                 return;
             }

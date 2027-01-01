@@ -159,10 +159,10 @@ public final class AmphibianNight extends WorldEvent {
     /** Los que trajo el evento bajan al agua; los cazadores, cuando no persiguen a nadie. */
     @Override
     protected Herd herd(PathfinderMob mob) {
-        if (!Guests.isGuest(mob, number) || mob.isInWater() || isHunter(mob) && mob.getTarget() != null || mob.hurtTime > 0) {
+        if (!Guests.isGuest(mob, number) || mob.isInWater() && mob.distanceToSqr(Vec3.atCenterOf(pool)) < 200.0 || isHunter(mob) && mob.getTarget() != null || mob.hurtTime > 0) {
             return null;
         }
-        return new Herd(Vec3.atBottomCenterOf(pool), false, isHunter(mob) ? 1.2 : 1.35, false, animal -> animal.isInWater() || isHunter(animal) && EventGround.isNearWater(animal, 2));
+        return new Herd(Vec3.atBottomCenterOf(pool), false, isHunter(mob) ? 1.2 : 1.8, false, animal -> animal.isInWater() && animal.distanceToSqr(Vec3.atCenterOf(pool)) < 200.0 || isHunter(animal) && EventGround.isNearWater(animal, 2));
     }
 
     @Override

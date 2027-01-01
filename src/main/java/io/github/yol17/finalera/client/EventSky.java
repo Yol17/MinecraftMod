@@ -49,8 +49,8 @@ public final class EventSky {
     private static final Map<Look, Style> STYLES = new EnumMap<>(Map.of(
             Look.HUSH, new Style(0x4E6B46, 0x1C3324, 0.92F, 96.0F, 0.0F, 0.0F, 1.0F),
             Look.RAGE, new Style(0x33443C, 0x15211C, 0.95F, 23.0F, 1.0F, 0.9F, 0.9F),
-            Look.GLOOM, new Style(0xA06A3A, 0x4E3320, 0.9F, 120.0F, 0.0F, 0.35F, 0.5F),
-            Look.BLAZE, new Style(0xA85F2E, 0x3E2618, 0.95F, 84.0F, 0.0F, 0.35F, 0.0F),
+            Look.GLOOM, new Style(0x8C6A44, 0x46362A, 0.92F, 120.0F, 0.0F, 0.35F, 0.5F),
+            Look.BLAZE, new Style(0x8A5E3A, 0x3A2A20, 0.95F, 84.0F, 0.0F, 0.35F, 0.0F),
             Look.DROUGHT, new Style(0xF0E4BE, 0x7FB4DC, 0.75F, 260.0F, 0.0F, 0.0F, 0.0F)));
     /** El que no cambia nada. */
     private static final Style USUAL = new Style(0, 0, 0.0F, 0.0F, -1.0F, 0.0F, 0.0F);
@@ -190,8 +190,8 @@ public final class EventSky {
             float loud = open ? 1.0F : cover == EventGround.Cover.TREES ? 0.6F : 0.25F;
             level.playLocalSound(player.getX() - wind.x * 8.0, player.getEyeY() + 3.0, player.getZ() - wind.z * 8.0, SoundEvents.BREEZE_IDLE_GROUND, SoundSource.WEATHER, loud * (0.8F + gust), 0.5F + random.nextFloat() * 0.15F, false);
         }
-        // Agua y hojas que pasan de costado: se ve para dónde sopla.
-        for (int i = 0; i < 14; i++) {
+        // Agua que pasa de costado: se ve para dónde sopla.
+        for (int i = 0; i < 18; i++) {
             double x = player.getX() + random.nextDouble() * 26.0 - 13.0 - wind.x * 5.0;
             double z = player.getZ() + random.nextDouble() * 26.0 - 13.0 - wind.z * 5.0;
             double y = player.getY() + random.nextDouble() * 9.0 - 1.0;
@@ -199,7 +199,7 @@ public final class EventSky {
             if (y < level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ())) {
                 continue;
             }
-            level.addParticle(i < 11 ? ParticleTypes.RAIN : ParticleTypes.CLOUD, x, y, z, wind.x * (0.5 + gust), i < 11 ? 0.05 : 0.0, wind.z * (0.5 + gust));
+            level.addParticle(i < 12 ? ParticleTypes.RAIN : ParticleTypes.SPLASH, x, y, z, wind.x * (0.5 + gust), 0.05, wind.z * (0.5 + gust));
         }
     }
 
@@ -212,6 +212,11 @@ public final class EventSky {
         }
         int mist = FastColor.ARGB32.lerp(power * style.tint, climate.mist() | 0xFF000000, style.low | 0xFF000000) & 0xFFFFFF;
         return new EraWeather.Climate(climate.rain(), climate.storm(), Mth.lerp(power, climate.sight(), style.sight), Mth.lerp(power, climate.rainSight(), style.sight), mist);
+    }
+
+    /** Hasta dónde se ve con esa neblina: la del evento no va y viene. */
+    static float sight(float usual) {
+        return power <= 0.0F || style.sight == 0.0F ? usual : Mth.lerp(power, usual, style.sight);
     }
 
     @SubscribeEvent

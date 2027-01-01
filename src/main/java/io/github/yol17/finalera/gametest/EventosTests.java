@@ -165,6 +165,12 @@ public class EventosTests {
 
     private static EventDirector fresh(GameTestHelper helper) {
         EventDirector director = EventDirector.get(helper.getLevel().getServer());
+        // Si otra prueba falló, su testigo sigue parado ahí.
+        for (ServerPlayer old : List.copyOf(helper.getLevel().getServer().getPlayerList().getPlayers())) {
+            if (old.getGameProfile().getName().equals("visitante") && Era.of(old.level().dimension()) != null) {
+                CarboniferoTests.leave(helper, old);
+            }
+        }
         director.stop(helper.getLevel().getServer());
         director.advance(helper.getLevel().getServer(), 400);
         return director;

@@ -1,6 +1,7 @@
 package io.github.yol17.finalera.event;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.PathfinderMob;
@@ -65,6 +66,16 @@ public final class GiantStorm extends WorldEvent {
     @Override
     protected Herd herd(PathfinderMob mob) {
         return age < HUSH ? new Herd(mob.getEyePosition().add(mob.getLookAngle()), false, 1.0, true, any -> true) : null;
+    }
+
+    @Override
+    protected void write(CompoundTag tag) {
+        tag.putInt("Trees", sky.trees);
+    }
+
+    @Override
+    protected void read(CompoundTag tag) {
+        sky.trees = tag.getInt("Trees");
     }
 
     @Override

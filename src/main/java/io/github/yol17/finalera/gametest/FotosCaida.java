@@ -89,6 +89,10 @@ final class FotosCaida {
         if (!System.getProperty("finalera.foto", "").equals("caida") || !(screen instanceof FallScreen)) {
             return;
         }
+        if (FallScreen.lastStory < 0.02 && frame > 0) {
+            // El juego abre la pantalla dos veces: se filma la que queda.
+            frame = 0;
+        }
         if (frame == 0) {
             started = System.currentTimeMillis();
         }

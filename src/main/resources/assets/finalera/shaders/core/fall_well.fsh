@@ -41,7 +41,7 @@ void main() {
         return;
     }
     float cloud = texture(Sampler0, uv + warp * 0.28).r;
-    float fine = texture(Sampler0, uv * 3.1 + warp * 0.5).g;
+    float fine = texture(Sampler0, uv * 3.0 + warp * 0.5).g;
     vec3 color = mix(shadow, middle, smoothstep(0.34, 0.86, cloud) * 0.75);
     color += middle * pow(fine, 3.0) * 0.55;
     // Las capas de la tierra, una por cada tiempo.
@@ -51,7 +51,7 @@ void main() {
     vec4 cells = texture(Sampler0, uv * 1.5);
     float line = smoothstep(0.045, 0.0, cells.b);
     float halo = smoothstep(0.24, 0.0, cells.b);
-    float alive = smoothstep(0.42, 0.72, texture(Sampler0, uv * 0.6 - vec2(Clock * 0.03, Clock * 0.05)).r);
+    float alive = smoothstep(0.42, 0.72, texture(Sampler0, uv * 0.5 - vec2(Clock * 0.03, Clock * 0.05)).r);
     alive *= 0.75 + 0.25 * sin(Clock * 3.0 + along * 0.4);
     vec3 amber = mix(vec3(1.0, 0.52, 0.12), vec3(1.0, 0.25, 0.06), Embers);
     color *= 0.82 + 0.36 * cells.a;

@@ -134,8 +134,11 @@ public class FallScreen extends ReceivingLevelScreen {
         if (bed != null) {
             bed.fade();
         }
+        // Si la tapó otra apenas empezada, que no quede sonando.
+        if (story < 1.0) {
+            minecraft.getSoundManager().stop(descent);
+        }
         renderer.close();
-        FallArt.release();
     }
 
     /** El viento del tramo que se estira. Entra y sale de a poco. */

@@ -59,7 +59,7 @@ public final class TravelEffects {
     private static void tunnels(RegisterDimensionTransitionScreenEvent event) {
         // La puerta del amonite no es un viaje. Directo adentro se cae solo en el accidente y por la grieta de la ruina.
         event.registerConditionalEffect(Interior.LEVEL, Level.OVERWORLD, (received, reason) -> accident ? new TimeTunnelScreen(received, reason, 0, Era.PANTANO.millions)
-                : takeFall() ? new io.github.yol17.finalera.client.fall.FallScreen(received, reason) : new DoorScreen(received, reason));
+                : isFalling() ? new io.github.yol17.finalera.client.fall.FallScreen(received, reason) : new DoorScreen(received, reason));
         event.registerIncomingEffect(Interior.LEVEL, DoorScreen::new);
         event.registerOutgoingEffect(Interior.LEVEL, DoorScreen::new);
         for (Era to : Era.values()) {
@@ -148,11 +148,12 @@ public final class TravelEffects {
         falling = time + 60;
     }
 
-    /** Si el viaje que empieza es la caída por la grieta. Se pregunta una sola vez. */
-    private static boolean takeFall() {
-        boolean answer = time < falling;
-        falling = 0;
-        return answer;
+    /**
+     * Si el viaje que empieza es la caída por la grieta. No se gasta al preguntar: al cambiar de mundo el juego pide la pantalla dos veces, y si la
+     * segunda recibiera que no, la puerta taparía la caída apenas empezada. Se vence sola, mucho antes de que se pueda volver a salir.
+     */
+    private static boolean isFalling() {
+        return time < falling;
     }
 
     /** Al salir del túnel: destello, golpe y un temblor que se va apagando. */
@@ -170,6 +171,7 @@ public final class TravelEffects {
 
     private static void tick(ClientTickEvent.Post event) {
         time++;
+        io.github.yol17.finalera.client.fall.FallArt.rest();
         EndingScene.tick();
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.level != null) {

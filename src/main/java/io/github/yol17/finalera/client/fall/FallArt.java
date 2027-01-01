@@ -35,6 +35,7 @@ public final class FallArt {
             "01110 10001 10001 01110 10001 10001 01110", "01110 10001 10001 01111 00001 00010 01100"};
 
     private static FallArt current;
+    private static int idle;
 
     private final List<CompletableFuture<NativeImage>> reading = new ArrayList<>();
     private final int[] textures = new int[ERAS.length * PHOTOS + 1];
@@ -48,6 +49,7 @@ public final class FallArt {
 
     /** Empieza a prepararla sin trabar el juego. Se puede llamar en cada tick. */
     public static void prepare() {
+        idle = 0;
         if (current == null) {
             current = new FallArt();
         }
@@ -56,6 +58,7 @@ public final class FallArt {
 
     /** Lista para dibujar; si falta algo, espera. */
     static FallArt get() {
+        idle = 0;
         if (current == null) {
             current = new FallArt();
         }
@@ -63,8 +66,9 @@ public final class FallArt {
         return current;
     }
 
-    public static void release() {
-        if (current != null) {
+    /** Una vez por tick: la suelta cuando hace rato que nadie la usa. */
+    public static void rest() {
+        if (current != null && ++idle > 200) {
             FallArt old = current;
             current = null;
             old.close();

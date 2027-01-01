@@ -369,8 +369,9 @@ final class SightDrawing {
                     }
                     for (int y = foot - cut - 5; y < foot - cut; y++) {
                         // La veta cruza en diagonal, del ancho de un brazo.
-                        boolean seam = Math.abs((y - base) * 0.8 - 4.5 - side * 0.55 - rough) < 1.1 && luck(sight, x * 3 + y, z, 5) < 0.62;
-                        set(x, y, z, seam ? ore.defaultBlockState() : BasinRocks.folded(x, y, z, relief.at(x, z).spine));
+                        double seam = Math.abs((y - base) * 0.8 - 4.5 - side * 0.55 - rough);
+                        // Al lado, piedra lisa: así la veta se distingue de las capas oscuras.
+                        set(x, y, z, seam < 1.1 && luck(sight, x * 3 + y, z, 5) < 0.7 ? ore.defaultBlockState() : seam < 2.7 ? Blocks.STONE.defaultBlockState() : BasinRocks.folded(x, y, z, relief.at(x, z).spine));
                     }
                 }
             } else if (up <= 1.0 && up > -19.0) {

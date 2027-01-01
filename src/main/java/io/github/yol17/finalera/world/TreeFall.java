@@ -45,7 +45,8 @@ public final class TreeFall {
         if (era == null || !PaleoMap.covers(era) || !level.isThundering() || level.random.nextInt(ODDS) != 0) {
             return;
         }
-        for (int i = 0; i < 160; i++) {
+        int tried = 0;
+        for (int i = 0; i < 160 && tried < 14; i++) {
             double angle = level.random.nextDouble() * Math.PI * 2.0;
             double far = 20.0 + level.random.nextDouble() * 24.0;
             int x = (int) Math.floor(player.getX() + Math.cos(angle) * far);
@@ -55,9 +56,11 @@ public final class TreeFall {
             }
             BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
             if (level.getBlockState(top).is(BlockTags.LOGS)) {
-                // Un tronco por intento: si no sirve, será la próxima.
-                start(level, top);
-                return;
+                // Pocos troncos por vez: si ninguno sirve, será la próxima.
+                tried++;
+                if (start(level, top) != null) {
+                    return;
+                }
             }
         }
     }

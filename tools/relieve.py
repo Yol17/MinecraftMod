@@ -107,3 +107,4 @@ def generar(g):
     for lista, bloques in (("minecraft/tags/block/mineable/shovel", ["rippled_sand", "cracked_mud", "lungfish_burrow", *CAPAS]), (f"{MOD}/tags/block/past_ground", ["rippled_sand", "cracked_mud", "lungfish_burrow"]),
                            ("minecraft/tags/block/logs", ["ashen_log"]), ("minecraft/tags/item/logs", ["ashen_log"]), ("minecraft/tags/block/mineable/axe", ["ashen_log"])):
         p = g["RES"] / f"data/{lista}.json"; t = json.loads(p.read_text()); t["values"] += [f"{MOD}:{b}" for b in bloques]; js(p, t)
+    js(g["RES"] / "data/minecraft/tags/block/dead_bush_may_place_on.json", {"values": ["minecraft:packed_mud", f"{MOD}:cracked_mud"]})

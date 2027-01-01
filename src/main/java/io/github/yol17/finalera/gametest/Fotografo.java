@@ -1832,7 +1832,7 @@ public final class Fotografo {
                 Vec3 to = Vec3.atCenterOf(peak).add(0.0, -45.0, 0.0);
                 FRAMES.add(new Frame(eye, to, name));
                 // Con todo generado de antes: un chunk que falta se ve como un corte a cuchillo.
-                ready(past, BlockPos.containing(eye), 14);
+                ready(past, BlockPos.containing(eye), 11);
                 System.out.println("FOTO " + name + " en " + peak.toShortString());
                 continue;
             }

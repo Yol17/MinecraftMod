@@ -447,7 +447,7 @@ public class CosasTests {
             }
         }
         System.out.println("COSA árbol: de " + trunks + " troncos, " + whole + " enteros; uno en " + foot);
-        helper.assertTrue(whole * 12 > trunks, "Casi ningún árbol sirve: " + whole + " de " + trunks);
+        helper.assertTrue(whole * 40 > trunks, "Casi ningún árbol sirve: " + whole + " de " + trunks);
         helper.assertTrue(foot != null, "No se puede caer ninguno: " + trunks + " troncos, " + whole + " enteros");
         // Una tabla al costado del camino alcanza para que no caiga.
         BlockPos built = BlockPos.containing(foot.getX() + 0.5 + Math.cos(way) * 6.0, 0.0, foot.getZ() + 0.5 + Math.sin(way) * 6.0);

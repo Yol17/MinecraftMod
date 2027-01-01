@@ -92,6 +92,12 @@ def partes():
     for x0,viva in ((72,1),(100,0)):
         h.zona(x0,48,x0+24,78,COBRE if viva else (96,74,58),.2,50); h.marco(x0,48,x0+24,78,.35,.35); h.marco(x0+1,49,x0+23,77,1.4,.6); h.redondea(x0,48,x0+24,78,3); h.bola(x0+12,63,6,AMBAR if viva else (110,92,74))
     h.bola(134,54,4.4,(255,176,44))
+    # pestaña de arriba: sin elegir y elegida, que se une con la franja del título
+    for x,col in ((0,(66,42,24)),(56,CUERO)):
+        h.zona(x,88,x+52,152,col,.26,60+x); h.marco(x,88,x+52,156,.4,.4); h.marco(x+1,89,x+51,156,1.5,.6); h.redondea(x,88,x+52,160,5)
+        for y in range(98,146,8): h.pinta(np.s_[y:y+5,x+4:x+5],(206,164,104),.75); h.pinta(np.s_[y:y+5,x+47:x+48],(206,164,104),.75)
+        for k in range(x+9,x+42,8): h.pinta(np.s_[92:93,k:k+5],(206,164,104),.75)
+    h.a[146:152,0:52]=0
     return h.sale()
 
 def generar(g):

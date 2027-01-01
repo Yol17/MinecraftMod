@@ -20,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -137,6 +138,13 @@ public final class CreativeMenu {
         part(graphics, screen.getGuiLeft() + 175, screen.getGuiTop() + 18 + travel, screen.getMenu().items.size() > SHOWN ? 36 : 50, 24, 12, 15);
     }
 
+    /** La pestaña de arriba, de cuero como el resto. El dibujo del juego queda abajo y el ícono, arriba. */
+    public static void tab(CreativeModeInventoryScreen screen, GuiGraphics graphics, CreativeModeTab tab, int column) {
+        if (tab == ModCreativeTabs.MAIN.get()) {
+            part(graphics, screen.getGuiLeft() + column, screen.getGuiTop() - 28, CreativeModeInventoryScreen.selectedTab == tab ? 28 : 0, 44, 26, 32);
+        }
+    }
+
     /** Los dibujos están al doble de detalle: 256 de lado para 128 de pantalla. */
     private static void part(GuiGraphics graphics, int x, int y, int u, int v, int width, int height) {
         graphics.blit(PARTS, x, y, width, height, u * 2.0F, v * 2.0F, width * 2, height * 2, 256, 256);
@@ -176,8 +184,10 @@ public final class CreativeMenu {
         if (unseen > 0) {
             Button news = buttons.get(1);
             String count = unseen > 99 ? "99+" : Integer.toString(unseen);
-            int right = news.x(screen) - screen.getGuiLeft() + WIDTH - 2;
-            graphics.drawString(font, count, right - font.width(count), news.y(screen) - screen.getGuiTop() + 11, 0xFFFFD36A, true);
+            int right = news.x(screen) - screen.getGuiLeft() + WIDTH - 1;
+            int top = news.y(screen) - screen.getGuiTop() + 10;
+            graphics.fill(right - font.width(count) - 2, top - 1, right, top + 8, 0xE02A190E);
+            graphics.drawString(font, count, right - font.width(count) - 1, top, 0xFFFFD36A, false);
         }
         graphics.pose().popPose();
     }

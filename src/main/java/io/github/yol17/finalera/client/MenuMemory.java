@@ -19,7 +19,7 @@ import net.neoforged.fml.loading.FMLPaths;
  *
  * <p>Cada tanda de cosas nuevas lleva un número. Novedades muestra la última tanda, más lo viejo que todavía no se miró.
  */
-final class MenuMemory {
+public final class MenuMemory {
     private static final Path FILE = FMLPaths.CONFIGDIR.get().resolve("finalera-menu.txt");
     /** Lo que había antes de que existiera este menú. */
     private static final String BASE = "/assets/finalera/menu_base.txt";
@@ -60,6 +60,11 @@ final class MenuMemory {
         return known;
     }
 
+    /** Vuelve a leer el archivo, como al abrir el juego. */
+    public static void reload() {
+        known = null;
+    }
+
     private static List<String> read() {
         try {
             if (Files.exists(FILE)) {
@@ -74,17 +79,17 @@ final class MenuMemory {
         }
     }
 
-    static boolean isNovelty(Item item) {
+    public static boolean isNovelty(Item item) {
         Known one = known().get(name(item));
         return one != null && (!one.seen() || one.batch() == last && last > 0);
     }
 
-    static boolean isUnseen(Item item) {
+    public static boolean isUnseen(Item item) {
         Known one = known().get(name(item));
         return one != null && !one.seen();
     }
 
-    static int unseen() {
+    public static int unseen() {
         return (int) ModItems.ITEMS.getEntries().stream().filter(item -> isUnseen(item.get())).count();
     }
 
@@ -96,7 +101,7 @@ final class MenuMemory {
         }
     }
 
-    static void seeAll() {
+    public static void seeAll() {
         ModItems.ITEMS.getEntries().forEach(item -> see(item.get()));
         save();
     }

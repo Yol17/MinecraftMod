@@ -1,8 +1,10 @@
 package io.github.yol17.finalera.gametest;
 
 import io.github.yol17.finalera.client.CreativeMenu;
+import io.github.yol17.finalera.client.MenuMemory;
 import io.github.yol17.finalera.registry.CreativeSection;
 import io.github.yol17.finalera.registry.ModCreativeTabs;
+import io.github.yol17.finalera.registry.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -52,7 +54,20 @@ final class FotosMenu {
                 System.out.println("MENU clic cancelado " + canceled + ", quedaron " + screen.getMenu().items.size());
             }
             case 150 -> Fotografo.shoot(mc, "menu_6_cartel");
-            case 155 -> {
+            case 152 -> {
+                // Como si se cerrara el juego y se abriera con una versión que suma el ámbar.
+                MenuMemory.seeAll();
+                MenuMemory.reload();
+                int seen = MenuMemory.unseen();
+                var file = net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().resolve("finalera-menu.txt");
+                java.nio.file.Files.write(file, java.nio.file.Files.readAllLines(file).stream().filter(line -> !line.startsWith("amber ")).toList());
+                MenuMemory.reload();
+                long news = ModItems.ITEMS.getEntries().stream().filter(item -> MenuMemory.isNovelty(item.get())).count();
+                System.out.println("MENU visto todo quedan " + seen + "; con una cosa nueva: sin mirar " + MenuMemory.unseen() + ", novedades " + news + ", es el ámbar " + MenuMemory.isNovelty(ModItems.AMBER.get()));
+                CreativeMenu.choose(screen, null, true, false);
+            }
+            case 160 -> Fotografo.shoot(mc, "menu_7_version_nueva");
+            case 165 -> {
                 System.out.println("FOTO listo");
                 mc.stop();
             }

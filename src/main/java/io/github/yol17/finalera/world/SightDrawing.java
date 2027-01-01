@@ -482,7 +482,8 @@ final class SightDrawing {
                     beam(end.add(0.0, 0.3, 0.0), end.add(Math.cos(angle) * 1.2, 0.6, Math.sin(angle) * 1.2), 2.1, (x, y, z, along) -> luck(sight, x * 5 + y, z, 7) < 0.72
                             ? ModBlocks.CORDAITES_LEAVES.get().defaultBlockState().setValue(LeavesBlock.PERSISTENT, true) : null);
                 }
-                beam(from, end, 0.6, (x, y, z, along) -> log(half > 0 ? wood : burnt, axis(end.subtract(from))));
+                BlockState branch = log(half > 0 ? wood : burnt, axis(end.subtract(from)));
+                beam(from, end, 0.6, (x, y, z, along) -> branch);
             }
         }
         // Un pedazo que saltó, y el vidrio que dejó el rayo al entrar en la tierra.

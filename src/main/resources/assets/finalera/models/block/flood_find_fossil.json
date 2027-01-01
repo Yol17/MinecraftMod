@@ -1,0 +1,152 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "minecraft:block/mud",
+    "barro": "minecraft:block/mud",
+    "cosa": "finalera:item/perfect_fossil"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        15,
+        1.5,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#barro"
+        },
+        "south": {
+          "texture": "#barro"
+        },
+        "east": {
+          "texture": "#barro"
+        },
+        "west": {
+          "texture": "#barro"
+        },
+        "up": {
+          "texture": "#barro"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        1.5,
+        3.5
+      ],
+      "to": [
+        13,
+        3,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#barro"
+        },
+        "south": {
+          "texture": "#barro"
+        },
+        "east": {
+          "texture": "#barro"
+        },
+        "west": {
+          "texture": "#barro"
+        },
+        "up": {
+          "texture": "#barro"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        1,
+        8
+      ],
+      "to": [
+        13,
+        11,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          2,
+          8
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#cosa",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#cosa",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        1,
+        8
+      ],
+      "to": [
+        13,
+        11,
+        8
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          2,
+          8
+        ],
+        "axis": "y",
+        "angle": -45
+      },
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#cosa",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#cosa",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

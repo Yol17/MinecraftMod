@@ -31,6 +31,11 @@ public class Fleet extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, "finalera_ships");
     }
 
+    /** Dónde está cada una. */
+    public java.util.List<GlobalPos> places() {
+        return java.util.List.copyOf(ships.values());
+    }
+
     public void moved(UUID ship, ResourceKey<Level> dimension, BlockPos core) {
         ships.put(ship, GlobalPos.of(dimension, core.immutable()));
         setDirty();

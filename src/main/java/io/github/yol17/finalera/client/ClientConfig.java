@@ -23,6 +23,7 @@ public final class ClientConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.EnumValue<MovingLight> MOVING_LIGHT;
     public static final ModConfigSpec.IntValue OTHERS_DISTANCE;
+    public static final ModConfigSpec.BooleanValue QUAKE_SHAKE;
     private static Boolean another;
 
     static {
@@ -31,6 +32,8 @@ public final class ClientConfig {
                 .translation("finalera.configuration.moving_light").defineEnum("moving_light", MovingLight.AUTO);
         OTHERS_DISTANCE = builder.comment("Hasta cuantos bloques se ve la luz que llevan los demas jugadores. 0 la apaga.")
                 .translation("finalera.configuration.others_distance").defineInRange("others_distance", 48, 0, 128);
+        QUAKE_SHAKE = builder.comment("Si la camara se sacude en los temblores.")
+                .translation("finalera.configuration.quake_shake").define("quake_shake", true);
         SPEC = builder.build();
     }
 

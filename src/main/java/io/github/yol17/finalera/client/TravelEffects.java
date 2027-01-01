@@ -212,6 +212,10 @@ public final class TravelEffects {
 
     /** El clima de donde está el jugador, solo si tiene neblina. */
     private static EraWeather.Climate climate(Minecraft mc) {
+        return EventSky.over(usual(mc));
+    }
+
+    private static EraWeather.Climate usual(Minecraft mc) {
         Era era = era(mc);
         EraWeather.Climate climate = era == null ? null : EraWeather.of(era);
         if (climate == null || climate.sight() == 0.0F) {

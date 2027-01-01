@@ -62,6 +62,7 @@ public class FinalEra {
         modBus.addListener(CraftPayload::register);
         modBus.addListener(io.github.yol17.finalera.network.ArenaMoodPayload::register);
         modBus.addListener(io.github.yol17.finalera.network.ReliefPayload::register);
+        modBus.addListener(io.github.yol17.finalera.network.EventPayload::register);
         modBus.addListener(io.github.yol17.finalera.network.DepotPayloads::register);
         NeoForge.EVENT_BUS.addListener(SetArmorItem::onDamage);
         NeoForge.EVENT_BUS.addListener(io.github.yol17.finalera.item.Rust::onDig);

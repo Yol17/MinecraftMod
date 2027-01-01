@@ -1,9 +1,12 @@
 package io.github.yol17.finalera.fire;
 
 import io.github.yol17.finalera.block.AshBlock;
+import io.github.yol17.finalera.event.EventGround;
+import io.github.yol17.finalera.event.Spared;
 import io.github.yol17.finalera.light.HeldLight;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.ship.Interior;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -21,6 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
@@ -44,6 +48,11 @@ public class Wildfires extends SavedData {
         public final int radius;
         private int used;
         private long seen;
+        /** Hacia dónde lo lleva el viento. Solo los de un evento del mundo: esos, además, no tocan lo construido. Ver event/DryStorm. */
+        private Vec3 wind = Vec3.ZERO;
+        private Spared spared;
+        /** Las últimas llamas que prendieron. */
+        private final ArrayDeque<BlockPos> heads = new ArrayDeque<>();
 
         private Incident(BlockPos origin, boolean natural, int limit, int radius, int used, long seen) {
             this.origin = origin;
@@ -64,6 +73,38 @@ public class Wildfires extends SavedData {
 
         public int used() {
             return used;
+        }
+
+        private boolean isDriven() {
+            return wind != Vec3.ZERO;
+        }
+
+        /** Las últimas llamas, de la más vieja a la más nueva. */
+        public List<BlockPos> heads() {
+            return List.copyOf(heads);
+        }
+
+        private void head(BlockPos pos) {
+            heads.addLast(pos.immutable());
+            if (heads.size() > 24) {
+                heads.removeFirst();
+            }
+        }
+
+        /** Si a ese lugar no puede llegar. */
+        private boolean avoids(ServerLevel level, BlockPos pos) {
+            if (!isDriven()) {
+                return false;
+            }
+            if (spared == null) {
+                spared = Spared.of(level);
+            }
+            return spared.covers(pos);
+        }
+
+        /** Si eso no lo puede quemar. */
+        private boolean keeps(ServerLevel level, BlockPos pos) {
+            return isDriven() && EventGround.isBuilt(level, pos);
         }
     }
 
@@ -148,7 +189,7 @@ public class Wildfires extends SavedData {
 
     /** Descuenta un bloque de lo que le queda al incendio. Falso si ya no puede, o si en este tick ya se prendió bastante. */
     static boolean take(ServerLevel level, Incident fire, BlockPos pos) {
-        if (fire == null || !fire.isOpen() || !fire.covers(pos)) {
+        if (fire == null || !fire.isOpen() || !fire.covers(pos) || fire.avoids(level, pos)) {
             return false;
         }
         Wildfires all = get(level);
@@ -217,7 +258,70 @@ public class Wildfires extends SavedData {
     /** Una llama más de un incendio que ya existe. */
     static boolean grow(ServerLevel level, Incident fire, BlockPos pos) {
         BlockState flame = ModBlocks.WILDFIRE.get().at(level, pos);
-        return flame.canSurvive(level, pos) && take(level, fire, pos) && level.setBlock(pos, flame, Block.UPDATE_ALL);
+        if (flame.canSurvive(level, pos) && take(level, fire, pos) && level.setBlock(pos, flame, Block.UPDATE_ALL)) {
+            fire.head(pos);
+            return true;
+        }
+        return false;
+    }
+
+    // ---------- con viento: la tormenta seca ----------
+
+    /** Empieza uno que avanza con el viento. Tiene el límite de los naturales, no quema lo construido ni llega a la máquina. Nulo si no se puede. */
+    public static Incident blaze(ServerLevel level, BlockPos pos, Vec3 wind) {
+        Wildfires all = get(level);
+        long time = level.getGameTime();
+        all.fires.removeIf(fire -> time - fire.seen > FORGET || fire.origin.equals(pos));
+        BlockState flame = ModBlocks.WILDFIRE.get().at(level, pos);
+        if (all.fires.size() >= MAX_AT_ONCE || !flame.canSurvive(level, pos)) {
+            return null;
+        }
+        Climate climate = Climate.of(level);
+        Incident fire = new Incident(pos.immutable(), true, climate.natural(), climate.radius(), 1, time);
+        fire.wind = wind;
+        all.fires.add(fire);
+        all.lastNatural = time;
+        all.setDirty();
+        fire.head(pos);
+        return level.setBlock(pos, flame, Block.UPDATE_ALL) ? fire : null;
+    }
+
+    /** El que empezó justo ahí, o nulo. */
+    public Incident started(BlockPos origin) {
+        return fires.stream().filter(fire -> fire.origin.equals(origin)).findFirst().orElse(null);
+    }
+
+    /** Una pavesa: salta unos bloques a favor del viento y, si cae en algo que arde, prende. */
+    public static boolean ember(ServerLevel level, Incident fire, Vec3 wind) {
+        if (fire.heads.isEmpty() || !fire.isOpen() || !isAllowed(level)) {
+            return false;
+        }
+        List<BlockPos> heads = fire.heads();
+        for (int i = 0; i < 8; i++) {
+            BlockPos from = heads.get(level.random.nextInt(heads.size()));
+            double far = 2.0 + level.random.nextDouble() * 4.0;
+            int x = from.getX() + (int) Math.round(wind.x * far) + level.random.nextInt(3) - 1;
+            int z = from.getZ() + (int) Math.round(wind.z * far) + level.random.nextInt(3) - 1;
+            for (int y = from.getY() + 4; y >= from.getY() - 4; y--) {
+                BlockPos pos = new BlockPos(x, y, z);
+                if (level.isLoaded(pos) && level.isEmptyBlock(pos) && catches(level, fire, pos) > 0.3F && grow(level, fire, pos)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Cuánto deja que una llama prenda ahí lo que tiene al lado. */
+    private static float catches(ServerLevel level, Incident fire, BlockPos pos) {
+        float best = 0.0F;
+        for (Direction side : Direction.values()) {
+            Fuel fuel = Fuel.of(level, pos.relative(side), side.getOpposite());
+            if (fuel != null && fuel.catches > best && !fire.keeps(level, pos.relative(side))) {
+                best = fuel.catches;
+            }
+        }
+        return best;
     }
 
     /** Pone la turba al rojo. */
@@ -254,7 +358,7 @@ public class Wildfires extends SavedData {
         for (Direction side : Direction.values()) {
             BlockPos beside = pos.relative(side);
             Fuel fuel = Fuel.of(level, beside, side.getOpposite());
-            if (fuel == null) {
+            if (fuel == null || fire != null && fire.keeps(level, beside)) {
                 continue;
             }
             fed |= fuel != Fuel.PEAT;
@@ -308,14 +412,14 @@ public class Wildfires extends SavedData {
         int wide = climate.reach() * 2 + 1;
         for (int i = 0; i < climate.tries(); i++) {
             BlockPos next = pos.offset(level.random.nextInt(wide) - climate.reach(), level.random.nextInt(4 + climate.reach()) - 1, level.random.nextInt(wide) - climate.reach());
+            // Contra el viento casi no avanza.
+            if (fire.isDriven() && (next.getX() - pos.getX()) * fire.wind.x + (next.getZ() - pos.getZ()) * fire.wind.z < 0.0 && level.random.nextInt(6) != 0) {
+                continue;
+            }
             if (!level.isLoaded(next) || !level.isEmptyBlock(next)) {
                 continue;
             }
-            float best = 0.0F;
-            for (Direction side : Direction.values()) {
-                Fuel fuel = Fuel.of(level, next.relative(side), side.getOpposite());
-                best = fuel == null ? best : Math.max(best, fuel.catches);
-            }
+            float best = catches(level, fire, next);
             if (level.random.nextFloat() < best * climate.speed() * (raining ? climate.damp() : 1.0F)) {
                 grow(level, fire, next);
             }
@@ -342,7 +446,14 @@ public class Wildfires extends SavedData {
         all.lastNatural = tag.getLong("last_natural");
         for (Tag entry : tag.getList("fires", Tag.TAG_COMPOUND)) {
             CompoundTag one = (CompoundTag) entry;
-            all.fires.add(new Incident(BlockPos.of(one.getLong("origin")), one.getBoolean("natural"), one.getInt("limit"), one.getInt("radius"), one.getInt("used"), one.getLong("seen")));
+            Incident fire = new Incident(BlockPos.of(one.getLong("origin")), one.getBoolean("natural"), one.getInt("limit"), one.getInt("radius"), one.getInt("used"), one.getLong("seen"));
+            if (one.contains("wind_x")) {
+                fire.wind = new Vec3(one.getDouble("wind_x"), 0.0, one.getDouble("wind_z"));
+            }
+            for (long head : one.getLongArray("heads")) {
+                fire.heads.add(BlockPos.of(head));
+            }
+            all.fires.add(fire);
         }
         return all;
     }
@@ -359,6 +470,11 @@ public class Wildfires extends SavedData {
             one.putInt("radius", fire.radius);
             one.putInt("used", fire.used);
             one.putLong("seen", fire.seen);
+            if (fire.isDriven()) {
+                one.putDouble("wind_x", fire.wind.x);
+                one.putDouble("wind_z", fire.wind.z);
+                one.putLongArray("heads", fire.heads.stream().mapToLong(BlockPos::asLong).toArray());
+            }
             list.add(one);
         }
         tag.put("fires", list);

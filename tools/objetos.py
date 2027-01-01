@@ -404,7 +404,14 @@ def bomba():
     for x,y,r in ((11.6,19.4,1.9),(20.4,22.6,1.7),(16,14.6,1.5)): c.tira([(x,9),(x,y)],[r,r*.8],BREA,z=11,brillo=.95)
     hoja(c,(17,8),(25.4,1.6),2.6,z=12,n=5,tono=.04); bola(c,26,1.9,1.5,BRAS,z=15,brillo=.6); return c
 
-DIBUJOS={"amber":ambar,"rift_amber":ambar_grieta,"resin":lingote_resina,"chitin":quitina,"hook":gancho,"chitin_spear":lanza,"bolas":boleadoras,"siderite":siderita,"roasted_siderite":siderita_tostada,"pyrite":pirita,"tar":brea,
+def huevas():
+    from random import Random
+    r=Random(5); c=Lienzo(); GEL=rampa('2c3a22','4c5f38','748a58','9db183','c4d4ac','e6f0d4','fbfff2'); N=rampa('0a0c08','161a10','262c1c')
+    for i,(x,y,t) in enumerate(((9,10,5),(17,7.4,5.2),(24,11.6,4.8),(7.4,18.6,4.8),(25,20.4,5),(11,25,4.8),(19.4,26,4.8),(15.6,16.6,6))):
+        c.n+=1; c.capsula((x,y),(x+.01,y),t,t,GEL,z=i*1.5,brillo=.7,pot=22,tono=.04)
+        x+=r.uniform(-.8,.8); y+=r.uniform(-.2,1); c.capsula((x-.7,y),(x+.7,y+.5),1.5,1.2,N,z=i*1.5+9)
+    return c
+DIBUJOS={"amphibian_eggs":huevas,"amber":ambar,"rift_amber":ambar_grieta,"resin":lingote_resina,"chitin":quitina,"hook":gancho,"chitin_spear":lanza,"bolas":boleadoras,"siderite":siderita,"roasted_siderite":siderita_tostada,"pyrite":pirita,"tar":brea,
 "tar_bucket":balde_brea,"anthracite":antracita,"meganeura_wing":ala,"raw_meat":carne_cruda,"cooked_meat":carne_asada,"bone_fragment":pedacitos,"cave_pearls":perlas,"stalactite":estalactitas,"footprints":huellas,"gastrolith":gastrolitos,
 "millipede_spine":puas,"hard_scale":escama,"nacre_shell":concha,"plaster":yeso,"plastered_fossil":enyesado,"perfect_fossil":bochon,"pholiderpeton_hide":cuero_pholi,"arthropleura_plate":placa,"gas_bottle":frasco_gas,"growth_serum":suero,
 "ancient_dna":tubo_adn,"chisel":cincel,"diver_helmet":escafandra,"field_notebook":cuaderno,"volcanic_axe":hacha,"chitin_pickaxe":pico,"dna_dart":lambda:dardo(False),"blood_dart":lambda:dardo(True),"glider":planeador,"scale_shield":escudo_escamas,"fern_cape":capa_helecho,"moss_mask":mascara,"bait":carnada,"bone_whistle":silbato,"tar_bomb":bomba,"mud_boots":botas_barro,

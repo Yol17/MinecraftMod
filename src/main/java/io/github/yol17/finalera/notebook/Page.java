@@ -86,6 +86,10 @@ public enum Page {
     GONIATITE(Era.PANTANO, ModEntities.GONIATITE::get, () -> ModItems.GONIATITE_SPAWN_EGG.toStack()),
     STETHACANTHUS(Era.PANTANO, ModEntities.STETHACANTHUS::get, () -> ModItems.STETHACANTHUS_SPAWN_EGG.toStack()),
     BANDRINGA(Era.PANTANO, ModEntities.BANDRINGA::get, () -> ModItems.BANDRINGA_SPAWN_EGG.toStack()),
+    GIANT_STORM(Era.PANTANO, Kind.EVENT, () -> ModBlocks.RESIN_SCAR.get()),
+    RISING_WATER(Era.PANTANO, Kind.EVENT, () -> Items.WATER_BUCKET),
+    EARTHQUAKE(Era.PANTANO, Kind.EVENT, () -> ModBlocks.CRACKED_ROCK.get()),
+    AMPHIBIAN_NIGHT(Era.PANTANO, Kind.EVENT, () -> ModItems.AMPHIBIAN_EGGS.get()),
 
     PLACE_305(Era.QUEMADO, () -> Blocks.COARSE_DIRT),
     REFUGE(Era.QUEMADO, ModBiomes.LAST_REFUGE, () -> Blocks.MOSS_BLOCK),
@@ -118,6 +122,8 @@ public enum Page {
     INIOPTERYX(Era.QUEMADO, ModEntities.INIOPTERYX::get, () -> ModItems.INIOPTERYX_SPAWN_EGG.toStack()),
     EDESTUS(Era.QUEMADO, ModEntities.EDESTUS::get, () -> ModItems.EDESTUS_SPAWN_EGG.toStack()),
     LISTRACANTHUS(Era.QUEMADO, ModEntities.LISTRACANTHUS::get, () -> ModItems.LISTRACANTHUS_SPAWN_EGG.toStack()),
+    DRY_STORM(Era.QUEMADO, Kind.EVENT, () -> Items.CHARCOAL),
+    LAST_POOL(Era.QUEMADO, Kind.EVENT, () -> ModItems.DNA_DART.get()),
 
     SHALLOW_SEA(Era.QUEMADO, ModBiomes.CRINOID_SEA, () -> ModBlocks.CRINOID.get()),
     REEF(Era.QUEMADO, ModBlocks.PHYLLOID_ALGAE, ModBlocks.CHAETETID),
@@ -194,7 +200,8 @@ public enum Page {
     LOTUS(Era.COSTA, ModBlocks.LOTUS),
     COQUINA(Era.COSTA, ModBlocks.COQUINA);
 
-    public enum Kind { PLACE, ANIMAL, FOSSIL, THING }
+    /** EVENT: lo que pasa en el mundo. Se anota después de vivirlo, ver event/EventDirector. */
+    public enum Kind { PLACE, ANIMAL, FOSSIL, THING, EVENT }
 
     public final Era era;
     public final Kind kind;
@@ -223,6 +230,10 @@ public enum Page {
 
     Page(Era era, Supplier<ItemLike> icon) {
         this(era, Kind.PLACE, () -> icon.get() == Blocks.WATER ? new ItemStack(Items.WATER_BUCKET) : new ItemStack(icon.get()), null, null, List.of());
+    }
+
+    Page(Era era, Kind kind, Supplier<ItemLike> icon) {
+        this(era, kind, () -> new ItemStack(icon.get()), null, null, List.of());
     }
 
     Page(Era era, Supplier<? extends EntityType<?>> animal, Supplier<ItemStack> icon) {

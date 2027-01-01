@@ -493,6 +493,16 @@ public final class ModBlocks {
     }
 
     /** El fuego que avanza por la vegetación del mod. No tiene objeto: aparece al prender algo. */
+    // Los eventos del mundo: ver el paquete event.
+    public static final DeferredBlock<io.github.yol17.finalera.block.FloodWaterBlock> FLOOD_WATER = BLOCKS.registerBlock("flood_water", io.github.yol17.finalera.block.FloodWaterBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WATER).replaceable().noCollission().strength(100.0F).randomTicks().pushReaction(PushReaction.DESTROY).noLootTable().liquid().sound(SoundType.EMPTY));
+    public static final DeferredBlock<io.github.yol17.finalera.block.FloodFindBlock> FLOOD_FIND = BLOCKS.registerBlock("flood_find", io.github.yol17.finalera.block.FloodFindBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_CYAN).noCollission().strength(0.3F).randomTicks().sound(SoundType.MUD).pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<io.github.yol17.finalera.block.ResinScarBlock> RESIN_SCAR = BLOCKS.registerBlock("resin_scar", io.github.yol17.finalera.block.ResinScarBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.2F, 2.0F).sound(SoundType.NETHER_WOOD).lightLevel(state -> 6));
+    public static final DeferredBlock<io.github.yol17.finalera.block.AmphibianEggsBlock> AMPHIBIAN_EGGS = BLOCKS.registerBlock("amphibian_eggs", io.github.yol17.finalera.block.AmphibianEggsBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WATER).noCollission().instabreak().noOcclusion().randomTicks().sound(SoundType.FROGSPAWN).pushReaction(PushReaction.DESTROY));
+
     public static final DeferredBlock<WildfireBlock> WILDFIRE = BLOCKS.registerBlock("wildfire", WildfireBlock::new, BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.FIRE));
     public static final DeferredBlock<SmolderingPeatBlock> SMOLDERING_PEAT = BLOCKS.registerBlock("smoldering_peat", SmolderingPeatBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.6F).sound(SoundType.MUD).lightLevel(state -> 5));

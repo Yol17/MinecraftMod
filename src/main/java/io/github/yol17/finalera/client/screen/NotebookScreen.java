@@ -231,9 +231,9 @@ public class NotebookScreen extends Screen {
         return all;
     }
 
-    /** Los fósiles van con los hallazgos. */
+    /** Los fósiles van con los hallazgos, y lo que pasa en el mundo, con los lugares: otra solapa no entra en el renglón. */
     private static Page.Kind shelfOf(Page page) {
-        return page.kind == Page.Kind.FOSSIL ? Page.Kind.THING : page.kind;
+        return page.kind == Page.Kind.FOSSIL ? Page.Kind.THING : page.kind == Page.Kind.EVENT ? Page.Kind.PLACE : page.kind;
     }
 
     private static List<Page> shelf(Era era, Page.Kind kind) {

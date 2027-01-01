@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.registry.ModAttachments;
 import io.github.yol17.finalera.registry.ModTags;
+import io.github.yol17.finalera.world.Era;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -15,8 +16,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
- * Recuerda qué rocas puso un jugador, para que ni las explosiones ni los derrumbes las toquen. Solo anota las que se podrían romper
- * ({@code #finalera:crumbles}): todo lo demás ya está a salvo.
+ * Recuerda qué bloques puso un jugador, para que ni las explosiones, ni los derrumbes, ni los eventos del mundo los toquen. En el Carbonífero
+ * anota todos; en los demás lados, solo los que se podrían romper ({@code #finalera:crumbles}).
  */
 @EventBusSubscriber(modid = FinalEra.MOD_ID)
 public final class PlayerBuilt {
@@ -24,9 +25,19 @@ public final class PlayerBuilt {
 
     @SubscribeEvent
     public static void onPlace(BlockEvent.EntityPlaceEvent event) {
-        if (event.getEntity() instanceof Player && event.getLevel() instanceof ServerLevel level && event.getPlacedBlock().is(ModTags.CRUMBLES)) {
+        if (event.getEntity() instanceof Player && event.getLevel() instanceof ServerLevel level && (hasEvents(level) || event.getPlacedBlock().is(ModTags.CRUMBLES))) {
             add(level, event.getPos());
+            // Una puerta o una cama ponen más de un bloque.
+            if (event instanceof BlockEvent.EntityMultiPlaceEvent many) {
+                many.getReplacedBlockSnapshots().forEach(one -> add(level, one.getPos()));
+            }
         }
+    }
+
+    /** Los eventos del mundo son solo del Carbonífero, y ahí importa todo lo que se construyó. */
+    private static boolean hasEvents(ServerLevel level) {
+        Era era = Era.of(level.dimension());
+        return era == Era.PANTANO || era == Era.QUEMADO;
     }
 
     public static void add(ServerLevel level, BlockPos pos) {

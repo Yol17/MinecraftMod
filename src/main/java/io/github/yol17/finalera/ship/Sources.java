@@ -60,6 +60,11 @@ public class Sources extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, "finalera_sources");
     }
 
+    /** Todos los de esa época. */
+    public List<BlockPos> of(Era era) {
+        return List.copyOf(places.getOrDefault(era, List.of()));
+    }
+
     /** El más cercano a ese lugar, o nulo. */
     public BlockPos near(Era era, BlockPos pos, int reach) {
         BlockPos best = null;

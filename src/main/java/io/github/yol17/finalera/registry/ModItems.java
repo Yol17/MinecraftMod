@@ -181,6 +181,8 @@ public final class ModItems {
     public static final DeferredItem<SetArmorItem> BLACK_CHITIN_BOOTS = ITEMS.registerItem("black_chitin_boots", properties -> new SetArmorItem(ModArmor.BLACK_CHITIN, ArmorItem.Type.BOOTS, properties, "black_chitin"),
             new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(28)).rarity(Rarity.RARE).fireResistant());
     public static final DeferredItem<ScaleShieldItem> SCALE_SHIELD = ITEMS.registerItem("scale_shield", ScaleShieldItem::new, new Item.Properties().durability(480));
+    /** Tronco herido por un rayo, con resina a la vista. */
+    public static final DeferredItem<BlockItem> RESIN_SCAR = ITEMS.registerSimpleBlockItem(ModBlocks.RESIN_SCAR);
     public static final DeferredItem<DnaDartItem> DNA_DART = ITEMS.registerItem("dna_dart", DnaDartItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<BloodDartItem> BLOOD_DART = ITEMS.registerItem("blood_dart", BloodDartItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<FernCapeItem> FERN_CAPE = ITEMS.registerItem("fern_cape", properties -> new FernCapeItem(ModArmor.FERN, properties), new Item.Properties().durability(160));
@@ -314,6 +316,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> CLATHROPTERIS = ITEMS.registerSimpleBlockItem(ModBlocks.CLATHROPTERIS);
     /** El bloque es líquido: esto es un pedazo, que sale de un balde. */
     /** De los troncos de Cordaites y Walchia, los primeros árboles que la daban. */
+    /** De la noche de los anfibios. Por ahora no tienen uso: son para la clonación. */
+    public static final DeferredItem<Item> AMPHIBIAN_EGGS = ITEMS.registerSimpleItem("amphibian_eggs", new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> RESIN = ITEMS.registerSimpleItem("resin");
     public static final DeferredItem<StandingAndWallBlockItem> BURNT_TORCH = ITEMS.registerItem("burnt_torch",
             properties -> new StandingAndWallBlockItem(ModBlocks.BURNT_TORCH.get(), ModBlocks.BURNT_WALL_TORCH.get(), properties, Direction.DOWN));

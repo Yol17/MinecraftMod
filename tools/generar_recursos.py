@@ -2096,8 +2096,9 @@ import cuaderno_libro; cuaderno_libro.generar(globals())
 import ruina; ruina.generar(globals()); TEXTOS |= ruina.TEXTOS
 import lobby; lobby.generar(globals()); TEXTOS |= lobby.TEXTOS
 import salas_nuevas; salas_nuevas.generar(globals()); TEXTOS |= salas_nuevas.TEXTOS
+import eventos; eventos.generar(globals()); TEXTOS |= eventos.TEXTOS
 import objetos; objetos.generar(globals()); TEXTOS |= objetos.TEXTOS     # al final: pisa los dibujos de 16 con los de 32
-for k, (en, es) in (luz.OPCIONES | titanes_juego.OPCIONES).items(): EN[f"{MOD}.configuration.{k}"] = en; ES[f"{MOD}.configuration.{k}"] = es
+for k, (en, es) in (luz.OPCIONES | titanes_juego.OPCIONES | eventos.OPCIONES).items(): EN[f"{MOD}.configuration.{k}"] = en; ES[f"{MOD}.configuration.{k}"] = es
 for k, (en, es) in TEXTOS.items():
     tipo, resto = k.split(".", 1); EN[f"{tipo}.{MOD}.{resto}"] = en; ES[f"{tipo}.{MOD}.{resto}"] = es
 for e in FAUNA: js(ASSETS / f"models/item/{e}_spawn_egg.json", {"parent": "minecraft:item/template_spawn_egg"})

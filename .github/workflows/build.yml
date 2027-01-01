@@ -77,6 +77,13 @@ jobs:
         run: |
           cd src/main/java/io/github/yol17/finalera/gametest
           for f in *Tests.java; do case $f in Carbonifero*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
+      # Con [solo eventos] en el mensaje: solo los eventos del mundo.
+      - name: Dejar solo las pruebas de eventos
+        if: contains(github.event.head_commit.message, '[solo eventos]')
+        shell: bash
+        run: |
+          cd src/main/java/io/github/yol17/finalera/gametest
+          for f in *Tests.java; do case $f in Eventos*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
       # Con [solo ruina]: la ruina, las conchas, el viaje y el cuaderno.
       - name: Dejar solo las pruebas de la ruina
         if: contains(github.event.head_commit.message, '[solo ruina]')
@@ -123,17 +130,21 @@ jobs:
 
   # Abre el juego de verdad, sin pantalla, y saca fotos. Si falla, no frena la compilación.
   foto:
-    if: "!contains(github.event.head_commit.message, '[solo cuevas]')"
+    if: "!contains(github.event.head_commit.message, '[solo cuevas]') && !contains(github.event.head_commit.message, '[sin fotos]')"
     runs-on: ubuntu-latest
     timeout-minutes: 28
     continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
-        # También sirven: titan_mfotos, titan_mvideo1 a 3, titan_libro, objetos, sitio_arbol, sitio_arbol_lejos, sitio_laguna, sitio_laguna_lejos, sitio_turba, sitio_turba_lejos, sitio_variedad, titan_fotos, titan_video1 a 3, titan_pfotos, titan_pvideo1 a 3, hueso, sitio_raices, sitio_gas, sitio_caliza, sitio_mina, sitio_brasas, sitio_lago, sitio_columnas, sitio_techo, sitio_mar, sitio_variedad, azar_pantano, azar_cordillera, azar_305, incendio, retoques, minerales, cueva_310, cueva_cordillera, cueva_305, cueva (revisa la luz en movimiento), capas, coal_swamp, pangea_range, crinoid_sea, panthalassa, cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
+        # También sirven: titan_libro, titan_mfotos, titan_mvideo1 a 3, titan_libro, objetos, sitio_arbol, sitio_arbol_lejos, sitio_laguna, sitio_laguna_lejos, sitio_turba, sitio_turba_lejos, sitio_variedad, titan_fotos, titan_video1 a 3, titan_pfotos, titan_pvideo1 a 3, hueso, sitio_raices, sitio_gas, sitio_caliza, sitio_mina, sitio_brasas, sitio_lago, sitio_columnas, sitio_techo, sitio_mar, sitio_variedad, azar_pantano, azar_cordillera, azar_305, incendio, retoques, minerales, cueva_310, cueva_cordillera, cueva_305, cueva (revisa la luz en movimiento), capas, coal_swamp, pangea_range, crinoid_sea, panthalassa, cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
         include:
-          - {n: 1, escena: titan_libro}
-          - {n: 2, escena: titan_mfotos}
+          - {n: 1, escena: evento_tormenta}
+          - {n: 2, escena: evento_crecida}
+          - {n: 3, escena: evento_temblor}
+          - {n: 4, escena: evento_incendio}
+          - {n: 5, escena: evento_anfibios}
+          - {n: 6, escena: evento_charco}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -154,7 +165,7 @@ jobs:
           FOTO_ESCENA: ${{ matrix.escena }}
         run: timeout 1300 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFoto 2>&1 | tee foto.log
       - name: Volcar los titanes
-        if: always() && (startsWith(matrix.escena, 'titan_') || startsWith(matrix.escena, 'sitio_') || matrix.escena == 'objetos' || matrix.escena == 'cuaderno')
+        if: always() && (startsWith(matrix.escena, 'titan_') || startsWith(matrix.escena, 'sitio_') || startsWith(matrix.escena, 'evento_') || matrix.escena == 'objetos' || matrix.escena == 'cuaderno')
         shell: bash
         run: |
           python3 - <<'EOF'
@@ -167,7 +178,7 @@ jobs:
               for i in range(0, len(t), 30000): print(f"IMG|{n}|{t[i:i + 30000]}")
           EOF
       - name: Resumir las fotos
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
+        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && !startsWith(matrix.escena, 'evento_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
         shell: bash
         run: |
           m=$(grep -nE 'FOTO |java:[0-9]+: error|finalera.*Exception' foto.log | cut -c1-260 | head -40 || true)
@@ -180,22 +191,22 @@ jobs:
           open("foto.txt", "w").write("\n".join(s[i:i + 3900] for i in range(0, len(s), 3900)))
           EOF
       - name: Foto 1
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
+        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && !startsWith(matrix.escena, 'evento_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
         shell: bash
         run: tail -n +1 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 0+NR, $0}' || true
       - name: Foto 2
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
+        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && !startsWith(matrix.escena, 'evento_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
         shell: bash
         run: tail -n +11 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 10+NR, $0}' || true
       - name: Foto 3
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
+        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && !startsWith(matrix.escena, 'evento_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
         shell: bash
         run: tail -n +21 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 20+NR, $0}' || true
       - name: Foto 4
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
+        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && !startsWith(matrix.escena, 'evento_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
         shell: bash
         run: tail -n +31 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 30+NR, $0}' || true
       - name: Foto 5
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
+        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && !startsWith(matrix.escena, 'evento_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
         shell: bash
         run: tail -n +41 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 40+NR, $0}' || true

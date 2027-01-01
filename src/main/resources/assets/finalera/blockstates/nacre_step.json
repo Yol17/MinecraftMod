@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "finalera:block/nacre_step"
+    },
+    "type=top": {
+      "model": "finalera:block/nacre_step_top"
+    },
+    "type=double": {
+      "model": "finalera:block/nacre_floor"
+    }
+  }
+}

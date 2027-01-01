@@ -9,6 +9,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.GlobalPos;
 import io.github.yol17.finalera.world.EraWeather;
 import io.github.yol17.finalera.ship.Migration;
+import io.github.yol17.finalera.block.BridgeBlock;
+import io.github.yol17.finalera.ship.CoreRifts;
+import io.github.yol17.finalera.ship.Lobby;
 import io.github.yol17.finalera.ship.Lookout;
 import io.github.yol17.finalera.ship.Interior;
 import io.github.yol17.finalera.block.TimeMachineBlock;
@@ -16,7 +19,6 @@ import io.github.yol17.finalera.client.TravelEffects;
 import io.github.yol17.finalera.entity.Dinosaur;
 import io.github.yol17.finalera.registry.ModBlockEntities;
 import io.github.yol17.finalera.rift.RiftTravel;
-import io.github.yol17.finalera.ship.Bubble;
 import io.github.yol17.finalera.ship.Fleet;
 import io.github.yol17.finalera.ship.Landing;
 import io.github.yol17.finalera.ship.Shell;
@@ -105,8 +107,15 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
     /** Cuántos niveles de sala tiene construidos: cada uno le ahorra uno por ciento a cada viaje. */
     private int upgrades;
     private boolean dressed;
+    /** Qué forma tiene por dentro: cero, el corazón bajo con un pasillo; uno, el lobby alto; dos, además el camarote y los enchufes del puente; tres, la pared del depósito; cuatro, el taller, el laboratorio y la galería. */
+    private static final int LAYOUT = 4;
+    private int layout;
+    /** Qué parada marca el dial del puente, en millones de años; cero es el presente. */
+    private int chosen = -1;
     /** Las de antes no conocían las celdas: hay que darle las primeras. */
     private boolean equipped = true;
+    /** Ya se fijó si la concha chica de una versión anterior podía pasar a la grande. */
+    private boolean stretched;
     private final Lookout lookout = new Lookout();
 
     public TimeMachineBlockEntity(BlockPos pos, BlockState state) {
@@ -191,11 +200,77 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             if (inside.getBlockState(pos) != light) {
                 inside.setBlock(pos, light, 2);
             }
+            // Las mismas, en el puente.
+            BlockPos high = Lobby.light(worldPosition, i);
+            if (inside.getBlockState(high).is(ModBlocks.CHARGE_LIGHT.get()) && inside.getBlockState(high) != light) {
+                inside.setBlock(high, light, 2);
+            }
         }
     }
 
     public Lookout lookout() {
         return lookout;
+    }
+
+    /** El interior se acaba de armar con la forma nueva. */
+    public void furnished() {
+        layout = LAYOUT;
+        setChanged();
+    }
+
+    /** A dónde puede ir ahora, de lo más viejo a lo más nuevo. El cero es el presente. */
+    private List<Integer> options() {
+        List<Integer> all = new ArrayList<>();
+        for (Era any : Era.values()) {
+            if (reaches(any)) {
+                all.add(any.millions);
+            }
+        }
+        if (reaches(null)) {
+            all.add(0);
+        }
+        return all;
+    }
+
+    /** Lo que marca el dial. Si ya no se puede ir ahí, la que sigue en el viaje. Menos uno si no hay a dónde. */
+    public int chosen() {
+        List<Integer> all = options();
+        if (all.contains(chosen)) {
+            return chosen;
+        }
+        int next = isAtFrontier() && next() != null ? next().millions : -1;
+        return all.contains(next) ? next : all.isEmpty() ? -1 : all.getLast();
+    }
+
+    /** Gira el dial del puente. */
+    public void turn(Player player, int way) {
+        List<Integer> all = options();
+        if (all.isEmpty() || isBusy()) {
+            return;
+        }
+        chosen = all.get(Math.floorMod(all.indexOf(chosen()) + way, all.size()));
+        sync();
+        level.playSound(null, Lobby.dial(worldPosition), SoundEvents.COPPER_BULB_TURN_ON, SoundSource.BLOCKS, 0.8F, 0.7F + all.indexOf(chosen) * 0.08F);
+        player.displayClientMessage(destinationName(), true);
+    }
+
+    public Component destinationName() {
+        int stop = chosen();
+        return stop < 0 ? Component.translatable("screen.finalera.unbuilt") : stop == 0 ? Component.translatable("message.finalera.dial_home", cost(null))
+                : Component.translatable("message.finalera.dial", stop, Era.at(stop).title(), cost(Era.at(stop)));
+    }
+
+    /** La palanca del puente: sale hacia lo que marca el dial, o avisa qué falta. */
+    public boolean pull(Player player) {
+        int stop = chosen();
+        Era to = stop <= 0 ? null : Era.at(stop);
+        if (stop >= 0 && start(player, to)) {
+            return true;
+        }
+        if (!isBusy()) {
+            player.displayClientMessage(Component.translatable(stop < 0 ? "screen.finalera.unbuilt" : isForward(to) && !isSupplied() ? "message.finalera.lever_supplies" : "message.finalera.lever_energy", energy, cost(to)), true);
+        }
+        return false;
     }
 
     /** Es una de repuesto: que venga con celdas. */
@@ -273,19 +348,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         if (!isAtFrontier() || isBusy()) {
             return false;
         }
-        List<Supply> needs = Supply.of(here());
-        boolean any = false;
-        for (int i = 0; i < needs.size(); i++) {
-            for (int slot = 0; slot < player.getInventory().getContainerSize() && loaded[i] < needs.get(i).count(); slot++) {
-                ItemStack stack = player.getInventory().getItem(slot);
-                if (stack.is(needs.get(i).item().asItem())) {
-                    int taken = Math.min(stack.getCount(), needs.get(i).count() - loaded[i]);
-                    stack.shrink(taken);
-                    loaded[i] += taken;
-                    any = true;
-                }
-            }
-        }
+        boolean any = Supply.gather(player, Supply.of(here()), loaded, io.github.yol17.finalera.ship.Depot.supplier(player));
         if (any) {
             sync();
             level.playSound(null, worldPosition, isSupplied() ? SoundEvents.BEACON_POWER_SELECT : SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -483,11 +546,12 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
 
     /** Clava el amonite en el lugar de la caída y arma lo de adentro. Devuelve dónde quedó, afuera. */
     public static BlockPos settle(ServerLevel past, BlockPos near, UUID id, BlockPos origin) {
-        BlockPos outside = Landing.find(past, near, Shell.HALF, id);
-        Landing.clear(past, new Bubble(outside, Shell.HALF));
-        Shell.build(past, outside);
+        BlockPos outside = Landing.site(past, near, id);
+        int shape = Shell.shapeOf(past.getServer());
+        Shell.settle(past, outside, shape, false);
         Fleet fleet = Fleet.get(past.getServer());
         fleet.moved(id, past.dimension(), outside);
+        fleet.reshape(id, shape);
         Era era = Era.of(past.dimension());
         Interior.build(Interior.level(past.getServer()), Interior.center(fleet.slot(id))).launch(id, era, era == null ? 0 : era.ordinal(), false, origin, outside);
         return outside;
@@ -512,8 +576,19 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             owed--;
             setEnergy(energy - 1);
         }
+        if (inside.getGameTime() % 4L == 0L && !isBusy() && inside.getBlockEntity(Lobby.dock(worldPosition)) instanceof CellDockBlockEntity dock) {
+            dock.drain(this);
+        }
+        if (inside.getGameTime() % 4L == 0L) {
+            io.github.yol17.finalera.ship.DepotWall.tick(inside, worldPosition, io.github.yol17.finalera.ship.Depots.get(inside.getServer()).of(ship));
+        }
         if (inside.getGameTime() % 5L == 0L) {
             gauge(inside);
+            BlockPos lever = Lobby.lever(worldPosition);
+            BlockState handle = inside.getBlockState(lever);
+            if (handle.is(ModBlocks.TRAVEL_LEVER.get()) && handle.getValue(BridgeBlock.POWERED) != isBusy()) {
+                inside.setBlock(lever, handle.setValue(BridgeBlock.POWERED, isBusy()), 2);
+            }
         }
         if (inside.getGameTime() % 20L == 0L) {
             int built = Interior.upgrades(inside, worldPosition);
@@ -521,6 +596,14 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
                 upgrades = built;
                 sync();
             }
+            if (layout < LAYOUT && transit == 0 && charge == 0) {
+                dressed &= layout > 0;
+                int from = layout;
+                layout = LAYOUT;
+                setChanged();
+                Lobby.renew(inside, worldPosition, from);
+            }
+            CoreRifts.show(inside, worldPosition, era);
             if (!dressed) {
                 dressed = true;
                 Interior.dressHeart(inside, worldPosition);
@@ -535,6 +618,10 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         if (inside.getGameTime() % 40L == 0L) {
             Lookout.keep(outside, place.pos());
             EraWeather.follow(outside);
+            if (!stretched && transit == 0 && charge == 0 && Landing.isLoaded(outside, place.pos())) {
+                stretched = true;
+                Shell.stretch(outside, place.pos(), ship);
+            }
         }
         // Sobre el final de la cuenta, el paisaje se deshace.
         if (charge > 0 && charge < 55) {
@@ -563,16 +650,20 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         int stop = target == null ? PLACES - 1 : target.ordinal();
         // Donde ya estuvo no se empareja nada: puede haber algo construido alrededor.
         boolean known = places[stop] == arrival.asLong() && (stop < PLACES - 1 || free);
-        BlockPos outside = known ? arrival : Landing.find(there, arrival, Shell.HALF, ship);
-        if (known) {
+        BlockPos outside = known ? arrival : Landing.site(there, arrival, ship);
+        int worn = fleet.shape(ship);
+        int shape = Shell.shapeOf(inside.getServer());
+        if (known && !Shell.fits(there, outside, shape, Shell.SMALL)) {
+            // Alrededor hay algo de alguien: ahí se achica, como antes.
+            shape = Shell.SMALL;
             Shell.free(there, outside);
+            Shell.build(there, outside, shape);
         } else {
-            Landing.clear(there, new Bubble(outside, Shell.HALF));
+            Shell.settle(there, outside, shape, known);
         }
-        Shell.build(there, outside);
         if (before != null) {
             before.getChunk(old.pos());
-            Shell.remove(before, old.pos());
+            Shell.remove(before, old.pos(), worn);
             for (ServerPlayer left : before.players()) {
                 if (fleet.belongs(left.getUUID(), ship)) {
                     left.sendSystemMessage(Component.translatable("message.finalera.left_behind"));
@@ -580,6 +671,7 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             }
         }
         fleet.moved(ship, there.dimension(), outside);
+        fleet.reshape(ship, shape);
         places[stop] = outside.asLong();
         leaving = era == null ? 0 : showsEnding() ? Ending.of(era).millions() : era.millions;
         if (forward) {
@@ -628,6 +720,8 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
             tag.putInt("Owed", owed);
             tag.putInt("Upgrades", upgrades);
             tag.putBoolean("Dressed", dressed);
+            tag.putInt("Layout", layout);
+            tag.putInt("Chosen", chosen);
             tag.putBoolean("Equipped", equipped);
         }
     }
@@ -643,6 +737,8 @@ public class TimeMachineBlockEntity extends BlockEntity implements GeoBlockEntit
         owed = tag.getInt("Owed");
         upgrades = tag.getInt("Upgrades");
         dressed = tag.getBoolean("Dressed");
+        layout = tag.contains("Layout") ? tag.getInt("Layout") : tag.getBoolean("Lobby") ? 1 : 0;
+        chosen = tag.contains("Chosen") ? tag.getInt("Chosen") : -1;
         equipped = tag.getBoolean("Equipped");
         long[] spots = tag.getLongArray("Places");
         for (int i = 0; i < places.length; i++) {

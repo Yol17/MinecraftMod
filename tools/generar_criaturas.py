@@ -222,6 +222,7 @@ if __name__ == "__main__":
             a = np.array(img); luz = a.copy(); luz[a[..., 3] != 254] = 0; luz[luz[..., 3] == 254, 3] = 255; a[a[..., 3] == 254, 3] = 255
             img = Image.fromarray(a); Image.fromarray(luz).save(p.with_name(p.stem + "_glowmask.png"))
             if nombre in titanes.EXPUESTO: titanes.EXPUESTO[nombre](c, uv, luz, caras).save(p.with_name(p.stem + "_exposed.png"))
+            for x, q in titanes.POR_PARTES.get(nombre, lambda *_: {})(c, uv, luz, caras).items(): q.save(p.with_name(p.stem + x + ".png"))
         img.save(p)
         if nombre in ANIMACIONES:
             anims = ANIMACIONES[nombre](c["partes"]); carpeta = RAIZ / "src/main/resources/assets/finalera"

@@ -111,7 +111,7 @@ public class Archaeothyris extends AnimatedDinosaur {
 
     /** Se asusta del que corre, o del que se le viene muy encima sin agacharse. */
     private boolean scares(LivingEntity entity) {
-        return wary(entity) && (entity.isSprinting() && distanceToSqr(entity) < SIGHT * SIGHT || still < 5 && !entity.isCrouching() && distanceToSqr(entity) < 25.0);
+        return wary(entity) && (entity.isSprinting() && distanceToSqr(entity) < SIGHT * SIGHT || still < 5 && !entity.isCrouching() && !io.github.yol17.finalera.item.FernCapeItem.hides(entity) && distanceToSqr(entity) < 25.0);
     }
 
     private Player watcher() {

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "CRC"
+  ],
+  "key": {
+    "M": {
+      "item": "finalera:clubmoss"
+    },
+    "C": {
+      "item": "minecraft:charcoal"
+    },
+    "R": {
+      "item": "finalera:resin"
+    }
+  },
+  "result": {
+    "id": "finalera:moss_mask",
+    "count": 1
+  }
+}

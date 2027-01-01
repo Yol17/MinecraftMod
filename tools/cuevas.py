@@ -473,9 +473,7 @@ def generar(prestado):
     js(DATA / "loot_table/blocks/clinker.json", {"type": "minecraft:block", "pools": [g.entrega(m("clinker"), g.sobrevive)]})
 
     # ---------------- Recetas
-    for forma, ticks in (("smelting", 200), ("blasting", 100)):
-        js(DATA / f"recipe/iron_from_siderite_{forma}.json", {"type": f"minecraft:{forma}", "category": "misc", "cookingtime": ticks, "experience": .7,
-            "ingredient": [{"item": m("siderite")}, {"item": m("siderite_nodule")}], "result": {"id": "minecraft:iron_ingot"}})
+    # La siderita ya no se funde en cualquier horno: solo en la cámara de antracita del taller (Smelt.java).
     js(DATA / "recipe/chisel.json", {"type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["C", "S"], "key": {"C": {"item": "minecraft:copper_ingot"}, "S": {"item": "minecraft:stick"}}, "result": {"id": m("chisel"), "count": 1}})
     js(DATA / "recipe/flint_and_steel_from_pyrite.json", {"type": "minecraft:crafting_shapeless", "category": "equipment", "ingredients": [{"item": m("pyrite")}, {"item": "minecraft:flint"}], "result": {"id": "minecraft:flint_and_steel", "count": 1}})
 
@@ -485,7 +483,7 @@ def generar(prestado):
         t["values"] += [n for n in ((x if ":" in x else m(x)) for x in nuevos) if n not in t["values"]]; js(p, t)
     js(DATA / "tags/item/chisels.json", {"values": [m("chisel")]})
     # Cuando exista el pico de quitina, se cambia acá.
-    js(DATA / "tags/item/mines_anthracite.json", {"values": ["minecraft:iron_pickaxe", "minecraft:diamond_pickaxe", "minecraft:netherite_pickaxe"]})
+    # La etiqueta mines_anthracite, con los picos de quitina, la escribe salas_nuevas.py.
     js(DATA / "tags/block/formations.json", {"values": [m(n) for n in FORMACIONES + ("iridescent_anthracite",)]})
     sumar("data/minecraft/tags/block/mineable/pickaxe.json", MACIZOS + ("cave_column", "stalactite", "stone_curtain", "fossil_nodule", "nacre_bed", "rippled_sandstone", "fern_shale", "cast_log", "milky_quartz", "loose_rocks", "cracked_rock", "coal_embers", "roasted_siderite_nodule", "red_mudstone", "petrified_seabed", "dunkleosteus_fossil", "bothriolepis_fossil", "hynerpeton_fossil", "eurypterus_fossil", "americaspis_fossil"))
     js(RES / "data/minecraft/tags/block/needs_stone_tool.json", {"values": [m("siderite_nodule"), m("fossil_nodule"), m("roasted_siderite_nodule")]})
@@ -829,9 +827,6 @@ def cuevas_dificiles(v):
     v.botin("coal_embers", (v.item("minecraft:charcoal"), []))
     js(DATA / "loot_table/blocks/scorched_ground.json", {"type": "minecraft:block", "pools": [v.g.entrega(m("scorched_ground"), v.g.sobrevive)]})
     v.botin("roasted_siderite_nodule", (v.alguno(v.item("roasted_siderite_nodule", conditions=[v.seda]), v.item("roasted_siderite", v.fortuna)), []))
-    for forma, ticks in (("smelting", 200), ("blasting", 100)):
-        js(DATA / f"recipe/iron_from_roasted_siderite_{forma}.json", {"type": f"minecraft:{forma}", "category": "misc", "cookingtime": ticks, "experience": 1.0,
-            "ingredient": [{"item": m("roasted_siderite")}, {"item": m("roasted_siderite_nodule")}], "result": {"id": "minecraft:iron_ingot", "count": 2}})
     js(DATA / "tags/block/pit_props.json", {"values": ["#minecraft:logs", "#minecraft:fences"]})
 
 

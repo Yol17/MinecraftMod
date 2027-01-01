@@ -21,6 +21,10 @@ public final class ModAttachments {
             () -> AttachmentType.builder(() -> FieldNotes.EMPTY).serialize(FieldNotes.CODEC).copyOnDeath()
                     .sync((holder, to) -> holder == to, FieldNotes.STREAM_CODEC).build());
 
+    /** Si la máquina ya le dio su cuaderno. Es una sola vez por jugador, aunque después lo tire. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> NOTEBOOK_GIVEN = TYPES.register("notebook_given",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
+
     /** Lo aprendido de los titanes. También es del jugador. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<TitanLore>> TITAN_LORE = TYPES.register("titan_lore",
             () -> AttachmentType.builder(() -> TitanLore.EMPTY).serialize(TitanLore.CODEC).copyOnDeath()

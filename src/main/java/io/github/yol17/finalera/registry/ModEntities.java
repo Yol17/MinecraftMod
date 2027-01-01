@@ -39,6 +39,8 @@ import io.github.yol17.finalera.entity.Anthracodromeus;
 import io.github.yol17.finalera.entity.Carbonodraco;
 import io.github.yol17.finalera.entity.Melanedaphodon;
 import io.github.yol17.finalera.entity.ThrownBolas;
+import io.github.yol17.finalera.entity.ThrownDart;
+import io.github.yol17.finalera.entity.ThrownTarBomb;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.titan.Titan;
 import io.github.yol17.finalera.titan.TitanArthropleura;
@@ -111,6 +113,11 @@ public final class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<ThrownBolas>> BOLAS = ENTITIES.register("bolas",
             () -> EntityType.Builder.<ThrownBolas>of(ThrownBolas::new, MobCategory.MISC).sized(0.4F, 0.4F).clientTrackingRange(4).updateInterval(10).build(FinalEra.MOD_ID + ":bolas"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownTarBomb>> TAR_BOMB = ENTITIES.register("tar_bomb",
+            () -> EntityType.Builder.<ThrownTarBomb>of(ThrownTarBomb::new, MobCategory.MISC).sized(0.35F, 0.35F).clientTrackingRange(4).updateInterval(5).build(FinalEra.MOD_ID + ":tar_bomb"));
+    public static final DeferredHolder<EntityType<?>, EntityType<ThrownDart>> DNA_DART = ENTITIES.register("dna_dart",
+            () -> EntityType.Builder.<ThrownDart>of(ThrownDart::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(5).build(FinalEra.MOD_ID + ":dna_dart"));
 
     // Carbonífero
     public static final DeferredHolder<EntityType<?>, EntityType<Melanedaphodon>> MELANEDAPHODON = wild("melanedaphodon", Melanedaphodon::new, MobCategory.CREATURE, 0.8F, 0.75F, 0.55F);

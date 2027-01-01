@@ -25,7 +25,7 @@ ATAQUES = {
     ("It lands where I was going to be. I get out from under it sideways, just before it falls.", "Cae donde yo iba a estar. Salgo de abajo de costado, justo antes de que caiga.")),
 "wave": (("Mud wave", "Ola de barro"), ("It stood up, puffed its throat and dropped on its belly.", "Se paró, infló el cuello y cayó de panza."),
     ("I can't outrun the wave, but it's low: I jump when it reaches me. Later on, there are two.", "A la ola no le gano corriendo, pero es bajita: la salto cuando llega. Más adelante vienen dos.")),
-"spit": (("Spit", "Escupida"), ("It opened its mouth without coming closer. Then I couldn't see a thing.", "Abrió la boca sin acercarse. Después no vi nada."),
+"spit": (("Spit", "Escupida"), ("It threw its head back, cheeks swollen and mouth shut. Then I couldn't see a thing.", "Echó la cabeza para atrás, con los cachetes inflados y la boca cerrada. Después no vi nada."),
     ("It aims ahead of me. I stop or change direction when it spits. If it hits, water washes it off.", "Me apunta adelantado. Freno o cambio de rumbo cuando escupe. Si me da, el agua lo lava.")),
 "tail": (("Tail sweep", "Coletazo"), ("It turned its back on me. It wasn't leaving.", "Me dio la espalda. No era para irse."),
     ("It sweeps everything except what's in front of its snout. Either I back off, or I get in front.", "Barre todo menos lo que tiene adelante de la trompa. O me alejo, o me le pongo de frente.")),
@@ -140,7 +140,7 @@ class Bicho:
             q = np.array(c.get("pivot", (0, 0, 0)), float) * (-1, 1, 1); r = c["rotation"]; C = giro(-r[0], -r[1], r[2]); T = T + R @ (q - C @ q); R = R @ C
         X, Y, Z = (R @ e for e in np.diag(b - a)); P = lambda x, y, z: T + R @ np.array([x, y, z]); W, H = self.k; uv = lambda x, y, dx, dy: (x * 16 / W, y * 16 / H, (x + dx) * 16 / W, (y + dy) * 16 / H)
         for p0, du, dv, t in ((P(a[0], b[1], a[2]), X, Z, uv(u + d, v, w, d)), (P(a[0], a[1], a[2]), X, Z, uv(u + d + w, v, w, d)), (P(b[0], b[1], a[2]), -X, -Y, uv(u + d, v + d, w, h)),
-                              (P(a[0], b[1], b[2]), X, -Y, uv(u + 2 * d + w, v + d, w, h)), (P(a[0], b[1], a[2]), Z, -Y, uv(u, v + d, d, h)), (P(b[0], b[1], b[2]), -Z, -Y, uv(u + d + w, v + d, d, h))):
+                              (P(a[0], b[1], b[2]), X, -Y, uv(u + 2 * d + w, v + d, w, h)), (P(a[0], b[1], a[2]), Z, -Y, uv(u + d + w, v + d, d, h)), (P(b[0], b[1], b[2]), -Z, -Y, uv(u, v + d, d, h))):
             n = np.cross(du, dv); n = n / (np.linalg.norm(n) or 1); luz = .55 + .45 * abs(n @ np.array([.35, .85, .4]))
             esc.cara(p0, du, dv, self.tex, t, luz)
 
@@ -149,9 +149,10 @@ def escena(bicho, clip, t, zoom, yaw, pitch, centro, **mas):
     e = Escena(ANCHO * 2, ALTO * 2, zoom * 2, yaw, pitch, centro); e.img[:] = 0; e.img[..., 0] = -1; bicho.dibuja(e, clip, t, **mas); return e
 
 
-def lapiz(e, semilla, sombra=False):
+def lapiz(e, semilla, sombra=False, fondo=1.):
     """De la escena a un dibujo a lápiz: contornos donde cambia la profundidad, y rayitas donde es oscuro."""
     r = random.Random(semilla); hay = e.z > -1e8; H, W = hay.shape
+    e.z = np.where(hay, e.z * fondo, e.z)       # en los bichos chicos, la misma profundidad se nota menos
     if sombra:
         a = np.where(hay, 205., 0.); a = np.asarray(Image.fromarray(a.astype("uint8")).filter(ImageFilter.GaussianBlur(1.2)).resize((ANCHO, ALTO), Image.LANCZOS)).astype(float)
         im = np.zeros((ALTO, ANCHO, 4)); im[..., :3] = TINTA; im[..., 3] = a; return Image.fromarray(im.astype("uint8"))
@@ -240,48 +241,48 @@ def dibujos(g):
         d.suelo(192, a=110)
         for x, y in ((66, 150), (300, 168)): circulo(d, x, y, 40, 15, 11)
         d.persona(338, 118, 1.3, 1); d.flecha((70, 122), (178, 62), .35); d.flecha((206, 100), (300, 140), .25)
-    hace("siege", AR("emerge", .5, zoom=.72, c=(0, 48, 0)), acoso)
+    hace("siege", AR("breach", .4, zoom=.66, c=(0, 40, 0)), acoso)
     hace("roll", AR("roll", 0, zoom=1.25, yaw=-68, c=(0, 58, 10)), lambda d: (d.suelo(192), [d.brasa(40 + 14 * i, 190, 1, 4) for i in range(6)], d.tronco(338, 194, 34, 22, True), d.flecha((300, 60), (360, 74), .15)))
-    hace("thrash", AR("crash", .22), lambda d: (d.suelo(150), [d.linea([(60 + 58 * i, 60 - 8 * (i % 2)), (70 + 58 * i, 48 - 8 * (i % 2)), (84 + 58 * i, 60 - 8 * (i % 2))], 200, 2) for i in range(5)], d.persona(320, 196, 1.2, 1), d.flecha((332, 180), (372, 186), 0)))
-    hace("wildfire", AR("exposed", .6, zoom=.8, c=(0, 32, 6)), lambda d: (d.suelo(140), [d.brasa(d.r.uniform(8, 376), d.r.uniform(146, 208), 1, 2) for _ in range(46)], d.tronco(338, 196, 40, 34, True), d.persona(338, 158, 1.2)))
+    hace("thrash", AR("hiss", .5, zoom=.98, c=(0, 28, 12)), lambda d: (d.suelo(150), [d.linea([(60 + 58 * i, 60 - 8 * (i % 2)), (70 + 58 * i, 48 - 8 * (i % 2)), (84 + 58 * i, 60 - 8 * (i % 2))], 200, 2) for i in range(5)], d.persona(320, 196, 1.2, 1), d.flecha((332, 180), (372, 186), 0)))
+    hace("wildfire", AR("kindle", 2.6, zoom=.8, c=(0, 48, 6)), lambda d: (d.suelo(140), [d.brasa(d.r.uniform(8, 376), d.r.uniform(146, 208), 1, 2) for _ in range(46)], d.tronco(338, 196, 40, 34, True), d.persona(338, 158, 1.2)))
     hace("trunk", AR("crash", .12, zoom=.9, c=(0, 34, -26)), lambda d: (d.suelo(158), d.tronco(62, 162, 44, 150), [d.linea([(96 + d.r.uniform(-4, 10), 92 + 9 * i), (110 + d.r.uniform(0, 12), 86 + 9 * i)], 220, 2) for i in range(5)]))
     hace("gas", vacio(), lambda d: (d.suelo(150), d.frasco(262, 150, 2.6), [d.brasa(40 + 18 * i, 152 + 3 * math.sin(i), 1, 3) for i in range(9)], [d.humo(262 + dx, 96, .8) for dx in (-16, 6, 26)], d.flecha((60, 118), (190, 118), .12), d.persona(350, 152, 1.3, 1)))
-    hace("pit", AR("exposed", .8, zoom=.95, c=(0, 34, 0)), lambda d: (d.suelo(140, 10, 96), d.suelo(140, 290, 374), d.linea([(96, 140), (112, 156), (124, 176), (250, 178), (270, 158), (290, 140)], 230, 3), d.persona(338, 140, 1.4)))
+    hace("pit", AR("snared", .4, zoom=.8, c=(0, 64, 0)), lambda d: (d.suelo(140, 10, 96), d.suelo(140, 290, 374), d.linea([(96, 140), (112, 156), (124, 176), (250, 178), (270, 158), (290, 140)], 230, 3), d.persona(338, 140, 1.4)))
     # ---- Pholiderpeton: lo que está abajo del barro no se ve
     def en(im, y, fn): im = tapa(im, y); hace_ = Trazo(im, 3); hace_.barro(y); fn(hace_); return im
     hace("bite", en(PH("lunge_warn", 1.35, zoom=1.7, c=(0, 40, -30)), 132, lambda d: (d.flecha((70, 100), (24, 112), 0))))
-    hace("leap", PH("lunge", .35, zoom=1.05, c=(0, 20, 0)), lambda d: (d.barro(186), d.suelo(186, 10, 110), d.persona(56, 184, 1.3), d.flecha((330, 170), (110, 160), -.42)))
-    hace("wave", en(PH("roar", 1.4, zoom=1.15, c=(0, 26, 0)), 150, lambda d: ([d.linea([(x0 + s * (i * 6), 150 - 26 * math.sin(i / 11 * math.pi) * (1 if i < 8 else .6)) for i in range(12)], 235, 3) for x0, s in ((330, 1), (54, -1))], d.persona(350, 112, 1.1, 1))))
+    hace("leap", en(PH("coil", .8, zoom=1.25, c=(-22, 40, 0)), 150, lambda d: (d.suelo(158, 10, 84), d.persona(40, 156, 1.3), d.flecha((150, 62), (52, 98), -.35))))
+    hace("wave", en(PH("heave", .9, zoom=1.1, c=(0, 40, 0)), 150, lambda d: ([d.linea([(x0 + s * (i * 6), 150 - 26 * math.sin(i / 11 * math.pi) * (1 if i < 8 else .6)) for i in range(12)], 235, 3) for x0, s in ((330, 1), (54, -1))], d.persona(350, 112, 1.1, 1))))
     def saliva(d):
         for i in range(7): t = i / 6; d.burbuja(118 - 92 * t, 84 - 44 * math.sin(t * 2.6) + 40 * t, 7 - 3 * abs(t - .5))
-    hace("spit", en(PH("lunge_warn", 1.2, zoom=1.35, c=(0, 36, 0)), 142, saliva))
-    hace("tail", PH("tail_sweep", .52, zoom=1.12, yaw=-40, pitch=32, c=(0, 14, 24)), lambda d: (d.flecha((334, 60), (300, 188), -.5), d.persona(352, 176, 1.1)))
+    hace("spit", en(PH("spit_warn", .74, zoom=1.45, c=(0, 36, -14)), 142, saliva))
+    hace("tail", en(PH("tail_warn", .74, zoom=1.2, yaw=-128, pitch=12, c=(0, 48, 14)), 158, lambda d: (d.flecha((92, 52), (48, 118), -.4), d.persona(40, 200, 1.4))))
     def falsas(d):
         d.barro(92, 150)
         for _ in range(26): d.burbuja(d.r.gauss(92, 24), d.r.gauss(110, 12), d.r.uniform(3, 9))
         d.persona(206, 112, 1.6); d.linea([(196, 66), (150, 80)], 160, 1); d.linea([(196, 70), (150, 100)], 160, 1); d.flecha((352, 160), (232, 110), .2)
     im = tapa(lapiz(escena(ph, "lurk", 0, 1.0, 118, 10, (0, 30, -60)), 8), 0); hace("feint", im, falsas)
     hace("drag", PH("drag", .2, zoom=1.35, c=(0, 24, -10)), lambda d: (d.barro(26), [d.burbuja(d.r.uniform(24, 110), d.r.uniform(44, 110), d.r.uniform(2, 6)) for _ in range(12)], d.persona(66, 150, 1.2, 0), d.flecha((40, 60), (56, 196), .1)))
-    hace("swat", PH("tail_sweep", .74, zoom=1.05, yaw=-140, pitch=22, c=(0, 14, 24)), lambda d: (d.frasco(44, 84, 1.5), d.flecha((110, 120), (36, 104), .3)))
+    hace("swat", PH("swat", .3, zoom=1.05, yaw=-140, pitch=14, c=(0, 30, 10)), lambda d: (d.frasco(44, 84, 1.5), d.flecha((110, 120), (36, 104), .3)))
     def remolino(d):
         for b in range(3): d.linea([(192 + math.cos(b * 2.09 + q) * (12 + q * 17), 116 + math.sin(b * 2.09 + q) * (5 + q * 9)) for q in np.linspace(0, 9, 60)], 200, 3)
         d.tronco(352, 72, 22, 64); d.persona(286, 118, 1.3, -1); d.linea([(296, 92), (344, 44)], 240, 2); d.flecha((60, 172), (120, 150), .15)
-    hace("whirlpool", vacio(), remolino)
+    hace("whirlpool", PH("whirl", .2, zoom=.62, yaw=-60, pitch=48, c=(0, 24, 0)), remolino)
     hace("meat", PH("eat", .6, zoom=1.2, c=(0, 28, 0)), lambda d: (d.suelo(150), d.persona(356, 96, .8)))
-    hace("stranded", PH("run", .2, zoom=1.2, c=(0, 26, 0)), lambda d: (d.suelo(152), [d.humo(120 + 50 * i, 158, .7) for i in range(4)], d.persona(40, 154, 1.3, 1)))
-    hace("breath", en(PH("lunge_warn", 1.45, zoom=1.7, c=(0, 40, -30)), 140, lambda d: (d.frasco(44, 64, 1.5), d.flecha((58, 60), (112, 86), -.3), d.humo(150, 62), d.humo(172, 56))))
+    hace("stranded", PH("stranded", .25, zoom=1.2, c=(0, 26, 0)), lambda d: (d.suelo(152), [d.humo(120 + 50 * i, 158, .7) for i in range(4)], d.persona(40, 154, 1.3, 1)))
+    hace("breath", en(PH("breathe", .9, zoom=1.5, c=(0, 42, -56)), 146, lambda d: (d.frasco(44, 64, 1.5), d.flecha((58, 60), (124, 104), -.3))))
     # ---- Meganeura
     hace("pass", ME("dive_warn", 1.2, zoom=.98, c=(0, 48, 12)), lambda d: d.flecha((92, 150), (30, 196), .1))
     hace("flap", ME("gust", .66, zoom=.92, c=(0, 72, 12)), lambda d: (d.suelo(190), [d.linea([(30 + 10 * i, 120 + 16 * i), (60 + 10 * i, 112 + 16 * i), (84 + 10 * i, 122 + 16 * i)], 180, 2) for i in range(3)], d.persona(350, 190, 1.2)))
-    hace("discharge", ME("stunned", .4, zoom=1.0), lambda d: (d.suelo(170), [d.chispa(192 + math.cos(q) * 158, 112 + math.sin(q) * 78, 8) for q in np.linspace(0, math.tau, 13)[:-1]]))
+    hace("discharge", ME("charge_up", .8, zoom=.78, c=(0, 78, 12)), lambda d: (d.suelo(170), [d.chispa(192 + math.cos(q) * 158, 112 + math.sin(q) * 78, 8) for q in np.linspace(0, math.tau, 13)[:-1]]))
     hace("bolt", vacio(), lambda d: (d.linea([(10, 206), (90, 176), (170, 160), (196, 128), (198, 112)], 230, 7), d.linea([(120, 170), (150, 140)], 220, 4), d.rayo(198, 4, 108, 4), [d.chispa(198 + math.cos(q) * 42, 112 + math.sin(q) * 14, 6) for q in np.linspace(0, math.tau, 9)[:-1]], d.persona(300, 170, 1.4), d.linea([(262, 182), (350, 176)], 220, 5)))
-    hace("chaser", ME("fly", .1, zoom=.8, c=(0, -4, 12)), lambda d: (d.suelo(196), [d.rayo(110 + 48 * i, 118 + 4 * i, 192, 2) for i in range(4)], [d.chispa(110 + 48 * i, 194, 6) for i in range(5)], d.persona(334, 194, 1.2, 1)))
+    hace("chaser", ME("chase", .1, zoom=.8, c=(0, -4, 12)), lambda d: (d.suelo(196), [d.rayo(110 + 48 * i, 118 + 4 * i, 192, 2) for i in range(4)], [d.chispa(110 + 48 * i, 194, 6) for i in range(5)], d.persona(334, 194, 1.2, 1)))
     hace("carry", ME("carry", .1, zoom=1.15, c=(0, 24, 6)), lambda d: (d.persona(182, 168, 1.2), d.flecha((330, 170), (330, 70), 0)))
     hace("buck", ME("buck", .3, zoom=1.1, c=(0, 58, 12)), lambda d: (d.persona(168, 116, 1.1, 1, (166, 60, 26)), [d.linea([(40 + i * 8, 60 + i * 16), (60 + i * 8, 48 + i * 16), (74 + i * 8, 62 + i * 16)], 190, 2) for i in range(3)]))
     def tempestad(d):
         for x in (30, 92, 330): d.rayo(x, 4, 190, 3)
         d.tronco(230, 210, 96, 150); d.d.ellipse((204, 128, 256, 206), outline=(62, 42, 26, 240), width=3); d.d.ellipse((208, 132, 252, 204), fill=(62, 42, 26, 70)); d.persona(230, 200, 1.2); d.suelo(206)
-    hace("tempest", ME("hover", .3, zoom=.42, c=(0, -130, 12)), tempestad)
+    hace("tempest", ME("summon", 3.0, zoom=.5, c=(0, -76, 12)), tempestad)
     hace("perch", ME("rest", .3, zoom=1.0), lambda d: (d.linea([(14, 168), (120, 158), (250, 160), (374, 150)], 230, 8), d.linea([(30, 178), (130, 170), (250, 172)], 150, 2), d.persona(350, 150, 1.2)))
     hace("charged", ME("dive", .2, zoom=.8, yaw=-70, c=(-30, 30, 90)), lambda d: (d.persona(66, 176, 1.9, 0, (52, 96, 140)), [d.chispa(66 + math.cos(q) * 30, 140 + math.sin(q) * 42, 6) for q in np.linspace(0, math.tau, 8)[:-1]], d.linea([(16, 180), (124, 178)], 230, 6)))
     hace("rope", ME("fly", .1, zoom=.95, c=(0, 26, -10)), lambda d: (d.persona(44, 206, 1.2, 1), d.linea([(56, 184), (110, 146), (176, 104)], 235, 3)))

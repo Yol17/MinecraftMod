@@ -1,6 +1,11 @@
 package io.github.yol17.finalera.registry;
 
 import io.github.yol17.finalera.block.GroundLayerBlock;
+import io.github.yol17.finalera.block.FoundryMouthBlock;
+import io.github.yol17.finalera.block.NoticeBlock;
+import io.github.yol17.finalera.block.LabMachineBlock;
+import io.github.yol17.finalera.block.ShowcaseBlock;
+import io.github.yol17.finalera.block.CollectionBoardBlock;
 import io.github.yol17.finalera.block.SeabedBlock;
 import io.github.yol17.finalera.block.AnthraciteBlock;
 import io.github.yol17.finalera.block.ColumnBlock;
@@ -15,6 +20,15 @@ import io.github.yol17.finalera.block.DecorBlock;
 import io.github.yol17.finalera.block.StationBlock;
 import io.github.yol17.finalera.block.ChargeLightBlock;
 import io.github.yol17.finalera.block.RiftCellBlock;
+import io.github.yol17.finalera.block.RiftTearBlock;
+import io.github.yol17.finalera.block.BridgeBlock;
+import io.github.yol17.finalera.block.CoreRiftBlock;
+import io.github.yol17.finalera.block.CellDockBlock;
+import io.github.yol17.finalera.block.CabinChestBlock;
+import io.github.yol17.finalera.block.DepotMouthBlock;
+import io.github.yol17.finalera.block.NacreDrawerBlock;
+import io.github.yol17.finalera.block.LogDeskBlock;
+import io.github.yol17.finalera.block.EraDialBlock;
 import net.minecraft.world.level.block.TransparentBlock;
 import io.github.yol17.finalera.block.EraChestBlock;
 import io.github.yol17.finalera.block.HotStoneOvenBlock;
@@ -55,7 +69,9 @@ import io.github.yol17.finalera.entity.Species;
 import java.util.EnumMap;
 import java.util.Map;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -271,6 +287,70 @@ public final class ModBlocks {
             inner(MapColor.NONE).sound(SoundType.GLASS).noOcclusion().isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
     public static final DeferredBlock<ShellDoorBlock> SHELL_DOOR = BLOCKS.registerBlock("shell_door", ShellDoorBlock::new,
             inner(MapColor.COLOR_PINK).noCollission().noOcclusion().lightLevel(state -> 10).sound(SoundType.AMETHYST));
+    /** La concha por fuera, viva y hecha piedra. Las formas y las texturas salen de tools/amonite.py. */
+    public static final DeferredBlock<Block> OLD_SHELL = BLOCKS.registerSimpleBlock("old_shell", shell(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<Block> WEATHERED_SHELL = BLOCKS.registerSimpleBlock("weathered_shell", shell(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<Block> SHELL_SEAM = BLOCKS.registerSimpleBlock("shell_seam", shell(MapColor.COLOR_BLACK));
+    public static final DeferredBlock<Block> OLD_RIB = BLOCKS.registerSimpleBlock("old_rib", shell(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<Block> WORN_RIB = BLOCKS.registerSimpleBlock("worn_rib", shell(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<Block> MOSSY_OLD_SHELL = BLOCKS.registerSimpleBlock("mossy_old_shell", shell(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<Block> MOSSY_OLD_RIB = BLOCKS.registerSimpleBlock("mossy_old_rib", shell(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<Block> IRIDESCENT_SHELL = BLOCKS.registerSimpleBlock("iridescent_shell", shell(MapColor.TERRACOTTA_LIGHT_GRAY));
+    public static final DeferredBlock<Block> DULL_NACRE = BLOCKS.registerSimpleBlock("dull_nacre", shell(MapColor.QUARTZ));
+    public static final DeferredBlock<Block> SHELL_HOLLOW = BLOCKS.registerSimpleBlock("shell_hollow", shell(MapColor.COLOR_BLACK));
+    public static final DeferredBlock<Block> COPPER_HOOP = BLOCKS.registerSimpleBlock("copper_hoop", shell(MapColor.COLOR_ORANGE).sound(SoundType.COPPER));
+    public static final DeferredBlock<Block> GLOWING_SEAM_AMBER = BLOCKS.registerSimpleBlock("glowing_seam_amber", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 7));
+    public static final DeferredBlock<Block> GLOWING_RIB_AMBER = BLOCKS.registerSimpleBlock("glowing_rib_amber", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 7));
+    public static final DeferredBlock<Block> RIFT_GLOW_AMBER = BLOCKS.registerSimpleBlock("rift_glow_amber", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 13));
+    public static final DeferredBlock<Block> GLOWING_SEAM_EMBER = BLOCKS.registerSimpleBlock("glowing_seam_ember", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 7));
+    public static final DeferredBlock<Block> GLOWING_RIB_EMBER = BLOCKS.registerSimpleBlock("glowing_rib_ember", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 7));
+    public static final DeferredBlock<Block> RIFT_GLOW_EMBER = BLOCKS.registerSimpleBlock("rift_glow_ember", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 13));
+    public static final DeferredBlock<Block> GLOWING_SEAM_STORM = BLOCKS.registerSimpleBlock("glowing_seam_storm", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 7));
+    public static final DeferredBlock<Block> GLOWING_RIB_STORM = BLOCKS.registerSimpleBlock("glowing_rib_storm", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 7));
+    public static final DeferredBlock<Block> RIFT_GLOW_STORM = BLOCKS.registerSimpleBlock("rift_glow_storm", shell(MapColor.COLOR_ORANGE).lightLevel(state -> 13));
+    public static final DeferredBlock<Block> FOSSIL_SHELL = BLOCKS.registerSimpleBlock("fossil_shell", shell(MapColor.STONE).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> DARK_FOSSIL_SHELL = BLOCKS.registerSimpleBlock("dark_fossil_shell", shell(MapColor.STONE).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> FOSSIL_SEAM = BLOCKS.registerSimpleBlock("fossil_seam", shell(MapColor.STONE).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> FOSSIL_RIB = BLOCKS.registerSimpleBlock("fossil_rib", shell(MapColor.STONE).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> MOSSY_FOSSIL_SHELL = BLOCKS.registerSimpleBlock("mossy_fossil_shell", shell(MapColor.STONE).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> MOSSY_FOSSIL_RIB = BLOCKS.registerSimpleBlock("mossy_fossil_rib", shell(MapColor.STONE).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    /** El lobby: escalón de la rampa, baranda, mandos del puente y las tres grietas. */
+    public static final DeferredBlock<SlabBlock> NACRE_STEP = BLOCKS.registerBlock("nacre_step", SlabBlock::new, inner(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<IronBarsBlock> SHELL_RAIL = BLOCKS.registerBlock("shell_rail", properties -> new IronBarsBlock(properties) {
+    }, inner(MapColor.COLOR_ORANGE).noOcclusion().sound(SoundType.COPPER));
+    public static final DeferredBlock<EraDialBlock> ERA_DIAL = BLOCKS.registerBlock("era_dial", EraDialBlock::new, inner(MapColor.QUARTZ).noOcclusion().lightLevel(state -> 7).sound(SoundType.COPPER));
+    public static final DeferredBlock<BridgeBlock> TRAVEL_LEVER = BLOCKS.registerBlock("travel_lever", properties -> new BridgeBlock(properties, true), inner(MapColor.COLOR_ORANGE).noOcclusion().sound(SoundType.COPPER));
+    public static final DeferredBlock<BridgeBlock> CHART_TABLE = BLOCKS.registerBlock("chart_table", properties -> new BridgeBlock(properties, false), inner(MapColor.COLOR_ORANGE).noOcclusion().lightLevel(state -> 5).sound(SoundType.COPPER));
+    public static final DeferredBlock<CellDockBlock> CELL_DOCK = BLOCKS.registerBlock("cell_dock", CellDockBlock::new, inner(MapColor.COLOR_ORANGE).noOcclusion().lightLevel(state -> 5).sound(SoundType.COPPER));
+    // El taller.
+    public static final DeferredBlock<Block> FOUNDRY_BRICK = BLOCKS.registerSimpleBlock("foundry_brick", inner(MapColor.TERRACOTTA_RED).sound(SoundType.DEEPSLATE_BRICKS));
+    public static final DeferredBlock<Block> FOUNDRY_BASALT = BLOCKS.registerSimpleBlock("foundry_basalt", inner(MapColor.COLOR_BLACK).sound(SoundType.BASALT));
+    public static final DeferredBlock<Block> FOUNDRY_BAND = BLOCKS.registerSimpleBlock("foundry_band", inner(MapColor.COLOR_ORANGE).sound(SoundType.COPPER));
+    public static final DeferredBlock<FoundryMouthBlock> FOUNDRY_MOUTH = BLOCKS.registerBlock("foundry_mouth", FoundryMouthBlock::new,
+            inner(MapColor.COLOR_BLACK).sound(SoundType.DEEPSLATE_BRICKS).lightLevel(state -> state.getValue(FoundryMouthBlock.LIT) ? 15 : 0));
+    // El laboratorio.
+    public static final DeferredBlock<Block> LAB_SHELF = BLOCKS.registerSimpleBlock("lab_shelf", inner(MapColor.QUARTZ).sound(SoundType.GLASS).lightLevel(state -> 4));
+    public static final DeferredBlock<Block> AMBER_PANEL = BLOCKS.registerSimpleBlock("amber_panel", inner(MapColor.COLOR_ORANGE).sound(SoundType.GLASS).lightLevel(state -> 13));
+    public static final DeferredBlock<TransparentBlock> AMBER_GLASS = BLOCKS.registerBlock("amber_glass", TransparentBlock::new, inner(MapColor.COLOR_ORANGE).sound(SoundType.GLASS).noOcclusion().lightLevel(state -> 10)
+            .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
+    public static final DeferredBlock<NoticeBlock> TITAN_HATCH = BLOCKS.registerBlock("titan_hatch", properties -> new NoticeBlock(properties, "message.finalera.hatch_sealed"),
+            inner(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).lightLevel(state -> 5));
+    public static final DeferredBlock<LabMachineBlock> LAB_COMPUTER = BLOCKS.registerBlock("lab_computer", LabMachineBlock::new, inner(MapColor.QUARTZ).noOcclusion().sound(SoundType.COPPER).lightLevel(state -> 8));
+    public static final DeferredBlock<LabMachineBlock> EMBRYO_TUBE = BLOCKS.registerBlock("embryo_tube", LabMachineBlock::new, inner(MapColor.COLOR_ORANGE).noOcclusion().sound(SoundType.GLASS).lightLevel(state -> 11));
+    public static final DeferredBlock<LabMachineBlock> CENTRIFUGE = BLOCKS.registerBlock("centrifuge", LabMachineBlock::new, inner(MapColor.METAL).noOcclusion().sound(SoundType.COPPER).lightLevel(state -> 5));
+    // La galería.
+    public static final DeferredBlock<ShowcaseBlock> SHOWCASE = BLOCKS.registerBlock("showcase", ShowcaseBlock::new, inner(MapColor.QUARTZ).noOcclusion().sound(SoundType.GLASS).lightLevel(state -> 9)
+            .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
+    public static final DeferredBlock<CollectionBoardBlock> COLLECTION_BOARD = BLOCKS.registerBlock("collection_board", CollectionBoardBlock::new, inner(MapColor.WOOD).noOcclusion().sound(SoundType.WOOD).lightLevel(state -> 7));
+    public static final DeferredBlock<DepotMouthBlock> DEPOT_MOUTH = BLOCKS.registerBlock("depot_mouth", DepotMouthBlock::new, inner(MapColor.COLOR_PINK).lightLevel(state -> 10).sound(SoundType.AMETHYST));
+    public static final DeferredBlock<NacreDrawerBlock> NACRE_DRAWER = BLOCKS.registerBlock("nacre_drawer", NacreDrawerBlock::new,
+            inner(MapColor.QUARTZ).lightLevel(state -> state.getValue(NacreDrawerBlock.FILL) > 1 ? 3 + state.getValue(NacreDrawerBlock.FILL) : 0));
+    public static final DeferredBlock<CabinChestBlock> CABIN_CHEST = BLOCKS.registerBlock("cabin_chest", CabinChestBlock::new, inner(MapColor.WOOD).noOcclusion().sound(SoundType.WOOD));
+    public static final DeferredBlock<LogDeskBlock> LOG_DESK = BLOCKS.registerBlock("log_desk", LogDeskBlock::new, inner(MapColor.WOOD).noOcclusion().lightLevel(state -> 9).sound(SoundType.WOOD));
+    public static final DeferredBlock<CoreRiftBlock> CORE_RIFT = BLOCKS.registerBlock("core_rift", CoreRiftBlock::new,
+            inner(MapColor.COLOR_ORANGE).noOcclusion().lightLevel(state -> state.getValue(CoreRiftBlock.LIT) ? 13 : 0).sound(SoundType.COPPER));
+    public static final DeferredBlock<RiftTearBlock> RIFT_TEAR = BLOCKS.registerBlock("rift_tear", RiftTearBlock::new,
+            inner(MapColor.COLOR_ORANGE).noCollission().noOcclusion().lightLevel(state -> 11).sound(SoundType.AMETHYST));
     public static final DeferredBlock<RoomConsoleBlock> ROOM_CONSOLE = BLOCKS.registerBlock("room_console", RoomConsoleBlock::new, inner(MapColor.COLOR_ORANGE).lightLevel(state -> 6).sound(SoundType.COPPER));
 
     public static final DeferredBlock<EraFurnaceBlock> PEAT_FURNACE = BLOCKS.registerBlock("peat_furnace", properties -> new EraFurnaceBlock(properties, false),
@@ -303,6 +383,9 @@ public final class ModBlocks {
     public static final DeferredBlock<FloodMudBlock> FLOOD_MUD = BLOCKS.registerBlock("flood_mud", FloodMudBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(100.0F).noCollission().replaceable().liquid().noLootTable().sound(SoundType.EMPTY).pushReaction(PushReaction.DESTROY));
     /** Lo que deja prendido un titán, y la grieta que deja al morir. */
+    public static final DeferredBlock<io.github.yol17.finalera.block.TarPuddleBlock> TAR_PUDDLE = BLOCKS.registerBlock("tar_puddle", io.github.yol17.finalera.block.TarPuddleBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).noCollission().strength(0.4F).noLootTable().noOcclusion().sound(SoundType.SLIME_BLOCK).pushReaction(PushReaction.DESTROY)
+                    .lightLevel(state -> state.getValue(io.github.yol17.finalera.block.TarPuddleBlock.LIT) ? 13 : 0));
     public static final DeferredBlock<TitanFireBlock> TITAN_FIRE = BLOCKS.registerBlock("titan_fire", TitanFireBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.FIRE).noCollission().replaceable().instabreak().noLootTable().lightLevel(state -> state.getValue(TitanFireBlock.TALL) ? 13 : 7)
                     .sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY));

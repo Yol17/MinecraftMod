@@ -57,7 +57,8 @@ public final class Migration {
             level.removeBlockEntity(pos);
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), Voyage.QUIET);
         }
-        Shell.build(level, core);
+        Shell.build(level, core, Shell.SMALL);
+        fleet.reshape(id, Shell.SMALL);
         fleet.moved(id, level.dimension(), core);
         for (ServerPlayer player : crew) {
             player.stopRiding();

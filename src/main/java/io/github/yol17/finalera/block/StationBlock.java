@@ -55,6 +55,8 @@ public class StationBlock extends HorizontalDirectionalBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) {
             ClientScreens.openStation(pos, room);
+        } else {
+            io.github.yol17.finalera.ship.Craft.tell(player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

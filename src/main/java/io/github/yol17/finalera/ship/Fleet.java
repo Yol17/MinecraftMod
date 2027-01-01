@@ -24,6 +24,9 @@ public class Fleet extends SavedData {
     /** Qué lugar ocupa cada una en el mundo de los interiores. */
     private final Map<UUID, Integer> slots = new HashMap<>();
 
+    /** Cómo se ve cada una por fuera: ver {@link Shell}. La que no figura es la chica, de versiones anteriores. */
+    private final Map<UUID, Integer> shapes = new HashMap<>();
+
     public static Fleet get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, "finalera_ships");
     }
@@ -31,6 +34,20 @@ public class Fleet extends SavedData {
     public void moved(UUID ship, ResourceKey<Level> dimension, BlockPos core) {
         ships.put(ship, GlobalPos.of(dimension, core.immutable()));
         setDirty();
+    }
+
+    public int shape(UUID ship) {
+        return shapes.getOrDefault(ship, Shell.SMALL);
+    }
+
+    public void reshape(UUID ship, int shape) {
+        shapes.put(ship, shape);
+        setDirty();
+    }
+
+    /** La primera que hubo en este mundo, o nulo. */
+    public UUID oldest() {
+        return slots.entrySet().stream().filter(entry -> ships.containsKey(entry.getKey())).min(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(null);
     }
 
     public void board(UUID player, UUID ship) {
@@ -80,14 +97,14 @@ public class Fleet extends SavedData {
 
     /** La máquina que tiene ese lugar cerca, o nulo. */
     public GlobalPos near(ResourceKey<Level> dimension, BlockPos pos) {
-        return ships.values().stream().filter(ship -> ship.dimension() == dimension && Math.abs(ship.pos().getX() - pos.getX()) <= 20
-                && Math.abs(ship.pos().getZ() - pos.getZ()) <= 20).findFirst().orElse(null);
+        return ships.values().stream().filter(ship -> ship.dimension() == dimension && Math.abs(ship.pos().getX() - pos.getX()) <= 34
+                && Math.abs(ship.pos().getZ() - pos.getZ()) <= 24).min(java.util.Comparator.comparingDouble(ship -> ship.pos().distSqr(pos))).orElse(null);
     }
 
     /** Hay otra máquina tan cerca que las dos burbujas se tocarían. */
     public boolean isTaken(ResourceKey<Level> dimension, BlockPos spot, UUID self) {
         return ships.entrySet().stream().anyMatch(ship -> !ship.getKey().equals(self) && ship.getValue().dimension() == dimension
-                && Math.abs(ship.getValue().pos().getX() - spot.getX()) < 40 && Math.abs(ship.getValue().pos().getZ() - spot.getZ()) < 40);
+                && Math.abs(ship.getValue().pos().getX() - spot.getX()) < 64 && Math.abs(ship.getValue().pos().getZ() - spot.getZ()) < 64);
     }
 
     private static Fleet load(CompoundTag tag, HolderLookup.Provider registries) {
@@ -96,6 +113,9 @@ public class Fleet extends SavedData {
             CompoundTag ship = (CompoundTag) any;
             fleet.ships.put(ship.getUUID("Id"), GlobalPos.of(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(ship.getString("Dimension"))),
                     BlockPos.of(ship.getLong("Pos"))));
+            if (ship.contains("Shape")) {
+                fleet.shapes.put(ship.getUUID("Id"), ship.getInt("Shape"));
+            }
             if (ship.contains("Slot")) {
                 fleet.slots.put(ship.getUUID("Id"), ship.getInt("Slot"));
             }
@@ -115,6 +135,9 @@ public class Fleet extends SavedData {
             ship.putUUID("Id", id);
             ship.putString("Dimension", pos.dimension().location().toString());
             ship.putLong("Pos", pos.pos().asLong());
+            if (shapes.containsKey(id)) {
+                ship.putInt("Shape", shapes.get(id));
+            }
             if (slots.containsKey(id)) {
                 ship.putInt("Slot", slots.get(id));
             }

@@ -50,7 +50,8 @@ public class TitanPholiRenderer extends GeoEntityRenderer<TitanPholiderpeton> {
             if (titan.isDeadOrDying()) {
                 return;
             }
-            float roll = titan.roll(partial);
+            // En el remolino la medialuna ya la hace la animación.
+            float roll = Math.max(titan.roll(partial), titan.whirl(partial));
             for (int i = 1; i <= 8; i++) {
                 GeoBone link = bone("b" + i);
                 link.setRotY(link.getRotY() - titan.motion().bend(i, partial) * Mth.DEG_TO_RAD * (1.0F - roll));

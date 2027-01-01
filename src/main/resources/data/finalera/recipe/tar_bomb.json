@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " F ",
+    "CTC",
+    " C "
+  ],
+  "key": {
+    "F": {
+      "item": "finalera:dry_fern"
+    },
+    "C": {
+      "item": "minecraft:clay_ball"
+    },
+    "T": {
+      "item": "finalera:tar"
+    }
+  },
+  "result": {
+    "id": "finalera:tar_bomb",
+    "count": 2
+  }
+}

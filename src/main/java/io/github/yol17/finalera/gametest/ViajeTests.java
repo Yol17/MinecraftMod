@@ -73,16 +73,31 @@ public class ViajeTests {
         TimeMachineBlockEntity.serverTick(inside, machine.getBlockPos(), machine.getBlockState(), machine);
     }
 
+    /** Entera, apoyada, con la entrada en su lugar y el pasillo libre. */
+    static void checkShell(GameTestHelper helper, ServerLevel level, BlockPos core, int shape, String where) {
+        Shell.Form form = Shell.form(level.getServer(), shape, false);
+        for (int y = 0; y <= 1; y++) {
+            BlockPos door = core.offset(form.door()).above(y);
+            helper.assertTrue(level.getBlockState(door).is(ModBlocks.SHELL_DOOR.get()), "Falta la puerta en " + where + ": " + level.getBlockState(door));
+        }
+        form.blocks().forEach((offset, state) -> {
+            BlockState found = level.getBlockState(core.offset(offset));
+            boolean soil = state.is(Blocks.DIRT) || state.is(Blocks.GRASS_BLOCK);
+            // El mundo de las pruebas es plano y tiene el fondo ahí nomás.
+            helper.assertTrue(soil || core.getY() + offset.getY() < level.getMinBuildHeight() || found.is(state.getBlock()), "La concha está incompleta en " + where + ": " + found + " en " + offset.toShortString());
+        });
+        for (BlockPos column : form.columns()) {
+            BlockPos floor = core.offset(column).below();
+            helper.assertTrue(level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP), "El amonite quedó flotando en " + where + ": " + level.getBlockState(floor) + " en " + column.toShortString());
+        }
+        for (BlockPos step : form.passage()) {
+            BlockPos pos = core.offset(step);
+            helper.assertTrue(shape == Shell.SMALL && (Math.abs(step.getZ()) > 0 || step.getY() > 1) || level.getBlockState(pos).getCollisionShape(level, pos).isEmpty(), "La puerta quedó tapada en " + where + ": " + level.getBlockState(pos));
+        }
+    }
+
     private static void checkShell(GameTestHelper helper, ServerLevel level, BlockPos core, String where) {
-        helper.assertTrue(level.getBlockState(core.offset(3, 0, 0)).is(ModBlocks.SHELL_DOOR.get()) && level.getBlockState(core.offset(3, 1, 0)).is(ModBlocks.SHELL_DOOR.get()), "Falta la puerta en " + where);
-        for (BlockPos floor : BlockPos.betweenClosed(core.offset(-3, -1, -2), core.offset(4, -1, 2))) {
-            helper.assertTrue(level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP), "El amonite quedó flotando en " + where + ": " + level.getBlockState(floor) + " en " + floor.subtract(core).toShortString());
-        }
-        for (int x = 4; x <= 6; x++) {
-            for (int y = 0; y <= 1; y++) {
-                helper.assertTrue(level.getBlockState(core.offset(x, y, 0)).getCollisionShape(level, core.offset(x, y, 0)).isEmpty(), "La puerta quedó tapada en " + where);
-            }
-        }
+        checkShell(helper, level, core, Shell.shapeOf(level.getServer()), where);
     }
 
     @GameTest(template = "prueba_vacia", batch = "viaje", timeoutTicks = 12000)
@@ -120,9 +135,9 @@ public class ViajeTests {
         }
         helper.assertFalse(machine.start(player, Era.BOSQUE) || machine.start(player, null) || machine.start(player, Era.PANTANO), "Se salteó una parada");
         // Lo que se construye afuera se queda ahí.
-        here.setBlockAndUpdate(core.offset(5, 0, 4), Blocks.GOLD_BLOCK.defaultBlockState());
+        here.setBlockAndUpdate(core.offset(8, 0, 8), Blocks.GOLD_BLOCK.defaultBlockState());
         hop(helper, inside, machine, id, 1, player, () -> {
-            helper.assertTrue(here.getBlockState(core.offset(5, 0, 4)).is(Blocks.GOLD_BLOCK), "Se llevó lo de afuera");
+            helper.assertTrue(here.getBlockState(core.offset(8, 0, 8)).is(Blocks.GOLD_BLOCK), "Se llevó lo de afuera");
             helper.assertTrue(Interior.chest(inside, center).getItem(0).getCount() == 7, "Se perdió lo del cofre");
             helper.assertTrue(machine.isFree() && machine.here() == null && machine.reaches(Era.COSTA) && machine.reaches(Era.PANTANO), "En casa tendría que poder elegir");
             helper.succeed();
@@ -135,7 +150,7 @@ public class ViajeTests {
             wait(helper, inside, machine, here, () -> {
                 run(inside, machine);
                 helper.assertTrue(Fleet.get(here.getServer()).at(id).pos().equals(core), "No volvió al mismo lugar: " + Fleet.get(here.getServer()).at(id));
-                helper.assertTrue(here.getBlockState(core.offset(5, 0, 4)).is(Blocks.GOLD_BLOCK), "Al volver rompió lo construido");
+                helper.assertTrue(here.getBlockState(core.offset(8, 0, 8)).is(Blocks.GOLD_BLOCK), "Al volver rompió lo construido");
                 checkShell(helper, here, core, "la vuelta");
                 helper.assertFalse(machine.reaches(Era.SALINA) || machine.isAtFrontier(), "Desde atrás no se puede saltear");
                 helper.assertTrue(machine.start(helper.makeMockPlayer(GameType.SURVIVAL), Era.CENIZA), "No deja volver a la parada más nueva");
@@ -204,6 +219,9 @@ public class ViajeTests {
         Interior.build(inside, center);
         int alone = flood(helper, inside, center, "recién hecha");
         for (Room room : Room.values()) {
+            if (!room.isOpen()) {
+                continue;
+            }
             BlockPos pos = Interior.console(center, room);
             helper.assertTrue(inside.getBlockEntity(pos) instanceof RoomConsoleBlockEntity, "Falta la consola de " + room);
             helper.assertTrue(java.util.Arrays.stream(Direction.values()).anyMatch(side -> inside.isEmptyBlock(pos.relative(side))), "La consola de " + room + " no se alcanza");
@@ -217,10 +235,10 @@ public class ViajeTests {
         helper.assertTrue(shop.load(player) && shop.stage() == 1 && shop.isGrowing(), "No creció con todos los materiales");
         for (int stage = 1; stage <= 3; stage++) {
             for (Room room : Room.values()) {
-                RoomConsoleBlockEntity console = (RoomConsoleBlockEntity) inside.getBlockEntity(Interior.console(center, room));
-                if (stage > room.levels()) {
+                if (stage > room.levels() || !room.isOpen()) {
                     continue;
                 }
+                RoomConsoleBlockEntity console = (RoomConsoleBlockEntity) inside.getBlockEntity(Interior.console(center, room));
                 if (console.stage() < stage) {
                     console.grow();
                 }
@@ -232,15 +250,16 @@ public class ViajeTests {
             int size = flood(helper, inside, center, "nivel " + stage);
             helper.assertTrue(size > alone, "Las salas quedaron tapiadas");
             for (Room room : Room.values()) {
-                if (stage <= room.levels()) {
-                    double t = room.start + room.radius(stage);
+                if (stage <= room.levels() && room.isOpen()) {
+                    // En el medio del taller está el horno.
+                    double t = room.start + (room == Room.WORKSHOP ? 3 : room.radius(stage));
                     BlockPos middle = center.offset((int) Math.round(room.dx * t), 2, (int) Math.round(room.dz * t));
                     helper.assertTrue(reached.contains(middle), "No se llega al medio de " + room + " en el nivel " + stage);
                 }
             }
             System.out.println("BIOMA ab interior nivel " + stage + ": " + size + " bloques de aire");
             // Lo que ya estaba adentro no se pierde al agrandar.
-            BlockPos gold = center.offset(0, 0, 27);
+            BlockPos gold = center.offset(-2, 0, 30);
             if (stage == 1) {
                 inside.setBlockAndUpdate(gold, Blocks.GOLD_BLOCK.defaultBlockState());
             } else {
@@ -250,10 +269,10 @@ public class ViajeTests {
         helper.succeed();
     }
 
-    private static java.util.Set<BlockPos> reached;
+    static java.util.Set<BlockPos> reached;
 
     /** Todo lo que se puede recorrer volando desde el núcleo. Si se escapa, hay un agujero. */
-    private static int flood(GameTestHelper helper, ServerLevel level, BlockPos center, String when) {
+    static int flood(GameTestHelper helper, ServerLevel level, BlockPos center, String when) {
         reached = new java.util.HashSet<>();
         java.util.ArrayDeque<BlockPos> edge = new java.util.ArrayDeque<>(List.of(center.offset(3, 1, 0)));
         reached.add(edge.peek());
@@ -371,7 +390,7 @@ public class ViajeTests {
         Fleet.get(past.getServer()).moved(id, past.dimension(), core);
         TimeMachineBlockEntity.serverTick(past, core, past.getBlockState(core), old);
         TimeMachineBlockEntity machine = machine(helper, id);
-        checkShell(helper, past, core, "la mudanza");
+        checkShell(helper, past, core, Shell.SMALL, "la mudanza");
         helper.assertTrue(machine.here() == Era.QUEMADO && machine.isAtFrontier() && machine.loaded(0) == 5 && machine.loaded(1) == 9 && machine.origin().equals(new BlockPos(1, 70, 2)), "Se perdió el progreso");
         helper.assertTrue(past.getBlockState(core.offset(5, 0, 5)).is(Blocks.GOLD_BLOCK), "Se perdió lo construido afuera");
         ServerLevel inside = inside(helper);
@@ -495,11 +514,11 @@ public class ViajeTests {
         TimeMachineBlockEntity machine = Interior.build(inside, center);
         machine.launch(UUID.randomUUID(), Era.CENIZA, 2, false, BlockPos.ZERO, BlockPos.ZERO);
         int before = machine.cost(Era.SALINA);
-        BlockPos forge = center.offset((int) Math.round(Room.WORKSHOP.dx * 24), 0, (int) Math.round(Room.WORKSHOP.dz * 24));
+        BlockPos forge = Interior.at(center, Room.WORKSHOP, 0.0, 0.0).offset(3, 0, -4);
         helper.assertTrue(Interior.stage(inside, forge, Room.WORKSHOP) == 0, "El taller anda sin construirlo");
-        for (Room room : List.of(Room.WORKSHOP, Room.LABORATORY, Room.INCUBATOR)) {
+        for (Room room : List.of(Room.WORKSHOP, Room.LABORATORY, Room.GALLERY)) {
             RoomConsoleBlockEntity console = (RoomConsoleBlockEntity) inside.getBlockEntity(Interior.console(center, room));
-            for (int stage = 1; stage <= 3; stage++) {
+            for (int stage = 1; stage <= room.open(); stage++) {
                 console.grow();
                 for (int i = 0; i < 400 && console.isGrowing(); i++) {
                     RoomConsoleBlockEntity.serverTick(inside, console.getBlockPos(), console.getBlockState(), console);
@@ -508,7 +527,7 @@ public class ViajeTests {
         }
         helper.assertTrue(inside.getBlockState(forge).is(ModBlocks.RIFT_FORGE.get()) && Interior.stage(inside, forge, Room.WORKSHOP) == 3, "Falta la forja: " + inside.getBlockState(forge));
         helper.assertTrue(Interior.stage(inside, forge, Room.LABORATORY) == 0, "La forja cree que está en el laboratorio");
-        helper.assertTrue(Interior.upgrades(inside, center) == 9, "Mal contadas las mejoras: " + Interior.upgrades(inside, center));
+        helper.assertTrue(Interior.upgrades(inside, center) == 8, "Mal contadas las mejoras: " + Interior.upgrades(inside, center));
         // Las salas hechas antes de que hubiera forja se ponen al día solas.
         BlockPos stone = center.offset((int) Math.round(Room.WORKSHOP.dx * 29 + Room.WORKSHOP.dz * 5), 0, (int) Math.round(Room.WORKSHOP.dz * 29 - Room.WORKSHOP.dx * 5));
         for (Room room : List.of(Room.WORKSHOP, Room.LABORATORY)) {
@@ -526,9 +545,9 @@ public class ViajeTests {
         long tables = around(inside, center, ModBlocks.GENE_TABLE.get());
         long jars = around(inside, center, ModBlocks.SPECIMEN_JAR.get());
         long nests = around(inside, center, ModBlocks.INCUBATOR.get());
-        helper.assertTrue(tables == 1 && jars >= 5 && nests == 8, "Mesas " + tables + ", frascos " + jars + ", nidos " + nests);
-        BlockPos nest = BlockPos.betweenClosedStream(center.offset(-45, 0, -45), center.offset(0, 0, 0)).filter(pos -> inside.getBlockState(pos).is(ModBlocks.INCUBATOR.get())).findFirst().orElseThrow().immutable();
-        helper.assertTrue(Interior.stage(inside, nest, Room.INCUBATOR) == 3 && io.github.yol17.finalera.block.entity.IncubatorBlockEntity.isWarm(inside, nest), "El nido no está caliente o no sabe dónde está");
+        helper.assertTrue(tables == 1 && jars >= 5 && nests == 2, "Mesas " + tables + ", frascos " + jars + ", nidos " + nests);
+        BlockPos nest = BlockPos.betweenClosedStream(center.offset(-45, 0, 0), center.offset(0, 0, 45)).filter(pos -> inside.getBlockState(pos).is(ModBlocks.INCUBATOR.get())).findFirst().orElseThrow().immutable();
+        helper.assertTrue(Interior.nursery(inside, nest) == 3 && io.github.yol17.finalera.block.entity.IncubatorBlockEntity.isWarm(inside, nest), "El nido no está caliente o no sabe dónde está");
 
         // Forjar cobra y entrega; un gen se agrega una sola vez.
         Player smith = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -552,7 +571,7 @@ public class ViajeTests {
         List<Dinosaur> babies = inside.getEntitiesOfClass(Dinosaur.class, new AABB(nest).inflate(4.0));
         helper.assertTrue(!babies.isEmpty() && babies.stream().allMatch(baby -> baby.getTrait() == Trait.GIANT && baby.getMaxHealth() > 71.0F && baby.getAttributeBaseValue(net.minecraft.world.entity.ai.attributes.Attributes.SCALE) > 1.2),
                 "El gen no llegó a la cría: " + babies);
-        System.out.println("BIOMA ae sala completa: nace en " + ticks + " ticks, " + babies.size() + " cría(s); viaje de " + before + " a " + (before - 9));
+        System.out.println("BIOMA ae sala completa: nace en " + ticks + " ticks, " + babies.size() + " cría(s); viaje de " + before + " a " + (before - 8));
         babies.forEach(net.minecraft.world.entity.Entity::discard);
         helper.succeed();
     }
@@ -613,7 +632,8 @@ public class ViajeTests {
         helper.assertTrue(after.getDimensionTransition().pos().distanceTo(center.getCenter()) < 9.0, "Revive lejos: " + after.getDimensionTransition().pos());
         Player owner = helper.makeMockPlayer(GameType.SURVIVAL);
         helper.assertTrue(inside(helper).getBlockState(center).getDestroyProgress(owner, inside(helper), center) == 0.0F, "La máquina se puede romper");
-        var hit = new net.neoforged.neoforge.event.level.BlockEvent.BreakEvent(past, core.offset(0, 5, 0), past.getBlockState(core.offset(0, 5, 0)), owner);
+        BlockPos part = core.offset(Shell.form(past.getServer(), Shell.shapeOf(past.getServer()), false).blocks().keySet().stream().max(java.util.Comparator.comparingInt(BlockPos::getY)).orElseThrow());
+        var hit = new net.neoforged.neoforge.event.level.BlockEvent.BreakEvent(past, part, past.getBlockState(part), owner);
         Shell.onBreak(hit);
         helper.assertTrue(hit.isCanceled(), "El amonite se puede romper");
         helper.succeed();

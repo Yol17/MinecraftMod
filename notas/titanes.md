@@ -99,47 +99,55 @@ La panza tiene que brillar mucho más que el resto en `exposed`: es donde hay qu
 | `carry` | 0.4 s, bucle | | Vuela con algo entre las patas |
 | `buck` | 1.2 s, bucle | | Corcovea para sacarse de encima al que tiene enganchado |
 
-## Lo que falta: animaciones de los ataques nuevos (0.50)
+## Las animaciones de los ataques nuevos (0.50, hechas, rama titanes-animaciones-0.50)
 
-Todo se juega ya, con las animaciones que había, estiradas o combinadas en `clip()`. Estas son las propias que harían falta. En los avisos, la duración la manda
-el juego (`span()`): con más fase se acortan, así que conviene hacerlas para poder apurarlas.
+Las 23 están, con estos nombres, y ya reemplazan a las provisorias en `clip()`. **No se tocó ningún tiempo de la pelea ni de la configuración.** Los avisos duran lo que diga `span()`: si se acortan con la fase, la animación se apura, y la pose ya está armada en el primer tercio.
 
-**Ahora los ataques se leen solo por el cuerpo y el sonido: no hay carteles ni rayas en el piso. La pose del aviso es lo más importante de cada una, y tiene que ser distinta de las demás.** Los dibujos del cuaderno se hacen con esas mismas poses (`tools/cuaderno_titanes.py`): si cambia una, se rehacen solos al correr `generar_recursos.py`.
+**Los ataques se leen solo por el cuerpo y el sonido: no hay carteles ni rayas en el piso.** La silueta de cada aviso no se repite. Los dibujos del cuaderno usan esas mismas poses (`tools/cuaderno_titanes.py`) y se rehacen solos al correr `generar_recursos.py`, después de `generar_criaturas.py`.
+
+- Las grietas del Arthropleura se encienden por partes en `KINDLE`: cuatro texturas (`titan_arthropleura_kindle1` a `4`, de la cola a la cabeza) y `kindled()`.
+- El Pholiderpeton tiene tres huesos nuevos, escondidos adentro de la cabeza y el cuello: `r_cheek`, `l_cheek` y `buche`. Salen al inflarse. El paladar ahora es rosado, para que la boca abierta se vea de lejos.
+- `coil` y `leap` son del salto; `heave` termina de caer justo cuando sale la ola. En `LASH` la cola está parada hasta tres ticks antes del golpe, y ahí engancha con `tail_sweep`.
+- `TitanClip.beat` es una animación que se repite pero empieza cada vuelta con el reloj del juego: la usan `spit` (una por escupida) y `tempest` (un sacudón por tanda de rayos).
+- `charge_up` también va en `SHED`, cuando se descarga con el jinete arriba: alas juntas para arriba quiere decir soltarse, y alas abiertas y cola alta (`buck_warn`), agarrarse. El abdomen titila cada vez más rápido.
+- En el segundo corcoveo seguido el estado no cambia, así que en el cliente el reloj sigue de largo: por eso `clip()` cuenta desde `GRIP_WARNING + GRIP`. En la vuelta entera, el jinete gira con ella (solo en la pantalla).
+- El volantazo siempre dobla a la derecha, y la animación se vuelca para ese lado.
+- Para verlas de cerca: `titan_extra_arthropleura`, `titan_extra_pholiderpeton` y `titan_extra_meganeura`. Se filman en cámara lenta, un cuadro por tick.
 
 ### Titan_Arthropleura
-| Nombre | Dura | Golpe | Qué se ve | Hoy usa |
-|---|---|---|---|---|
-| `breach` | 1.1 s | 0.1 s | Asoma el tercio de adelante, muerde el aire y se vuelve a meter de cabeza | `emerge` apurada y `dig` |
-| `hiss` | 0.6 s | | Aviso de la sacudida: se arquea, siseando, y le tiembla todo | `stunned` al triple |
-| `thrash` | 0.6 s | 0.0 s | Latigazo de punta a punta, para los dos lados | `crash` |
-| `kindle` | 3.2 s | | Se para sobre la mitad de atrás y las grietas se le encienden de abajo hacia arriba | `exposed` |
-| `blaze` | 1.5 s, bucle | todo el tiempo | Erguida, abierta, echando fuego por las grietas | `exposed` rápida |
-| `snared` | 3.0 s, bucle | | Trabada en el pozo: medio cuerpo abajo, las patas de adelante pataleando en el aire | `exposed` |
+| Nombre | Dura | Golpe | Qué se ve |
+|---|---|---|---|
+| `breach` | 1.1 s | 0.1 s | Asoma el tercio de adelante, muerde el aire y se vuelve a meter de cabeza |
+| `hiss` | 0.6 s | | Aviso de la sacudida: se arquea, siseando, y le tiembla todo |
+| `thrash` | 0.6 s | 0.0 s | Latigazo de punta a punta, para los dos lados |
+| `kindle` | 3.2 s | | Se para sobre la mitad de atrás y las grietas se le encienden de abajo hacia arriba |
+| `blaze` | 1.5 s, bucle | todo el tiempo | Erguida, abierta, echando fuego por las grietas |
+| `snared` | 3.0 s, bucle | | Trabada en el pozo: medio cuerpo abajo, las patas de adelante pataleando en el aire |
 
 ### Titan_Pholiderpeton
-| Nombre | Dura | Golpe | Qué se ve | Hoy usa |
-|---|---|---|---|---|
-| `coil` | 0.9 s | | Aviso del salto: se junta como un resorte, el lomo arqueado y los ojos encendidos | `lunge_warn` a medias |
-| `leap` | 0.85 s | 0.85 s | En el aire, las patas abiertas; cae de pecho | `lunge` |
-| `stranded` | 1.2 s, bucle | | Panza en el barro seco, patina con las cuatro patas sin avanzar | `run` |
-| `heave` | 1.2 s | 1.2 s | Se para, infla el cuello y cae de panza (sale la ola) | principio de `roar` |
-| `spit_warn` | 0.8 s | | La cabeza para atrás, los cachetes llenos, la boca cerrada: que no se confunda con el mordisco | `lunge_warn` |
-| `spit` | 0.35 s | 0.05 s | La cabeza va para adelante y escupe. Se repite hasta tres veces | mitad de `bite` |
-| `tail_warn` | 0.8 s | | De espaldas en el barro, la cola se levanta y se dobla | principio de `tail_sweep` |
-| `breathe` | 1.8 s | | Saca la cabeza derecha para arriba, la boca bien abierta, y la garganta late tragando aire | `lunge_warn` |
-| `swat` | 0.7 s | 0.25 s | Coletazo cortito, como quien devuelve una pelota | `tail_sweep` |
-| `whirl` | 1.0 s, bucle | | Nada en círculo cerrado, el cuerpo curvado como una medialuna | `swim` rápida |
+| Nombre | Dura | Golpe | Qué se ve |
+|---|---|---|---|
+| `coil` | 0.9 s | | Aviso del salto: se junta como un resorte, el lomo arqueado y los ojos encendidos |
+| `leap` | 0.85 s | 0.85 s | En el aire, las patas abiertas; cae de pecho |
+| `stranded` | 1.2 s, bucle | | Panza en el barro seco, patina con las cuatro patas sin avanzar |
+| `heave` | 1.2 s | 1.2 s | Se para, infla el cuello y cae de panza (sale la ola) |
+| `spit_warn` | 0.8 s | | La cabeza para atrás, los cachetes llenos, la boca cerrada: que no se confunda con el mordisco |
+| `spit` | 0.35 s | 0.05 s | La cabeza va para adelante y escupe. Se repite hasta tres veces |
+| `tail_warn` | 0.8 s | | De espaldas en el barro, la cola se levanta y se dobla |
+| `breathe` | 1.8 s | | Saca la cabeza derecha para arriba, la boca bien abierta, y la garganta late tragando aire |
+| `swat` | 0.7 s | 0.25 s | Coletazo cortito, como quien devuelve una pelota |
+| `whirl` | 1.0 s, bucle | | Nada en círculo cerrado, el cuerpo curvado como una medialuna |
 
 ### Titan_Meganeura
-| Nombre | Dura | Golpe | Qué se ve | Hoy usa |
-|---|---|---|---|---|
-| `charge_up` | 1.0 s | | Aviso de la descarga, posada: se eriza, las alas para arriba y juntas, el abdomen titila cada vez más rápido | `stunned` |
-| `discharge` | 0.5 s | 0.0 s | Abre todo de golpe | `shocked` |
-| `swerve` | 1.2 s | 0.5 s | Se vuelca de costado y dobla casi en el lugar | `fly` inclinada por el juego |
-| `chase` | 0.4 s, bucle | | Vuela con el abdomen doblado hacia abajo, apuntando los rayos | `fly` |
-| `summon` | 4.2 s | | Arriba de todo, las cuatro alas en cruz, el abdomen para arriba juntando la tormenta | `hover` rápida |
-| `tempest` | 1.0 s, bucle | todo el tiempo | Lo mismo, sacudiéndose con cada rayo | `hover` rápida |
-| `buck_roll` | 1.0 s | | El segundo corcoveo: un giro entero sobre sí misma | `buck` |
+| Nombre | Dura | Golpe | Qué se ve |
+|---|---|---|---|
+| `charge_up` | 1.0 s | | Aviso de la descarga, posada: se eriza, las alas para arriba y juntas, el abdomen titila cada vez más rápido |
+| `discharge` | 0.5 s | 0.0 s | Abre todo de golpe |
+| `swerve` | 1.2 s | 0.5 s | Se vuelca de costado y dobla casi en el lugar |
+| `chase` | 0.4 s, bucle | | Vuela con el abdomen doblado hacia abajo, apuntando los rayos |
+| `summon` | 4.2 s | | Arriba de todo, las cuatro alas en cruz, el abdomen para arriba juntando la tormenta |
+| `tempest` | 1.0 s, bucle | todo el tiempo | Lo mismo, sacudiéndose con cada rayo |
+| `buck_roll` | 1.0 s | | El segundo corcoveo: un giro entero sobre sí misma |
 
 `sniff` y `eat` de la carne quedan; `sniff` ya no se usa.
 

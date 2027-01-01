@@ -229,32 +229,35 @@ public class CuevasTests {
     }
 
     @GameTest(template = "prueba_vacia")
-    public static void laAntracitaPidePicoDeHierro(GameTestHelper helper) {
+    public static void laAntracitaPidePicoDeQuitina(GameTestHelper helper) {
         helper.setBlock(POS, ModBlocks.ANTHRACITE_ORE.get());
         BlockPos pos = helper.absolutePos(POS);
         BlockState ore = helper.getBlockState(POS);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        for (Item pick : List.of(Items.STONE_PICKAXE, Items.GOLDEN_PICKAXE, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE)) {
+        for (Item pick : List.of(Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE, ModItems.CHITIN_PICKAXE.get(), ModItems.BLACK_CHITIN_PICKAXE.get())) {
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(pick));
-            boolean works = pick == Items.IRON_PICKAXE || pick == Items.DIAMOND_PICKAXE;
+            boolean works = pick == ModItems.CHITIN_PICKAXE.get() || pick == ModItems.BLACK_CHITIN_PICKAXE.get();
             helper.assertTrue(ore.canHarvestBlock(helper.getLevel(), pos, player) == works, "Mal el pico " + pick);
         }
-        helper.assertTrue(drops(helper, ore, Items.IRON_PICKAXE, ModItems.ANTHRACITE.get()), "No da antracita");
+        helper.assertTrue(drops(helper, ore, ModItems.CHITIN_PICKAXE.get(), ModItems.ANTHRACITE.get()), "No da antracita");
         int anthracite = new ItemStack(ModItems.ANTHRACITE.get()).getBurnTime(RecipeType.SMELTING);
         helper.assertTrue(anthracite >= 4 * new ItemStack(Items.COAL).getBurnTime(RecipeType.SMELTING), "Rinde poco: " + anthracite);
         helper.succeed();
     }
 
-    /** Sin hierro común, el hierro sale de la siderita, que se saca con un pico de piedra y se funde en cualquier horno. */
+    /** Sin hierro común, el hierro sale de la siderita, que se saca con un pico de piedra y se funde solo en la cámara de antracita. */
     @GameTest(template = "prueba_vacia")
     public static void laSideritaDaHierro(GameTestHelper helper) {
         BlockState nodule = ModBlocks.SIDERITE_NODULE.get().defaultBlockState();
         helper.assertTrue(new ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(nodule) && !new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(nodule), "No va con pico de piedra");
         helper.assertTrue(drops(helper, nodule, Items.STONE_PICKAXE, ModItems.SIDERITE.get()), "La bocha no da siderita");
         for (RecipeType<? extends net.minecraft.world.item.crafting.AbstractCookingRecipe> type : List.of(RecipeType.SMELTING, RecipeType.BLASTING)) {
-            helper.assertTrue(helper.getLevel().getRecipeManager().getRecipeFor(type, new SingleRecipeInput(new ItemStack(ModItems.SIDERITE.get())), helper.getLevel())
-                    .filter(recipe -> recipe.value().getResultItem(helper.getLevel().registryAccess()).is(Items.IRON_INGOT)).isPresent(), "No se funde en " + type);
+            for (Item ore : List.of(ModItems.SIDERITE.get(), ModItems.ROASTED_SIDERITE.get(), ModBlocks.SIDERITE_NODULE.get().asItem())) {
+                helper.assertTrue(helper.getLevel().getRecipeManager().getRecipeFor(type, new SingleRecipeInput(new ItemStack(ore)), helper.getLevel()).isEmpty(), ore + " se funde en " + type);
+            }
         }
+        var smelt = io.github.yol17.finalera.ship.Smelt.find(2, new ItemStack(ModItems.SIDERITE.get()), ItemStack.EMPTY);
+        helper.assertTrue(smelt != null && smelt.result().apply(new ItemStack(ModItems.SIDERITE.get())).is(Items.IRON_INGOT), "La cámara de antracita no da hierro");
         int perfect = 0;
         for (int i = 0; i < 1000; i++) {
             perfect += drops(helper, nodule, Items.STONE_PICKAXE, ModItems.PERFECT_FOSSIL.get()) ? 1 : 0;

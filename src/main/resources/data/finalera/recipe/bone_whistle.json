@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BB",
+    "R "
+  ],
+  "key": {
+    "B": {
+      "item": "finalera:bone_fragment"
+    },
+    "R": {
+      "item": "finalera:resin"
+    }
+  },
+  "result": {
+    "id": "finalera:bone_whistle",
+    "count": 1
+  }
+}

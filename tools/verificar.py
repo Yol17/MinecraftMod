@@ -105,7 +105,8 @@ for l, t in idiomas.items():
     for c in [c for c in t if c.startswith("notebook.finalera.titan.") and c.endswith(".real")]:
         largo = renglones(t[c], 13) + renglones(t[c[:-5] + ".invented"], 13)
         if largo > 15: mal.append(f"{l}: {c} con lo inventado tiene {largo} renglones")
-# Cada animal del cuaderno con su dibujo
+# Las láminas (tools/cuaderno_laminas.py) y cada animal con su dibujo
+for d in [f"sheet{i}" for i in range(hojas)] + ["cover", "carboniferous", "triassic", "jurassic", "cretaceous"]: existe("textures", f"finalera:gui/notebook/art/{d}")
 for p in re.findall(r"^    ([A-Z_0-9]+)\(Era\.\w+, ModEntities", (J / "notebook/Page.java").read_text(), re.M):
     for d in ("art", "small"): existe("textures", f"finalera:gui/notebook/{d}/{p.lower()}")
 claves += re.findall(r'"(screen\.finalera\.\w+)"', codigo) + [f"era.finalera.{e}{s}" for e in epocas for s in ("", ".text")] + [f"period.finalera.{p.lower()}{s}" for p in re.findall(r"^    ([A-Z]+)\(\d", (J / "world/Period.java").read_text(), re.M) for s in ("", ".text")]

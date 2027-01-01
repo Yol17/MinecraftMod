@@ -174,6 +174,19 @@ def lapiz(e, semilla, sombra=False, fondo=1.):
     im = np.zeros((ALTO, ANCHO, 4)); im[..., :3] = TINTA; im[..., 3] = a; return Image.fromarray(im.astype("uint8"))
 
 
+_yo = {}
+
+
+def yo(corre, color):
+    """El muñeco, una sola vez por pose. Se dibuja grande y se achica al ponerlo."""
+    if (corre, color) not in _yo:
+        from grabado import Escena3, muneco
+        e = Escena3(1, 1, 1); muneco(e, (0, 0, 0), 62 if corre >= 0 else -62, 10, brazos=(-42 * corre - 8, 46 * corre + 10), piernas=(38 * corre + 9, -34 * corre - 9), torso=-7 * abs(corre), abre=(9, 9)); im = e.lamina((0, 7, 25), (0, 5, 0), 26, 160, 160, sol=(-.4, .8, .7), vineta=0., semilla=3)
+        if color: a = np.asarray(im).copy(); a[..., :3] = (a[..., :3] * .25 + np.array(color) * .75).astype("uint8"); im = Image.fromarray(a)
+        a = np.asarray(im).astype(float).copy(); a[..., 3] = np.clip(a[..., 3] * 1.25 + 26 * (a[..., 3] > 8), 0, 255); _yo[corre, color] = (lambda q: q.crop(q.getbbox()))(Image.fromarray(a.astype("uint8")))
+    return _yo[corre, color]
+
+
 class Trazo:
     """Lo que se dibuja a mano alrededor: el suelo, las brasas, las chispas."""
     def __init__(self, im, semilla): self.im, self.r = im, random.Random(semilla); self.d = ImageDraw.Draw(im)
@@ -202,10 +215,8 @@ class Trazo:
         self.linea(ps, 235, 3, (166, 60, 26)); q = math.atan2(ps[-1][1] - ps[-3][1], ps[-1][0] - ps[-3][0])
         for s in (-1, 1): self.linea([(x1, y1), (x1 - 13 * math.cos(q + s * .5), y1 - 13 * math.sin(q + s * .5))], 235, 3, (166, 60, 26))
     def persona(self, x, y, k=1., corre=0, color=None):
-        """Yo: un monigote, con los pies en (x, y)."""
-        L = lambda *p: self.linea([(x + a * k, y - b * k) for a, b in p], 240, 2, color); c = color or (62, 42, 26)
-        self.d.ellipse((x - 4 * k + corre * 3, y - 34 * k, x + 4 * k + corre * 3, y - 26 * k), outline=(*c, 240), width=2)
-        L((corre * 2, 26), (0, 12)); L((0, 12), (-5 - corre * 4, 0)); L((0, 12), (5 + corre * 3, corre * 3)); L((corre * 2, 22), (-7, 16 + corre * 4)); L((corre * 2, 22), (8, 18 + corre * 5))
+        """Yo, con los pies en (x, y): el muñeco del juego, sombreado igual que el resto."""
+        im = yo(round(corre, 1), color); h = max(8, round(39 * k)); q = im.resize((max(1, round(im.width * h / im.height)), h), Image.LANCZOS); self.im.alpha_composite(q, (max(0, round(x - q.width / 2)), max(0, round(y - h + k))))
     def tronco(self, x, y, w, h, corte=False):
         self.linea([(x - w / 2 - 5, y), (x - w / 2, y - 14), (x - w / 2 + 2, y - h)], 220, 3); self.linea([(x + w / 2 + 5, y), (x + w / 2, y - 14), (x + w / 2 - 2, y - h)], 220, 3)
         if corte: self.linea([(x - w / 2 + 2 + i * (w - 4) / 6, y - h - (7 if i % 2 else 0)) for i in range(7)], 220, 3)

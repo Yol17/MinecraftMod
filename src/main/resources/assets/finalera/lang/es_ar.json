@@ -1485,5 +1485,8 @@
   "menu.finalera.nothing_new": "Por ahora, nada nuevo",
   "menu.finalera.hint": "Shift: sumar a las elegidas",
   "menu.finalera.news.hint": "Lo que sumó la última versión. Clic derecho: marcar todo como visto",
-  "menu.finalera.unsorted.hint": "Todavía no tiene sección"
+  "menu.finalera.unsorted.hint": "Todavía no tiene sección",
+  "finalera.configuration.soft_flashes": "Bajar los destellos",
+  "finalera.configuration.soft_flashes.tooltip": "Los rayos, los golpes y los fogonazos de las escenas se ven mucho más suaves.",
+  "screen.finalera.skip": "Mantené Esc para saltear"
 }

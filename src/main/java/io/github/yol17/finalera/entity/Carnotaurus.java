@@ -242,6 +242,12 @@ public class Carnotaurus extends Dinosaur implements PlayerRideableJumping, GeoE
         });
     }
 
+    /** Para dibujarlo caminando en el lugar, a esa velocidad. */
+    public void parade(double speed) {
+        pace = speed;
+        running = false;
+    }
+
     private double bodyScale() {
         return getAgeScale() * getScale();
     }

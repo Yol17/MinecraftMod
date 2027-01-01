@@ -31,8 +31,6 @@ public class TimeTunnelScreen extends ReceivingLevelScreen {
     private final int to;
     /** Iba a los 125 y se pasó de largo. */
     private final boolean crash;
-    /** Por la grieta de la ruina: se cae sin control, pero nadie había elegido un destino. */
-    private final boolean fall;
     private final int length;
     private int ticks;
 
@@ -42,8 +40,7 @@ public class TimeTunnelScreen extends ReceivingLevelScreen {
         this.from = from;
         this.to = to;
         this.crash = from == 0 && to == Era.PANTANO.millions && TravelEffects.takeAccident();
-        this.fall = !crash && from == 0 && to == Era.PANTANO.millions && TravelEffects.takeFall();
-        this.length = crash ? 150 : fall ? 130 : 80;
+        this.length = crash ? 150 : 80;
     }
 
     @Override
@@ -62,15 +59,12 @@ public class TimeTunnelScreen extends ReceivingLevelScreen {
         }
         if (ticks >= length && received.getAsBoolean() || ticks > LIMIT) {
             onClose();
-            TravelEffects.arrive(crash || fall);
+            TravelEffects.arrive(crash);
         }
     }
 
     /** Los años que marca el reloj en ese momento del viaje. */
     private int years(float progress) {
-        if (fall) {
-            return Math.round(to * (float) Math.pow(progress, 1.8));
-        }
         if (!crash) {
             return Math.round(Mth.lerp((float) Mth.smoothstep(progress), from, to));
         }
@@ -89,7 +83,7 @@ public class TimeTunnelScreen extends ReceivingLevelScreen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         float t = ticks + partialTick;
         float progress = Mth.clamp(t / length, 0.0F, 1.0F);
-        boolean wild = crash && progress > 0.45F || fall && progress > 0.2F;
+        boolean wild = crash && progress > 0.45F;
         graphics.fill(0, 0, width, height, 0xFF0B0710);
         graphics.flush();
         float comfort = minecraft.options.screenEffectScale().get().floatValue();

@@ -22,6 +22,9 @@ public final class RiftEffects {
         Vec3 heart = tear.heart();
         Vec3 way = heart.subtract(player.position().add(0.0, player.getBbHeight() * 0.5, 0.0));
         double distance = way.length();
+        if (distance < 48.0 && StormCloud.isFresh()) {
+            io.github.yol17.finalera.client.fall.FallArt.prepare();
+        }
         if (distance < 24.0) {
             leak(level, heart, distance);
         }

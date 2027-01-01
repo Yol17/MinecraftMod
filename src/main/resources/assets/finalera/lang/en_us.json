@@ -1485,5 +1485,8 @@
   "menu.finalera.nothing_new": "Nothing new for now",
   "menu.finalera.hint": "Shift: add to the chosen ones",
   "menu.finalera.news.hint": "What the last version added. Right click: mark all as seen",
-  "menu.finalera.unsorted.hint": "It still has no section"
+  "menu.finalera.unsorted.hint": "It still has no section",
+  "finalera.configuration.soft_flashes": "Soften flashes",
+  "finalera.configuration.soft_flashes.tooltip": "Lightning, impacts and bursts of light in the scenes are much dimmer.",
+  "screen.finalera.skip": "Hold Esc to skip"
 }

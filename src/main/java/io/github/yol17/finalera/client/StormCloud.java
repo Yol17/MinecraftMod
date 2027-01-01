@@ -65,6 +65,7 @@ public final class StormCloud {
 
     private static void leave(ClientPlayerNetworkEvent.LoggingOut event) {
         ruin = null;
+        io.github.yol17.finalera.client.fall.FallArt.release();
     }
 
     /** Este jugador todavía no cayó nunca. */

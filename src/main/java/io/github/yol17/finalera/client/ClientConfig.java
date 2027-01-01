@@ -23,6 +23,7 @@ public final class ClientConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.EnumValue<MovingLight> MOVING_LIGHT;
     public static final ModConfigSpec.IntValue OTHERS_DISTANCE;
+    public static final ModConfigSpec.BooleanValue SOFT_FLASHES;
     private static Boolean another;
 
     static {
@@ -31,7 +32,14 @@ public final class ClientConfig {
                 .translation("finalera.configuration.moving_light").defineEnum("moving_light", MovingLight.AUTO);
         OTHERS_DISTANCE = builder.comment("Hasta cuantos bloques se ve la luz que llevan los demas jugadores. 0 la apaga.")
                 .translation("finalera.configuration.others_distance").defineInRange("others_distance", 48, 0, 128);
+        SOFT_FLASHES = builder.comment("Baja los destellos de las escenas: rayos, golpes y fogonazos.")
+                .translation("finalera.configuration.soft_flashes").define("soft_flashes", false);
         SPEC = builder.build();
+    }
+
+    /** Cuánto se ven los destellos, de cero a uno. */
+    public static float flashes() {
+        return SOFT_FLASHES.get() ? 0.25F : 1.0F;
     }
 
     public static boolean movingLight() {

@@ -58,7 +58,8 @@ public final class TravelEffects {
     /** Entre épocas se ve el túnel en lugar de la pantalla de carga. */
     private static void tunnels(RegisterDimensionTransitionScreenEvent event) {
         // La puerta del amonite no es un viaje. Directo adentro se cae solo en el accidente y por la grieta de la ruina.
-        event.registerConditionalEffect(Interior.LEVEL, Level.OVERWORLD, (received, reason) -> accident || time < falling ? new TimeTunnelScreen(received, reason, 0, Era.PANTANO.millions) : new DoorScreen(received, reason));
+        event.registerConditionalEffect(Interior.LEVEL, Level.OVERWORLD, (received, reason) -> accident ? new TimeTunnelScreen(received, reason, 0, Era.PANTANO.millions)
+                : takeFall() ? new io.github.yol17.finalera.client.fall.FallScreen(received, reason) : new DoorScreen(received, reason));
         event.registerIncomingEffect(Interior.LEVEL, DoorScreen::new);
         event.registerOutgoingEffect(Interior.LEVEL, DoorScreen::new);
         for (Era to : Era.values()) {
@@ -142,13 +143,13 @@ public final class TravelEffects {
         return answer;
     }
 
-    /** Está por caer por la grieta de la ruina: lo que sigue es un túnel y no una puerta. */
+    /** Está por caer por la grieta de la ruina: lo que sigue es la caída y no una puerta. */
     static void fall() {
         falling = time + 60;
     }
 
     /** Si el viaje que empieza es la caída por la grieta. Se pregunta una sola vez. */
-    public static boolean takeFall() {
+    private static boolean takeFall() {
         boolean answer = time < falling;
         falling = 0;
         return answer;

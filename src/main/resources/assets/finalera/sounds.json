@@ -77,6 +77,30 @@
       "finalera:cavern/rumble2"
     ]
   },
+  "fall.descent": {
+    "sounds": [
+      {
+        "name": "finalera:fall/descent",
+        "preload": true
+      }
+    ]
+  },
+  "fall.ending": {
+    "sounds": [
+      {
+        "name": "finalera:fall/ending",
+        "preload": true
+      }
+    ]
+  },
+  "fall.hold": {
+    "sounds": [
+      {
+        "name": "finalera:fall/hold",
+        "preload": true
+      }
+    ]
+  },
   "music.arthropleura_1": {
     "sounds": [
       "finalera:music/arthropleura_1"

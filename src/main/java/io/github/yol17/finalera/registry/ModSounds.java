@@ -22,6 +22,10 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CARNOTAURUS_SNORT = sound("carnotaurus.snort");
     public static final DeferredHolder<SoundEvent, SoundEvent> CARNOTAURUS_SNAP = sound("carnotaurus.snap");
     public static final DeferredHolder<SoundEvent, SoundEvent> CARNOTAURUS_BABY = sound("carnotaurus.baby");
+    /** La caída del comienzo: el viaje, el tramo que se estira si el otro lado tarda, y el final. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> FALL_DESCENT = sound("fall.descent");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FALL_HOLD = sound("fall.hold");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FALL_ENDING = sound("fall.ending");
     public static final DeferredHolder<SoundEvent, SoundEvent> CAVERN_DRIP = sound("cavern.drip");
     public static final DeferredHolder<SoundEvent, SoundEvent> CAVERN_ECHO = sound("cavern.echo");
     public static final DeferredHolder<SoundEvent, SoundEvent> CAVERN_RUMBLE = sound("cavern.rumble");

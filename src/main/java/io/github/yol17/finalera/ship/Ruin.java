@@ -204,8 +204,8 @@ public class Ruin extends SavedData {
         BlockPos center = Interior.center(Fleet.get(server).slot(id));
         if (fresh) {
             io.github.yol17.finalera.item.Rust.fall(player);
-            // La pantalla del túnel tapa la llegada: mientras tanto nada lo lastima. Despierta mirando el núcleo.
-            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 220, 4, false, false));
+            // La caída (client/fall) tapa la llegada: mientras tanto nada lo lastima. Despierta mirando el núcleo.
+            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 400, 4, false, false));
             Interior.cross(player, Interior.level(server), Vec3.atBottomCenterOf(center.offset(3, 0, 2)), 124.0F);
         } else {
             Interior.enter(player, id);

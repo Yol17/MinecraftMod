@@ -132,7 +132,7 @@ jobs:
       matrix:
         # También sirven: cuaderno, lobby, titan_mfotos, titan_mvideo1 a 3, titan_libro, objetos, sitio_arbol, sitio_arbol_lejos, sitio_laguna, sitio_laguna_lejos, sitio_turba, sitio_turba_lejos, sitio_variedad, titan_fotos, titan_video1 a 3, titan_pfotos, titan_pvideo1 a 3, hueso, sitio_raices, sitio_gas, sitio_caliza, sitio_mina, sitio_brasas, sitio_lago, sitio_columnas, sitio_techo, sitio_mar, sitio_variedad, azar_pantano, azar_cordillera, azar_305, incendio, retoques, minerales, cueva_310, cueva_cordillera, cueva_305, cueva (revisa la luz en movimiento), capas, coal_swamp, pangea_range, crinoid_sea, panthalassa, cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
         include:
-          - {n: 2, escena: paisaje_cretacico, ancho: 1920, alto: 1080}
+          - {n: 1, escena: caida}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -154,6 +154,23 @@ jobs:
           FOTO_ANCHO: ${{ matrix.ancho || 1280 }}
           FOTO_ALTO: ${{ matrix.alto || 720 }}
         run: timeout 1300 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runFoto 2>&1 | tee foto.log
+      # La caída, filmada cuadro por cuadro.
+      - name: Volcar la caída
+        if: always() && matrix.escena == 'caida'
+        shell: bash
+        run: |
+          grep -E 'FOTO |error:|finalera.*(ERROR|Exception)' foto.log | grep -v 'FOTO caida_' | head -60 || true
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          ffmpeg -v error -framerate 60 -i run/fotos/caida_%05d.png -c:v libx264 -crf 17 -preset slow -pix_fmt yuv420p caida.mp4
+          python3 - <<'EOF'
+          import base64, io
+          from PIL import Image
+          t = base64.b64encode(open("caida.mp4", "rb").read()).decode()
+          for i in range(0, len(t), 30000): print(f"IMG|caida|{t[i:i + 30000]}")
+          b = io.BytesIO(); Image.open("run/fotos/llegada.png").convert("RGB").save(b, "JPEG", quality=88)
+          t = base64.b64encode(b.getvalue()).decode()
+          for i in range(0, len(t), 30000): print(f"IMG|llegada|{t[i:i + 30000]}")
+          EOF
       # Los paisajes de la caída: el color casi sin pérdida, y la distancia tal cual.
       - name: Volcar los paisajes
         if: always() && startsWith(matrix.escena, 'paisaje_')

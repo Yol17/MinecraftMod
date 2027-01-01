@@ -84,7 +84,7 @@ neoForge {
         foto {
             client()
             systemProperty 'finalera.foto', System.getenv('FOTO_ESCENA') ?: 'carnotaurus'
-            programArguments.addAll '--width', '1280', '--height', '720'
+            programArguments.addAll '--width', System.getenv('FOTO_ANCHO') ?: '1280', '--height', System.getenv('FOTO_ALTO') ?: '720'
         }
 
         data {

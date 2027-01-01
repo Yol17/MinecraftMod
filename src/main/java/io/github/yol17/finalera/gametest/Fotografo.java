@@ -82,7 +82,7 @@ public final class Fotografo {
                 mc.options.renderDistance().set(SCENE.equals("carnotaurus") ? 6 : SCENE.startsWith("sitio_altura") ? 16 : 10);
                 LevelSettings settings = new LevelSettings("foto", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT);
                 mc.createWorldOpenFlows().createFreshLevel("foto", settings, new WorldOptions(SCENE.startsWith("ruina_") ? FotosRuina.seed(SCENE) : 1L, false, false),
-                        registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(SCENE.startsWith("ruina_") ? WorldPresets.NORMAL : WorldPresets.FLAT).createWorldDimensions(), mc.screen);
+                        registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(SCENE.startsWith("ruina_") || SCENE.equals("paisaje_presente") ? WorldPresets.NORMAL : WorldPresets.FLAT).createWorldDimensions(), mc.screen);
             }
             return;
         }
@@ -91,6 +91,10 @@ public final class Fotografo {
         }
         ticks++;
         mc.options.hideGui = !EndingScene.isPlaying();
+        if (SCENE.startsWith("paisaje_")) {
+            FotosPaisajes.tick(mc, SCENE);
+            return;
+        }
         if (SCENE.equals("menu")) {
             FotosMenu.run(mc, ticks);
             return;

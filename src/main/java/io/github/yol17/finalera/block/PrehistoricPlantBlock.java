@@ -40,7 +40,7 @@ public class PrehistoricPlantBlock extends BushBlock {
 
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-        return super.mayPlaceOn(state, level, pos) || state.is(BlockTags.TERRACOTTA) || state.is(Blocks.PACKED_MUD) || state.is(io.github.yol17.finalera.registry.ModBlocks.CRACKED_MUD.get())
+        return super.mayPlaceOn(state, level, pos) || state.is(BlockTags.TERRACOTTA) || this == io.github.yol17.finalera.registry.ModBlocks.DRY_FERN.get() && (state.is(Blocks.PACKED_MUD) || state.is(io.github.yol17.finalera.registry.ModBlocks.CRACKED_MUD.get()))
                 || shore && (state.is(BlockTags.SAND) || state.is(Blocks.CLAY) || state.is(Blocks.GRAVEL));
     }
 }

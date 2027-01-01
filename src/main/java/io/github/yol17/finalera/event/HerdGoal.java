@@ -60,7 +60,8 @@ public class HerdGoal extends Goal {
         if (event.getNewAboutToBeSetTarget() != null && event.getEntity() instanceof PathfinderMob mob && !mob.level().isClientSide && follows(mob)) {
             Herd herd = of(mob);
             if (herd != null && herd.calm()) {
-                event.setCanceled(true);
+                // Nulo y no cancelado: si ya tenía a alguien en la mira, también lo suelta.
+                event.setNewAboutToBeSetTarget(null);
             }
         }
     }

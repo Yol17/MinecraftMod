@@ -48,6 +48,7 @@ public final class Quake extends WorldEvent {
     private static final int HALF = 15;
     private static final int DEEP = 14;
 
+    public static final Map<String, Integer> WHY = new java.util.TreeMap<>();
     private final Sky sky = new Sky();
     private Patch patch = new Patch();
     /** Las columnas de la grieta: del fondo a la superficie. No se guardan los minerales: están en patch. */
@@ -108,7 +109,12 @@ public final class Quake extends WorldEvent {
 
     /** La forma de la grieta en ese lugar, o nulo si no entra. Las puntas bajan en escalones: se puede entrar y salir caminando. */
     private Map<Long, int[]> trace(ServerLevel level, BlockPos middle, double angle) {
-        if (spared.covers(middle.getX(), middle.getZ(), HALF + 6.0) || EventGround.isBuiltNear(level, middle, HALF + FAR_FROM_HOME + 3, 24)) {
+        if (spared.covers(middle.getX(), middle.getZ(), HALF + 6.0)) {
+            WHY.merge("cubierto", 1, Integer::sum);
+            return null;
+        }
+        if (EventGround.isBuiltNear(level, middle, HALF + FAR_FROM_HOME + 3, 24)) {
+            WHY.merge("construido", 1, Integer::sum);
             return null;
         }
         Vec3 way = heading(angle);
@@ -135,6 +141,7 @@ public final class Quake extends WorldEvent {
                 BlockPos top = EventGround.ground(level, x, z);
                 all++;
                 if (top == null || Math.abs(top.getY() - middle.getY()) > 7) {
+                    WHY.merge("desnivel", 1, Integer::sum);
                     return null;
                 }
                 // Donde hay un árbol, agua o una cueva abajo queda más playa, o no se abre: por eso los bordes salen quebrados.
@@ -146,6 +153,7 @@ public final class Quake extends WorldEvent {
                 found.put(key(x, z), new int[] {top.getY() - deep + 1, top.getY()});
             }
         }
+        WHY.merge(found.size() < all * 0.72 ? "roto" + found.size() * 10 / all : most < 9 ? "playo" + most : "bien", 1, Integer::sum);
         return found.size() < all * 0.72 || most < 9 ? null : found;
     }
 

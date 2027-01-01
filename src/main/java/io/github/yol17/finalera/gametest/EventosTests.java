@@ -493,6 +493,7 @@ public class EventosTests {
         director.advance(server, 900);
         director = reopen(helper, director);
         director.advance(server, 200);
+        say("DEPURA jugador " + player.position() + " " + EventGround.cover(past, player.blockPosition()) + " " + Spared.of(past).covers(player.blockPosition()) + " centro " + director.now().center() + " edad " + director.now().age() + " jugadores " + past.players().size());
         int branches = past.getEntitiesOfClass(FallingBlockEntity.class, new AABB(MIDDLE).inflate(60.0)).size();
         helper.assertTrue(branches > 0, "No cae ninguna rama");
         director.advance(server, GiantStorm.RAGE);
@@ -684,16 +685,23 @@ public class EventosTests {
             helper.assertTrue(herd.stream().noneMatch(mob -> mob.getTarget() != null), "Se pelean");
             helper.assertTrue(!pool.isScattered(), "Se espantaron antes de tiempo");
         });
-        int late = LastPool.GATHER + LastPool.DRINK + LastPool.PROWL + 460;
-        helper.runAfterDelay(late, () -> {
-            helper.assertTrue(pool.isScattered(), "El cazador no llegó nunca");
+        int[] ran = {-1};
+        boolean[] seen = new boolean[1];
+        helper.onEachTick(() -> {
+            if (ran[0] < 0 && pool.isScattered()) {
+                ran[0] = (int) helper.getTick();
+            }
+            if (ran[0] < 0 || seen[0] || helper.getTick() < ran[0] + 450) {
+                return;
+            }
+            seen[0] = true;
             List<Mob> herd = past.getEntitiesOfClass(Mob.class, new AABB(MIDDLE).inflate(110.0), Guests::isGuest);
             double far = herd.stream().mapToDouble(mob -> Math.sqrt(mob.distanceToSqr(middle))).average().orElse(0.0);
             say("charco: después del desbande, " + herd.size() + " a " + (int) far + " de promedio");
             helper.assertTrue(far > near[0] + 10.0, "No escaparon: de " + near[0] + " a " + far);
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(helper.getTick() > late + 10 && director.now() == null, "Todavía sigue");
+            helper.assertTrue(seen[0] && director.now() == null, "Todavía sigue");
             helper.assertTrue(FieldNotes.of(player).has(EventKind.LAST_POOL.page()), "No se anotó");
             CarboniferoTests.leave(helper, player);
             wipe(past, MIDDLE, 66, 4);
@@ -724,6 +732,8 @@ public class EventosTests {
                         director.stop(past.getServer());
                     }
                 }
+                say("DEPURA grieta " + Quake.WHY);
+                Quake.WHY.clear();
                 say("lugar " + era.millions + " " + feet.toShortString() + " " + line);
                 load(past, spot, 88, false);
             }

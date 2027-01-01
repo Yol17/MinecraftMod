@@ -56,10 +56,10 @@ void main() {
     vec3 amber = mix(vec3(1.0, 0.52, 0.12), vec3(1.0, 0.25, 0.06), Embers);
     color *= 0.82 + 0.36 * cells.a;
     color += amber * (line * 1.05 + halo * halo * 0.2) * alive * (1.0 + Embers * 0.8);
-    color *= 0.78 + Flash * 1.3;
+    color *= 0.78 + Flash * mix(1.3, 0.9, Storm);
     color *= mix(1.0, 0.62, Storm);
     // Al fondo todo se pierde en la luz de la época que viene.
-    vec3 light = glow * (0.68 + 0.2 * cloud) * mix(1.0, 0.42 + Flash * 1.6, Storm);
+    vec3 light = glow * (0.68 + 0.2 * cloud) * mix(1.0, 0.3 + Flash * 0.9, Storm);
     color = mix(light, color, pow(deep, 0.62) * smoothstep(118.0, 50.0, far));
     fragColor = vec4(color, 1.0);
 }

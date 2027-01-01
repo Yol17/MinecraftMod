@@ -83,8 +83,8 @@ vec3 landscape(vec3 from, vec3 way) {
             // Una silueta a contraluz: casi negra, con un filo de la luz de la época.
             vec2 pixel = vec2(0.008);
             float lit = clamp(body.a * 2.0 - texture(Sampler1, beast + vec2(pixel.x, pixel.y)).a - texture(Sampler1, beast + vec2(-pixel.x, pixel.y)).a, 0.0, 1.0);
-            vec3 dark = body.rgb * 0.34 + Far * 0.05;
-            color = mix(color, dark + Glow * lit * 0.55, smoothstep(0.35, 0.65, body.a));
+            vec3 dark = body.rgb * 0.26 + Far * 0.05;
+            color = mix(color, dark + Glow * lit * 0.4, smoothstep(0.35, 0.65, body.a));
         }
     }
     return color;

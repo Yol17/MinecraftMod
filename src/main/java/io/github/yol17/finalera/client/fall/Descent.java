@@ -22,7 +22,7 @@ public final class Descent {
     public static final int ERAS = 6;
     /** La luz del fondo, el tono medio y la sombra del pozo en cada época. */
     private static final int[][] PALETTE = {{0xCFEBFF, 0x3F7FB0, 0x081626}, {0xFFD28A, 0xA8682A, 0x1C0F06}, {0xA8FFE0, 0x1F8A78, 0x03171A},
-            {0xFFB48C, 0xA9502C, 0x200B06}, {0xFF6A26, 0x8E1C0A, 0x120303}, {0xE0F2CF, 0x4B7355, 0x07120D}};
+            {0xFFB48C, 0xA9502C, 0x200B06}, {0xFF6A26, 0x8E1C0A, 0x120303}, {0xB9D2AE, 0x3E6650, 0x060F0C}};
     /** Los años que quedan marcados en el pozo: cuáles, y en qué parte de cada tramo. */
     private static final int[][] YEARS = {{10, 40}, {70, 100}, {150, 190}, {205, 230}, {252}, {310}};
     private static final float STEP = 1.0F / 240.0F;
@@ -76,7 +76,7 @@ public final class Descent {
 
         /** Los sueltos apuntan un poco para abajo: si no, mostrarían casi todo cielo. */
         public float restY() {
-            return big ? SHAPES.get(shape).restY : -0.3F;
+            return big ? SHAPES.get(shape).restY - 1.3F : -0.3F;
         }
     }
 
@@ -256,9 +256,9 @@ public final class Descent {
         frame.border = frame.era < HITS.length ? (float) (hitDepth(frame.era) - s) : 1000.0F;
         frame.rush = (float) (0.12 + 0.25 * Math.min(shock, 1.0) + 0.75 * end) * (0.35F + 0.65F * comfort);
         frame.aberration = (float) (0.25 + 1.1 * Math.min(shock, 1.2) + 0.8 * end) * comfort;
-        frame.storm = (float) ease(8.0, 8.5, story);
+        frame.storm = (float) ease(7.75, 8.3, story);
         frame.embers = (float) (ease(6.3, 6.9, story) * (1.0 - ease(7.9, 8.3, story)));
-        frame.white = (float) Math.max(1.0 - ease(-0.1, 0.55, clock), Math.pow(ease(9.15, WHITE, story), 1.6));
+        frame.white = (float) Math.max(1.0 - ease(-0.1, 0.55, clock), Math.pow(ease(9.35, WHITE + 0.2, story), 1.7));
         frame.flashColor = glow(Math.min(frame.era, ERAS - 1));
         for (float hit : HITS) {
             double since = story - hit;
@@ -469,7 +469,7 @@ public final class Descent {
 
     private static void bolt(Frame frame, long key, double since, double s) {
         double force = Math.exp(-since * 7.0) * (0.62 + 0.38 * Math.cos(since * 75.0));
-        frame.flash = Math.max(frame.flash, (float) (0.42 * Math.exp(-since * 13.0)));
+        frame.flash = Math.max(frame.flash, (float) (0.34 * Math.exp(-since * 15.0)));
         Random random = new Random(key * 7919L + 13L);
         double angle = random.nextDouble() * Math.PI * 2.0;
         double other = angle + Math.PI + (random.nextDouble() - 0.5) * 1.5;

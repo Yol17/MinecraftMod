@@ -52,7 +52,7 @@ final class FallRenderer {
             far[i] = glow[i] * 0.55F + middle[i] * 0.45F;
         }
         float flash = frame.flash * flashes;
-        float dim = 0.78F * (1.0F - frame.storm + frame.storm * (0.42F + flash * 1.1F));
+        float dim = 0.78F * (1.0F - frame.storm + frame.storm * (0.3F + flash * 0.7F));
 
         RenderSystem.disableCull();
         RenderSystem.disableScissor();
@@ -174,8 +174,8 @@ final class FallRenderer {
         set(shader, "Crack", glass.crack);
         set(shader, "Rim", glass.rim);
         set(shader, "Alpha", glass.alpha);
-        // El Carnotaurus y la Meganeura, en el vidrio grande; los otros dos, en los sueltos.
-        boolean shown = animal >= 0 && glass.era == (animal < 2 ? 1 : 5) && glass.big == (animal % 2 == 0);
+        // Cada uno en el paisaje donde tiene piso: el Carnotaurus y la Meganeura, en el del vidrio grande; los otros dos, en los sueltos.
+        boolean shown = animal >= 0 && glass.era == (animal < 2 ? 1 : 5) && glass.photo == new int[] {0, 1, 0, 2}[animal];
         if (shown) {
             FallBeasts.Kind kind = FallBeasts.Kind.values()[animal];
             float from = new float[] {1.7F, 2.9F, 7.7F, 9.0F}[animal];

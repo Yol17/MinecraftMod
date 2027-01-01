@@ -24,10 +24,10 @@ import org.joml.Matrix4fStack;
 final class FallBeasts {
     /** El alto del cuadro en bloques, cuánto avanza por tick, hacia dónde mira y dónde se lo pone en el paisaje. */
     enum Kind {
-        CARNOTAURUS(6.2F, 0.16, 68.0F, 2.6F, -1.9F, 10.5F, 5.0F),
-        PATAGOTITAN(17.0F, 0.055, 112.0F, -1.0F, -2.2F, 30.0F, 15.0F),
-        MEGANEURA(2.6F, 0.12, 40.0F, -1.2F, 0.5F, 6.5F, 2.2F),
-        ARTHROPLEURA(3.2F, 0.06, 70.0F, 0.3F, -1.9F, 6.5F, 2.2F);
+        CARNOTAURUS(6.2F, 0.16, 66.0F, 0.6F, -4.3F, 9.0F, 9.0F),
+        PATAGOTITAN(17.0F, 0.055, 112.0F, -2.0F, -7.6F, 28.0F, 27.0F),
+        MEGANEURA(2.6F, 0.12, 40.0F, -1.4F, 0.2F, 6.5F, 5.2F),
+        ARTHROPLEURA(3.2F, 0.06, 70.0F, -1.5F, -3.9F, 9.0F, 6.5F);
 
         final float frame;
         final double pace;

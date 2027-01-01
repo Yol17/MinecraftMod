@@ -53,20 +53,20 @@ final class FotosEventos {
                 at(mc, step, 190, kind, "1_silencio");
                 jump(mc, step, 200, GiantStorm.HUSH - 190);
                 // Con un rayo a la vista.
-                if (step > 420 && step < 1400 && began < 4 && step % 2 == 0 && java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
+                if (step > 420 && step < 1900 && began < 4 && step % 2 == 0 && java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
                         .anyMatch(one -> one instanceof net.minecraft.world.entity.LightningBolt && mc.player.getViewVector(1.0F).dot(one.position().subtract(mc.player.position()).multiply(1, 0, 1).normalize()) > 0.7
                                 && one.distanceTo(mc.player) < 21.0F)) {
                     began = Math.max(began, 0) + 1;
                     shoot(mc, kind, "2_rayo_" + began);
                 }
                 at(mc, step, 600, kind, "2_tormenta");
-                wind(mc, step - 700);
-                jump(mc, step, 1400, GiantStorm.RAGE + 400);
-                if (step == 1420) {
+                wind(mc, step - 1900);
+                jump(mc, step, 2530, GiantStorm.RAGE + 400);
+                if (step == 2550) {
                     Fotografo.onServer(mc, player -> showBlock(player, "resina", state -> state.is(ModBlocks.RESIN_SCAR.get()), 4.2, 0.8));
                 }
-                at(mc, step, 1600, kind, "3_resina");
-                end(mc, step, 1610);
+                at(mc, step, 2750, kind, "3_resina");
+                end(mc, step, 2760);
             }
             case FLOOD -> {
                 jump(mc, step, 20, 1000);
@@ -134,10 +134,10 @@ final class FotosEventos {
                 jump(mc, step, 20, AmphibianNight.CHORUS);
                 // De cerca, donde hay más. Con visión nocturna, que si no en la foto no se ve nada.
                 for (int i = 0; i < 4; i++) {
-                    if (step == 285 + i * 150) {
+                    if (step == 192 + i * 90) {
                         Fotografo.onServer(mc, FotosEventos::crowd);
                     }
-                    at(mc, step, 300 + i * 150, kind, "1_noche_" + i);
+                    at(mc, step, 200 + i * 90, kind, "1_noche_" + i);
                 }
                 if (step == 960) {
                     Fotografo.onServer(mc, player -> showBlock(player, "huevas", state -> state.is(ModBlocks.AMPHIBIAN_EGGS.get()), 2.6, 1.9));
@@ -193,6 +193,9 @@ final class FotosEventos {
             if (at == 0) {
                 Fotografo.onServer(mc, player -> {
                     player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                    for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-24, -1, -24), middle.offset(24, 6, 24))) {
+                        player.serverLevel().setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                    }
                     stand(player, open(player.serverLevel(), home), Vec3.atCenterOf(home).add(14.0, 0.0, 5.0));
                 });
             }
@@ -232,7 +235,10 @@ final class FotosEventos {
         }
         System.out.println("FOTO " + all.size() + " a la vista, " + most + " juntos");
         if (best != null) {
-            clear(level, best.position().add(0.0, 0.3, 0.0), 4.5, 2.2, player);
+            Vec3 at = best.position().add(0.0, 0.3, 0.0);
+            if (!clear(level, at, 4.0, 2.6, player) && !clear(level, at, 2.6, 3.0, player)) {
+                stand(player, level, at.add(1.2, 2.4, 0.6), at);
+            }
         }
     }
 

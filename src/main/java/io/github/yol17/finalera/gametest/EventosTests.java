@@ -391,6 +391,20 @@ public class EventosTests {
                     director.advance(server, 1);
                 }
                 director.advance(server, 300);
+                if (done == 1) {
+                    // Y una tormenta entera en ese mismo bosque: cuántos árboles quedan marcados.
+                    helper.assertTrue(director.start(past, EventKind.STORM, feet), "No empezó la tormenta");
+                    director.advance(server, GiantStorm.HUSH + GiantStorm.RAGE + 60);
+                    int scars = 0;
+                    for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-60, -6, -60), feet.offset(60, 14, 60))) {
+                        if (past.getBlockState(pos).is(ModBlocks.RESIN_SCAR.get())) {
+                            scars++;
+                        }
+                    }
+                    say("  la tormenta en ese bosque deja " + scars + " heridas con resina");
+                    helper.assertTrue(scars > 2 && scars <= 20, "Heridas en el bosque de verdad: " + scars);
+                    before.entrySet().removeIf(one -> past.getBlockState(one.getKey()) != one.getValue() && (past.getBlockState(one.getKey()).is(ModBlocks.RESIN_SCAR.get()) || past.getBlockState(one.getKey()).is(ModBlocks.CHARRED_LOG.get())));
+                }
                 before.keySet().removeIf(pos -> past.getBlockState(pos).is(ModBlocks.FLOOD_FIND.get()));
                 List<String> changed = changes(past, before);
                 say("  " + water + " bloques de agua, el peor tick " + worst + " ms, " + changed.size() + " distintos al final " + changed.subList(0, Math.min(3, changed.size())));
@@ -646,7 +660,7 @@ public class EventosTests {
         helper.runAfterDelay(AmphibianNight.CHORUS, () -> server.overworld().setDayTime(13500L));
         helper.runAfterDelay(3600, () -> {
             say("anfibios: hasta " + most[0] + " a la vez y " + night.clumps() + " racimos de huevas");
-            helper.assertTrue(director.now() == night && most[0] > 15, "Bajaron solo " + most[0]);
+            helper.assertTrue(director.now() == night && most[0] > 15 && night.way() != 0.0, "Bajaron solo " + most[0]);
             List<BlockPos> eggs = new ArrayList<>();
             for (BlockPos pos : BlockPos.betweenClosed(MIDDLE.offset(-10, -3, -10), MIDDLE.offset(10, 1, 10))) {
                 if (past.getBlockState(pos).is(ModBlocks.AMPHIBIAN_EGGS.get())) {

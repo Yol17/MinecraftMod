@@ -28,7 +28,12 @@ public final class AmphibianNight extends WorldEvent {
     private static final int CLUMPS = 18;
     private static final String HUNTER = "FinalEraHunter";
 
+    /** Cuánto se abre el lado de la selva del que bajan, en radianes. */
+    private static final double WIDE = 1.1;
+
     private BlockPos pool = BlockPos.ZERO;
+    /** De qué lado bajan. */
+    private double way;
     private int clumps;
     private boolean dark;
 
@@ -59,7 +64,21 @@ public final class AmphibianNight extends WorldEvent {
             return false;
         }
         center = pool;
-        return true;
+        // Del lado donde haya más tierra para llegar caminando.
+        int best = -1;
+        double first = level.random.nextDouble() * Math.PI * 2.0;
+        for (int i = 0; i < 8; i++) {
+            double angle = first + i * Math.PI / 4.0;
+            int dry = 0;
+            for (int j = 0; j < 6; j++) {
+                dry += Guests.landing(level, pool, 20, 40, angle, WIDE) != null ? 1 : 0;
+            }
+            if (dry > best) {
+                best = dry;
+                way = angle;
+            }
+        }
+        return best > 0;
     }
 
     @Override
@@ -115,17 +134,23 @@ public final class AmphibianNight extends WorldEvent {
             guests.stream().filter(mob -> !isHunter(mob) && mob.isUnderWater() && !mob.hasCustomName() && level.getNearestPlayer(mob, 12.0) == null).findFirst().ifPresent(Mob::discard);
             return;
         }
-        for (int i = 0; i < 2 && guests.size() + i < MOST; i++) {
-            long hunters = guests.stream().filter(AmphibianNight::isHunter).count();
-            // Los cazadores vienen atrás: recién cuando ya hay a quién seguir.
-            boolean hunter = i == 0 && hunters < HUNTERS && guests.size() > 9 && age % 400 == 0;
-            List<EntityType<? extends Mob>> kinds = hunter ? List.of(ModEntities.CARBONODRACO.get(), ModEntities.CARBONODRACO.get(), ModEntities.PHOLIDERPETON.get())
-                    : List.of(ModEntities.AMPHIBAMUS.get(), ModEntities.AMPHIBAMUS.get(), ModEntities.PHLEGETHONTIA.get());
-            BlockPos feet = Guests.landing(level, pool, 20, 38);
-            if (feet == null || spared.covers(feet)) {
+        long hunters = guests.stream().filter(AmphibianNight::isHunter).count();
+        // Los cazadores vienen atrás: recién cuando ya hay a quién seguir.
+        boolean hunter = hunters < HUNTERS && guests.size() > 9 && age % 400 == 0;
+        BlockPos from = Guests.landing(level, pool, hunter ? 30 : 20, 40, way, WIDE);
+        if (from == null || spared.covers(from)) {
+            return;
+        }
+        // En grupos, y todos de la misma parte de la selva: así se ve la procesión.
+        int group = hunter ? 1 : Math.min(MOST - guests.size(), 3 + level.random.nextInt(3));
+        List<EntityType<? extends Mob>> kinds = hunter ? List.of(ModEntities.CARBONODRACO.get(), ModEntities.CARBONODRACO.get(), ModEntities.PHOLIDERPETON.get())
+                : List.of(ModEntities.AMPHIBAMUS.get(), ModEntities.AMPHIBAMUS.get(), ModEntities.PHLEGETHONTIA.get());
+        for (int i = 0; i < group; i++) {
+            BlockPos ground = i == 0 ? from.below() : EventGround.ground(level, from.getX() + level.random.nextInt(7) - 3, from.getZ() + level.random.nextInt(7) - 3);
+            if (ground == null || Math.abs(ground.getY() - from.getY()) > 4 || !level.getFluidState(ground.above()).isEmpty()) {
                 continue;
             }
-            Mob mob = Guests.bring(level, kinds.get(level.random.nextInt(kinds.size())), feet, number);
+            Mob mob = Guests.bring(level, kinds.get(level.random.nextInt(kinds.size())), ground.above(), number);
             if (mob != null && hunter) {
                 mob.getPersistentData().putBoolean(HUNTER, true);
             }
@@ -175,6 +200,11 @@ public final class AmphibianNight extends WorldEvent {
         return Look.NONE;
     }
 
+    /** De qué lado bajan. */
+    public double way() {
+        return way;
+    }
+
     public BlockPos pool() {
         return pool;
     }
@@ -186,6 +216,7 @@ public final class AmphibianNight extends WorldEvent {
     @Override
     protected void write(CompoundTag tag) {
         tag.putLong("Pool", pool.asLong());
+        tag.putDouble("Way", way);
         tag.putInt("Clumps", clumps);
         tag.putBoolean("Dark", dark);
     }
@@ -193,6 +224,7 @@ public final class AmphibianNight extends WorldEvent {
     @Override
     protected void read(CompoundTag tag) {
         pool = BlockPos.of(tag.getLong("Pool"));
+        way = tag.getDouble("Way");
         clumps = tag.getInt("Clumps");
         dark = tag.getBoolean("Dark");
     }

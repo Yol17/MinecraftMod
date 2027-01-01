@@ -37,8 +37,13 @@ public final class Guests {
 
     /** Un lugar en tierra a esa distancia, que no esté pegado a un jugador; o nulo. */
     public static BlockPos landing(ServerLevel level, BlockPos around, int least, int most) {
+        return landing(level, around, least, most, 0.0, Math.PI * 2.0);
+    }
+
+    /** Lo mismo, pero solo de un lado: "way" es el rumbo y "wide" cuánto se abre, en radianes. */
+    public static BlockPos landing(ServerLevel level, BlockPos around, int least, int most, double way, double wide) {
         for (int i = 0; i < 24; i++) {
-            double angle = level.random.nextDouble() * Math.PI * 2.0;
+            double angle = way + (level.random.nextDouble() - 0.5) * wide;
             double far = least + level.random.nextDouble() * (most - least);
             int x = around.getX() + (int) Math.round(Math.cos(angle) * far);
             int z = around.getZ() + (int) Math.round(Math.sin(angle) * far);

@@ -24,6 +24,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Crecida. El agua sube dos bloques, despacio, se queda y baja.
@@ -308,6 +309,9 @@ public final class Flood extends WorldEvent {
                 }
             }
         }
+        if (act == Act.FALL && age % 60 == 0) {
+            retreat(level);
+        }
         if (age % 50 == 0 && act != Act.STAY) {
             murmur(level);
         }
@@ -349,6 +353,26 @@ public final class Flood extends WorldEvent {
             BlockPos pos = new BlockPos(column.x, column.floor + 1, column.z);
             if (level.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 12.0, false) == null && Guests.bring(level, kinds.get(brought % kinds.size()), pos, number) != null && ++brought >= 5) {
                 return;
+            }
+        }
+    }
+
+    /** Cuando el agua empieza a bajar, los grandes se vuelven a lo hondo. */
+    private void retreat(ServerLevel level) {
+        List<Column> lake = columns.stream().filter(Column::lake).toList();
+        if (lake.isEmpty()) {
+            return;
+        }
+        for (Mob mob : Guests.of(level, number, center, RADIUS + 16)) {
+            Column home = lake.stream().min(java.util.Comparator.comparingDouble(column -> mob.distanceToSqr(column.x, surface, column.z))).orElseThrow();
+            if (mob.isInWater() && mob.distanceToSqr(home.x + 0.5, surface, home.z + 0.5) > 9.0) {
+                mob.setTarget(null);
+                mob.getNavigation().moveTo(home.x + 0.5, surface, home.z + 0.5, 1.8);
+            } else if (!mob.isInWater() && mob.onGround()) {
+                // Quedó en seco: se arrastra a los saltos para ese lado.
+                Vec3 way = new Vec3(home.x - mob.getX(), 0.0, home.z - mob.getZ()).normalize();
+                mob.setDeltaMovement(way.x * 0.35, 0.3, way.z * 0.35);
+                mob.hurtMarked = true;
             }
         }
     }

@@ -51,6 +51,7 @@ public final class Spot {
     public boolean pool;
     /** La altura antes de gastar las paredes finitas. */
     double solid;
+    final double[] worn = {Double.NaN, Double.NaN, Double.NaN};
     boolean trimmed;
     /** Adentro de un brazo abandonado o una laguna, no de un río que corre. */
     public boolean still;

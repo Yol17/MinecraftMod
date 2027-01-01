@@ -24,7 +24,7 @@ public class GnatParticle extends TextureSheetParticle {
         for (int i = 0; i < pace.length; i++) {
             pace[i] = i < 3 ? 0.12F + random.nextFloat() * 0.3F : random.nextFloat() * Mth.TWO_PI;
         }
-        quadSize = 0.022F + random.nextFloat() * 0.014F;
+        quadSize = 0.045F + random.nextFloat() * 0.025F;
         lifetime = 50 + random.nextInt(50);
         hasPhysics = false;
         alpha = 0.0F;

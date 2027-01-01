@@ -1503,8 +1503,8 @@ public final class Fotografo {
         player.server.overworld().setDayTime(4000);
         // nombre, qué es, cuál, desde qué distancia, y a qué altura mira.
         Object[][] wanted = switch (SCENE.charAt(SCENE.length() - 1)) {
-            case 'd' -> dry ? new Object[][] {{"charco", "PUDDLE", -1, 9, 13, 0.3}, {"llano_seco", "", 0, 0, 0, 0.0}, {"cueva_pez", "", 0, 0, 0, 0.0}, {"ceniza", "ASHEN", -1, 20, 27, 3.0}, {"algas_305", "MOUND", -1, 0, 0, 0.0}}
-                    : new Object[][] {{"tocones", "STUMPS", -1, 11, 16, 1.0}, {"dracopristis", "STRANDED", 0, 4, 6, 0.3}, {"edestus", "STRANDED", 2, 8, 11, 0.6}, {"edestus_lejos", "STRANDED", 2, 45, 60, 1.0}, {"vidrio", "", 0, 0, 0, 0.0}};
+            case 'd' -> dry ? new Object[][] {{"charco", "PUDDLE", -1, 7, 9, 0.0}, {"llano_seco", "", 0, 0, 0, 0.0}, {"cueva_pez", "", 0, 0, 0, 0.0}, {"ceniza", "ASHEN", -1, 20, 27, 3.0}, {"algas_305", "MOUND", -1, 0, 0, 0.0}}
+                    : new Object[][] {{"tocones", "STUMPS", -1, 11, 16, 1.0}, {"dracopristis", "STRANDED", 0, 4, 6, 0.3}, {"edestus", "STRANDED", 2, 8, 11, 0.6}, {"edestus_lejos", "STRANDED", 2, 34, 48, 3.0}, {"vidrio", "", 0, 0, 0, 0.0}};
             case 'e' -> dry ? new Object[][] {{"concha", "STRANDED", 1, 3, 5, 0.3}, {"charca_llena", "", 0, 0, 0, 0.0}, {"charca_vacia", "", 0, 0, 0, 0.0}, {"torcidos_305", "", 0, 0, 0, 0.0}}
                     : new Object[][] {{"lagunita", "TARN", -1, 9, 15, 0.0}, {"torcidos", "", 0, 0, 0, 0.0}, {"derrumbe_veta", "SLIDE", 0, 17, 25, 4.0}, {"derrumbe_cueva", "SLIDE", 4, 9, 16, 3.0}, {"arbol_partido", "SPLIT_TREE", -1, 32, 46, 14.0}};
             case 'f' -> new Object[][] {{"troncos", "LOG_PILE", -1, 15, 20, 3.0}, {"pasillo", "LOG_PILE", -1, 0, 0, 0.0}, {"puente", "BRIDGE", -1, 9, 15, 1.0}, {"quemado", "BURN", -1, 13, 17, 1.0}, {"insectos", "", 0, 0, 0, 0.0}};
@@ -1524,8 +1524,23 @@ public final class Fotografo {
                 } else if (name.equals("pasillo")) {
                     boolean turned = sight.turn() > 1.0;
                     int lane = 0;
-                    Vec3 eye = middle.add(turned ? lane - 0.5 : -9.5, 1.5, turned ? -9.5 : lane - 0.5);
+                    Vec3 eye = middle.add(turned ? lane - 0.5 : -5.5, 1.3, turned ? -5.5 : lane - 0.5);
                     FRAMES.add(new Frame(eye, middle.add(turned ? lane - 0.5 : 6.0, 1.0, turned ? 6.0 : lane - 0.5), name));
+                } else if (name.startsWith("derrumbe") || name.equals("partido_lejos")) {
+                    // Desde abajo, parado en lo que cayó; el árbol, desde la punta de otro.
+                    double back = name.equals("derrumbe_veta") ? 9.0 : name.equals("derrumbe_cueva") ? 5.0 : 85.0;
+                    double angle = sight.turn();
+                    for (int i = 0; i < 24 && back > 20.0; i++) {
+                        double way = i * Math.PI / 12.0;
+                        if (relief.at((int) (middle.x - Math.cos(way) * back), (int) (middle.z - Math.sin(way) * back)).feet() < relief.at((int) (middle.x - Math.cos(angle) * back), (int) (middle.z - Math.sin(angle) * back)).feet()) {
+                            angle = way;
+                        }
+                    }
+                    int x = (int) Math.floor(middle.x - Math.cos(angle) * back);
+                    int z = (int) Math.floor(middle.z - Math.sin(angle) * back);
+                    ready(past, new BlockPos(x, 80, z), 2);
+                    Vec3 eye = new Vec3(x + 0.5, past.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + (back > 20.0 ? 7.0 : 1.75), z + 0.5);
+                    FRAMES.add(new Frame(eye, back > 20.0 ? middle.add(0.0, 26.0, 0.0) : middle.add(Math.cos(angle) * 9.0, name.endsWith("cueva") ? 3.0 : 5.0, Math.sin(angle) * 9.0), name));
                 } else {
                     stand(past, relief, middle.add(0.0, (Double) want[5], 0.0), (Integer) want[3], (Integer) want[4], name);
                 }
@@ -1546,7 +1561,7 @@ public final class Fotografo {
                         boolean likely = switch (name) {
                             case "vidrio" -> spot.beach > 0.9 && spot.coast > 14.0 && spot.stony < 0.2 && spot.mud < 0.2;
                             case "charca_llena" -> spot.pool;
-                            case "torcidos", "torcidos_305" -> spot.height > 134.0 && spot.height < 156.0 && spot.slope < 0.6 && relief.noise(x, z, 46.0, 282) > 0.2;
+                            case "torcidos", "torcidos_305" -> spot.height > 142.0 && spot.height < 166.0 && spot.slope < 0.6 && relief.noise(x, z, 46.0, 282) > 0.2;
                             default -> spot.base < 67.0 && spot.coast > 200.0 && spot.river > 20.0 && spot.water == 0 && relief.noise(x, z, 120.0, 232) > 0.3;
                         };
                         if (!likely) {
@@ -1563,7 +1578,7 @@ public final class Fotografo {
                             case "vidrio" -> past.getBlockState(pos).is(ModBlocks.FULGURITE.get());
                             case "cueva_pez" -> past.getBlockState(pos).is(ModBlocks.LUNGFISH_BURROW.get());
                             case "charca_llena" -> past.getBlockState(pos).is(ModBlocks.TIDE_POOL.get());
-                            default -> past.getBlockState(pos).is(net.minecraft.tags.BlockTags.LEAVES) && past.isEmptyBlock(pos.above());
+                            default -> past.getBlockState(pos).is(net.minecraft.tags.BlockTags.LEAVES) && past.getBlockState(pos).getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT) && past.isEmptyBlock(pos.above()) && past.canSeeSky(pos.above());
                         }).map(BlockPos::immutable).findFirst().orElse(null);
                     }
                     if (found != null) {
@@ -1602,7 +1617,13 @@ public final class Fotografo {
                             }
                             var pieces = io.github.yol17.finalera.world.TreeFall.tree(past, top);
                             for (int k = 0; k < 8 && pieces != null; k++) {
-                                if (io.github.yol17.finalera.world.TreeFall.isFree(past, top, pieces, k * Math.PI / 4.0) && stand(past, relief, Vec3.atCenterOf(top).add(0.0, 7.0, 0.0), 20.0, 30.0, name)) {
+                                if (io.github.yol17.finalera.world.TreeFall.isFree(past, top, pieces, k * Math.PI / 4.0) && stand(past, relief, Vec3.atCenterOf(top).add(0.0, 9.0, 0.0), 17.0, 26.0, name)) {
+                                    // Que se vea caer de costado, y que el que mira no esté en el camino.
+                                    Vec3 look = FRAMES.getLast().eye.subtract(Vec3.atCenterOf(top));
+                                    if (Math.abs(look.x * Math.cos(k * Math.PI / 4.0) + look.z * Math.sin(k * Math.PI / 4.0)) > look.horizontalDistance() * 0.45) {
+                                        FRAMES.removeLast();
+                                        continue;
+                                    }
                                     falling = ModEntities.FALLING_TREE.get().create(past);
                                     falling.setUp(pieces, k * Math.PI / 4.0);
                                     falling.moveTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5, 0.0F, 0.0F);
@@ -1754,6 +1775,8 @@ public final class Fotografo {
                 eye = new Vec3(eye.x, Math.max(eye.y, peak.getY() - 15.0), eye.z);
                 Vec3 to = Vec3.atCenterOf(peak).add(0.0, -45.0, 0.0);
                 FRAMES.add(new Frame(eye, to, name));
+                // Con todo generado de antes: un chunk que falta se ve como un corte a cuchillo.
+                ready(past, BlockPos.containing(eye), 14);
                 System.out.println("FOTO " + name + " en " + peak.toShortString());
                 continue;
             }

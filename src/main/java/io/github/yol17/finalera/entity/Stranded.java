@@ -33,7 +33,7 @@ public class Stranded extends Entity {
         DRACOPRISTIS(ModEntities.DRACOPRISTIS, 1.3F, 0.45F, 1.25F),
         /** La concha sola: el animal ya no está. */
         ORTHOCONE(ModEntities.ORTHOCONE, 1.3F, 0.5F, 1.25F),
-        EDESTUS(ModEntities.EDESTUS, 3.2F, 1.3F, 1.5F);
+        EDESTUS(ModEntities.EDESTUS, 3.4F, 1.5F, 1.8F);
 
         public final Supplier<? extends EntityType<? extends Mob>> type;
         final EntityDimensions box;

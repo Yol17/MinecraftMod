@@ -243,7 +243,7 @@ public class CosasTests {
             while (!past.getBlockState(pos.below()).isSolid() && pos.getY() > sight.pos().getY() - 6) {
                 pos = pos.below();
             }
-            most = before == Integer.MIN_VALUE || Math.abs(i) > sight.size() + 5.0 ? most : Math.max(most, Math.abs(pos.getY() - before));
+            most = before == Integer.MIN_VALUE || Math.abs(i) > sight.size() + 6.0 ? most : Math.max(most, Math.abs(pos.getY() - before));
             before = pos.getY();
         }
         return most;

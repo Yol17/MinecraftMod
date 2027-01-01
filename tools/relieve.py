@@ -4,7 +4,7 @@ import math, random
 from PIL import Image
 
 CAPAS = {"peat_layer": ("Peat Layer", "Capa de turba", None), "mud_layer": ("Mud Layer", "Capa de barro", "minecraft:block/mud"),
-         "dry_mud_layer": ("Dry Mud Layer", "Capa de barro seco", "minecraft:block/packed_mud"), "litter_layer": ("Leaf Litter", "Hojarasca", "minecraft:block/podzol_top"),
+         "dry_mud_layer": ("Dry Mud Layer", "Capa de barro seco", None), "litter_layer": ("Leaf Litter", "Hojarasca", "minecraft:block/podzol_top"),
          "sand_layer": ("Sand Layer", "Capa de arena", "minecraft:block/sand"), "ash_layer": ("Ash Layer", "Capa de ceniza", None)}
 TEXTOS = {"block.tide_pool": ("Tide Pool", "Charco de marea"), "block.lungfish_burrow": ("Lungfish Burrow", "Cueva de pez pulmonado"), "block.fulgurite": ("Fulgurite", "Vidrio de rayo"),
           "block.ashen_log": ("Ash-Covered Log", "Tronco cubierto de ceniza"), "entity.stranded": ("Stranded Animal", "Animal varado"), "entity.falling_tree": ("Falling Tree", "Árbol que se cae"),
@@ -96,7 +96,7 @@ def generar(g):
     im = Image.new("RGBA", (4, 4)); [im.putpixel(p, c) for p, c in (((1, 1), (18, 16, 14, 255)), ((2, 1), (18, 16, 14, 255)), ((1, 2), (18, 16, 14, 255)), ((2, 2), (30, 27, 24, 255)), ((0, 1), (60, 56, 50, 150)), ((3, 1), (60, 56, 50, 150)))]
     save(im, "particle/gnat"); js(ASSETS / "particles/gnat.json", {"textures": [f"{MOD}:gnat"]})
     for b, (_, _, dibujo) in CAPAS.items():
-        t = dibujo or f"{MOD}:block/{b.removesuffix('_layer')}"
+        t = dibujo or f"{MOD}:block/{b.removesuffix('_layer').replace('dry_mud', 'cracked_mud')}"
         for n in range(1, 8):
             alto = n * 2; lado = {"texture": "#t", "uv": [0, 16 - alto, 16, 16]}
             js(ASSETS / f"models/block/{b}_{n}.json", {"parent": "minecraft:block/block", "textures": {"t": t, "particle": t}, "elements": [{"from": [0, 0, 0], "to": [16, alto, 16], "faces": {

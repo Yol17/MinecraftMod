@@ -450,28 +450,28 @@ final class SightDrawing {
             }
         });
         // El pie, entero; desde ahí el rayo lo abrió en dos.
-        beam(foot.add(0.0, -3.0, 0.0), foot.add(0.0, 9.0, 0.0), 1.9, (x, y, z, along) -> log(luck(sight, x, z, y / 3 + 9) < 0.2 ? burnt : wood, Direction.Axis.Y));
+        beam(foot.add(0.0, -3.0, 0.0), foot.add(0.0, 12.0, 0.0), 2.3, (x, y, z, along) -> log(luck(sight, x, z, y / 3 + 9) < 0.2 ? burnt : wood, Direction.Axis.Y));
         for (int i = 0; i < 5; i++) {
             double angle = i * Math.PI * 0.4 + 0.3;
             Vec3 root = foot.add(Math.cos(angle) * 4.4, -1.4, Math.sin(angle) * 4.4);
             beam(foot.add(0.0, 1.4, 0.0), root, 0.75, (x, y, z, along) -> log(ModBlocks.CORDAITES_WOOD.get(), Direction.Axis.Y));
         }
         for (int half = -1; half <= 1; half += 2) {
-            double tall = half > 0 ? 32.0 : 21.0;
-            double lean = half > 0 ? 6.5 : 8.0;
-            Vec3 start = foot.add(out.scale(half * 0.9)).add(0.0, 8.0, 0.0);
-            Vec3 knee = foot.add(out.scale(half * (1.5 + lean * 0.4))).add(0.0, 8.0 + (tall - 8.0) * 0.5, 0.0);
+            double tall = half > 0 ? 44.0 : 29.0;
+            double lean = half > 0 ? 8.0 : 9.0;
+            Vec3 start = foot.add(out.scale(half * 0.9)).add(0.0, 11.0, 0.0);
+            Vec3 knee = foot.add(out.scale(half * (1.5 + lean * 0.4))).add(0.0, 11.0 + (tall - 11.0) * 0.5, 0.0);
             Vec3 tip = foot.add(out.scale(half * (1.5 + lean))).add(0.0, tall, 0.0);
             Vec3 inner = out.scale(-half);
             Bark bark = (x, y, z, along) -> {
                 // La cara de adentro quedó carbonizada.
-                double depth = (x + 0.5 - foot.x) * inner.x + (z + 0.5 - foot.z) * inner.z + 1.5 + lean * Math.max(0.0, (y - foot.y - 8.0) / (tall - 8.0)) * 0.95;
+                double depth = (x + 0.5 - foot.x) * inner.x + (z + 0.5 - foot.z) * inner.z + 1.6 + lean * Math.max(0.0, (y - foot.y - 11.0) / (tall - 11.0)) * 0.95;
                 return log(depth > 0.35 ? burnt : wood, Direction.Axis.Y);
             };
-            beam(start, knee, 1.25, bark);
-            beam(knee, tip, 1.0, bark);
+            beam(start, knee, 1.6, bark);
+            beam(knee, tip, 1.2, bark);
             // Ramas: las del lado más alto todavía tienen hojas.
-            int many = half > 0 ? 7 : 3;
+            int many = half > 0 ? 9 : 4;
             for (int i = 0; i < many; i++) {
                 double at = 0.35 + 0.65 * i / (many - 1.0);
                 Vec3 from = at < 0.5 ? start.lerp(knee, at * 2.0) : knee.lerp(tip, at * 2.0 - 1.0);
@@ -564,8 +564,7 @@ final class SightDrawing {
             double angle = random.nextDouble() * Math.PI * 2.0;
             Vec3 from = new Vec3(cx + 0.5 - Math.cos(angle) * 2.0, base + 4.0, cz + 0.5 - Math.sin(angle) * 2.0);
             Vec3 to = new Vec3(cx + 0.5 + Math.cos(angle) * 9.0, base + 9.0 + random.nextInt(4), cz + 0.5 + Math.sin(angle) * 9.0);
-            Direction.Axis axis = axis(to.subtract(from));
-            beam(from, to, 0.95, (x, y, z, along) -> y < base + 6 && get(x, y, z).isSolid() ? null : log(ModBlocks.LEPIDODENDRON_LOG.get(), axis));
+            beam(from, to, 0.95, (x, y, z, along) -> y < base + 6 && get(x, y, z).isSolid() ? null : ModBlocks.LEPIDODENDRON_WOOD.get().defaultBlockState());
         }
         // Los pasillos de abajo, libres, y los que viven ahí.
         for (int lane : new int[] {-5, -1, 3}) {
@@ -596,42 +595,57 @@ final class SightDrawing {
         double sin = Math.sin(sight.turn());
         int top = sight.pos().getY();
         double end = sight.size() + 3.5;
-        Block bark = (random.nextInt(2) == 0 ? ModBlocks.LEPIDODENDRON_LOG : ModBlocks.SIGILLARIA_LOG).get();
+        boolean scale = random.nextInt(2) == 0;
+        // En diagonal se verían las puntas cortadas de cada tronco: ahí va corteza por todos lados.
+        boolean straight = Math.abs(cos * sin) < 0.05;
+        Block bark = (straight ? scale ? ModBlocks.LEPIDODENDRON_LOG : ModBlocks.SIGILLARIA_LOG : scale ? ModBlocks.LEPIDODENDRON_WOOD : ModBlocks.SIGILLARIA_WOOD).get();
+        Block wood = (scale ? ModBlocks.LEPIDODENDRON_WOOD : ModBlocks.SIGILLARIA_WOOD).get();
         Direction.Axis axis = Math.abs(cos) > Math.abs(sin) ? Direction.Axis.X : Direction.Axis.Z;
-        around(sight, end + 4.0, (x, z, far) -> {
+        around(sight, end + 4.5, (x, z, far) -> {
             double along = (x - sight.pos().getX()) * cos + (z - sight.pos().getZ()) * sin;
-            double side = -(x - sight.pos().getX()) * sin + (z - sight.pos().getZ()) * cos;
+            double side = Math.abs(-(x - sight.pos().getX()) * sin + (z - sight.pos().getZ()) * cos);
             int foot = feet(x, z);
-            if (Math.abs(along) <= end && Math.abs(side) < 1.9) {
-                // Plano arriba, para cruzar caminando.
-                clear(x, top + 1, z, 4);
-                for (int y = top - (Math.abs(side) < 1.1 ? 2 : 1); y <= top; y++) {
+            boolean dry = relief.at(x, z).water == 0;
+            if (Math.abs(along) <= end && side < 2.6) {
+                // Redondo por abajo y plano arriba, para cruzar caminando.
+                clear(x, top + 1, z, 5);
+                int high = side < 1.6 ? top : top - 1;
+                int low = side < 1.6 ? top - 3 : top - 2;
+                for (int y = low; y <= high; y++) {
                     set(x, y, z, log(bark, axis));
                 }
-                for (int y = foot; y < top - 1 && relief.at(x, z).water == 0; y++) {
+                if (side >= 1.6) {
+                    clear(x, top, z, 1);
+                }
+                for (int y = foot; y < low && dry; y++) {
                     set(x, y, z, log(bark, axis));
                 }
-                if (Math.abs(side) > 0.9 && luck(sight, x, z, 1) < 0.4) {
-                    set(x, top + 1, z, Blocks.MOSS_CARPET);
+                if (luck(sight, x, z, 1) < (side >= 1.6 ? 0.5 : 0.16)) {
+                    set(x, high + 1, z, Blocks.MOSS_CARPET);
                 }
-            } else if (Math.abs(along) > end && Math.abs(along) < end + 3.0 && Math.abs(side) < 2.3 && relief.at(x, z).water == 0) {
-                // Un escalón de tierra si la orilla quedó más abajo.
-                int step = top + 1 - (int) Math.ceil(Math.abs(along) - end);
-                for (int y = foot; y < step; y++) {
+            } else if (Math.abs(along) > end && Math.abs(along) < end + 4.2 && side < 2.2 && dry) {
+                // Una bajada de tierra hasta la orilla; si la orilla sube, se la rebaja igual.
+                int down = (int) Math.ceil(Math.abs(along) - end);
+                for (int y = foot; y < top + 1 - down; y++) {
                     set(x, y, z, Blocks.ROOTED_DIRT);
+                }
+                for (int y = top + 1 + down; y < foot + 2; y++) {
+                    set(x, y, z, Blocks.AIR);
                 }
             }
         });
-        // De un lado, las raíces que se arrancaron al caer.
-        for (int i = 0; i < 6; i++) {
-            double angle = i * Math.PI / 5.0 - 0.0;
-            Vec3 middle = new Vec3(sight.pos().getX() + 0.5 + cos * (end - 0.5), top, sight.pos().getZ() + 0.5 + sin * (end - 0.5));
-            double out = Math.cos(angle) * 3.6;
-            Vec3 tip = middle.add(-sin * out, Math.sin(angle) * 3.2, cos * out);
-            beam(middle.add(-sin * Math.signum(out) * 2.2, 0.0, cos * Math.signum(out) * 2.2), tip, 0.62, (x, y, z, along) -> {
-                double side = -(x - sight.pos().getX()) * sin + (z - sight.pos().getZ()) * cos;
-                return Math.abs(side) < 2.0 ? null : log(bark == ModBlocks.SIGILLARIA_LOG.get() ? ModBlocks.SIGILLARIA_WOOD.get() : ModBlocks.LEPIDODENDRON_WOOD.get(), axis);
-            });
+        // De un lado, las raíces que se arrancaron al caer: un abanico a los costados, que deja libre el paso.
+        Vec3 middle = new Vec3(sight.pos().getX() + 0.5 + cos * (end - 0.5), top - 0.5, sight.pos().getZ() + 0.5 + sin * (end - 0.5));
+        for (int half = -1; half <= 1; half += 2) {
+            for (int i = 0; i < 4; i++) {
+                double angle = -0.5 + i * 0.5 + random.nextDouble() * 0.2;
+                double size = 3.4 + random.nextDouble() * 1.6;
+                Vec3 out = new Vec3(-sin * half, 0.0, cos * half);
+                beam(middle.add(out.scale(2.2)), middle.add(out.scale(2.0 + Math.cos(angle) * size)).add(0.0, Math.sin(angle) * size, 0.0), 0.62, (x, y, z, along) -> {
+                    double side = Math.abs(-(x - sight.pos().getX()) * sin + (z - sight.pos().getZ()) * cos);
+                    return side < 2.0 ? null : log(wood, Direction.Axis.Y);
+                });
+            }
         }
     }
 
@@ -643,7 +657,7 @@ final class SightDrawing {
             }
             int foot = feet(x, z);
             clear(x, foot, z, 2);
-            double patch = relief.noise(x, z, 9.0, 277) + (luck(sight, x, z, 1) - 0.5) * 0.5;
+            double patch = relief.noise(x, z, 9.0, 277) + (luck(sight, x, z, 1) - 0.5) * 0.14;
             boolean fresh = patch > 0.08;
             set(x, foot - 1, z, fresh ? Blocks.MOSS_BLOCK : patch > -0.3 ? ModBlocks.ASH.get() : Blocks.COARSE_DIRT);
             double roll = luck(sight, x, z, 2);
@@ -680,33 +694,33 @@ final class SightDrawing {
     private void puddle(Sight sight) {
         int water = sight.pos().getY();
         around(sight, 11.0, (x, z, far) -> {
-            double edge = far + relief.noise(x, z, 5.0, 278) * 1.4 * Math.min(1.0, far / 2.0);
+            double edge = far + relief.noise(x, z, 5.0, 278) * 1.2 * Math.min(1.0, far / 2.0);
             int foot = feet(x, z);
-            if (edge > 10.0 || relief.at(x, z).water > 0) {
+            if (edge > 10.6 || relief.at(x, z).water > 0) {
                 return;
             }
             // Baja en escalones hasta el agua: se ve hasta dónde llegaba antes.
-            int top = Math.min(foot, edge < 3.3 ? water : water + 1 + (int) ((edge - 3.3) / 2.5));
+            int top = Math.min(foot, edge < 6.4 ? water : water + 1);
             for (int y = top; y < foot + 2; y++) {
                 if (!get(x, y, z).isAir()) {
                     set(x, y, z, Blocks.AIR);
                 }
             }
-            if (edge < 3.3) {
+            if (edge < 4.6) {
                 set(x, water - 3, z, Blocks.MUD);
                 set(x, water - 2, z, Blocks.MUD);
-                set(x, water - 1, z, edge < 2.9 ? Blocks.WATER : Blocks.MUD);
+                set(x, water - 1, z, edge < 4.2 ? Blocks.WATER : Blocks.MUD);
                 return;
             }
-            boolean wet = edge < 5.2;
+            boolean wet = edge < 6.6;
             set(x, top - 1, z, wet ? Blocks.MUD : ModBlocks.CRACKED_MUD.get());
             set(x, top - 2, z, wet ? Blocks.MUD : Blocks.PACKED_MUD);
         });
         Random random = sight.random();
         for (int i = 0; i < 2 + random.nextInt(2); i++) {
             double angle = random.nextDouble() * Math.PI * 2.0;
-            int x = sight.pos().getX() + (int) Math.round(Math.cos(angle) * 7.5);
-            int z = sight.pos().getZ() + (int) Math.round(Math.sin(angle) * 7.5);
+            int x = sight.pos().getX() + (int) Math.round(Math.cos(angle) * 8.4);
+            int z = sight.pos().getZ() + (int) Math.round(Math.sin(angle) * 8.4);
             for (int y = water + 2; y >= water - 1 && in(x, z); y--) {
                 if (get(x, y, z).is(ModBlocks.CRACKED_MUD.get())) {
                     set(x, y, z, ModBlocks.LUNGFISH_BURROW.get());
@@ -714,12 +728,12 @@ final class SightDrawing {
                 }
             }
         }
-        int many = 5 + random.nextInt(4);
+        int many = 7 + random.nextInt(4);
         for (int i = 0; i < many; i++) {
             boolean swims = random.nextInt(5) < 3;
             double angle = i * 2.4;
-            double far = swims ? random.nextDouble() * 1.8 : 3.6 + random.nextDouble();
-            animal(swims ? ModEntities.DIPLOCAULUS.get() : ModEntities.ACTIOBATES.get(), sight.pos().getX() + 0.5 + Math.cos(angle) * far, water + (swims ? -0.9 : 1.05), sight.pos().getZ() + 0.5 + Math.sin(angle) * far, random.nextFloat() * 360.0F);
+            double far = swims ? random.nextDouble() * 2.8 : 5.0 + random.nextDouble();
+            animal(swims ? ModEntities.DIPLOCAULUS.get() : ModEntities.ACTIOBATES.get(), sight.pos().getX() + 0.5 + Math.cos(angle) * far, water + (swims ? -0.95 : 0.02), sight.pos().getZ() + 0.5 + Math.sin(angle) * far, random.nextFloat() * 360.0F);
         }
     }
 
@@ -807,7 +821,7 @@ final class SightDrawing {
             int x = startX + random.nextInt(16);
             int z = startZ + random.nextInt(16);
             Spot spot = relief.at(x, z);
-            double high = Relief.fade(112.0, 132.0, spot.height) * (1.0 - Relief.fade(158.0, 182.0, spot.height));
+            double high = Relief.fade(126.0, 142.0, spot.height) * (1.0 - Relief.fade(168.0, 190.0, spot.height));
             // En los lugares reparados; las cumbres quedan peladas.
             if (random.nextDouble() < high * 0.75 && spot.base > 100.0 && relief.noise(x, z, 46.0, 282) > -0.1 && spot.water == 0 && spot.river > 3.0 && !spot.boulder && spot.scree < 0.4 && spot.slope < 1.3
                     && !field.test(x, z) && !Sights.isBusy(near, x, z)) {
@@ -828,6 +842,13 @@ final class SightDrawing {
             if (roll < 9) {
                 root(random, x, z);
             } else if (roll < 12 && get(x, spot.feet(), z).canBeReplaced()) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        if (in(x + dx, z + dz) && get(x + dx, feet(x + dx, z + dz), z + dz).getBlock() instanceof GroundLayerBlock) {
+                            clear(x + dx, feet(x + dx, z + dz), z + dz, 1);
+                        }
+                    }
+                }
                 clear(x, spot.feet(), z, 1);
                 set(x, spot.feet() - 1, z, ModBlocks.LUNGFISH_BURROW.get());
             }

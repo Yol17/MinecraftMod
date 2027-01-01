@@ -20,6 +20,7 @@ public final class Relief {
     static final double ORIGIN = 1950.0;
     /** El primer lugar libre arriba del agua del mar. */
     public static final int SEA = 63;
+    private static final int TRIMS = 2;
     /** Cuántos bloques al norte y al sur de las cumbres está la costa. */
     final double northCoast;
     final double southCoast;
@@ -392,18 +393,26 @@ public final class Relief {
         Spot spot = raw(x, z);
         if (!spot.trimmed) {
             spot.trimmed = true;
-            if (!first && spot.base > 92.0 && spot.water == 0) {
-                // Una pared de un bloque de ancho no se sostiene: se la gasta hasta que apenas asome.
-                double least = spot.height;
-                for (int i = 0; i < 4; i++) {
-                    int dx = i == 1 ? 0 : 1;
-                    int dz = i == 0 ? 0 : i == 3 ? -1 : 1;
-                    least = Math.min(least, Math.max(raw(x - dx, z - dz).solid, raw(x + dx, z + dz).solid) + 3.0);
-                }
-                spot.height = least;
-            }
+            spot.height = worn(spot, TRIMS);
         }
         return spot;
+    }
+
+    /** Una pared de un bloque de ancho no se sostiene: se la gasta hasta que apenas asome. Va en pasadas, porque al gastar una puede quedar sola la de al lado. */
+    private double worn(Spot spot, int pass) {
+        if (pass == 0 || first || spot.base < 92.0 || spot.water > 0) {
+            return spot.solid;
+        }
+        if (Double.isNaN(spot.worn[pass])) {
+            double least = worn(spot, pass - 1);
+            for (int i = 0; i < 4; i++) {
+                int dx = i == 1 ? 0 : 1;
+                int dz = i == 0 ? 0 : i == 3 ? -1 : 1;
+                least = Math.min(least, Math.max(worn(raw(spot.x - dx, spot.z - dz), pass - 1), worn(raw(spot.x + dx, spot.z + dz), pass - 1)) + 3.0);
+            }
+            spot.worn[pass] = least;
+        }
+        return spot.worn[pass];
     }
 
     private Spot raw(int x, int z) {

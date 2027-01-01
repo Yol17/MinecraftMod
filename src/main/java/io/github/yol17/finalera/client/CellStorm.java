@@ -69,7 +69,7 @@ public final class CellStorm {
                 double limit = Math.max(48.0, mc.options.getEffectiveRenderDistance() * 16.0 * 1.6);
                 float scale = (float) Math.min(1.0, limit / Math.max(1.0, way.length()));
                 // Sin reloj: no se mueve.
-                StormCloud.cloud(new Matrix4f().scale(scale).translate((float) way.x, (float) way.y, (float) way.z), day * 0.35F, 0.0F, 0.0F);
+                StormCloud.cloud(new Matrix4f().scale(scale).translate((float) way.x, (float) way.y, (float) way.z), day * 0.8F, 0.0F, 0.0F);
             }
         }
         float shade = Mth.lerp(partial, darkBefore, dark);

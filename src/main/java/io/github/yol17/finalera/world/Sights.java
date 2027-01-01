@@ -30,11 +30,11 @@ public final class Sights {
         /** Un derrumbe que dejó algo a la vista. */
         SLIDE(25),
         /** Un árbol gigante partido por un rayo. */
-        SPLIT_TREE(15),
+        SPLIT_TREE(18),
         /** Una montaña de troncos caídos. */
         LOG_PILE(14),
         /** Un tronco cruzado sobre un río. */
-        BRIDGE(21),
+        BRIDGE(23),
         /** Un claro quemado que está rebrotando. */
         BURN(17),
         /** Un charco que se seca, lleno de anfibios. */
@@ -114,13 +114,20 @@ public final class Sights {
         if (relief == null) {
             return null;
         }
-        Sight best = null;
-        for (Sight sight : touching(relief, x - radius, z - radius, x + radius, z + radius)) {
-            if (sight.kind == kind && (form < 0 || sight.form == form) && (best == null || sight.far(x, z) < best.far(x, z)) && isAllowed(level, sight)) {
-                best = sight;
+        // Primero cerca y después más lejos: preguntar por las cuevas de cada una es lo que tarda.
+        for (int reach = Math.min(600, radius); ; reach = Math.min(radius, reach * 2)) {
+            List<Sight> found = touching(relief, x - reach, z - reach, x + reach, z + reach);
+            found.removeIf(sight -> sight.kind != kind || form >= 0 && sight.form != form);
+            found.sort(java.util.Comparator.comparingDouble(sight -> sight.far(x, z)));
+            for (Sight sight : found) {
+                if (isAllowed(level, sight)) {
+                    return sight;
+                }
+            }
+            if (reach >= radius) {
+                return null;
             }
         }
-        return best;
     }
 
     /** Si hay alguna a menos de esa distancia: ahí no puede caer la máquina ni armarse el lugar donde se cargan las celdas. */
@@ -149,8 +156,8 @@ public final class Sights {
         }
         return CAVES.computeIfAbsent(level, any -> new ConcurrentHashMap<>()).computeIfAbsent(sight, any -> {
             for (CaveSite.Kind kind : CaveSite.Kind.values()) {
-                CaveSite site = CaveSites.nearest(level, kind, sight.pos, sight.kind.reach + 40);
-                if (site != null && Math.hypot(site.mouth.getX() - x, site.mouth.getZ() - z) < sight.kind.reach + 22.0) {
+                CaveSite site = CaveSites.nearest(level, kind, sight.pos, sight.kind.reach + 54);
+                if (site != null && Math.hypot(site.mouth.getX() - x, site.mouth.getZ() - z) < sight.kind.reach + (kind == CaveSite.Kind.LIMESTONE ? 52.0 : 22.0)) {
                     return false;
                 }
             }
@@ -163,12 +170,12 @@ public final class Sights {
         for (Sight sight : touching(relief, x, z, x, z)) {
             double far = sight.far(x, z);
             if (far < switch (sight.kind) {
-                case TARN -> sight.size + 3.0;
-                case SLIDE -> 17.0;
-                case SPLIT_TREE -> 12.0;
+                case TARN -> sight.size + 7.0;
+                case SLIDE -> 21.0;
+                case SPLIT_TREE -> 17.0;
                 case LOG_PILE -> 13.0;
                 case BURN -> 15.0;
-                case PUDDLE -> 11.0;
+                case PUDDLE -> 13.0;
                 case ASHEN -> 29.0;
                 case BRIDGE -> Math.abs((x - sight.pos.getX()) * Math.sin(sight.turn) - (z - sight.pos.getZ()) * Math.cos(sight.turn)) < 4.0 ? sight.size + 5.0 : 0.0;
                 default -> 0.0;
@@ -255,12 +262,15 @@ public final class Sights {
                 if (spot.height > 206.0) {
                     return null;
                 }
-                return roll < 62 ? tarn(relief, x, z, seed, second) : roll < 88 ? slide(relief, spot, x, z, up, second, seed) : null;
+                if (roll > 93 && spot.height < 150.0) {
+                    return splitTree(relief, spot, x, z, turn, seed);
+                }
+                return roll < 66 ? spot.height > 126.0 ? tarn(relief, x, z, seed, second) : null : roll < 88 ? slide(relief, spot, x, z, up, second, seed) : null;
             }
-            return roll < 5 ? splitTree(relief, spot, x, z, turn, seed) : roll < 28 ? slide(relief, spot, x, z, up, second, seed) : null;
+            return roll < 9 ? splitTree(relief, spot, x, z, turn, seed) : roll < 28 ? slide(relief, spot, x, z, up, second, seed) : null;
         }
         if (spot.base > 71.0) {
-            return roll < 2 ? splitTree(relief, spot, x, z, turn, seed) : roll < 30 ? pile(relief, spot, x, z, seed) : roll < 50 ? burn(relief, spot, x, z, seed) : null;
+            return roll < 5 ? splitTree(relief, spot, x, z, turn, seed) : roll < 30 ? pile(relief, spot, x, z, seed) : roll < 50 ? burn(relief, spot, x, z, seed) : null;
         }
         if (spot.reedy || spot.clear) {
             return null;
@@ -318,7 +328,15 @@ public final class Sights {
     }
 
     private static Sight splitTree(Relief relief, Spot spot, int x, int z, double turn, long seed) {
-        return spot.slope < 0.6 && isFlat(relief, x, z, 4, 4) ? new Sight(Kind.SPLIT_TREE, new BlockPos(x, spot.feet(), z), seed, turn, 32.0, 0) : null;
+        if (spot.slope > 0.7 || !isFlat(relief, x, z, 4, 5)) {
+            return null;
+        }
+        // Sobre una loma: tiene que asomar por arriba del bosque que lo rodea.
+        int lower = 0;
+        for (int i = 0; i < 8; i++) {
+            lower += relief.at(x + (int) Math.round(Math.cos(i * Math.PI / 4.0) * 36.0), z + (int) Math.round(Math.sin(i * Math.PI / 4.0) * 36.0)).feet() < spot.feet() - 4 ? 1 : 0;
+        }
+        return lower < 5 ? null : new Sight(Kind.SPLIT_TREE, new BlockPos(x, spot.feet(), z), seed, turn, 44.0, 0);
     }
 
     /** El agua llega hasta la parte más baja del borde: así no se vuelca. */
@@ -390,13 +408,15 @@ public final class Sights {
                 }
             }
             int wide = ends[0] + ends[1];
+            // Derecho queda mucho mejor que en diagonal.
+            wide += i % 6 == 0 ? 0 : 3;
             if (ends[0] == 0 || ends[1] == 0 || wide < 7 || Math.abs(feet[0] - feet[1]) > 2 || best != null && wide / 2.0 >= best.size) {
                 continue;
             }
             double middle = (ends[0] - ends[1]) / 2.0;
             // Queda a ras de la orilla más alta, y nunca abajo del agua.
-            int y = Math.max(Math.max(feet[0], feet[1]) - 1, spot.water);
-            best = new Sight(Kind.BRIDGE, new BlockPos(x + (int) Math.round(Math.cos(angle) * middle), y, z + (int) Math.round(Math.sin(angle) * middle)), seed, angle, wide / 2.0, 0);
+            int y = Math.max(Math.max(feet[0], feet[1]), spot.water + 1);
+            best = new Sight(Kind.BRIDGE, new BlockPos(x + (int) Math.round(Math.cos(angle) * middle), y, z + (int) Math.round(Math.sin(angle) * middle)), seed, angle, wide / 2.0 - (i % 6 == 0 ? 0.0 : 1.0), 0);
         }
         return best;
     }

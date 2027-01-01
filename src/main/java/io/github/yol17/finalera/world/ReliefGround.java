@@ -257,7 +257,8 @@ final class ReliefGround {
             } else {
                 // El barro del pantano, seco hace mucho.
                 double patch = fuzz + roll;
-                cover = patch > 0.5 ? Blocks.PODZOL : patch > 0.28 ? Blocks.COARSE_DIRT : patch > -0.3 ? spot.wet > 0.3 ? ModBlocks.CRACKED_MUD.get() : Blocks.PACKED_MUD : patch > -0.5 ? Blocks.MUD : Blocks.COARSE_DIRT;
+                cover = !relief.isFirst() ? patch > 0.62 ? Blocks.COARSE_DIRT : patch > -0.42 ? noise(x, z, 5.0, 284) > 0.5 ? Blocks.PACKED_MUD : ModBlocks.CRACKED_MUD.get() : patch > -0.58 ? Blocks.PACKED_MUD : Blocks.MUD
+                        : patch > 0.5 ? Blocks.PODZOL : patch > 0.28 ? Blocks.COARSE_DIRT : patch > -0.3 ? spot.wet > 0.3 ? ModBlocks.CRACKED_MUD.get() : Blocks.PACKED_MUD : patch > -0.5 ? Blocks.MUD : Blocks.COARSE_DIRT;
             }
         } else {
             // De lo más seco, el borde del río, a lo más mojado, la turba. Cada paso se mezcla con el siguiente.
@@ -304,6 +305,10 @@ final class ReliefGround {
                     level.setBlock(pos, BasinRocks.folded(x, y, z, spot.spine), 2);
                 }
             }
+            if (!relief.isFirst() && spot.height < 205.0 && isCrack(spot, x, z) && fuzz + roll > 0.1) {
+                // En las grietas se junta agua y prende el musgo.
+                coat(x, top, z, 1, (roll < 0.7 ? Blocks.MOSS_BLOCK : Blocks.MOSSY_COBBLESTONE).defaultBlockState());
+            }
             return;
         }
         if (above > 10.0 && spot.height > 92.0 || spot.height > 120.0 && spot.river < 7.0) {
@@ -318,12 +323,21 @@ final class ReliefGround {
         coat(x, top - 1, z, 2, Blocks.DIRT.defaultBlockState());
     }
 
+    /** Más bajo que lo que tiene a los dos costados, para un lado o para el otro. */
+    private boolean isCrack(Spot spot, int x, int z) {
+        double here = spot.height + 0.9;
+        return relief.at(x + 2, z).height > here && relief.at(x - 2, z).height > here || relief.at(x, z + 2).height > here && relief.at(x, z - 2).height > here;
+    }
+
     // --- los árboles ---
 
     /** Donde no crece ningún árbol: el agua que corre, la playa, los claros del pantano y lo alto de la cordillera. */
     static boolean isOpen(Relief relief, BlockPos at) {
         Spot spot = relief.at(at.getX(), at.getZ());
         if (spot.clear || spot.boulder || spot.scree > 0.35 || spot.beach > 0.45 || spot.river < 1.5 && !spot.still) {
+            return true;
+        }
+        if (Sights.isClear(relief, at.getX(), at.getZ())) {
             return true;
         }
         double luck = relief.noise(at.getX() * 7.3, at.getZ() * 7.3, 9.0, 231) * 0.5 + 0.5;
@@ -344,18 +358,79 @@ final class ReliefGround {
                 ground.settle(x, z);
             }
         }
+        java.util.List<Sights.Sight> sights = new java.util.ArrayList<>(Sights.touching(relief, startX, startZ, startX + 15, startZ + 15));
+        sights.removeIf(sight -> !Sights.isAllowed(level.getLevel(), sight));
         for (int x = startX; x < startX + 16; x++) {
             for (int z = startZ; z < startZ + 16; z++) {
-                boolean field = false;
-                for (TitanField titan : TitanSites.fields(level.getLevel())) {
-                    field |= titan.far(x, z) < titan.end() + 2.0 || titan.trail(x, z) < 5.0 || Math.abs(titan.track(x, z)) < 7.0;
-                }
-                if (!field) {
+                if (!isField(level, x, z) && !Sights.isBusy(sights, x, z)) {
                     ground.wrack(relief.at(x, z), x, z);
                     ground.ease(x, z);
                 }
             }
         }
+        if (!relief.isFirst()) {
+            SightDrawing drawing = new SightDrawing(level, relief, startX, startZ);
+            sights.forEach(drawing::draw);
+            drawing.scatter(random, sights, (x, z) -> isField(level, x, z));
+            ground.tide(startX, startZ);
+        }
+    }
+
+    private static boolean isField(WorldGenLevel level, int x, int z) {
+        for (TitanField titan : TitanSites.fields(level.getLevel())) {
+            if (titan.far(x, z) < titan.end() + 2.0 || titan.trail(x, z) < 5.0 || Math.abs(titan.track(x, z)) < 7.0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Los charcos de la playa se llenan y se vacían. Solo los cerrados: si tocan el mar o un río, quedan como estaban. */
+    private void tide(int startX, int startZ) {
+        java.util.Map<Long, Boolean> known = new java.util.HashMap<>();
+        for (int x = startX; x < startX + 16; x++) {
+            for (int z = startZ; z < startZ + 16; z++) {
+                Spot spot = relief.at(x, z);
+                if (!spot.pool || spot.water == 0 || !isClosed(x, z, known) || isField(level, x, z)) {
+                    continue;
+                }
+                for (int y = spot.feet(); y < spot.water; y++) {
+                    if (level.getBlockState(pos.set(x, y, z)).is(Blocks.WATER)) {
+                        level.setBlock(pos, ModBlocks.TIDE_POOL.get().defaultBlockState(), 2);
+                        level.scheduleTick(new BlockPos(x, y, z), ModBlocks.TIDE_POOL.get(), 20 + random.nextInt(100));
+                    }
+                }
+            }
+        }
+    }
+
+    private boolean isClosed(int x, int z, java.util.Map<Long, Boolean> known) {
+        Boolean already = known.get((long) x << 32 | z & 0xFFFFFFFFL);
+        if (already != null) {
+            return already;
+        }
+        boolean closed = true;
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        java.util.ArrayDeque<int[]> next = new java.util.ArrayDeque<>();
+        next.add(new int[] {x, z});
+        seen.add((long) x << 32 | z & 0xFFFFFFFFL);
+        while (!next.isEmpty() && closed) {
+            int[] at = next.poll();
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                int nx = at[0] + side.getStepX();
+                int nz = at[1] + side.getStepZ();
+                Spot spot = relief.at(nx, nz);
+                if (spot.water > 0 && seen.add((long) nx << 32 | nz & 0xFFFFFFFFL)) {
+                    // El mismo charco tiene que dar lo mismo desde cualquier chunk: el tope se cuenta desde cada bloque, así que es generoso.
+                    closed &= spot.pool && seen.size() < 900;
+                    next.add(new int[] {nx, nz});
+                }
+            }
+        }
+        for (long key : seen) {
+            known.put(key, closed);
+        }
+        return closed;
     }
 
     /** Una piedra grande en una ladera queda con el borde en el aire: se le apoya abajo lo que falta. */

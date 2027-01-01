@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/lungfish_burrow"
+      },
+      {
+        "model": "finalera:block/lungfish_burrow",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/lungfish_burrow",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/lungfish_burrow",
+        "y": 270
+      }
+    ]
+  }
+}

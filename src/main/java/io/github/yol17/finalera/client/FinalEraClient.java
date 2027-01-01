@@ -41,6 +41,8 @@ public class FinalEraClient {
         modBus.addListener(FinalEraClient::registerScreens);
         modBus.addListener(FinalEraClient::registerPoses);
         StormCloud.register(NeoForge.EVENT_BUS);
+        CellStorm.register(NeoForge.EVENT_BUS);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) -> event.registerSpriteSet(io.github.yol17.finalera.registry.ModParticles.GNAT.get(), GnatParticle.Provider::new));
         TravelEffects.register(modBus, NeoForge.EVENT_BUS);
     }
 
@@ -92,6 +94,8 @@ public class FinalEraClient {
         event.registerEntityRenderer(ModEntities.ELONICHTHYS.get(), context -> new WildlifeRenderer<>(context, "elonichthys", 0.21F, 0.12F, 90.0F));
         event.registerEntityRenderer(ModEntities.RHABDODERMA.get(), context -> new WildlifeRenderer<>(context, "rhabdoderma", 0.22F, 0.15F, 90.0F));
         event.registerEntityRenderer(ModEntities.MEGALICHTHYS.get(), context -> new WildlifeRenderer<>(context, "megalichthys", 0.4F, 0.5F, 90.0F));
+        event.registerEntityRenderer(ModEntities.STRANDED.get(), StrandedRenderer::new);
+        event.registerEntityRenderer(ModEntities.FALLING_TREE.get(), FallingTreeRenderer::new);
         event.registerEntityRenderer(ModEntities.GNATHORHIZA.get(), context -> new WildlifeRenderer<>(context, "gnathorhiza", 0.25F, 0.15F, 90.0F));
         event.registerEntityRenderer(ModEntities.EOSCORPIUS.get(), context -> new WildlifeRenderer<>(context, "eoscorpius", 0.16F, 0.25F, 180.0F));
         event.registerEntityRenderer(ModEntities.ARTHROLYCOSA.get(), context -> new WildlifeRenderer<>(context, "arthrolycosa", 0.3F, 0.22F, 180.0F));

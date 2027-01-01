@@ -62,6 +62,10 @@ public class FinalEra {
         modBus.addListener(CraftPayload::register);
         modBus.addListener(io.github.yol17.finalera.network.ArenaMoodPayload::register);
         modBus.addListener(io.github.yol17.finalera.network.ReliefPayload::register);
+        modBus.addListener(io.github.yol17.finalera.network.CellStormPayload::register);
+        io.github.yol17.finalera.registry.ModParticles.TYPES.register(modBus);
+        NeoForge.EVENT_BUS.addListener(io.github.yol17.finalera.world.Gnats::onTick);
+        NeoForge.EVENT_BUS.addListener(io.github.yol17.finalera.world.TreeFall::onTick);
         modBus.addListener(io.github.yol17.finalera.network.DepotPayloads::register);
         NeoForge.EVENT_BUS.addListener(SetArmorItem::onDamage);
         NeoForge.EVENT_BUS.addListener(io.github.yol17.finalera.item.Rust::onDig);

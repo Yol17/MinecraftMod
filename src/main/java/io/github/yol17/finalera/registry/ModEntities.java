@@ -174,6 +174,12 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<ThrownGasBottle>> GAS_BOTTLE = ENTITIES.register("gas_bottle",
             () -> EntityType.Builder.<ThrownGasBottle>of(ThrownGasBottle::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(5).build(FinalEra.MOD_ID + ":gas_bottle"));
 
+    /** Lo que deja la marea y el árbol que se cae: se dibujan con lo de otros. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.yol17.finalera.entity.Stranded>> STRANDED = ENTITIES.register("stranded",
+            () -> EntityType.Builder.of(io.github.yol17.finalera.entity.Stranded::new, MobCategory.MISC).sized(1.3F, 0.5F).clientTrackingRange(12).updateInterval(20).build(FinalEra.MOD_ID + ":stranded"));
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.yol17.finalera.entity.FallingTree>> FALLING_TREE = ENTITIES.register("falling_tree",
+            () -> EntityType.Builder.of(io.github.yol17.finalera.entity.FallingTree::new, MobCategory.MISC).sized(0.5F, 0.5F).fireImmune().clientTrackingRange(10).updateInterval(20).build(FinalEra.MOD_ID + ":falling_tree"));
+
     private static <T extends net.minecraft.world.entity.Entity> DeferredHolder<EntityType<?>, EntityType<T>> wild(String name, EntityType.EntityFactory<T> factory, MobCategory category, float width, float height, float eye) {
         return ENTITIES.register(name, () -> EntityType.Builder.of(factory, category).sized(width, height).eyeHeight(eye).clientTrackingRange(8).build(FinalEra.MOD_ID + ":" + name));
     }

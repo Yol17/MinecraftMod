@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "finalera:block/ashen_log"
+    },
+    "axis=x": {
+      "model": "finalera:block/ashen_log",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "finalera:block/ashen_log",
+      "x": 90
+    }
+  }
+}

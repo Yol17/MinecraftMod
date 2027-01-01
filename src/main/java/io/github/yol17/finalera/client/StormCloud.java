@@ -166,7 +166,7 @@ public final class StormCloud {
                 (int) (Math.min(1.0F, base * 1.16F + 0.015F + flash * 0.78F * shade) * 255.0F));
     }
 
-    private static void cloud(Matrix4f pose, float day, float flash, float time) {
+    static void cloud(Matrix4f pose, float day, float flash, float time) {
         BufferBuilder buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         for (int i = 0; i < PUFFS.size(); i++) {
             float[] box = PUFFS.get(i);

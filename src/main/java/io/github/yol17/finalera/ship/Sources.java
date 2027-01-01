@@ -8,6 +8,8 @@ import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.rift.RiftTravel;
 import io.github.yol17.finalera.world.Era;
 import io.github.yol17.finalera.world.Source;
+import io.github.yol17.finalera.network.CellStormPayload;
+import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -52,6 +54,11 @@ public class Sources extends SavedData {
     private static final int RADIUS = 15;
     /** Hasta dónde buscan los rayos al que no está protegido. */
     private static final double DEADLY = 18.0;
+    /** Con alguien a esta distancia empiezan los rayos, y lo que tarda en caer el primero. */
+    public static final double WAKE = 48.0;
+    public static final int WARNING = 60;
+    private static final Map<ServerLevel, Map<BlockPos, Integer>> AWAKE = new java.util.WeakHashMap<>();
+    private static final Map<java.util.UUID, CellStormPayload> TOLD = new HashMap<>();
     private final Map<Era, List<BlockPos>> places = new EnumMap<>(Era.class);
     /** Los que se están por armar, mientras se genera el terreno. */
     private final Map<Era, BlockPos> planned = new HashMap<>();
@@ -273,6 +280,42 @@ public class Sources extends SavedData {
                 }
             }
         });
+        if (time % 10 == 0) {
+            sources.tell(server, time);
+        }
+    }
+
+    /** Un paso de la tormenta del cerro. Duerme hasta que llega alguien: entonces se oscurece, truena y a los tres segundos empiezan los rayos. Dice si ahora toca uno. */
+    public static boolean storm(ServerLevel level, BlockPos focus, boolean near) {
+        Map<BlockPos, Integer> storms = AWAKE.computeIfAbsent(level, any -> new HashMap<>());
+        if (!near) {
+            storms.remove(focus);
+            return false;
+        }
+        int since = storms.merge(focus, 1, Integer::sum);
+        if (since == 1 || since == 34) {
+            level.playSound(null, focus.above(20), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, since == 1 ? 3.0F : 4.0F, since == 1 ? 0.5F : 0.65F);
+        }
+        return since >= WARNING && (since - WARNING) % 70 == 0;
+    }
+
+    public static boolean isAwake(ServerLevel level, BlockPos focus) {
+        return AWAKE.getOrDefault(level, Map.of()).containsKey(focus);
+    }
+
+    /** Le cuenta a cada uno qué cerro tiene a la vista, para que vea la nube. */
+    private void tell(MinecraftServer server, int time) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            Era era = Era.of(player.level().dimension());
+            BlockPos focus = era == null || Source.of(era) != Source.STORM ? null : near(era, player.blockPosition(), 1400);
+            CellStormPayload now = new CellStormPayload(focus != null, focus == null ? BlockPos.ZERO : focus, focus != null && isAwake(player.serverLevel(), focus));
+            CellStormPayload told = TOLD.get(player.getUUID());
+            // Cada tanto se repite, por si cambió de mundo en el medio.
+            if ((!now.equals(told) || now.here() && time % 200 == 0) && (told != null || now.here()) && player.connection != null && player.connection.hasChannel(CellStormPayload.TYPE)) {
+                PacketDistributor.sendToPlayer(player, now);
+                TOLD.put(player.getUUID(), now);
+            }
+        }
     }
 
     private static void stir(ServerLevel level, Source source, BlockPos focus, int time, List<ServerPlayer> watchers) {
@@ -282,7 +325,8 @@ public class Sources extends SavedData {
         double z = focus.getZ() + 0.5;
         switch (source) {
             case STORM -> {
-                if (time % 70 == 0) {
+                boolean near = watchers.stream().anyMatch(player -> Math.hypot(player.getX() - x, player.getZ() - z) < WAKE);
+                if (storm(level, focus, near)) {
                     strike(level, focus);
                 }
                 if (time % 30 == 0) {

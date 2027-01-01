@@ -389,6 +389,24 @@ public final class Relief {
 
     /** Todo sobre esa columna. No se guarda más que por un rato: no hay que quedárselo. */
     public Spot at(int x, int z) {
+        Spot spot = raw(x, z);
+        if (!spot.trimmed) {
+            spot.trimmed = true;
+            if (!first && spot.base > 92.0 && spot.water == 0) {
+                // Una pared de un bloque de ancho no se sostiene: se la gasta hasta que apenas asome.
+                double least = spot.height;
+                for (int i = 0; i < 4; i++) {
+                    int dx = i == 1 ? 0 : 1;
+                    int dz = i == 0 ? 0 : i == 3 ? -1 : 1;
+                    least = Math.min(least, Math.max(raw(x - dx, z - dz).solid, raw(x + dx, z + dz).solid) + 3.0);
+                }
+                spot.height = least;
+            }
+        }
+        return spot;
+    }
+
+    private Spot raw(int x, int z) {
         Memo memo = RECENT.get();
         if (memo.owner != this) {
             Arrays.fill(memo.spots, null);
@@ -401,9 +419,14 @@ public final class Relief {
             spot.x = x;
             spot.z = z;
             read(x, z, spot);
+            spot.solid = spot.height;
             memo.spots[slot] = spot;
         }
         return spot;
+    }
+
+    public long seed() {
+        return seed;
     }
 
     /** La altura a grandes rasgos, para lo que se ve desde muy lejos. */
@@ -631,6 +654,7 @@ public final class Relief {
             double pool = noise.at(x, z, 8.0, 107) + noise.at(x, z, 21.0, 108) * 0.5;
             if (rise < SEA + 1.7 && pool > 0.38 && land > 3.0) {
                 rise = Math.max(SEA - 0.6, rise - (pool - 0.38) * 7.0);
+                spot.pool = !first && rise < SEA && land > 9.0;
             }
             double ridge = Math.exp(-Math.pow((land - wide - 15.0) / 13.0, 2.0));
             spot.dune = sandy * ridge * Math.max(0.0, 2.2 + noise.at(x, z, 34.0, 109) * 2.6 + noise.at(x, z, 12.0, 110) * 0.8);

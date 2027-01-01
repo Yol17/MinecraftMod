@@ -461,6 +461,17 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> RIPPLED_SANDSTONE = BLOCKS.registerSimpleBlock("rippled_sandstone", BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.SANDSTONE));
     /** Las ondas que deja el agua playa en la arena. */
     public static final DeferredBlock<Block> RIPPLED_SAND = BLOCKS.registerSimpleBlock("rippled_sand", BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.5F).sound(SoundType.SAND));
+    /** El agua de los charcos de la playa. */
+    public static final DeferredBlock<io.github.yol17.finalera.block.TidePoolBlock> TIDE_POOL = BLOCKS.registerBlock("tide_pool", io.github.yol17.finalera.block.TidePoolBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WATER).replaceable().noCollission().noOcclusion().noLootTable().strength(100.0F).pushReaction(PushReaction.DESTROY).sound(SoundType.EMPTY));
+    /** Barro rajado con el agujerito de un pez pulmonado que espera abajo. */
+    public static final DeferredBlock<io.github.yol17.finalera.block.LungfishBurrowBlock> LUNGFISH_BURROW = BLOCKS.registerBlock("lungfish_burrow", io.github.yol17.finalera.block.LungfishBurrowBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.PACKED_MUD));
+    /** Arena que un rayo volvió vidrio: un tubo con ramas, a medio desenterrar. */
+    public static final DeferredBlock<SeabedBlock> FULGURITE = BLOCKS.registerBlock("fulgurite", properties -> new SeabedBlock(properties, 9, 8, false),
+            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.3F).noCollission().noOcclusion().sound(SoundType.GLASS).pushReaction(PushReaction.DESTROY));
+    /** Un tronco que quedó parado adentro de la ceniza. */
+    public static final DeferredBlock<RotatedPillarBlock> ASHEN_LOG = BLOCKS.registerBlock("ashen_log", RotatedPillarBlock::new, wood(MapColor.COLOR_LIGHT_GRAY));
     /** Barro que se secó al sol y se rajó. */
     public static final DeferredBlock<Block> CRACKED_MUD = BLOCKS.registerSimpleBlock("cracked_mud", BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.PACKED_MUD));
     /** Algas que trajo la marea. */

@@ -24,9 +24,14 @@ public final class PlayerBuilt {
 
     @SubscribeEvent
     public static void onPlace(BlockEvent.EntityPlaceEvent event) {
-        if (event.getEntity() instanceof Player && event.getLevel() instanceof ServerLevel level && event.getPlacedBlock().is(ModTags.CRUMBLES)) {
+        if (event.getEntity() instanceof Player && event.getLevel() instanceof ServerLevel level && remembers(event.getPlacedBlock())) {
             add(level, event.getPos());
         }
+    }
+
+    /** Lo que se confunde con algo natural: la roca, y los troncos y la tierra, que son lo que puede aplastar un árbol al caer. */
+    private static boolean remembers(net.minecraft.world.level.block.state.BlockState state) {
+        return state.is(ModTags.CRUMBLES) || state.is(ModTags.NATURAL_GROUND) || state.is(ModTags.PAST_GROUND) || state.is(net.minecraft.tags.BlockTags.LOGS) || state.is(net.minecraft.tags.BlockTags.LEAVES);
     }
 
     public static void add(ServerLevel level, BlockPos pos) {

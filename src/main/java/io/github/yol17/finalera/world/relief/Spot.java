@@ -47,6 +47,11 @@ public final class Spot {
     /** Cuánto pedregal hay, de cero a uno, y si justo ahí quedó un bloque caído. */
     public double scree;
     public boolean boulder;
+    /** Un charco de marea: se llena y se vacía. */
+    public boolean pool;
+    /** La altura antes de gastar las paredes finitas. */
+    double solid;
+    boolean trimmed;
     /** Adentro de un brazo abandonado o una laguna, no de un río que corre. */
     public boolean still;
 

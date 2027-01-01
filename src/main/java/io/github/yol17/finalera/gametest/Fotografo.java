@@ -1348,6 +1348,17 @@ public final class Fotografo {
                 player.connection.teleport(frame.eye.x, frame.eye.y - player.getEyeHeight(), frame.eye.z, (float) Math.toDegrees(Math.atan2(-to.x, to.z)), (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())));
             });
         }
+        int end = shot == 0 ? first - 10 : each - 15;
+        if (frame.name.equals("arbol_cae") && since == end - 96) {
+            onServer(mc, player -> player.serverLevel().addFreshEntity(falling));
+        }
+        if (frame.name.startsWith("charca_") && since == end - 40) {
+            onServer(mc, player -> BlockPos.betweenClosedStream(BlockPos.containing(frame.target).offset(-20, -4, -20), BlockPos.containing(frame.target).offset(20, 4, 20)).filter(pos -> player.serverLevel().getBlockState(pos).is(ModBlocks.TIDE_POOL.get()))
+                    .forEach(pos -> player.serverLevel().setBlock(pos, ModBlocks.TIDE_POOL.get().defaultBlockState().setValue(io.github.yol17.finalera.block.TidePoolBlock.WATER, frame.name.endsWith("llena") ? 8 : 0), 2)));
+        }
+        if (frame.name.equals("insectos") && since == 20) {
+            onServer(mc, player -> player.server.overworld().setDayTime(12100));
+        }
         if (frame.name.equals("aviso") && since == 190) {
             onServer(mc, player -> io.github.yol17.finalera.gas.GasPocket.warn(player.serverLevel(), BlockPos.containing(frame.target)));
         }
@@ -1443,6 +1454,187 @@ public final class Fotografo {
         }
     }
 
+    private static io.github.yol17.finalera.entity.FallingTree falling;
+
+    /** Parado en el suelo a esa distancia, donde ese punto se vea con lugar alrededor. */
+    private static boolean stand(ServerLevel past, io.github.yol17.finalera.world.relief.Relief relief, Vec3 to, double near, double far, String name) {
+        Vec3 best = null;
+        double most = -1.0E9;
+        for (int i = 0; i < 700; i++) {
+            double turn = i * 2.39996;
+            double reach = near + (far - near) * ((i * 37 % 100) / 100.0);
+            int x = (int) Math.floor(to.x + Math.cos(turn) * reach);
+            int z = (int) Math.floor(to.z + Math.sin(turn) * reach);
+            past.getChunk(x >> 4, z >> 4);
+            var spot = relief.at(x, z);
+            Vec3 eye = new Vec3(x + 0.5, Math.max(spot.feet(), spot.water) + 1.75, z + 0.5);
+            if (!past.isEmptyBlock(BlockPos.containing(eye)) || !past.isEmptyBlock(BlockPos.containing(eye).above()) || !sees(past, eye, to)) {
+                continue;
+            }
+            Vec3 way = to.subtract(eye).normalize();
+            double room = reach * 0.2 - (spot.water > 0 ? 3.0 : 0.0);
+            for (int j = -2; j <= 2; j++) {
+                Vec3 side = eye.add(way.add(-way.z * j * 0.25, 0.05, way.x * j * 0.25).scale(Math.min(reach * 0.7, 9.0)));
+                room += sees(past, eye, side) ? 2.0 : 0.0;
+            }
+            if (room > most) {
+                most = room;
+                best = eye;
+            }
+        }
+        System.out.println("FOTO " + name + ": " + BlockPos.containing(to).toShortString() + " desde " + best);
+        if (best != null) {
+            FRAMES.add(new Frame(best, to, name));
+        }
+        return best != null;
+    }
+
+    private static void ready(ServerLevel past, BlockPos pos, int reach) {
+        for (int x = -reach; x <= reach; x++) {
+            for (int z = -reach; z <= reach; z++) {
+                past.getChunk((pos.getX() >> 4) + x, (pos.getZ() >> 4) + z);
+            }
+        }
+    }
+
+    /** Las cosas para ver del Carbonífero, a la altura de los ojos. */
+    private static void things(ServerLevel past, io.github.yol17.finalera.world.relief.Relief relief, ServerPlayer player) {
+        boolean dry = relief.isDry();
+        player.server.overworld().setDayTime(4000);
+        // nombre, qué es, cuál, desde qué distancia, y a qué altura mira.
+        Object[][] wanted = switch (SCENE.charAt(SCENE.length() - 1)) {
+            case 'd' -> dry ? new Object[][] {{"charco", "PUDDLE", -1, 9, 13, 0.3}, {"llano_seco", "", 0, 0, 0, 0.0}, {"cueva_pez", "", 0, 0, 0, 0.0}, {"ceniza", "ASHEN", -1, 20, 27, 3.0}, {"algas_305", "MOUND", -1, 0, 0, 0.0}}
+                    : new Object[][] {{"tocones", "STUMPS", -1, 11, 16, 1.0}, {"dracopristis", "STRANDED", 0, 4, 6, 0.3}, {"edestus", "STRANDED", 2, 8, 11, 0.6}, {"edestus_lejos", "STRANDED", 2, 45, 60, 1.0}, {"vidrio", "", 0, 0, 0, 0.0}};
+            case 'e' -> dry ? new Object[][] {{"concha", "STRANDED", 1, 3, 5, 0.3}, {"charca_llena", "", 0, 0, 0, 0.0}, {"charca_vacia", "", 0, 0, 0, 0.0}, {"torcidos_305", "", 0, 0, 0, 0.0}}
+                    : new Object[][] {{"lagunita", "TARN", -1, 9, 15, 0.0}, {"torcidos", "", 0, 0, 0, 0.0}, {"derrumbe_veta", "SLIDE", 0, 17, 25, 4.0}, {"derrumbe_cueva", "SLIDE", 4, 9, 16, 3.0}, {"arbol_partido", "SPLIT_TREE", -1, 32, 46, 14.0}};
+            case 'f' -> new Object[][] {{"troncos", "LOG_PILE", -1, 15, 20, 3.0}, {"pasillo", "LOG_PILE", -1, 0, 0, 0.0}, {"puente", "BRIDGE", -1, 9, 15, 1.0}, {"quemado", "BURN", -1, 13, 17, 1.0}, {"insectos", "", 0, 0, 0, 0.0}};
+            default -> new Object[][] {{"arbol_cae", "", 0, 0, 0, 0.0}, {"partido_lejos", "SPLIT_TREE", -1, 75, 110, 20.0}, {"celda_lejos", "", 0, 0, 0, 0.0}, {"celda_cerca", "", 0, 0, 0, 0.0}};
+        };
+        for (Object[] want : wanted) {
+            String name = (String) want[0];
+            io.github.yol17.finalera.world.Sights.Sight sight = ((String) want[1]).isEmpty() ? null
+                    : io.github.yol17.finalera.world.Sights.nearest(past, io.github.yol17.finalera.world.Sights.Kind.valueOf((String) want[1]), (Integer) want[2], 200, 0, 4500);
+            if (sight != null) {
+                ready(past, sight.pos(), 3);
+                System.out.println("FOTO " + name + " " + sight);
+                Vec3 middle = Vec3.atBottomCenterOf(sight.pos());
+                if (name.startsWith("algas")) {
+                    Vec3 eye = middle.add(15.0, sight.size() + 1.0, 9.0);
+                    FRAMES.add(new Frame(eye, middle.add(0.0, sight.size() * 0.5, 0.0), name));
+                } else if (name.equals("pasillo")) {
+                    boolean turned = sight.turn() > 1.0;
+                    int lane = 0;
+                    Vec3 eye = middle.add(turned ? lane - 0.5 : -9.5, 1.5, turned ? -9.5 : lane - 0.5);
+                    FRAMES.add(new Frame(eye, middle.add(turned ? lane - 0.5 : 6.0, 1.0, turned ? 6.0 : lane - 0.5), name));
+                } else {
+                    stand(past, relief, middle.add(0.0, (Double) want[5], 0.0), (Integer) want[3], (Integer) want[4], name);
+                }
+                continue;
+            }
+            switch (name) {
+                case "vidrio", "cueva_pez", "charca_llena", "charca_vacia", "torcidos", "torcidos_305", "llano_seco" -> {
+                    if (name.equals("charca_vacia") && !FRAMES.isEmpty()) {
+                        Frame full = FRAMES.getLast();
+                        FRAMES.add(new Frame(full.eye, full.target, name));
+                        break;
+                    }
+                    BlockPos found = null;
+                    for (int i = 0; i < 40000 && found == null; i++) {
+                        int x = (int) (Math.cos(i * 2.39996) * Math.sqrt(i) * 15.0);
+                        int z = (int) (Math.sin(i * 2.39996) * Math.sqrt(i) * 15.0);
+                        var spot = relief.at(x, z);
+                        boolean likely = switch (name) {
+                            case "vidrio" -> spot.beach > 0.9 && spot.coast > 14.0 && spot.stony < 0.2 && spot.mud < 0.2;
+                            case "charca_llena" -> spot.pool;
+                            case "torcidos", "torcidos_305" -> spot.height > 134.0 && spot.height < 156.0 && spot.slope < 0.6 && relief.noise(x, z, 46.0, 282) > 0.2;
+                            default -> spot.base < 67.0 && spot.coast > 200.0 && spot.river > 20.0 && spot.water == 0 && relief.noise(x, z, 120.0, 232) > 0.3;
+                        };
+                        if (!likely) {
+                            continue;
+                        }
+                        int reach = name.equals("vidrio") ? 2 : 1;
+                        ready(past, new BlockPos(x, 70, z), reach);
+                        if (name.equals("llano_seco")) {
+                            found = new BlockPos(x, spot.feet(), z);
+                            break;
+                        }
+                        BlockPos middle = new BlockPos(x, spot.feet(), z);
+                        found = BlockPos.betweenClosedStream(middle.offset(-reach * 16, -8, -reach * 16), middle.offset(reach * 16, 8, reach * 16)).filter(pos -> switch (name) {
+                            case "vidrio" -> past.getBlockState(pos).is(ModBlocks.FULGURITE.get());
+                            case "cueva_pez" -> past.getBlockState(pos).is(ModBlocks.LUNGFISH_BURROW.get());
+                            case "charca_llena" -> past.getBlockState(pos).is(ModBlocks.TIDE_POOL.get());
+                            default -> past.getBlockState(pos).is(net.minecraft.tags.BlockTags.LEAVES) && past.isEmptyBlock(pos.above());
+                        }).map(BlockPos::immutable).findFirst().orElse(null);
+                    }
+                    if (found != null) {
+                        ready(past, found, 2);
+                        boolean wide = name.startsWith("torcidos") || name.equals("llano_seco");
+                        stand(past, relief, Vec3.atCenterOf(found).add(0.0, 0.4, 0.0), name.equals("llano_seco") ? 20.0 : wide ? 8.0 : name.equals("charca_llena") ? 5.0 : 2.2, name.equals("llano_seco") ? 30.0 : wide ? 14.0 : name.equals("charca_llena") ? 8.0 : 3.6, name);
+                    }
+                }
+                case "insectos" -> {
+                    for (int i = 0; i < 4000; i++) {
+                        BlockPos cloud = io.github.yol17.finalera.world.Gnats.cloud(past, relief, i % 64 - 32, i / 64 - 32);
+                        if (cloud != null && relief.at(cloud.getX(), cloud.getZ()).coast > 120.0) {
+                            ready(past, cloud, 2);
+                            if (past.canSeeSky(cloud.above(2)) && stand(past, relief, Vec3.atCenterOf(cloud.above()), 4.0, 7.0, name)) {
+                                break;
+                            }
+                        }
+                    }
+                }
+                case "arbol_cae" -> {
+                    search:
+                    for (int i = 0; i < 400; i++) {
+                        int x = (int) (Math.cos(i * 2.39996) * Math.sqrt(i) * 90.0);
+                        int z = (int) (Math.sin(i * 2.39996) * Math.sqrt(i) * 90.0);
+                        if (relief.at(x, z).base > 90.0 || relief.at(x, z).coast < 200.0 || relief.at(x, z).water > 0) {
+                            continue;
+                        }
+                        ready(past, new BlockPos(x, 70, z), 3);
+                        for (int j = 0; j < 400; j++) {
+                            BlockPos top = past.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x + j % 20, 0, z + j / 20)).below();
+                            if (!past.getBlockState(top).is(net.minecraft.tags.BlockTags.LOGS)) {
+                                continue;
+                            }
+                            while (past.getBlockState(top.below()).is(net.minecraft.tags.BlockTags.LOGS)) {
+                                top = top.below();
+                            }
+                            var pieces = io.github.yol17.finalera.world.TreeFall.tree(past, top);
+                            for (int k = 0; k < 8 && pieces != null; k++) {
+                                if (io.github.yol17.finalera.world.TreeFall.isFree(past, top, pieces, k * Math.PI / 4.0) && stand(past, relief, Vec3.atCenterOf(top).add(0.0, 7.0, 0.0), 20.0, 30.0, name)) {
+                                    falling = ModEntities.FALLING_TREE.get().create(past);
+                                    falling.setUp(pieces, k * Math.PI / 4.0);
+                                    falling.moveTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5, 0.0F, 0.0F);
+                                    break search;
+                                }
+                            }
+                        }
+                    }
+                }
+                case "celda_lejos", "celda_cerca" -> {
+                    BlockPos ship = io.github.yol17.finalera.rift.RiftTravel.home(past, new BlockPos(0, 80, 0), Era.PANTANO);
+                    Sources all = Sources.get(player.server);
+                    while (!all.ensure(past, Era.PANTANO, ship)) {
+                        ready(past, all.planned(Era.PANTANO), 4);
+                    }
+                    BlockPos focus = all.near(Era.PANTANO, ship, 600);
+                    ready(past, focus, 4);
+                    if (name.equals("celda_cerca")) {
+                        stand(past, relief, Vec3.atCenterOf(focus), 24.0, 34.0, name);
+                    } else {
+                        Vec3 hill = Vec3.atCenterOf(focus);
+                        FRAMES.add(new Frame(hill.add(150.0, 32.0, 60.0), hill.add(0.0, 18.0, 0.0), name));
+                    }
+                }
+                default -> System.out.println("FOTO " + name + ": no hay");
+            }
+        }
+        if (!FRAMES.isEmpty()) {
+            player.teleportTo(past, FRAMES.getFirst().eye.x, FRAMES.getFirst().eye.y, FRAMES.getFirst().eye.z, 0.0F, 0.0F);
+        }
+    }
+
     private static double top(ServerLevel past, Vec3 at) {
         return past.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(at.x), (int) Math.floor(at.z));
     }
@@ -1453,6 +1645,10 @@ public final class Fotografo {
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
         past.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, player.server);
+        if (SCENE.charAt(SCENE.length() - 1) > 'c') {
+            things(past, relief, player);
+            return;
+        }
         String[] wanted = switch (SCENE.charAt(SCENE.length() - 1)) {
             case 'a' -> new String[] {"llanura", "canaveral", "canales", "boca", "horizonte"};
             case 'b' -> new String[] {"cumbres", "falda", "pedregal", "valle"};

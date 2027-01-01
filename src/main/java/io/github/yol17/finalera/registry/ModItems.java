@@ -207,6 +207,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> GUNNERA = ITEMS.registerSimpleBlockItem(ModBlocks.GUNNERA);
     public static final DeferredItem<BlockItem> BENNETTITE = ITEMS.registerSimpleBlockItem(ModBlocks.BENNETTITE);
     public static final DeferredItem<BlockItem> CRINOID = ITEMS.registerSimpleBlockItem(ModBlocks.CRINOID);
+    public static final DeferredItem<BlockItem> LUNGFISH_BURROW = ITEMS.registerSimpleBlockItem(ModBlocks.LUNGFISH_BURROW);
+    public static final DeferredItem<BlockItem> FULGURITE = ITEMS.registerSimpleBlockItem(ModBlocks.FULGURITE);
+    public static final DeferredItem<BlockItem> ASHEN_LOG = ITEMS.registerSimpleBlockItem(ModBlocks.ASHEN_LOG);
     public static final DeferredItem<BlockItem> PHYLLOID_ALGAE = ITEMS.registerSimpleBlockItem(ModBlocks.PHYLLOID_ALGAE);
     public static final DeferredItem<BlockItem> HORN_CORAL = ITEMS.registerSimpleBlockItem(ModBlocks.HORN_CORAL);
     public static final DeferredItem<BlockItem> BRYOZOAN = ITEMS.registerSimpleBlockItem(ModBlocks.BRYOZOAN);

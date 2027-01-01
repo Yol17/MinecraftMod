@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/fulgurite"
+      },
+      {
+        "model": "finalera:block/fulgurite",
+        "y": 90
+      },
+      {
+        "model": "finalera:block/fulgurite",
+        "y": 180
+      },
+      {
+        "model": "finalera:block/fulgurite",
+        "y": 270
+      }
+    ]
+  }
+}

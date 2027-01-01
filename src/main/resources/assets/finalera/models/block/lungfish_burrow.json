@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "finalera:block/lungfish_burrow",
+    "side": "finalera:block/cracked_mud",
+    "bottom": "finalera:block/cracked_mud"
+  }
+}

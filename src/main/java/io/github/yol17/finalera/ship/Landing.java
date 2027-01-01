@@ -58,7 +58,8 @@ public final class Landing {
             for (int dx = -SEARCH; dx <= SEARCH; dx += 8) {
                 for (int dz = -SEARCH; dz <= SEARCH; dz += 8) {
                     BlockPos spot = center.offset(dx, 0, dz);
-                    if (fleet.isTaken(level.dimension(), spot, ship) || level.dimension() == Level.OVERWORLD && isBuilt(level, spot, half + 2)) {
+                    if (fleet.isTaken(level.dimension(), spot, ship) || level.dimension() == Level.OVERWORLD && isBuilt(level, spot, half + 2)
+                            || widen < 8 && io.github.yol17.finalera.world.Sights.isNear(level, spot, half + 6)) {
                         continue;
                     }
                     int[] heights = new int[25];

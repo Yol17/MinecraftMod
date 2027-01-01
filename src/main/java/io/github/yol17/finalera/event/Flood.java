@@ -30,17 +30,17 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * <p>El agua que pone no corre: cada columna tiene su altura, calculada de antes. Cerca de cualquier borde (el límite de la zona, una boca de cueva, algo
  * construido) la altura va bajando de a un octavo por bloque hasta nada, y por eso no quedan paredes de agua en ningún lado.
  */
-final class Flood extends WorldEvent {
-    static final int RADIUS = 46;
+public final class Flood extends WorldEvent {
+    public static final int RADIUS = 46;
     /** Lo más que sube, en octavos de bloque. */
-    static final int FULL = 16;
+    public static final int FULL = 16;
     /** Cuánto cambia de una vez: un cuarto de bloque. */
-    static final int STEP = 2;
+    public static final int STEP = 2;
     /** Cada cuánto cambia, en ticks: sube en un minuto y medio, más o menos. */
-    static final int PACE = 220;
-    static final int STAY = 4200;
+    public static final int PACE = 220;
+    public static final int STAY = 4200;
     /** Lo más que cambia en un tick. */
-    static final int PER_TICK = 40;
+    public static final int PER_TICK = 40;
     /** Una columna que se inunda: hasta dónde llega el piso, y cuánto sube el agua ahí, en octavos. */
     private record Column(int x, int z, int floor, int limit, boolean lake) {
     }
@@ -391,11 +391,11 @@ final class Flood extends WorldEvent {
     }
 
     /** Para las pruebas. */
-    boolean isHigh() {
+    public boolean isHigh() {
         return act == Act.STAY;
     }
 
-    int size() {
+    public int size() {
         return columns.size();
     }
 

@@ -3,7 +3,6 @@ package io.github.yol17.finalera.event;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.entity.Dinosaur;
 import io.github.yol17.finalera.entity.WildAnimal;
-import io.github.yol17.finalera.titan.Titan;
 import java.util.EnumSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.MobCategory;
@@ -32,9 +31,9 @@ public class HerdGoal extends Goal {
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
-    /** Los de tierra que son salvajes. Los titanes, los clones, los peces y los bichos que vuelan siguen en lo suyo. */
+    /** Los de tierra que son salvajes. Los clones, los peces y los bichos que vuelan siguen en lo suyo. */
     public static boolean follows(PathfinderMob mob) {
-        return BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getNamespace().equals(FinalEra.MOD_ID) && !(mob instanceof Titan) && !(mob instanceof WaterAnimal)
+        return BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getNamespace().equals(FinalEra.MOD_ID) && !(mob instanceof WaterAnimal)
                 && mob.getType().getCategory() != MobCategory.AMBIENT;
     }
 

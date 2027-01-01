@@ -33,18 +33,18 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Temblor: inquietud, sacudón con piedras que caen, y una grieta con minerales que dura cuatro minutos. Al cerrarse levanta al que esté adentro. */
-final class Quake extends WorldEvent {
-    static final int UNEASE = 200;
-    static final int SHAKE = 360;
+public final class Quake extends WorldEvent {
+    public static final int UNEASE = 200;
+    public static final int SHAKE = 360;
     /** Cuándo empieza a abrirse. */
-    static final int OPENS = UNEASE + 120;
-    static final int OPEN = 4800;
-    static final int CREAK = 240;
+    public static final int OPENS = UNEASE + 120;
+    public static final int OPEN = 4800;
+    public static final int CREAK = 240;
     /** Cada cuánto sube el fondo un bloque, al cerrarse. */
     private static final int LAYER = 5;
     private static final int PER_TICK = 40;
     /** A cuánto de algo construido, como mínimo. */
-    static final int FAR_FROM_HOME = 24;
+    public static final int FAR_FROM_HOME = 24;
     private static final int HALF = 15;
     private static final int DEEP = 14;
 
@@ -365,7 +365,7 @@ final class Quake extends WorldEvent {
     }
 
     /** Para las pruebas: los lugares vacíos de la grieta. */
-    Set<BlockPos> hole() {
+    public Set<BlockPos> hole() {
         Set<BlockPos> hole = new HashSet<>();
         digging.stream().filter(this::isInside).forEach(hole::add);
         return hole;

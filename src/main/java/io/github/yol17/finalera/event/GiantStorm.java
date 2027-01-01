@@ -9,9 +9,9 @@ import net.minecraft.world.entity.PathfinderMob;
  * Tormenta gigante. Medio minuto de silencio con el cielo verde, y después lluvia cerrada, viento y rayos seguidos. Sigue al jugador: no se sale caminando.
  * Lo que empuja el viento y lo que se ve lo hace el cliente; ver client/EventSky.
  */
-final class GiantStorm extends WorldEvent {
-    static final int HUSH = 600;
-    static final int RAGE = 3600;
+public final class GiantStorm extends WorldEvent {
+    public static final int HUSH = 600;
+    public static final int RAGE = 3600;
     private static final double FIELD = 54.0;
 
     private final Sky sky = new Sky();

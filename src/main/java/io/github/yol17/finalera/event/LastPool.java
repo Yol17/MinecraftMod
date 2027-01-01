@@ -19,12 +19,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Último charco. Con la sequía van todos al mismo lugar y toman agua sin pelearse, hasta que llega un cazador grande y se arma el desbande. */
-final class LastPool extends WorldEvent {
-    static final int GATHER = 1500;
-    static final int DRINK = 2600;
+public final class LastPool extends WorldEvent {
+    public static final int GATHER = 1500;
+    public static final int DRINK = 2600;
     /** Lo que tarda en mostrarse el cazador antes de que escapen, y lo que dura la corrida. */
-    static final int PROWL = 500;
-    static final int STAMPEDE = 700;
+    public static final int PROWL = 500;
+    public static final int STAMPEDE = 700;
     private static final int HERD = 16;
     private static final String HUNTER = "FinalEraHunter";
 
@@ -158,11 +158,11 @@ final class LastPool extends WorldEvent {
         return Look.DROUGHT;
     }
 
-    BlockPos pool() {
+    public BlockPos pool() {
         return pool;
     }
 
-    boolean isScattered() {
+    public boolean isScattered() {
         return panic >= 0;
     }
 

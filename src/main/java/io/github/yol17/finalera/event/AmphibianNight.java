@@ -19,11 +19,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** Noche de los anfibios. Un coro que crece al atardecer; de noche bajan de la selva a una laguna, con los cazadores atrás, y dejan huevas en el agua. */
-final class AmphibianNight extends WorldEvent {
-    static final int CHORUS = 900;
+public final class AmphibianNight extends WorldEvent {
+    public static final int CHORUS = 900;
     /** Si se larga de día con el comando, dura esto. */
-    static final int SHORT = 6000;
-    static final int MOST = 30;
+    public static final int SHORT = 6000;
+    public static final int MOST = 30;
     private static final int HUNTERS = 4;
     private static final int CLUMPS = 18;
     private static final String HUNTER = "FinalEraHunter";
@@ -170,11 +170,11 @@ final class AmphibianNight extends WorldEvent {
         return Look.NONE;
     }
 
-    BlockPos pool() {
+    public BlockPos pool() {
         return pool;
     }
 
-    int clumps() {
+    public int clumps() {
         return clumps;
     }
 

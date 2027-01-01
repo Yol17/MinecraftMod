@@ -29,10 +29,10 @@ import net.minecraft.world.phys.Vec3;
  * Tormenta seca e incendio. Rayos sin lluvia, y uno prende el monte del lado de donde viene el viento. El fuego es el de {@link Wildfires}, con su límite;
  * el evento solo le dice hacia dónde sopla. Todos los animales corren juntos al agua, y seguirlos es la forma de salvarse.
  */
-final class DryStorm extends WorldEvent {
-    static final int GLOOM = 500;
+public final class DryStorm extends WorldEvent {
+    public static final int GLOOM = 500;
     /** Lo más que dura el fuego antes de dejarlo solo. */
-    static final int BLAZE = 3600;
+    public static final int BLAZE = 3600;
     private static final int HERD = 12;
 
     private final Sky sky = new Sky();
@@ -230,11 +230,11 @@ final class DryStorm extends WorldEvent {
         return lit < 0 ? Look.GLOOM : Look.BLAZE;
     }
 
-    BlockPos refuge() {
+    public BlockPos refuge() {
         return water;
     }
 
-    BlockPos origin() {
+    public BlockPos origin() {
         return tinder;
     }
 

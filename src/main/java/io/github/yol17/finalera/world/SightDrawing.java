@@ -910,31 +910,40 @@ final class SightDrawing {
         }
         double wind = wind(relief);
         Block wood = (relief.isDry() ? ModBlocks.WALCHIA_LOG : ModBlocks.CORDAITES_LOG).get();
+        BlockState wooden = (relief.isDry() ? ModBlocks.WALCHIA_WOOD : ModBlocks.CORDAITES_WOOD).get().defaultBlockState();
         BlockState leaves = (relief.isDry() ? ModBlocks.WALCHIA_LEAVES : ModBlocks.CORDAITES_LEAVES).get().defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
         int rise = 1 + random.nextInt(2);
-        int long_ = 2 + random.nextInt(3);
+        int long_ = 3 + random.nextInt(3);
         for (int i = 0; i < rise; i++) {
             loose(x, y + i, z, log(wood, Direction.Axis.Y), false);
         }
-        double turn = wind + (random.nextDouble() - 0.5) * 0.35;
-        Direction.Axis axis = Math.abs(Math.cos(turn)) > Math.abs(Math.sin(turn)) ? Direction.Axis.X : Direction.Axis.Z;
+        double turn = wind + (random.nextDouble() - 0.5) * 0.3;
         for (int i = 0; i <= long_; i++) {
             int bx = x + (int) Math.round(Math.cos(turn) * i);
             int bz = z + (int) Math.round(Math.sin(turn) * i);
-            int by = y + rise + i / 2;
-            loose(bx, by, bz, log(wood, i == 0 ? Direction.Axis.Y : axis), false);
-            // La copa, chata y tirada hacia donde va el viento.
-            int wide = i == 0 ? 0 : i == long_ ? 2 : 1;
+            // Sube un poco y se acuesta: el tronco queda a la vista del lado del viento.
+            int by = y + rise + Math.min(i, 2) + (i > 3 ? 1 : 0) - (i > 0 ? 1 : 0);
+            loose(bx, by, bz, wooden, false);
+            if (i < 2) {
+                continue;
+            }
+            // La copa, rala y tirada hacia donde va el viento.
+            int wide = i >= long_ - 1 ? 1 : 0;
             for (int dx = -wide; dx <= wide; dx++) {
                 for (int dz = -wide; dz <= wide; dz++) {
-                    double ahead = dx * Math.cos(turn) + dz * Math.sin(turn);
-                    if (ahead > -0.8 && dx * dx + dz * dz <= wide * wide + 1 && random.nextInt(6) > 0) {
+                    if (random.nextInt(5) > 0) {
                         loose(bx + dx, by + 1, bz + dz, leaves, true);
-                        if (ahead > 0.5 && random.nextBoolean()) {
-                            loose(bx + dx, by, bz + dz, leaves, true);
-                        }
+                    }
+                    if (wide > 0 && dx * Math.cos(turn) + dz * Math.sin(turn) > -0.3 && random.nextInt(3) > 0) {
+                        loose(bx + dx, by, bz + dz, leaves, true);
                     }
                 }
+            }
+            if (i == long_) {
+                int tx = x + (int) Math.round(Math.cos(turn) * (i + 2));
+                int tz = z + (int) Math.round(Math.sin(turn) * (i + 2));
+                loose(tx, by + 1, tz, leaves, true);
+                loose(tx, by, tz, leaves, true);
             }
         }
     }

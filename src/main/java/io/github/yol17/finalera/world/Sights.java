@@ -30,7 +30,7 @@ public final class Sights {
         /** Un derrumbe que dejó algo a la vista. */
         SLIDE(25),
         /** Un árbol gigante partido por un rayo. */
-        SPLIT_TREE(18),
+        SPLIT_TREE(26),
         /** Una montaña de troncos caídos. */
         LOG_PILE(14),
         /** Un tronco cruzado sobre un río. */
@@ -172,7 +172,7 @@ public final class Sights {
             if (far < switch (sight.kind) {
                 case TARN -> sight.size + 7.0;
                 case SLIDE -> 21.0;
-                case SPLIT_TREE -> 17.0;
+                case SPLIT_TREE -> 26.0;
                 case LOG_PILE -> 13.0;
                 case BURN -> 15.0;
                 case PUDDLE -> 13.0;
@@ -262,12 +262,12 @@ public final class Sights {
                 if (spot.height > 206.0) {
                     return null;
                 }
-                if (roll > 89 && spot.height < 156.0) {
+                if (roll > 84 && spot.height > 126.0 && spot.height < 172.0) {
                     return splitTree(relief, spot, x, z, turn, seed);
                 }
                 return roll < 66 ? spot.height > 126.0 ? tarn(relief, x, z, seed, second) : null : roll < 88 ? slide(relief, spot, x, z, up, second, seed) : null;
             }
-            return roll < 12 && spot.height > 104.0 ? splitTree(relief, spot, x, z, turn, seed) : roll < 30 ? slide(relief, spot, x, z, up, second, seed) : null;
+            return roll < 24 ? slide(relief, spot, x, z, up, second, seed) : null;
         }
         if (spot.base > 71.0) {
             return roll < 30 ? pile(relief, spot, x, z, seed) : roll < 50 ? burn(relief, spot, x, z, seed) : null;

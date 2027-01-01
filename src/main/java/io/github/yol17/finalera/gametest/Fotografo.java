@@ -1504,9 +1504,9 @@ public final class Fotografo {
         // nombre, qué es, cuál, desde qué distancia, y a qué altura mira.
         Object[][] wanted = switch (SCENE.charAt(SCENE.length() - 1)) {
             case 'd' -> dry ? new Object[][] {{"charco", "PUDDLE", -1, 7, 9, 0.0}, {"llano_seco", "", 0, 0, 0, 0.0}, {"cueva_pez", "", 0, 0, 0, 0.0}, {"ceniza", "ASHEN", -1, 20, 27, 3.0}, {"algas_305", "MOUND", -1, 0, 0, 0.0}}
-                    : new Object[][] {{"tocones", "STUMPS", -1, 11, 16, 1.0}, {"dracopristis", "STRANDED", 0, 4, 6, 0.3}, {"edestus", "STRANDED", 2, 8, 11, 0.6}, {"edestus_lejos", "STRANDED", 2, 34, 48, 3.0}, {"vidrio", "", 0, 0, 0, 0.0}};
+                    : new Object[][] {{"tocones", "STUMPS", -1, 11, 16, 1.0}, {"dracopristis", "STRANDED", 0, 4, 6, 0.3}, {"edestus", "STRANDED", 2, 8, 11, 0.6}, {"edestus_lejos", "STRANDED", 2, 26, 34, 3.0}, {"vidrio", "", 0, 0, 0, 0.0}};
             case 'e' -> dry ? new Object[][] {{"concha", "STRANDED", 1, 3, 5, 0.3}, {"charca_llena", "", 0, 0, 0, 0.0}, {"charca_vacia", "", 0, 0, 0, 0.0}, {"torcidos_305", "", 0, 0, 0, 0.0}}
-                    : new Object[][] {{"lagunita", "TARN", -1, 9, 15, 0.0}, {"torcidos", "", 0, 0, 0, 0.0}, {"derrumbe_veta", "SLIDE", 0, 17, 25, 4.0}, {"derrumbe_cueva", "SLIDE", 4, 9, 16, 3.0}, {"arbol_partido", "SPLIT_TREE", -1, 32, 46, 14.0}};
+                    : new Object[][] {{"lagunita", "TARN", -1, 9, 15, 0.0}, {"torcidos", "", 0, 0, 0, 0.0}, {"derrumbe_veta", "SLIDE", 0, 17, 25, 4.0}, {"derrumbe_cueva", "SLIDE", 4, 9, 16, 3.0}, {"arbol_partido", "SPLIT_TREE", -1, 24, 40, 22.0}};
             case 'f' -> new Object[][] {{"troncos", "LOG_PILE", -1, 15, 20, 3.0}, {"pasillo", "LOG_PILE", -1, 0, 0, 0.0}, {"puente", "BRIDGE", -1, 9, 15, 1.0}, {"quemado", "BURN", -1, 13, 17, 1.0}, {"insectos", "", 0, 0, 0, 0.0}};
             default -> new Object[][] {{"arbol_cae", "", 0, 0, 0, 0.0}, {"partido_lejos", "SPLIT_TREE", -1, 75, 110, 20.0}, {"celda_lejos", "", 0, 0, 0, 0.0}, {"celda_cerca", "", 0, 0, 0, 0.0}};
         };
@@ -1531,8 +1531,33 @@ public final class Fotografo {
                     boolean cave = name.endsWith("cueva");
                     double up = cave ? 11.0 : 8.0;
                     Vec3 mark = middle.add(Math.cos(sight.turn()) * up, 0.0, Math.sin(sight.turn()) * up);
-                    int at = relief.at((int) Math.floor(mark.x), (int) Math.floor(mark.z)).feet();
-                    stand(past, relief, new Vec3(mark.x, cave ? sight.pos().getY() + 2.5 : at - 1.5, mark.z), cave ? 15.0 : 12.0, cave ? 22.0 : 19.0, name);
+                    Vec3 best = null;
+                    int clear = -1;
+                    for (int i = 0; i < 400; i++) {
+                        double back = (cave ? 2.0 : 0.0) + i % 20 * 0.9;
+                        double side = (i / 20 - 10) * 0.9;
+                        int x = (int) Math.floor(middle.x - Math.cos(sight.turn()) * back - Math.sin(sight.turn()) * side);
+                        int z = (int) Math.floor(middle.z - Math.sin(sight.turn()) * back + Math.cos(sight.turn()) * side);
+                        int foot = past.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                        Vec3 eye = new Vec3(x + 0.5, foot + 1.75, z + 0.5);
+                        if (foot > relief.at(x, z).feet() + 4 || !past.isEmptyBlock(BlockPos.containing(eye))) {
+                            continue;
+                        }
+                        int open = (int) Math.min(6.0, back * 0.6);
+                        for (int p = 0; p < 25; p++) {
+                            double across = (p % 5 - 2) * (cave ? 0.8 : 2.0);
+                            int px = (int) Math.floor(mark.x - Math.sin(sight.turn()) * across);
+                            int pz = (int) Math.floor(mark.z + Math.cos(sight.turn()) * across);
+                            Vec3 point = new Vec3(px + 0.5, cave ? sight.pos().getY() + 1.5 + p / 5 * 0.7 : past.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, px, pz) + 0.3 + p / 5 * 0.3, pz + 0.5);
+                            open += sees(past, eye, point) ? 1 : 0;
+                        }
+                        if (open > clear) {
+                            clear = open;
+                            best = eye;
+                        }
+                    }
+                    System.out.println("FOTO " + name + " se ve " + clear + " desde " + best);
+                    FRAMES.add(new Frame(best, new Vec3(mark.x, cave ? sight.pos().getY() + 2.5 : relief.at((int) Math.floor(mark.x), (int) Math.floor(mark.z)).feet() - 3.0, mark.z), name));
                 } else if (name.equals("partido_lejos")) {
                     Vec3 best = null;
                     for (int i = 0; i < 48; i++) {

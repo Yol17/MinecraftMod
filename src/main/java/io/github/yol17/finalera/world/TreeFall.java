@@ -124,7 +124,12 @@ public final class TreeFall {
                 }
                 if (state.is(BlockTags.LOGS) && near.getY() > foot.getY()) {
                     BlockPos found = near.immutable();
-                    if (logs.size() >= MOST_LOGS || Math.abs(found.getX() - foot.getX()) > 11 || Math.abs(found.getZ() - foot.getZ()) > 11) {
+                    int aside = Math.max(Math.abs(found.getX() - foot.getX()), Math.abs(found.getZ() - foot.getZ()));
+                    // En el bosque tupido las ramas se tocan: el tronco de al lado, y lo que cuelga de él, no es de este árbol.
+                    if (aside > 6 || aside > 1 && level.getBlockState(found.atY(foot.getY() + 1)).is(BlockTags.LOGS)) {
+                        continue;
+                    }
+                    if (logs.size() >= MOST_LOGS) {
                         return null;
                     }
                     logs.add(found);

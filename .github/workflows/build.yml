@@ -56,6 +56,13 @@ jobs:
         run: |
           cd src/main/java/io/github/yol17/finalera/gametest
           for f in *Tests.java; do case $f in Campos*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
+      # Con [solo menu] en el mensaje: solo las pruebas del menú creativo.
+      - name: Dejar solo las pruebas del menu
+        if: contains(github.event.head_commit.message, '[solo menu]')
+        shell: bash
+        run: |
+          cd src/main/java/io/github/yol17/finalera/gametest
+          for f in *Tests.java; do case $f in Menu*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
       # Con [solo objetos] en el mensaje: solo las pruebas de los objetos.
       - name: Dejar solo las pruebas de objetos
         if: contains(github.event.head_commit.message, '[solo objetos]')

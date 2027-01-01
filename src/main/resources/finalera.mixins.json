@@ -4,6 +4,7 @@
   "package": "io.github.yol17.finalera.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "CreativeScreenMixin",
     "LiquidBlockRendererMixin"
   ],
   "injectors": {

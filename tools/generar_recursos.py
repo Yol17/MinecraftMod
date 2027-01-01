@@ -2139,6 +2139,7 @@ for f in sorted((ASSETS / "sounds").glob("*/*.ogg")):
     sonidos.setdefault(f"{bicho}.{clase}", {"subtitle": f"subtitles.{MOD}.{bicho}.{clase}", "sounds": []})["sounds"].append(f"{MOD}:{bicho}/{f.stem}")
     EN[f"subtitles.{MOD}.{bicho}.{clase}"], ES[f"subtitles.{MOD}.{bicho}.{clase}"] = subtitulo(bicho, clase)
 js(ASSETS / "sounds.json", sonidos)
+import menu_creativo; menu_creativo.generar(globals())
 for l, t in (("en_us", EN), ("es_es", ES), ("es_ar", ES)):
     js(ASSETS / f"lang/{l}.json", t)
 

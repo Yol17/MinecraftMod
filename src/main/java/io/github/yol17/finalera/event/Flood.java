@@ -2,6 +2,7 @@ package io.github.yol17.finalera.event;
 
 import io.github.yol17.finalera.block.FloodFindBlock;
 import io.github.yol17.finalera.block.FloodWaterBlock;
+import io.github.yol17.finalera.block.GroundLayerBlock;
 import io.github.yol17.finalera.gas.PlayerBuilt;
 import io.github.yol17.finalera.registry.ModAttachments;
 import io.github.yol17.finalera.registry.ModBlocks;
@@ -187,10 +188,10 @@ public final class Flood extends WorldEvent {
         return HOLE;
     }
 
-    /** Aire, plantas y agua que corre. Nada que alguien haya puesto. */
+    /** Aire, plantas, hojarasca suelta y agua que corre. Nada que alguien haya puesto. */
     private static boolean isPassable(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return state.isAir() || !state.hasBlockEntity() && state.getCollisionShape(level, pos).isEmpty() && (state.getFluidState().isEmpty() || state.getFluidState().is(FluidTags.WATER))
+        return state.isAir() || state.getBlock() instanceof GroundLayerBlock || !state.hasBlockEntity() && state.getCollisionShape(level, pos).isEmpty() && (state.getFluidState().isEmpty() || state.getFluidState().is(FluidTags.WATER))
                 && !state.is(BlockTags.FIRE);
     }
 
@@ -360,7 +361,7 @@ public final class Flood extends WorldEvent {
         for (Column column : dry) {
             BlockPos pos = new BlockPos(column.x, column.floor + 1, column.z);
             BlockState state = ModBlocks.FLOOD_FIND.get().defaultBlockState().setValue(FloodFindBlock.FIND, FloodFindBlock.Find.values()[left % 3]);
-            if (level.isLoaded(pos) && level.isEmptyBlock(pos) && EventGround.isNatural(level, pos.below()) && state.canSurvive(level, pos)) {
+            if (level.isLoaded(pos) && (level.isEmptyBlock(pos) || level.getBlockState(pos).getBlock() instanceof GroundLayerBlock) && EventGround.isNatural(level, pos.below()) && state.canSurvive(level, pos)) {
                 level.setBlockAndUpdate(pos, state);
                 if (--left <= 0) {
                     return;

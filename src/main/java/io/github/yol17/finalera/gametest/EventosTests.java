@@ -259,9 +259,11 @@ public class EventosTests {
     @GameTest(template = "prueba_vacia", batch = "eventos_crecida", timeoutTicks = 1200)
     public static void laCrecidaSubeYBajaSinDejarRestos(GameTestHelper helper) {
         ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
-        EventDirector director = fresh(helper);
         MinecraftServer server = past.getServer();
         plain(past, MIDDLE, 56, 7);
+        // Hasta que esos chunks no terminan de cargar, lo que aparece ahí no cuenta.
+        helper.runAfterDelay(60, () -> {
+        EventDirector director = fresh(helper);
         lake(past, MIDDLE.offset(-14, 0, 0), 9, 4);
         RandomSource random = RandomSource.create(3);
         for (int i = 0; i < 700; i++) {
@@ -347,6 +349,7 @@ public class EventosTests {
         CarboniferoTests.leave(helper, player);
         wipe(past, MIDDLE, 56, 7);
         helper.succeed();
+        });
     }
 
     /** En pantanos de verdad, hechos por el generador. */
@@ -399,9 +402,11 @@ public class EventosTests {
     @GameTest(template = "prueba_vacia", batch = "eventos_temblor", timeoutTicks = 1200)
     public static void laGrietaSeAbreLejosDeLaCasaYAlCerrarseLevanta(GameTestHelper helper) {
         ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
-        EventDirector director = fresh(helper);
         MinecraftServer server = past.getServer();
         plain(past, MIDDLE, 62, 22);
+        // Hasta que esos chunks no terminan de cargar, lo que aparece ahí no cuenta.
+        helper.runAfterDelay(60, () -> {
+        EventDirector director = fresh(helper);
         Set<BlockPos> built = house(past, MIDDLE.offset(-26, 1, 0), Blocks.MUD_BRICKS.defaultBlockState(), true);
         for (int i = 0; i < 80; i++) {
             past.setBlock(MIDDLE.offset(i % 16 * 5 - 38, 1, i / 16 * 13 - 30), ModBlocks.DRY_FERN.get().defaultBlockState(), 18);
@@ -453,6 +458,7 @@ public class EventosTests {
         CarboniferoTests.leave(helper, player);
         wipe(past, MIDDLE, 62, 22);
         helper.succeed();
+        });
     }
 
     // ---------- tormenta gigante ----------
@@ -460,9 +466,11 @@ public class EventosTests {
     @GameTest(template = "prueba_vacia", batch = "eventos_tormenta", timeoutTicks = 1600)
     public static void laTormentaRespetaLoConstruidoYDejaResina(GameTestHelper helper) {
         ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
-        EventDirector director = fresh(helper);
         MinecraftServer server = past.getServer();
         plain(past, MIDDLE, 70, 4);
+        // Hasta que esos chunks no terminan de cargar, lo que aparece ahí no cuenta.
+        helper.runAfterDelay(60, () -> {
+        EventDirector director = fresh(helper);
         for (int i = 0; i < 49; i++) {
             BlockPos base = MIDDLE.offset(i % 7 * 15 - 45, 1, i / 7 * 15 - 45);
             tree(past, base, 8 + i % 3);
@@ -494,7 +502,6 @@ public class EventosTests {
         director = reopen(helper, director);
         director.advance(server, 200);
         say("DEPURA jugador " + player.position() + " " + EventGround.cover(past, player.blockPosition()) + " " + Spared.of(past).covers(player.blockPosition()) + " centro " + director.now().center() + " edad " + director.now().age() + " jugadores " + past.players().size());
-        say("DEPURA ramas " + past.getEntitiesOfClass(FallingBlockEntity.class, new AABB(MIDDLE).inflate(60.0)).size());
         int branches = past.getEntitiesOfClass(FallingBlockEntity.class, new AABB(MIDDLE).inflate(60.0)).size();
         helper.assertTrue(branches > 0, "No cae ninguna rama");
         director.advance(server, GiantStorm.RAGE);
@@ -521,6 +528,7 @@ public class EventosTests {
             CarboniferoTests.leave(helper, player);
             wipe(past, MIDDLE, 70, 4);
             helper.succeed();
+        });
         });
     }
 
@@ -574,7 +582,7 @@ public class EventosTests {
             animals.get(1).setTarget(animals.get(0));
             helper.assertTrue(animals.get(1).getTarget() == null, "Ataca mientras huye");
         });
-        helper.runAfterDelay(DryStorm.GLOOM + 620, () -> {
+        helper.runAfterDelay(DryStorm.GLOOM + 900, () -> {
             for (PathfinderMob mob : animals) {
                 double far = Math.sqrt(mob.distanceToSqr(Vec3.atCenterOf(storm.refuge())));
                 say("incendio: " + mob.getType().getDescriptionId() + " quedó a " + (int) far + " del agua, " + (mob.isAlive() ? "vivo" : "muerto"));

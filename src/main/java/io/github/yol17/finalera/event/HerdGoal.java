@@ -127,7 +127,13 @@ public class HerdGoal extends Goal {
             next = herd.place();
         }
         if (next != null) {
-            mob.getNavigation().moveTo(next.x, next.y, next.z, herd.speed());
+            if (!mob.getNavigation().moveTo(next.x, next.y, next.z, herd.speed())) {
+                // Trabado: unos pasos para cualquier lado, y de nuevo.
+                Vec3 free = DefaultRandomPos.getPos(mob, 8, 5);
+                if (free != null) {
+                    mob.getNavigation().moveTo(free.x, free.y, free.z, herd.speed());
+                }
+            }
         }
     }
 }

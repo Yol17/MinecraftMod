@@ -100,7 +100,7 @@ public final class AmphibianNight extends WorldEvent {
     }
 
     private List<Mob> guests(ServerLevel level) {
-        return Guests.of(level, number, pool, 96);
+        return Guests.of(level, number, pool, 128);
     }
 
     private static boolean isHunter(Mob mob) {

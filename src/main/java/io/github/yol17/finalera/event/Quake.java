@@ -1,5 +1,6 @@
 package io.github.yol17.finalera.event;
 
+import io.github.yol17.finalera.block.GroundLayerBlock;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModSounds;
 import io.github.yol17.finalera.world.Era;
@@ -19,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -161,7 +163,7 @@ public final class Quake extends WorldEvent {
     private static int firm(ServerLevel level, BlockPos top, int deep) {
         for (int up = 1; up <= 3; up++) {
             BlockState above = level.getBlockState(top.above(up));
-            if (above.blocksMotion() && !above.is(net.minecraft.tags.BlockTags.LEAVES) || !above.getFluidState().isEmpty()) {
+            if (above.blocksMotion() && !above.is(BlockTags.LEAVES) && !(above.getBlock() instanceof GroundLayerBlock) || !above.getFluidState().isEmpty()) {
                 WHY.merge("arriba " + above.getBlock().getDescriptionId(), 1, Integer::sum);
                 return 0;
             }

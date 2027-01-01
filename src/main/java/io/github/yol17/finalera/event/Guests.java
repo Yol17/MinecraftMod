@@ -3,6 +3,7 @@ package io.github.yol17.finalera.event;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -23,7 +24,9 @@ public final class Guests {
         if (animal == null) {
             return null;
         }
-        animal.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.random.nextFloat() * 360.0F, 0.0F);
+        // Encima de la hojarasca o del barro suelto, si hay.
+        var layer = level.getBlockState(pos).getCollisionShape(level, pos);
+        animal.moveTo(pos.getX() + 0.5, pos.getY() + (layer.isEmpty() ? 0.0 : layer.max(Direction.Axis.Y)), pos.getZ() + 0.5, level.random.nextFloat() * 360.0F, 0.0F);
         if (!level.noCollision(animal)) {
             return null;
         }

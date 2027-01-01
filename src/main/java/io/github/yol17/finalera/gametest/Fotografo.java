@@ -81,8 +81,8 @@ public final class Fotografo {
                 mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                 mc.options.renderDistance().set(SCENE.equals("carnotaurus") ? 6 : SCENE.startsWith("sitio_altura") ? 16 : 10);
                 LevelSettings settings = new LevelSettings("foto", GameType.CREATIVE, false, Difficulty.EASY, true, new GameRules(), WorldDataConfiguration.DEFAULT);
-                mc.createWorldOpenFlows().createFreshLevel("foto", settings, new WorldOptions(1L, false, false),
-                        registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
+                mc.createWorldOpenFlows().createFreshLevel("foto", settings, new WorldOptions(SCENE.startsWith("ruina_") ? FotosRuina.seed(SCENE) : 1L, false, false),
+                        registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(SCENE.startsWith("ruina_") ? WorldPresets.NORMAL : WorldPresets.FLAT).createWorldDimensions(), mc.screen);
             }
             return;
         }
@@ -91,11 +91,16 @@ public final class Fotografo {
         }
         ticks++;
         mc.options.hideGui = !EndingScene.isPlaying();
+        if (SCENE.equals("objetos")) {
+            mc.options.hideGui = ticks < 265;
+            FotosObjetos.run(mc, ticks);
+            return;
+        }
         if (SCENE.equals("titan_libro")) {
             FotosLibro.run(mc);
             return;
         }
-        if (SCENE.startsWith("titan_actos_")) {
+        if (SCENE.startsWith("titan_actos_") || SCENE.startsWith("titan_extra_")) {
             FotosActos.run(mc, SCENE);
             return;
         }
@@ -113,6 +118,18 @@ public final class Fotografo {
         }
         if (SCENE.equals("maquina") || SCENE.equals("cuaderno")) {
             screens(mc);
+            return;
+        }
+        if (SCENE.startsWith("base_")) {
+            FotosSalas.tick(mc, ticks, SCENE);
+            return;
+        }
+        if (SCENE.equals("lobby")) {
+            FotosLobby.tick(mc, ticks);
+            return;
+        }
+        if (SCENE.startsWith("ruina_")) {
+            FotosRuina.tick(mc, ticks);
             return;
         }
         if (SCENE.startsWith("fuentes")) {
@@ -216,29 +233,25 @@ public final class Fotografo {
         if (SCENE.equals("maquina")) {
             trip(mc, machine);
         } else {
-            if (ticks == 100) {
-                mc.setScreen(book);
-            }
-            if (ticks == 110) {
-                shoot(mc, "cuaderno_a");
-                book.openChapter(2);
-                mc.setScreen(book);
-            }
-            if (ticks == 120) {
-                shoot(mc, "cuaderno_b");
-                book.openEpisode(Era.PANTANO, Page.ARTHROPLEURA);
-                mc.setScreen(book);
-            }
-            if (ticks == 130) {
-                shoot(mc, "cuaderno_c");
-                book.openEpisode(Era.BOSQUE, Page.PATAGOTITAN);
-                mc.setScreen(book);
-            }
-            if (ticks == 140) {
-                shoot(mc, "cuaderno_d");
+            // Cada par de hojas, y diez ticks después su foto.
+            List<java.util.function.Consumer<NotebookScreen>> spreads = List.of(NotebookScreen::openIndex, open -> open.openChapter(0), open -> open.openChapter(2), open -> open.openChapter(4), open -> open.openChapter(6),
+                    open -> open.openPart(io.github.yol17.finalera.world.Period.CARBONIFEROUS), open -> open.openPart(io.github.yol17.finalera.world.Period.CRETACEOUS), open -> open.openEpisode(Era.PANTANO, Page.ARTHROPLEURA),
+                    open -> {
+                        open.openEpisode(Era.PANTANO, Page.PHOLIDERPETON);
+                        open.showAlive(true);
+                    }, open -> open.openEpisode(Era.PANTANO, Page.PYRITE_SUN), open -> open.openEpisode(Era.PANTANO, Page.PLACE_310), open -> open.openEpisode(Era.BOSQUE, Page.PATAGOTITAN), open -> open.openEpisode(Era.BOSQUE, Page.of(Era.BOSQUE).getFirst()));
+            int spread = (ticks - 100) / 10;
+            if (ticks >= 100 && ticks % 10 == 0 && spread <= spreads.size()) {
+                if (spread > 0) {
+                    shoot(mc, "cuaderno_" + (char) ('a' + spread - 1));
+                }
+                if (spread < spreads.size()) {
+                    spreads.get(spread).accept(book);
+                    mc.setScreen(book);
+                }
             }
         }
-        if (SCENE.equals("cuaderno") && ticks == 150 || arrived == 1910 || ticks == 9000) {
+        if (SCENE.equals("cuaderno") && ticks == 250 || arrived == 1910 || ticks == 9000) {
             System.out.println("FOTO listo");
             mc.stop();
         }
@@ -778,8 +791,11 @@ public final class Fotografo {
                 BlockPos center = Interior.center(Fleet.get(player.server).slot(id));
                 ServerLevel inside = Interior.level(player.server);
                 for (Room room : Room.values()) {
+                    if (!room.isOpen()) {
+                        continue;
+                    }
                     RoomConsoleBlockEntity console = (RoomConsoleBlockEntity) inside.getBlockEntity(Interior.console(center, room));
-                    for (int stage = 0; stage < room.levels(); stage++) {
+                    for (int stage = 0; stage < room.open(); stage++) {
                         console.grow();
                         while (console.isGrowing()) {
                             RoomConsoleBlockEntity.serverTick(inside, console.getBlockPos(), console.getBlockState(), console);

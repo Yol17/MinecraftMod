@@ -63,9 +63,37 @@ jobs:
         run: |
           cd src/main/java/io/github/yol17/finalera/gametest
           for f in *Tests.java; do case $f in Campos*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
+      # Con [solo objetos] en el mensaje: solo las pruebas de los objetos.
+      - name: Dejar solo las pruebas de objetos
+        if: contains(github.event.head_commit.message, '[solo objetos]')
+        shell: bash
+        run: |
+          cd src/main/java/io/github/yol17/finalera/gametest
+          for f in *Tests.java; do case $f in Objetos*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
+      # Con [solo cuaderno] en el mensaje: solo las pruebas del cuaderno.
+      - name: Dejar solo las pruebas del cuaderno
+        if: contains(github.event.head_commit.message, '[solo cuaderno]')
+        shell: bash
+        run: |
+          cd src/main/java/io/github/yol17/finalera/gametest
+          for f in *Tests.java; do case $f in Cuaderno*|TitanLibro*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
+      # Con [solo carbonifero] en el mensaje: solo los animales del Carbonífero.
+      - name: Dejar solo las pruebas del Carbonífero
+        if: contains(github.event.head_commit.message, '[solo carbonifero]')
+        shell: bash
+        run: |
+          cd src/main/java/io/github/yol17/finalera/gametest
+          for f in *Tests.java; do case $f in Carbonifero*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
+      # Con [solo ruina]: la ruina, las conchas, el viaje y el cuaderno.
+      - name: Dejar solo las pruebas de la ruina
+        if: contains(github.event.head_commit.message, '[solo ruina]')
+        shell: bash
+        run: |
+          cd src/main/java/io/github/yol17/finalera/gametest
+          for f in *Tests.java; do case $f in Ruina*|Lobby*|Deposito*|Salas*|CuevasTests*|CuevasDificiles*|Viaje*|Cuaderno*|EcosistemaTests*) ;; *) sed -i '/^@GameTestHolder/d' "$f";; esac; done
       - name: Revisar recursos
         shell: bash
-        run: python3 tools/verificar.py 2>&1 | tee salida.log
+        run: pip install --quiet pillow --break-system-packages && python3 tools/verificar.py 2>&1 | tee salida.log
       - name: Compilar
         shell: bash
         run: ./gradlew build 2>&1 | tee salida.log
@@ -109,7 +137,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # También sirven: titan_mfotos, titan_mvideo1 a 3, titan_libro, sitio_arbol, sitio_arbol_lejos, sitio_laguna, sitio_laguna_lejos, sitio_turba, sitio_turba_lejos, sitio_variedad, titan_fotos, titan_video1 a 3, titan_pfotos, titan_pvideo1 a 3, hueso, sitio_raices, sitio_gas, sitio_caliza, sitio_mina, sitio_brasas, sitio_lago, sitio_columnas, sitio_techo, sitio_mar, sitio_variedad, azar_pantano, azar_cordillera, azar_305, incendio, retoques, minerales, cueva_310, cueva_cordillera, cueva_305, cueva (revisa la luz en movimiento), capas, coal_swamp, pangea_range, crinoid_sea, panthalassa, cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
+        # También sirven: titan_mfotos, titan_mvideo1 a 3, titan_libro, objetos, sitio_arbol, sitio_arbol_lejos, sitio_laguna, sitio_laguna_lejos, sitio_turba, sitio_turba_lejos, sitio_variedad, titan_fotos, titan_video1 a 3, titan_pfotos, titan_pvideo1 a 3, hueso, sitio_raices, sitio_gas, sitio_caliza, sitio_mina, sitio_brasas, sitio_lago, sitio_columnas, sitio_techo, sitio_mar, sitio_variedad, azar_pantano, azar_cordillera, azar_305, incendio, retoques, minerales, cueva_310, cueva_cordillera, cueva_305, cueva (revisa la luz en movimiento), capas, coal_swamp, pangea_range, crinoid_sea, panthalassa, cuaderno, ash_valley, carnotaurus, red_plain, araucaria_forest, kokorkom, kawas_coast y kawas_forest.
         include:
           - {n: 1, escena: sitio_altura_310a}
           - {n: 2, escena: sitio_altura_310b}
@@ -140,7 +168,7 @@ jobs:
           FOTO_ESCENA: ${{ matrix.escena }}
         run: timeout 1300 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFoto 2>&1 | tee foto.log
       - name: Volcar los titanes
-        if: always() && (startsWith(matrix.escena, 'titan_') || startsWith(matrix.escena, 'sitio_'))
+        if: always() && (startsWith(matrix.escena, 'titan_') || startsWith(matrix.escena, 'sitio_') || matrix.escena == 'objetos' || matrix.escena == 'cuaderno')
         shell: bash
         run: |
           python3 - <<'EOF'
@@ -153,7 +181,7 @@ jobs:
               for i in range(0, len(t), 30000): print(f"IMG|{n}|{t[i:i + 30000]}")
           EOF
       - name: Resumir las fotos
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_')
+        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
         shell: bash
         run: |
           m=$(grep -nE 'FOTO |java:[0-9]+: error|finalera.*Exception' foto.log | cut -c1-260 | head -40 || true)
@@ -162,26 +190,26 @@ jobs:
           import base64, glob, io
           from PIL import Image
           fotos = sorted(glob.glob("run/fotos/*.png"))
-          s = "|".join(f.split("/")[-1][:-4] + ":" + base64.b64encode((lambda b: (Image.open(f).convert("RGB").resize((720, 405)).save(b, "JPEG", quality=40), b.getvalue())[1])(io.BytesIO())).decode() for f in fotos)
+          s = "|".join(f.split("/")[-1][:-4] + ":" + base64.b64encode((lambda b: (Image.open(f).convert("RGB").resize((720, 405)).save(b, "JPEG", quality=34), b.getvalue())[1])(io.BytesIO())).decode() for f in fotos)
           open("foto.txt", "w").write("\n".join(s[i:i + 3900] for i in range(0, len(s), 3900)))
           EOF
       - name: Foto 1
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_')
+        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
         shell: bash
         run: tail -n +1 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 0+NR, $0}' || true
       - name: Foto 2
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_')
+        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
         shell: bash
         run: tail -n +11 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 10+NR, $0}' || true
       - name: Foto 3
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_')
+        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
         shell: bash
         run: tail -n +21 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 20+NR, $0}' || true
       - name: Foto 4
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_')
+        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
         shell: bash
         run: tail -n +31 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 30+NR, $0}' || true
       - name: Foto 5
-        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_')
+        if: always() && !startsWith(matrix.escena, 'titan_') && !startsWith(matrix.escena, 'sitio_') && matrix.escena != 'objetos' && matrix.escena != 'cuaderno'
         shell: bash
         run: tail -n +41 foto.txt | head -10 | awk '{printf "::notice title=Foto${{ matrix.n }}%02d::%s\n", 40+NR, $0}' || true

@@ -31,16 +31,27 @@ public class SetArmorItem extends ArmorItem {
 
     public static boolean wears(LivingEntity entity, Holder<ArmorMaterial> material) {
         for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
-            if (!(entity.getItemBySlot(slot).getItem() instanceof ArmorItem piece) || piece.getMaterial().value() != material.value()) {
+            if (!(entity.getItemBySlot(slot).getItem() instanceof ArmorItem piece) || !counts(piece, material)) {
                 return false;
             }
         }
         return true;
     }
 
-    /** Quitina: los rayos no hacen nada y las caídas duelen la mitad. Volcánica: el fuego no quema y la lava, muy poco. */
+    /** La quitina negra vale por quitina, y las botas de barro valen en los dos juegos. */
+    private static boolean counts(ArmorItem piece, Holder<ArmorMaterial> material) {
+        ArmorMaterial own = piece.getMaterial().value();
+        return own == material.value() || material.value() == ModArmor.CHITIN.get() && own == ModArmor.BLACK_CHITIN.get()
+                || material.value() == ModArmor.BLACK_CHITIN.get() && piece instanceof MudBootsItem;
+    }
+
+    /** Quitina: los rayos no hacen nada y las caídas duelen la mitad. Negra: además quema al que pega. Volcánica: el fuego no quema y la lava, muy poco. */
     public static void onDamage(LivingIncomingDamageEvent event) {
         LivingEntity entity = event.getEntity();
+        // Las brasas de la quitina negra queman al que pega de cerca. A los titanes, no.
+        if (event.getSource().getDirectEntity() instanceof LivingEntity attacker && attacker != entity && !attacker.fireImmune() && wears(entity, ModArmor.BLACK_CHITIN)) {
+            attacker.igniteForSeconds(3.0F);
+        }
         if (event.getSource().is(DamageTypeTags.IS_LIGHTNING) && wears(entity, ModArmor.CHITIN)) {
             event.setCanceled(true);
         } else if (event.getSource().is(DamageTypeTags.IS_FALL) && wears(entity, ModArmor.CHITIN)) {

@@ -42,6 +42,8 @@ public class TimeMachineScreen extends Screen {
         this.machine = machine;
     }
 
+    private static final ResourceLocation LOCK = ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "textures/gui/lock.png");
+
     static ResourceLocation photo(Era era) {
         return ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "textures/gui/era_" + era.millions + ".png");
     }
@@ -202,7 +204,7 @@ public class TimeMachineScreen extends Screen {
                 graphics.blit(photo(era), x, y, CARD, PHOTO, 0.0F, 0.0F, 144, 80, 144, 80);
                 graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
                 if (!open) {
-                    graphics.blit(NotebookScreen.TEXTURE, x + CARD / 2 - 8, y + PHOTO / 2 - 8, 16, 16, 52, 212, 8, 8, 512, 256);
+                    graphics.blit(LOCK, x + CARD / 2 - 8, y + PHOTO / 2 - 8, 16, 16, 0.0F, 0.0F, 8, 8, 8, 8);
                 }
             } else {
                 graphics.fill(x, y, x + CARD, y + PHOTO, 0xFF23262E);

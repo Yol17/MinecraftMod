@@ -21,6 +21,10 @@ public class TitanRenderer extends GeoEntityRenderer<TitanArthropleura> {
         addRenderLayer(new AutoGlowingGeoLayer<>(this));
         addRenderLayer(new TitanGlowLayer<>(this, "_glowmask", Titan::flash));
         addRenderLayer(new TitanGlowLayer<>(this, "_exposed", Titan::exposedGlow));
+        for (int i = 0; i < 4; i++) {
+            int part = i;
+            addRenderLayer(new TitanGlowLayer<>(this, "_kindle" + (i + 1), (titan, partialTick) -> ((TitanArthropleura) titan).kindled(part, partialTick)));
+        }
     }
 
     @Override

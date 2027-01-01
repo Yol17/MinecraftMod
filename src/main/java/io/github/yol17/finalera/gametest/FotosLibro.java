@@ -31,7 +31,7 @@ final class FotosLibro {
     private static final List<Shot> SHOTS = List.of(new Shot("a_vacia", lore -> lore, TitanKind.ARTHROPLEURA, null), new Shot("b_primera_muerte", SOME, null, null),
             new Shot("c_como_se_evita", MORE, TitanKind.PHOLIDERPETON, "move.leap"), new Shot("d_remolino", MORE, TitanKind.PHOLIDERPETON, "move.whirlpool"), new Shot("e_pista", MORE, TitanKind.PHOLIDERPETON, "secret.stranded"),
             new Shot("f_punto_debil", MORE, TitanKind.PHOLIDERPETON, "secret.meat"), new Shot("g_vencida", ALL, null, null), new Shot("h_incendio", ALL, TitanKind.ARTHROPLEURA, "move.wildfire"),
-            new Shot("i_pozo", ALL, TitanKind.ARTHROPLEURA, "secret.pit"), new Shot("j_tempestad", ALL, TitanKind.MEGANEURA, "move.tempest"), new Shot("k_soga", ALL, TitanKind.MEGANEURA, "secret.rope"),
+            new Shot("i_pozo", ALL, TitanKind.ARTHROPLEURA, "secret.pit"), new Shot("j_tempestad", ALL, TitanKind.MEGANEURA, "move.tempest"), new Shot("k_soga", ALL, TitanKind.MEGANEURA, "secret.rope"), new Shot("k_z_corcovea", ALL, TitanKind.MEGANEURA, "move.buck"),
             new Shot("l_indice", ALL, null, "indice"), new Shot("m_brilla", SOME, null, "mano"), new Shot("n_barro", SOME, null, "barro"));
     private static int step;
     private static int shot;

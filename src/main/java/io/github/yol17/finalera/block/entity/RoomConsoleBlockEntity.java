@@ -3,11 +3,14 @@ package io.github.yol17.finalera.block.entity;
 import io.github.yol17.finalera.registry.ModBlockEntities;
 import io.github.yol17.finalera.ship.Interior;
 import io.github.yol17.finalera.ship.Room;
+import io.github.yol17.finalera.ship.Depot;
 import io.github.yol17.finalera.ship.Supply;
+import io.github.yol17.finalera.ship.Upgrade;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -24,7 +27,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Guarda qué tan grande es una sala y lo que ya se juntó para agrandarla. */
-public class RoomConsoleBlockEntity extends BlockEntity {
+public class RoomConsoleBlockEntity extends BlockEntity implements Upgrade {
     /** En cuántos ticks se abre una sala, más o menos. */
     private static final int OPENING = 90;
     private Room room = Room.WORKSHOP;
@@ -63,11 +66,61 @@ public class RoomConsoleBlockEntity extends BlockEntity {
 
     /** Vacío si ya no se puede agrandar. */
     public List<Supply> needs() {
-        return stage >= room.levels() ? List.of() : room.needs(stage + 1);
+        return stage >= room.open() ? List.of() : room.needs(stage + 1);
     }
 
+    @Override
+    public Component title() {
+        return room.title();
+    }
+
+    @Override
+    public int levels() {
+        return room.levels();
+    }
+
+    @Override
+    public Component describe(int level) {
+        return room.describe(level);
+    }
+
+    @Override
+    public boolean isOpen() {
+        return room.isOpen();
+    }
+
+    @Override
     public boolean canGrow() {
-        return !growing && room.isOpen() && stage < room.levels();
+        return !growing && room.isOpen() && stage < room.open();
+    }
+
+    /** Devuelve lo que ya se había puesto para el nivel que sigue, si lo que pide cambió. */
+    public List<ItemStack> refund(boolean changed) {
+        List<ItemStack> back = new java.util.ArrayList<>();
+        if (changed && stage < 3) {
+            List<Supply> old = Room.before(room, stage + 1);
+            for (int i = 0; i < old.size() && i < loaded.length; i++) {
+                for (int left = loaded[i]; left > 0; left -= old.get(i).stack().getMaxStackSize()) {
+                    back.add(new ItemStack(old.get(i).item(), Math.min(left, old.get(i).stack().getMaxStackSize())));
+                }
+            }
+            Arrays.fill(loaded, 0);
+            sync();
+        }
+        return back;
+    }
+
+    /** La sala ya tiene la forma de su nivel, aunque estuviera a medio crecer. */
+    public void settle() {
+        growing = false;
+        dressed = true;
+        pending = null;
+        sync();
+    }
+
+    @Override
+    public Component perk() {
+        return Component.translatable("screen.finalera.saves");
     }
 
     /** Toma del inventario lo que haga falta. Con todo puesto, la sala crece. */
@@ -75,22 +128,8 @@ public class RoomConsoleBlockEntity extends BlockEntity {
         if (!canGrow()) {
             return false;
         }
-        List<Supply> needs = needs();
-        boolean any = false;
-        boolean full = true;
-        for (int i = 0; i < needs.size(); i++) {
-            int count = needs.get(i).count();
-            for (int slot = 0; slot < player.getInventory().getContainerSize() && loaded[i] < count; slot++) {
-                ItemStack stack = player.getInventory().getItem(slot);
-                if (stack.is(needs.get(i).item().asItem())) {
-                    int taken = Math.min(stack.getCount(), count - loaded[i]);
-                    stack.shrink(taken);
-                    loaded[i] += taken;
-                    any = true;
-                }
-            }
-            full &= loaded[i] >= count;
-        }
+        boolean any = Supply.gather(player, needs(), loaded, Depot.supplier(player));
+        boolean full = Supply.isFull(needs(), loaded);
         if (full || player.isCreative()) {
             grow();
         } else if (any) {
@@ -133,7 +172,7 @@ public class RoomConsoleBlockEntity extends BlockEntity {
         int many = Math.max(20, console.pending.size() / OPENING);
         for (int i = 0; i < many && console.done < console.pending.size(); i++, console.done++) {
             Interior.Change change = console.pending.get(console.done);
-            Interior.apply(server, change);
+            Interior.apply(server, console.room, console.stage, change);
             if (console.done % 40 == 0) {
                 server.sendParticles(ParticleTypes.END_ROD, change.pos().getX() + 0.5, change.pos().getY() + 0.5, change.pos().getZ() + 0.5, 2, 0.4, 0.4, 0.4, 0.02);
             }
@@ -146,6 +185,7 @@ public class RoomConsoleBlockEntity extends BlockEntity {
             console.pending = null;
             Interior.furnish(server, center, console.room, console.stage);
             Interior.dress(server, center, console.room, console.stage);
+            Interior.settleIn(server, center, console.room, console.stage);
             level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.7F, 0.8F);
             console.sync();
         }
@@ -172,7 +212,8 @@ public class RoomConsoleBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         for (Room any : Room.values()) {
-            if (any.id.equals(tag.getString("Room"))) {
+            // Donde iba a ir la sala de titanes ahora está la galería.
+            if (any.id.equals(tag.getString("Room").equals("titans") ? "gallery" : tag.getString("Room"))) {
                 room = any;
             }
         }

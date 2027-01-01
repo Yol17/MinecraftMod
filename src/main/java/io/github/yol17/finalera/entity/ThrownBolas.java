@@ -4,6 +4,7 @@ import io.github.yol17.finalera.registry.ModEntities;
 import io.github.yol17.finalera.registry.ModItems;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -60,5 +61,11 @@ public class ThrownBolas extends ThrowableItemProjectile {
             spawnAtLocation(new ItemStack(ModItems.BOLAS.get()));
             discard();
         }
+    }
+
+    /** Es del jugador: en el campo de un titán, donde los animales están callados, se tiene que oír igual. */
+    @Override
+    public SoundSource getSoundSource() {
+        return SoundSource.PLAYERS;
     }
 }

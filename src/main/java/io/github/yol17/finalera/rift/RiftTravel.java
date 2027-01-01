@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.ship.Fleet;
+import io.github.yol17.finalera.ship.Ruin;
 import io.github.yol17.finalera.world.Era;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -39,7 +40,9 @@ public final class RiftTravel {
         Era here = Era.of(from.dimension());
         if (here == null) {
             if (entity instanceof Player player) {
-                player.displayClientMessage(Component.translatable("message.finalera.rift_unstable"), true);
+                BlockPos ruin = Ruin.get(from.getServer()).place(from.getServer());
+                int way = Math.floorMod(Math.round((float) Math.atan2(rift.getX() - ruin.getX(), ruin.getZ() - rift.getZ()) / ((float) Math.PI / 4.0F)), 8);
+                player.displayClientMessage(Component.translatable("message.finalera.rift_unstable", Component.translatable("direction.finalera." + way)), true);
             }
             return null;
         }
@@ -166,6 +169,11 @@ public final class RiftTravel {
         event.getDispatcher().register(Commands.literal("finalera")
                 .then(Commands.literal("maquina").executes(RiftTravel::goToShip))
                 .then(Commands.literal("volver").executes(RiftTravel::goBack))
+                .then(Commands.literal("ruina").requires(source -> source.hasPermission(2)).executes(RiftTravel::goToRuin))
+                .then(Commands.literal("grietas").requires(source -> source.hasPermission(2)).then(Commands.argument("encendidas", com.mojang.brigadier.arguments.IntegerArgumentType.integer(-1, 3)).executes(context -> {
+                    io.github.yol17.finalera.ship.CoreRifts.preview(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "encendidas"));
+                    return 1;
+                })))
                 .then(caveCommands())
                 .then(arenaCommands())
                 .then(eraCommands()));
@@ -228,6 +236,17 @@ public final class RiftTravel {
             past.then(Commands.literal(String.valueOf(era.millions)).executes(context -> goToPast(context, era)));
         }
         return past;
+    }
+
+    /** Para probarla sin salir a buscarla. */
+    private static int goToRuin(CommandContext<CommandSourceStack> context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        ServerLevel present = player.server.overworld();
+        Vec3 spot = Vec3.atBottomCenterOf(Ruin.get(player.server).raise(present).offset(16, 0, 0));
+        BlockPos ground = io.github.yol17.finalera.ship.Landing.ground(present, (int) Math.floor(spot.x), (int) Math.floor(spot.z));
+        player.stopRiding();
+        player.teleportTo(present, spot.x, ground.getY() + 1.0, spot.z, 90.0F, 0.0F);
+        return 1;
     }
 
     /** Para el que quedó en otra época cuando la máquina se fue. */
@@ -296,7 +315,9 @@ public final class RiftTravel {
         // Con la cama de adentro ya se revive donde corresponde.
         if (ship != null && Era.of(ship.dimension()) != null && event.getDimensionTransition().newLevel().dimension() != Interior.LEVEL
                 && Interior.ready(player.server, fleet.shipOf(player.getUUID())) != null) {
-            Vec3 spot = Interior.threshold(Interior.center(fleet.slot(fleet.shipOf(player.getUUID()))));
+            BlockPos center = Interior.center(fleet.slot(fleet.shipOf(player.getUUID())));
+            // El que dormía en la cama que estaba en el lobby revive donde quedó ahora.
+            Vec3 spot = player.getRespawnDimension() == Interior.LEVEL ? io.github.yol17.finalera.ship.Cabin.rest(center) : Interior.threshold(center);
             event.setDimensionTransition(new DimensionTransition(Interior.level(player.server), spot, Vec3.ZERO, 90.0F, 0.0F, DimensionTransition.DO_NOTHING));
         }
     }

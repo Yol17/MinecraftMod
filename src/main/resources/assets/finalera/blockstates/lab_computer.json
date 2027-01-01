@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "finalera:block/lab_computer_lower"
+    },
+    "half=upper": {
+      "model": "finalera:block/lab_computer_upper"
+    }
+  }
+}

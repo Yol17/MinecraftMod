@@ -1,8 +1,10 @@
 package io.github.yol17.finalera.network;
 
-import io.github.yol17.finalera.block.entity.RoomConsoleBlockEntity;
+import io.github.yol17.finalera.block.entity.DepotMouthBlockEntity;
+import io.github.yol17.finalera.ship.Upgrade;
 import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
+import io.github.yol17.finalera.ship.Interior;
 import io.github.yol17.finalera.world.Era;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
@@ -33,11 +35,13 @@ public record TravelPayload(BlockPos machine, int era) implements CustomPacketPa
 
     private static void handle(TravelPayload payload, IPayloadContext context) {
         Player player = context.player();
-        if (payload.era == LOAD && player.canInteractWithBlock(payload.machine, 4.0) && player.level().getBlockEntity(payload.machine) instanceof RoomConsoleBlockEntity console) {
-            console.load(player);
+        // El depósito se mejora desde cualquiera de sus bocas; lo demás, de cerca.
+        if (payload.era == LOAD && player.level().getBlockEntity(payload.machine) instanceof Upgrade upgrade && (player.canInteractWithBlock(payload.machine, 4.0)
+                || upgrade instanceof DepotMouthBlockEntity && player.level().dimension() == Interior.LEVEL && Interior.slot(player.blockPosition()) == Interior.slot(payload.machine))) {
+            upgrade.load(player);
             return;
         }
-        if (payload.era >= LOAD && payload.era < Era.values().length && player.canInteractWithBlock(payload.machine, 4.0)
+        if (payload.era >= LOAD && payload.era < Era.values().length && (player.canInteractWithBlock(payload.machine, 4.0) || Interior.isAtHelm(player, payload.machine))
                 && player.level().getBlockEntity(payload.machine) instanceof TimeMachineBlockEntity machine) {
             if (payload.era == LOAD) {
                 machine.load(player);

@@ -4,22 +4,27 @@ import io.github.yol17.finalera.FinalEra;
 import io.github.yol17.finalera.block.FossilBlock;
 import io.github.yol17.finalera.block.entity.TimeMachineBlockEntity;
 import io.github.yol17.finalera.entity.Species;
+import io.github.yol17.finalera.item.FieldNotebookItem;
 import io.github.yol17.finalera.notebook.FieldNotes;
 import io.github.yol17.finalera.notebook.Page;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModEntities;
 import io.github.yol17.finalera.registry.ModItems;
+import io.github.yol17.finalera.rift.RiftTravel;
+import io.github.yol17.finalera.ship.Interior;
 import io.github.yol17.finalera.world.Era;
 import io.github.yol17.finalera.world.Period;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -88,31 +93,6 @@ public class CuadernoTests {
         helper.getLevel().getBlockState(pos).useItemOn(stack, helper.getLevel(), player, InteractionHand.MAIN_HAND, new BlockHitResult(pos.getCenter(), Direction.UP, pos, false));
     }
 
-    /** Un ámbar atrapa la grieta del presente. La del pasado no se toca, o no habría vuelta. */
-    @GameTest(template = "prueba_vacia")
-    public static void elAmbarAtrapaLaGrieta(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(2, 1, 2);
-        helper.setBlock(pos, ModBlocks.RIFT.get());
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        use(helper, player, pos, new ItemStack(Items.STICK));
-        helper.assertBlockPresent(ModBlocks.RIFT.get(), pos);
-        use(helper, player, pos, ModItems.AMBER.toStack());
-        helper.assertBlockPresent(Blocks.AIR, pos);
-        helper.assertTrue(player.getInventory().contains(stack -> stack.is(ModItems.RIFT_AMBER.get()))
-                && !player.getInventory().contains(stack -> stack.is(ModItems.AMBER.get())), "No cambió el ámbar por el de grieta");
-
-        ServerLevel past = helper.getLevel().getServer().getLevel(Era.LLANURA.dimension);
-        if (past != null) {
-            BlockPos rift = new BlockPos(0, 250, 0);
-            past.setBlockAndUpdate(rift, ModBlocks.RIFT.get().defaultBlockState());
-            ItemStack amber = ModItems.AMBER.toStack();
-            past.getBlockState(rift).useItemOn(amber, past, player, InteractionHand.MAIN_HAND, new BlockHitResult(rift.getCenter(), Direction.UP, rift, false));
-            helper.assertTrue(past.getBlockState(rift).is(ModBlocks.RIFT.get()) && amber.getCount() == 1, "Se llevó la grieta de vuelta");
-            past.removeBlock(rift, false);
-        }
-        helper.succeed();
-    }
-
     /** Toda parada construida está en el plan, y en el mismo orden. */
     @GameTest(template = "prueba_vacia")
     public static void elPlanEstaCompleto(GameTestHelper helper) {
@@ -123,16 +103,55 @@ public class CuadernoTests {
         helper.succeed();
     }
 
-    /** La receta dibujada en el capítulo 1 es la de verdad. */
+    /** La máquina ya no se fabrica: se llega por la ruina. */
     @GameTest(template = "prueba_vacia")
-    public static void laRecetaDelCuadernoSirve(GameTestHelper helper) {
-        ItemStack copper = new ItemStack(Items.COPPER_BLOCK);
-        ItemStack redstone = new ItemStack(Items.REDSTONE_BLOCK);
-        CraftingInput input = CraftingInput.of(3, 3, List.of(copper, new ItemStack(Items.CLOCK), copper, redstone, ItemStack.EMPTY, redstone,
-                copper, new ItemStack(Items.IRON_BLOCK), copper));
-        var recipe = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel());
-        helper.assertTrue(recipe.isPresent() && recipe.get().value().assemble(input, helper.getLevel().registryAccess()).is(ModItems.TIME_MACHINE.get()),
-                "La receta no da la máquina");
+    public static void laMaquinaNoSeFabrica(GameTestHelper helper) {
+        boolean made = helper.getLevel().getRecipeManager().getRecipes().stream().anyMatch(recipe -> recipe.value().getResultItem(helper.getLevel().registryAccess()).is(ModItems.TIME_MACHINE.get()));
+        helper.assertFalse(made, "Todavía hay una receta de la máquina");
         helper.succeed();
+    }
+
+    /** La primera vez que entra a la máquina recibe uno, y nunca un segundo. */
+    @GameTest(template = "prueba_vacia")
+    public static void laMaquinaDaUnSoloCuaderno(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        FieldNotebookItem.give(player);
+        helper.assertTrue(books(player) == 1, "No apareció el cuaderno: " + books(player));
+        player.getInventory().clearContent();
+        FieldNotebookItem.give(player);
+        helper.assertTrue(books(player) == 0, "Al volver a entrar dio otro");
+        Player crafty = helper.makeMockPlayer(GameType.SURVIVAL);
+        crafty.getInventory().add(ModItems.FIELD_NOTEBOOK.toStack());
+        FieldNotebookItem.give(crafty);
+        helper.assertTrue(books(crafty) == 1, "Le dio otro al que ya tenía: " + books(crafty));
+        Player full = helper.makeMockPlayer(GameType.SURVIVAL);
+        full.setPos(helper.absolutePos(new BlockPos(2, 2, 2)).getCenter());
+        for (int i = 0; i < full.getInventory().items.size(); i++) {
+            full.getInventory().items.set(i, new ItemStack(Items.DIRT, 64));
+        }
+        FieldNotebookItem.give(full);
+        helper.succeedWhen(() -> helper.assertItemEntityPresent(ModItems.FIELD_NOTEBOOK.get(), new BlockPos(2, 2, 2), 3.0));
+    }
+
+    /** Entrando de verdad a la máquina, no solo llamando a la entrega. */
+    @GameTest(template = "prueba_vacia", batch = "ruina_cuaderno", timeoutTicks = 6000)
+    public static void alEntrarApareceElCuaderno(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        PasadoTests.world(helper, Interior.LEVEL);
+        ServerLevel past = PasadoTests.past(helper, Era.PANTANO);
+        UUID ship = UUID.randomUUID();
+        TimeMachineBlockEntity.settle(past, RiftTravel.home(past, new BlockPos(-3500, 80, 2500), Era.PANTANO), ship, BlockPos.ZERO);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.getInventory().clearContent();
+        Interior.enter(player, ship);
+        helper.assertTrue(player.level().dimension() == Interior.LEVEL && books(player) == 1, "Entró a " + player.level().dimension().location() + " con " + books(player) + " cuadernos");
+        Interior.enter(player, ship);
+        helper.assertTrue(books(player) == 1, "La segunda entrada dio otro");
+        server.getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    private static int books(Player player) {
+        return player.getInventory().countItem(ModItems.FIELD_NOTEBOOK.get());
     }
 }

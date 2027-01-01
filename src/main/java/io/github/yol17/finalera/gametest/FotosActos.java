@@ -6,6 +6,7 @@ import io.github.yol17.finalera.titan.TitanArena;
 import io.github.yol17.finalera.titan.TitanArenas;
 import io.github.yol17.finalera.titan.TitanArthropleura;
 import io.github.yol17.finalera.titan.TitanMeganeura;
+import io.github.yol17.finalera.titan.TitanMove;
 import io.github.yol17.finalera.titan.TitanPholiderpeton;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -15,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -25,7 +27,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Cada ataque de cada titán, de cerca y con un blanco quieto: titan_actos_arthropleura, titan_actos_pholiderpeton y titan_actos_meganeura. */
+/** Cada ataque de cada titán, de cerca y con un blanco quieto: titan_actos_arthropleura, titan_actos_pholiderpeton y titan_actos_meganeura. Los de la 0.50, con titan_extra_ adelante. */
 final class FotosActos {
     /** Cuánto dura, desde dónde se mira (al costado, para arriba y para adelante del titán) y qué se hace en cada tick. */
     private record Take(String name, int ticks, Vec3 eye, IntConsumer play) {
@@ -38,6 +40,7 @@ final class FotosActos {
     private static ArmorStand puppet;
     private static Vec3 camera;
     private static Vec3 aim;
+    private static boolean extra;
     private static int corner;
     private static int step;
     private static int take;
@@ -49,6 +52,7 @@ final class FotosActos {
     static void run(Minecraft mc, String scene) throws Exception {
         step++;
         String kind = scene.substring(12);
+        extra = scene.startsWith("titan_extra_");
         if (step == 40) {
             Fotografo.onServer(mc, player -> setUp(player, kind));
         }
@@ -69,7 +73,7 @@ final class FotosActos {
         Take now = TAKES.get(take);
         int t = since++;
         Fotografo.onServer(mc, player -> frame(player, now, t));
-        if (t > 6 && t % 2 == 0) {
+        if (t > 6) {
             mc.options.fov().set(55);
             Fotografo.shoot(mc, String.format("v%02d_%05d", take, total));
         }
@@ -96,16 +100,30 @@ final class FotosActos {
 
     private static void cast(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
+        // En cámara lenta, para que la computadora de las fotos llegue a dibujar cada tick.
+        player.server.tickRateManager().setTickRate(5.0F);
         Titan found = (Titan) level.getEntity(TitanArenas.get(level).all().getFirst().guard());
         if (found instanceof TitanArthropleura one) {
             bot = new TitanBot(level, spot(0, 0, 25), one);
-            arthropleura(one);
+            if (extra) {
+                newArthropleura(one);
+            } else {
+                arthropleura(one);
+            }
         } else if (found instanceof TitanPholiderpeton one) {
             bot = new PholiBot(level, spot(0, 0, 30), one);
-            pholiderpeton(one);
+            if (extra) {
+                newPholiderpeton(one);
+            } else {
+                pholiderpeton(one);
+            }
         } else if (found instanceof TitanMeganeura one) {
             bot = new MegaBot(level, spot(0, 0, -32), one);
-            meganeura(one);
+            if (extra) {
+                newMeganeura(one);
+            } else {
+                meganeura(one);
+            }
         }
         bot.setInvulnerable(true);
         puppet = EntityType.ARMOR_STAND.create(level);
@@ -325,6 +343,165 @@ final class FotosActos {
             }
             if (t == 122) {
                 one.act(TitanMeganeura.Act.BUCK);
+            }
+        })));
+    }
+
+    // --- los ataques de la 0.50 ---
+
+    private static void newArthropleura(TitanArthropleura one) {
+        IntConsumer tell = t -> act = one.act().name();
+        TAKES.add(new Take("acoso", 190, new Vec3(-14, 5, 9), tell.andThen(t -> {
+            if (t == 0) {
+                one.skipTo(3);
+                one.moveTo(spot(0, 0, -10), 0.0F, 0.0F);
+                bot.setPos(spot(0, 0, 4));
+                one.force(TitanMove.SIEGE);
+            }
+            if (t > 24) {
+                bot.setPos(spot(Math.sin(t * 0.03) * 12.0, 0, 8 + Math.cos(t * 0.03) * 12.0));
+            }
+        })));
+        TAKES.add(new Take("pozo", 100, new Vec3(-14, 8, 14), tell.andThen(t -> {
+            if (t == 0 && !one.pits().isEmpty()) {
+                Vec3 pit = Vec3.atBottomCenterOf(one.pits().getLast());
+                Vec3 way = spot(0, 0, 0).subtract(pit).multiply(1.0, 0.0, 1.0);
+                way = way.length() < 1.0 ? new Vec3(0.0, 0.0, 1.0) : way.normalize();
+                one.moveTo(pit.x + way.x * 15.0, center.getY(), pit.z + way.z * 15.0, (float) Math.toDegrees(Math.atan2(way.x, -way.z)), 0.0F);
+                bot.setPos(pit.x - way.x * 9.0, center.getY(), pit.z - way.z * 9.0);
+                one.act(TitanArthropleura.Act.ROLL);
+            }
+        })));
+        TAKES.add(new Take("sacudida", 60, new Vec3(-12, 7, 10), tell.andThen(t -> {
+            if (t == 0) {
+                one.skipTo(1);
+                one.moveTo(spot(0, 0, 0), 0.0F, 0.0F);
+                bot.setPos(spot(3.5, 0, 0));
+                one.force(TitanMove.THRASH);
+            }
+        })));
+        TAKES.add(new Take("incendio", 135, new Vec3(-13, 5, 14), tell.andThen(t -> {
+            if (t == 0) {
+                one.skipTo(3);
+                one.moveTo(spot(0, 0, 0), 0.0F, 0.0F);
+                bot.setPos(spot(0, 0, 20));
+                one.force(TitanMove.WILDFIRE);
+            }
+        })));
+    }
+
+    private static void inMud(TitanPholiderpeton one, IntConsumer tell, String name, int ticks, int phase, Vec3 eye, double far, IntConsumer play) {
+        TAKES.add(new Take(name, ticks, eye, tell.andThen(t -> {
+            if (t == 0) {
+                one.skipTo(phase);
+                // Con la cola ya empieza de espaldas, que es como avisa.
+                one.moveTo(spot(0, -2.2, -2), name.equals("cola") ? 180.0F : 0.0F, 0.0F);
+                bot.setPos(spot(0, 0, far));
+            }
+            play.accept(t);
+        })));
+    }
+
+    private static void newPholiderpeton(TitanPholiderpeton one) {
+        IntConsumer tell = t -> act = one.act().name();
+        inMud(one, tell, "salto", 95, 1, new Vec3(-13, 5, 9), 17, t -> {
+            if (t == 0) {
+                one.force(TitanMove.LEAP);
+            }
+            if (one.act() == TitanPholiderpeton.Act.LEAP) {
+                bot.setPos(spot(7, 0, 24));
+            } else if (one.act() == TitanPholiderpeton.Act.SWEEP) {
+                one.act(TitanPholiderpeton.Act.STRANDED, 60);
+            }
+        });
+        inMud(one, tell, "escupida", 50, 3, new Vec3(-8, 3, 15), 24, t -> {
+            if (t == 0) {
+                one.force(TitanMove.SPIT);
+            }
+        });
+        inMud(one, tell, "cola", 34, 1, new Vec3(-11, 4, -14), 13, t -> {
+            if (t == 0) {
+                one.force(TitanMove.TAIL);
+            }
+        });
+        inMud(one, tell, "respira", 44, 3, new Vec3(-8, 3, 15), 26, t -> {
+            if (t == 0) {
+                one.act(TitanPholiderpeton.Act.BREATHE, 36);
+            }
+        });
+        inMud(one, tell, "frasco", 34, 3, new Vec3(-12, 4, -8), 20, t -> {
+            if (t == 0) {
+                one.force(TitanMove.SWAT);
+            }
+        });
+        inMud(one, tell, "remolino", 110, 3, new Vec3(-13, 14, 9), 30, t -> {
+            if (t == 0) {
+                one.force(TitanMove.WHIRLPOOL);
+            }
+        });
+        inMud(one, tell, "ola", 50, 1, new Vec3(-12, 4, 11), 26, t -> {
+            if (t == 0) {
+                one.force(TitanMove.WAVE);
+            }
+        });
+    }
+
+    private static void newMeganeura(TitanMeganeura one) {
+        IntConsumer tell = t -> act = one.act().name();
+        Vec3 perch = Vec3.atBottomCenterOf(one.arena().points(TitanArena.PERCH).stream().min(Comparator.comparingInt(BlockPos::getY)).orElseThrow());
+        Vec3 out = perch.subtract(spot(0, 0, 0)).multiply(1.0, 0.0, 1.0).normalize();
+        TAKES.add(new Take("descarga", 120, new Vec3(-10, 2, 8), tell.andThen(t -> {
+            if (t == 0) {
+                one.skipTo(1);
+                one.setPos(perch.add(out.scale(8.0)).add(0.0, 8.0, 0.0));
+                bot.setPos(perch.add(out.scale(20.0)));
+                one.land(perch);
+            }
+            if (t == 75) {
+                one.force(TitanMove.DISCHARGE);
+            }
+        })));
+        TAKES.add(new Take("rayos", 70, new Vec3(-11, 1, 8), tell.andThen(t -> {
+            if (t == 0) {
+                one.skipTo(2);
+                one.setPos(perch.add(out.scale(20.0)).add(0.0, 10.0, 0.0));
+                bot.setPos(perch);
+                one.force(TitanMove.CHASER);
+            }
+        })));
+        TAKES.add(new Take("volantazo", 60, new Vec3(-10, 3, 11), tell.andThen(t -> {
+            if (t == 0) {
+                one.skipTo(3);
+                one.setPos(spot(27, 26, 0));
+                bot.setPos(perch);
+                one.act(TitanMeganeura.Act.CIRCLE);
+            }
+            if (t == 22) {
+                one.act(TitanMeganeura.Act.SWERVE, 10);
+            }
+        })));
+        TAKES.add(new Take("tempestad", 150, new Vec3(-11, 7, 9), tell.andThen(t -> {
+            if (t == 0) {
+                one.skipTo(2);
+                one.setPos(spot(0, 78, 0));
+                bot.setPos(perch);
+                one.force(TitanMove.TEMPEST);
+            }
+        })));
+        TAKES.add(new Take("corcoveo", 100, new Vec3(-10, 3, 8), tell.andThen(t -> {
+            if (t == 0) {
+                one.skipTo(3);
+                one.setPos(spot(35, 40, 0));
+                bot.setItemInHand(InteractionHand.MAIN_HAND, ModItems.HOOK.toStack());
+                bot.startUsingItem(InteractionHand.MAIN_HAND);
+                one.mount(bot);
+            }
+            // El segundo, antes de que termine el primero: así encadena los dos, como en la pelea.
+            if (t == 15 || t == 44) {
+                one.act(TitanMeganeura.Act.BUCK);
+            }
+            if (t == 78) {
+                one.act(TitanMeganeura.Act.SHED, 26);
             }
         })));
     }

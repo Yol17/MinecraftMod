@@ -1069,9 +1069,6 @@ js(ASSETS / "blockstates/coquina.json", {"variants": {"": {"model": f"{MOD}:bloc
 js(ASSETS / "models/block/coquina.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{MOD}:block/coquina"}})
 js(DATA / "loot_table/blocks/time_machine.json", {"type": "minecraft:block", "pools": [entrega(f"{MOD}:time_machine", sobrevive),
     entrega(f"{MOD}:rift_amber", sobrevive + [{"condition": "minecraft:block_state_property", "block": f"{MOD}:time_machine", "properties": {"lit": "true"}}])]})
-js(DATA / "recipe/time_machine.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["CKC", "R R", "CIC"], "key": {
-    "C": {"item": "minecraft:copper_block"}, "K": {"item": "minecraft:clock"}, "R": {"item": "minecraft:redstone_block"}, "I": {"item": "minecraft:iron_block"}},
-    "result": {"id": f"{MOD}:time_machine"}})
 js(DATA / "recipe/field_notebook.json", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": "minecraft:book"}, {"item": "minecraft:feather"}],
     "result": {"id": f"{MOD}:field_notebook"}})
 for b in ("petrified_log", "coquina"):
@@ -2042,7 +2039,7 @@ EN |= {"block.finalera.araucaria_log": "Araucaria Log", "block.finalera.araucari
        "biome.finalera.kawas_sea": "Kawas Sea",
        "bone.finalera.skull": "skull", "bone.finalera.spine": "spine", "bone.finalera.ribs": "ribs", "bone.finalera.leg": "leg", "bone.finalera.tail": "tail",
        "message.finalera.skeleton_missing": "Still missing: %s. Use those bones on the skeleton to complete it",
-       "message.finalera.rift_open": "The complete skeleton has opened a rift. An amber could trap it", 
+       "message.finalera.rift_open": "The complete skeleton opened a rift. Touch it", 
        "message.finalera.not_in_past": "You are already in the present"}
 ES |= {"block.finalera.araucaria_log": "Tronco de araucaria", "block.finalera.araucaria_planks": "Tablas de araucaria",
        "block.finalera.araucaria_leaves": "Hojas de araucaria", "block.finalera.cycad": "Cícada", "block.finalera.horsetail": "Cola de caballo",
@@ -2051,7 +2048,7 @@ ES |= {"block.finalera.araucaria_log": "Tronco de araucaria", "block.finalera.ar
        "biome.finalera.kawas_sea": "Mar de Kawas",
        "bone.finalera.skull": "cráneo", "bone.finalera.spine": "columna", "bone.finalera.ribs": "costillas", "bone.finalera.leg": "pata", "bone.finalera.tail": "cola",
        "message.finalera.skeleton_missing": "Falta: %s. Usá esos huesos sobre el esqueleto para completarlo",
-       "message.finalera.rift_open": "El esqueleto completo abrió una grieta. Un ámbar podría atraparla", 
+       "message.finalera.rift_open": "El esqueleto completo abrió una grieta. Probá tocarla", 
        "message.finalera.not_in_past": "Ya estás en el presente"}
 FAUNA = ("vincelestes", "patagoniaemys", "yaminuechelys", *(n.lower() for n in CARBONIFERO), "diplocaulus", "actiobates", "eoscorpius", "acantherpestes", "elonichthys", "rhabdoderma", "megalichthys", "gnathorhiza")
 TEXTOS = {
@@ -2095,6 +2092,11 @@ import luz; luz.generar(globals()); TEXTOS |= luz.TEXTOS
 import fuego; fuego.generar(globals()); TEXTOS |= fuego.TEXTOS
 import titanes_juego; titanes_juego.generar(globals()); TEXTOS |= titanes_juego.TEXTOS
 import cuaderno_titanes; cuaderno_titanes.generar(globals()); TEXTOS |= cuaderno_titanes.TEXTOS
+import cuaderno_libro; cuaderno_libro.generar(globals())
+import ruina; ruina.generar(globals()); TEXTOS |= ruina.TEXTOS
+import lobby; lobby.generar(globals()); TEXTOS |= lobby.TEXTOS
+import salas_nuevas; salas_nuevas.generar(globals()); TEXTOS |= salas_nuevas.TEXTOS
+import objetos; objetos.generar(globals()); TEXTOS |= objetos.TEXTOS     # al final: pisa los dibujos de 16 con los de 32
 for k, (en, es) in (luz.OPCIONES | titanes_juego.OPCIONES).items(): EN[f"{MOD}.configuration.{k}"] = en; ES[f"{MOD}.configuration.{k}"] = es
 for k, (en, es) in TEXTOS.items():
     tipo, resto = k.split(".", 1); EN[f"{tipo}.{MOD}.{resto}"] = en; ES[f"{tipo}.{MOD}.{resto}"] = es
@@ -2103,11 +2105,39 @@ for e in FAUNA: js(ASSETS / f"models/item/{e}_spawn_egg.json", {"parent": "minec
 SUBTITULOS = {"roar": ("roars", "ruge"), "ambient": ("growls", "gruñe"), "hurt": ("hurts", "se queja de dolor"), "death": ("dies", "muere"),
               "stunned": ("is stunned", "queda aturdido"), "snort": ("snorts", "resopla"), "snap": ("bites", "muerde"), "baby": ("chick squeaks", "(cría) chilla")}
 CAVERNA = {"drip": ("Water drips", "Gotea agua"), "echo": ("Cavern echoes", "Eco en la caverna"), "rumble": ("Distant collapse", "Derrumbe a lo lejos")}
+# Los titanes. Lo que empieza con mayúscula no lleva el nombre adelante.
+TITAN = {"roar": ("awakens", "se despierta"), "charge_warn": ("scrapes the ground", "rasca el piso"), "charge": ("charges", "embiste"),
+         "step": ("scurries", "corretea"), "crash": ("crashes", "se estrella"), "stunned": ("is stunned", "queda aturdido"),
+         "dig": ("digs in", "se entierra"), "tunnel": ("tunnels", "avanza bajo tierra"), "erupt_warn": ("The ground trembles", "El piso tiembla"),
+         "siege_warn": ("The ground trembles", "El piso tiembla"), "burst": ("bursts out", "sale de abajo"), "thrash_warn": ("rattles", "cascabelea"),
+         "thrash": ("thrashes", "se sacude"), "curl_warn": ("curls up", "se enrosca"), "roll": ("rolls", "rueda"),
+         "trapped": ("is trapped", "queda en el pozo"), "wildfire_warn": ("kindles", "se enciende"), "wildfire": ("The peat blazes", "Arde la turba"),
+         "crust": ("Crust breaks", "Se quiebra una costra"), "clang": ("Blow glances off", "El golpe rebota"), "hurt": ("hurts", "se queja de dolor"),
+         "death": ("dies", "muere"), "bite_warn": ("rattles its throat", "hace un traqueteo"), "bite": ("bites", "muerde"),
+         "leap_warn": ("crouches", "se encoge"), "leap": ("leaps", "salta"), "land": ("lands", "cae"), "stranded": ("flounders", "patina"),
+         "tail_warn": ("raises its tail", "levanta la cola"), "tail": ("lashes its tail", "da un coletazo"), "wave_warn": ("puffs up", "se infla"),
+         "wave": ("raises a wave", "levanta una ola"), "wave_run": ("Mud wave rolls", "Avanza la ola"), "spit_warn": ("gargles", "hace gárgaras"),
+         "spit": ("spits", "escupe"), "splat": ("Mud splats", "Se estrella el barro"), "eat": ("eats", "come"), "drag": ("drags", "arrastra"),
+         "release": ("lets go", "te suelta"), "breathe": ("breathes", "toma aire"), "swat": ("swats", "da un manotazo"),
+         "gas_burst": ("Gas bursts", "Revienta el gas"), "beached": ("groans", "gime"), "whirl": ("Whirlpool churns", "Gira el remolino"),
+         "bubbles": ("Bubbles rise", "Suben burbujas"), "swerve_warn": ("clicks its wings", "chasquea las alas"), "swerve": ("swerves", "pega un volantazo"),
+         "dive_warn": ("buzzes", "zumba"), "dive": ("dives", "se tira en picada"), "snatch": ("snatches", "atrapa"), "perch": ("perches", "se posa"),
+         "flap": ("flaps", "aletea"), "gust_warn": ("beats its wings", "bate las alas"), "gust": ("blows a gust", "larga un ventarrón"),
+         "discharge_warn": ("charges up", "se carga"), "discharge": ("discharges", "se descarga"), "tip": ("A branch tip hums", "Zumba una punta"),
+         "bolt": ("Lightning strikes", "Cae un rayo"), "charged": ("Electricity crackles", "Chisporrotea la electricidad"),
+         "chase": ("Sparks gather", "Se juntan chispas"), "spark": ("Spark strikes", "Cae un chispazo"),
+         "tempest_warn": ("gathers the storm", "junta la tormenta"), "buck_warn": ("shakes", "se sacude"), "scream": ("screeches", "chilla")}
+def subtitulo(bicho, clase):
+    if bicho == "cavern": return CAVERNA[clase]
+    nombre = bicho.removeprefix("titan_").capitalize()
+    return tuple(x if x[0].isupper() else f"{nombre} {x}" for x in (TITAN if bicho.startswith("titan_") else SUBTITULOS)[clase])
 sonidos = {}
 for f in sorted((ASSETS / "sounds").glob("*/*.ogg")):
     bicho, clase = f.parent.name, f.stem.rstrip("0123456789")
+    if bicho == "music":  # cada capa va aparte y sin subtítulo
+        sonidos[f"music.{f.stem}"] = {"sounds": [f"{MOD}:music/{f.stem}"]}; continue
     sonidos.setdefault(f"{bicho}.{clase}", {"subtitle": f"subtitles.{MOD}.{bicho}.{clase}", "sounds": []})["sounds"].append(f"{MOD}:{bicho}/{f.stem}")
-    EN[f"subtitles.{MOD}.{bicho}.{clase}"], ES[f"subtitles.{MOD}.{bicho}.{clase}"] = CAVERNA[clase] if bicho == "cavern" else (f"{bicho.capitalize()} {s}" for s in SUBTITULOS[clase])
+    EN[f"subtitles.{MOD}.{bicho}.{clase}"], ES[f"subtitles.{MOD}.{bicho}.{clase}"] = subtitulo(bicho, clase)
 js(ASSETS / "sounds.json", sonidos)
 for l, t in (("en_us", EN), ("es_es", ES), ("es_ar", ES)):
     js(ASSETS / f"lang/{l}.json", t)

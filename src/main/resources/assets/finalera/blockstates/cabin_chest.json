@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "level=1": {
+      "model": "finalera:block/cabin_chest"
+    },
+    "level=2": {
+      "model": "finalera:block/cabin_chest_2"
+    },
+    "level=3": {
+      "model": "finalera:block/cabin_chest_3"
+    }
+  }
+}

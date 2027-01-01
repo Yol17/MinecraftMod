@@ -727,7 +727,7 @@ public abstract class Dinosaur extends TamableAnimal {
             intruder = level().getNearestPlayer(Dinosaur.this, range);
             // Agachado te podés acercar bastante más.
             return intruder != null && threat.test(intruder) && hasLineOfSight(intruder)
-                    && (!intruder.isCrouching() || distanceToSqr(intruder) < range * range / 6.0);
+                    && (!intruder.isCrouching() && !io.github.yol17.finalera.item.FernCapeItem.hides(intruder) || distanceToSqr(intruder) < range * range / 6.0);
         }
 
         @Override

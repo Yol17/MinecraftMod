@@ -124,6 +124,45 @@ public final class Landing {
         }
     }
 
+    /** Dónde queda el núcleo de la concha grande: la concha se extiende hacia atrás, así que lo parejo se busca ahí. */
+    public static BlockPos site(ServerLevel level, BlockPos near, UUID ship) {
+        return find(level, near.offset(-10, 0, 0), 13, ship).offset(10, 0, 0);
+    }
+
+    /** Empareja lo que pisa la concha y el camino de la boca. Con cuidado, no toca nada de alrededor. Devuelve qué suelo hay. */
+    public static BlockState prepare(ServerLevel level, BlockPos core, Set<BlockPos> footprint, boolean careful) {
+        Bubble around = new Bubble(core.offset(-10, 0, 0), 16);
+        shoo(level, around);
+        Set<BlockPos> columns = new HashSet<>(footprint);
+        if (!careful) {
+            BlockPos.betweenClosed(5, 0, -5, 14, 0, 5).forEach(pos -> {
+                if (Math.abs(pos.getZ()) < 6 - (pos.getX() - 5) / 3) {
+                    columns.add(pos.immutable());
+                }
+            });
+        }
+        return level(level, core, columns, 26, !careful);
+    }
+
+    /** Un tronco de un árbol y no de una casa: en algún lado toca hojas que nacieron solas. */
+    static boolean isTree(ServerLevel level, BlockPos start) {
+        ArrayDeque<BlockPos> edge = new ArrayDeque<>(Set.of(start));
+        Set<BlockPos> seen = new HashSet<>(edge);
+        while (!edge.isEmpty() && seen.size() < 600) {
+            BlockPos pos = edge.poll();
+            for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+                BlockState state = level.getBlockState(near);
+                if (state.getBlock() instanceof LeavesBlock && !state.getValue(LeavesBlock.PERSISTENT) || state.is(ModBlocks.PALM_CROWN.get()) || state.is(ModBlocks.PSARONIUS_CROWN.get())) {
+                    return true;
+                }
+                if (state.is(BlockTags.LOGS) && seen.add(near.immutable())) {
+                    edge.add(near.immutable());
+                }
+            }
+        }
+        return false;
+    }
+
     /** Prepara toda la zona de la casita. */
     public static void clear(ServerLevel level, Bubble bubble) {
         shoo(level, bubble);
@@ -141,6 +180,10 @@ public final class Landing {
 
     /** Empareja esas columnas a la altura del piso, con el suelo del lugar. El resto del terreno no lo toca. Devuelve qué suelo usó. */
     static BlockState level(ServerLevel level, BlockPos core, Set<BlockPos> columns, int up) {
+        return level(level, core, columns, up, true);
+    }
+
+    private static BlockState level(ServerLevel level, BlockPos core, Set<BlockPos> columns, int up, boolean slope) {
         BlockState top = level.getBlockState(ground(level, core.getX(), core.getZ()));
         BlockState below = top.is(BlockTags.DIRT) ? Blocks.DIRT.defaultBlockState() : top;
         if (!isNatural(top)) {
@@ -174,7 +217,9 @@ public final class Landing {
                 level.setBlock(pos, below, Voyage.QUIET);
             }
         }
-        slope(level, core, columns, top, below, trunks);
+        if (slope) {
+            slope(level, core, columns, top, below, trunks);
+        }
         fell(level, trunks);
         return top;
     }

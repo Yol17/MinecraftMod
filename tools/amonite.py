@@ -1,6 +1,6 @@
 """Las tres versiones del amonite por fuera, en bloques: recién caído (Carbonífero) y como ruina de piedra (presente).
 
-Todavía es diseño: no escribe nada adentro del mod. Uso: python3 tools/amonite.py salida.json
+Las piezas para el juego salen de concha(), que usa ruina.py. Para verlas sueltas: python3 tools/amonite.py salida.json
 La forma sale de la espiral de los amonites de verdad: un tubo que se enrosca en un plano y crece siempre en la misma proporción por vuelta.
 """
 import base64, io, json, math, random, sys
@@ -155,11 +155,11 @@ CRUZ = ["clathropteris", "horsetail", "tree_fern", "dry_fern", "clubmoss", "past
 # ---------------------------------------------------------------- la concha
 VERSIONES = {
     # W: cuánto crece por vuelta. alto y ancho: medio tubo, en relación al radio. giro: dónde queda la boca.
-    "A": dict(nombre="El varado", R=16.5, W=2.25, alto=.28, ancho=.27, cuad=2.1, vueltas=3.1, costillas=17, relieve=1.1, puas=0, hombro=1.25, inclina=14, rumbo=0, boca=-36, hundido=10.6, luz="ambar", semilla=11,
+    "A": dict(nombre="El varado", R=16.5, W=2.25, alto=.28, ancho=.27, cuad=2.1, vueltas=3.1, costillas=17, relieve=1.1, puas=0, hombro=1.25, hondo=7, inclina=14, rumbo=0, boca=-36, hundido=10.6, luz="ambar", semilla=11,
               roturas=[(128, .35, 4.0), (62, .1, 2.2)], costura=.50, vetas=4),
-    "B": dict(nombre="El derrumbado", R=17.5, W=2.3, alto=.285, ancho=.25, cuad=2.2, vueltas=3.1, costillas=12, relieve=1.6, puas=4.2, hombro=1.7, inclina=39, rumbo=0, boca=-62, hundido=8.0, luz="brasa", semilla=23,
+    "B": dict(nombre="El derrumbado", R=17.5, W=2.3, alto=.285, ancho=.25, cuad=2.2, vueltas=3.1, costillas=12, relieve=1.6, puas=4.2, hombro=1.7, hondo=5, inclina=39, rumbo=0, boca=-62, hundido=8.0, luz="brasa", semilla=23,
               roturas=[(172, .45, 4.0)], costura=.42, vetas=2),
-    "C": dict(nombre="El partido", R=14.5, W=2.05, alto=.33, ancho=.50, cuad=2.0, vueltas=3.1, costillas=14, relieve=1.2, puas=0, hombro=1.5, inclina=24, rumbo=0, boca=-38, hundido=8.6, luz="rayo", semilla=37,
+    "C": dict(nombre="El partido", R=14.5, W=2.05, alto=.33, ancho=.50, cuad=2.0, vueltas=3.1, costillas=14, relieve=1.2, puas=0, hombro=1.5, hondo=7, inclina=24, rumbo=0, boca=-38, hundido=8.6, luz="rayo", semilla=37,
               roturas=[(100, .45, 6.4)], costura=.43, vetas=4),
 }
 
@@ -198,7 +198,65 @@ def punto(v, grados, w):
     return np.array([r * math.cos(an), r * math.sin(an), v["R"] * k * v["ancho"] * math.sin(f)])
 
 
-def armar(letra, ruina=False):
+def petrificar(nom, sup, F2, H, v, luz, s):
+    X, Y, Z = np.meshgrid(*(np.arange(n) for n in N), indexing="ij")
+    def pon(m, n): nom[m] = n
+    arriba = np.zeros(N, bool); arriba[:, :-1] = nom[:, 1:] == ""
+    # 310 millones de años: el nácar y los brillos se hicieron piedra, faltan pedazos, creció musgo.
+    pide = {"costra": "piedra", "costra_media": "piedra", "costra_oscura": "honda", "costilla": "piedra_clara", "costilla_gastada": "piedra_clara", "irisado": "piedra", "nacar_viejo": "piedra_clara", "cobre": "cobre_verde", "barro": "piedra", f"vena_{luz}": "piedra_oscura", f"vena_{luz}_2": "piedra", f"luz_{luz}": "hueco"}
+    for a_, b_ in pide.items():
+        if a_ == "luz_ambar": pon((nom == a_) & ~sup, b_)
+        else: pon(nom == a_, b_)
+    comido = np.isin(nom.astype(str), ("piedra", "piedra_oscura", "piedra_clara")) & arriba & (F2 > .55) & (Y > H + 1); pon(comido, "")
+    arriba[:, :-1] = nom[:, 1:] == ""; muz = fbm(X, Y, Z, s + 70, .22)
+    pon((nom == "piedra_clara") & ((arriba & (muz > .53)) | (muz > .66)), "clara_musgo"); pon(np.isin(nom.astype(str), ("piedra", "piedra_oscura")) & ((arriba & (muz > .50)) | (muz > .63)), "piedra_musgo"); pon((nom == "piedra_musgo") & arriba & (muz > .58), "musgo")
+
+
+def _pieza(v, nom, dentro, muro, F2, M, cx, cz, ruina, luz, s):
+    """La concha sola, lista para apoyar: bloques contados desde el núcleo, que queda a la altura del piso y cuatro detrás de lo que más sobresale."""
+    from numpy.lib.stride_tricks import sliding_window_view as vent
+    X, Y, Z = np.meshgrid(*(np.arange(n) for n in N), indexing="ij")
+    def pon(m, n): nom[m] = n
+    b = math.radians(v["boca"]); cen = M @ np.array([math.cos(b), math.sin(b), 0]) * v["R"] * (1 - v["alto"]) + np.array([cx, PISO + v["hundido"], cz])
+    F = int(round(cen[1] - 2.3)); z0 = int(round(cen[2])); paso = (np.abs(Z - z0) <= 1) & (Y > F) & (Y <= F + 3)
+    labio = int(X[(nom != "") & (np.abs(Z - z0) <= 3) & (Y >= F) & (Y <= F + 4)].max()); puerta = labio - v["hondo"]
+    pon(np.isin(nom.astype(str), ("puerta", "luz_ambar")) if ruina else nom == "puerta", "hueco")
+    # El pasillo: tres de ancho y tres de alto, con piso de nácar. Detrás de la puerta, macizo.
+    pon((nom == "") & dentro & (X <= puerta) & (X >= puerta - 2), "hueco")
+    pon((np.abs(Z - z0) <= 2) & (Y > F - 1) & (Y <= F + 4) & (X >= puerta - 1) & (X <= puerta) & (nom == ""), "hueco")
+    pon(paso & (X > puerta) & (X <= labio + 2), ""); pon((np.abs(Z - z0) <= 1) & (Y == F) & (X >= puerta) & (X <= labio), "nacar_viejo")
+    # Tierra que empujó la caída: atrás y a los costados.
+    ocup = ((nom != "") & (Y > F)).any(1); cerca = vent(np.pad(ocup, 4), (9, 9)).mean((2, 3)); hx, hz = X[:, 0, :], Z[:, 0, :]
+    alto = 5.2 * cerca * np.clip((z0 - 2 - hz) / 6, 0, 1) + 3.4 * cerca * np.clip((puerta - 2 - hx) / 8, 0, 1) + (fbm(hx, 0, hz, s, .3) - .5) * 1.6 * (cerca > .08)
+    alto[hx > puerta - 2] = np.where(np.abs(hz[hx > puerta - 2] - z0) < 5, 0, alto[hx > puerta - 2]); H = F + np.maximum(0, np.rint(alto)).astype(int)[:, None, :]
+    if ruina: petrificar(nom, np.zeros(N, bool), F2, H, v, luz, s); pon((np.abs(Z - z0) <= 1) & (Y == F) & (X >= puerta) & (X <= labio), "piedra_clara")
+    else:
+        arriba = np.zeros(N, bool); arriba[:, :-1] = nom[:, 1:] == ""
+        for a_, b_ in (("costra", "costra_musgo"), ("costra_media", "costra_musgo"), ("costilla", "costilla_musgo"), ("costilla_gastada", "costilla_musgo")): pon((nom == a_) & arriba & (F2 > .54), b_)
+        for a_ in ("costra", "costra_media", "costilla", "costilla_gastada"): pon((nom == a_) & (Y <= H + 1) & (F2 > .52), "barro")
+    pon(paso & (X == puerta), "grieta" if ruina else "puerta"); vac = (nom == "") & (Y > F) & (Y <= H) & ~(paso & (X > puerta)); pon(vac, "monton"); pon(vac & (Y == H), "monton_arriba")
+    # Lo que quedó en el aire se saca, y lo muy enterrado no hace falta.
+    firme = nom != ""; ok = firme & (Y <= F)
+    for _ in range(200):
+        m = ok.copy()
+        for e in range(3):
+            for q in (1, -1): m |= np.roll(ok, q, e)
+        m &= firme
+        if (m == ok).all(): break
+        ok = m
+    pon(firme & ~ok, ""); pon(Y < F - 5, "")
+    r = {}; ox = int(X[nom != ""].max()) - 4
+    for i, y, k in zip(*np.where(nom != "")): r[(int(i) - ox, int(y) - F - 1, int(k) - z0)] = nom[i, y, k]
+    return r
+
+
+def concha(letra, ruina=False):
+    """{(x, y, z): material}. "monton" es tierra del lugar; "grieta" no es un bloque: marca por dónde se entra."""
+    return armar(letra, ruina, True)
+
+
+def armar(letra, ruina=False, suelta=False):
+    """La maqueta con su paisaje. Con suelta=True, solo la pieza: ver concha()."""
     v = VERSIONES[letra]; s = v["semilla"]; g = np.zeros(N, np.uint8)
     X, Y, Z = np.meshgrid(*(np.arange(n) for n in N), indexing="ij")
     cx, cz = N[0] / 2 - .5, N[2] / 2 - .5
@@ -262,6 +320,7 @@ def armar(letra, ruina=False):
     fondo = dentro & ~muro & (gr >= 17) & (gr < 78); pon(fondo, "hueco")
     sup = dentro & ~muro & (gr >= 17) & (gr < 24); pon(sup, "puerta" if not ruina else "luz_ambar")
     pon(muro & (gr < 20) & (d < 1 - fino * .55), "nacar_viejo")
+    if suelta: return _pieza(v, nom, dentro, muro, F2, M, cx, cz, ruina, luz, s)
     # Suelo: surco de la caída, cráter y tierra amontonada.
     hx, hz = np.meshgrid(np.arange(N[0]), np.arange(N[2]), indexing="ij"); dx, dz = hx - cx, hz - cz
     amort = .45 if ruina else 1
@@ -288,15 +347,7 @@ def armar(letra, ruina=False):
         for a_, b_ in (("costra", "costra_musgo"), ("costra_media", "costra_musgo"), ("costilla", "costilla_musgo"), ("costilla_gastada", "costilla_musgo")): pon((nom == a_) & arriba & (F2 > .52) & (p[2] < 1.5), b_)
         for a_ in ("costra", "costra_media", "costilla", "costilla_gastada"): pon((nom == a_) & (Y <= H[:, None, :] + 2) & (F2 > .5), "barro")
     else:
-        # 310 millones de años: el nácar y los brillos se hicieron piedra, faltan pedazos, creció musgo.
-        pide = {"costra": "piedra", "costra_media": "piedra", "costra_oscura": "honda", "costilla": "piedra_clara", "costilla_gastada": "piedra_clara", "irisado": "piedra", "nacar_viejo": "piedra_clara", "cobre": "cobre_verde", "barro": "piedra", f"vena_{luz}": "piedra_oscura", f"vena_{luz}_2": "piedra", f"luz_{luz}": "hueco"}
-        entrada = sup.copy()
-        for a_, b_ in pide.items():
-            if a_ == "luz_ambar": pon((nom == a_) & ~entrada, b_)
-            else: pon(nom == a_, b_)
-        comido = np.isin(nom.astype(str), ("piedra", "piedra_oscura", "piedra_clara")) & arriba & (F2 > .55) & (Y > H[:, None, :] + 1); pon(comido, "")
-        arriba[:, :-1] = nom[:, 1:] == ""; muz = fbm(X, Y, Z, s + 70, .22)
-        pon((nom == "piedra_clara") & ((arriba & (muz > .53)) | (muz > .66)), "clara_musgo"); pon(np.isin(nom.astype(str), ("piedra", "piedra_oscura")) & ((arriba & (muz > .50)) | (muz > .63)), "piedra_musgo"); pon((nom == "piedra_musgo") & arriba & (muz > .58), "musgo")
+        petrificar(nom, sup, F2, H[:, None, :], v, luz, s)
         # Cascotes al pie.
         rc = random.Random(s)
         for _ in range(46):

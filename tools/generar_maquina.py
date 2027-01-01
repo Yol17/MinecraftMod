@@ -155,27 +155,7 @@ def maquina():
 
 
 def cuaderno():
-    r = random.Random(77); g = A / "textures/gui"; g.mkdir(parents=True, exist_ok=True)
-    W, H = 320, 200; img = Image.new("RGBA", (512, 256)); v = np.random.default_rng(5); mancha = np.asarray(Image.fromarray((v.random((9, 14)) * 255).astype("uint8")).resize((W, H), Image.BICUBIC)).astype(float) / 255
-    for y in range(H):
-        for x in range(W):
-            if min(x, W - 1 - x) + min(y, H - 1 - y) < 3: continue
-            borde = x < 5 or x >= W - 5 or y < 5 or y >= H - 5
-            if borde: c = [q * r.uniform(.92, 1.06) * (1.15 if y < 2 or x < 2 else 1) for q in (92, 58, 36)]
-            else:
-                k = .95 + .07 * mancha[y, x] + r.uniform(-.012, .012); d = abs(x - W / 2 + .5)
-                k *= 1 - max(0, 14 - d) / 14 * .28; m = min(x - 5, W - 6 - x, y - 5, H - 6 - y); k *= .9 + min(m, 6) / 60
-                c = [q * k for q in (238, 222, 184)]
-            img.putpixel((x, y), tuple(max(0, min(255, int(q))) for q in c) + (255,))
-    for y in range(6, H - 6): img.putpixel((W // 2, y), (150, 122, 84, 255))
-    # Casillero, casillero elegido, candado y signo de pregunta.
-    for i, (b, f) in enumerate((((168, 138, 96), (226, 206, 164)), ((176, 84, 40), (250, 232, 184)))):
-        for y in range(22):
-            for x in range(22): img.putpixel((i * 24 + x, 208 + y), (b if x in (0, 21) or y in (0, 21) else f) + (255,))
-    for y, fila in enumerate(("..xxxx..", ".x....x.", ".x....x.", "xxxxxxxx", "xxxooxxx", "xxxooxxx", "xxxxxxxx", "xxxxxxxx")):
-        for x, q in enumerate(fila):
-            if q != ".": img.putpixel((52 + x, 212 + y), ((238, 206, 120) if q == "x" else (60, 40, 24)) + (255,))
-    img.save(g / "field_notebook.png")
+    r = random.Random(77)      # las hojas están en cuaderno_libro.py
     libro = Image.new("RGBA", (16, 16))
     for y in range(2, 15):
         for x in range(3, 14):

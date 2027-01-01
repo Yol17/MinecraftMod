@@ -13,7 +13,15 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.ArmorItem;
+import io.github.yol17.finalera.item.BaitItem;
+import io.github.yol17.finalera.item.BloodDartItem;
+import io.github.yol17.finalera.item.BoneWhistleItem;
+import io.github.yol17.finalera.item.FernCapeItem;
+import io.github.yol17.finalera.item.MossMaskItem;
+import io.github.yol17.finalera.item.TarBombItem;
 import io.github.yol17.finalera.item.BolasItem;
+import io.github.yol17.finalera.item.DnaDartItem;
+import io.github.yol17.finalera.item.ScaleShieldItem;
 import io.github.yol17.finalera.item.HookItem;
 import io.github.yol17.finalera.item.VolcanicAxeItem;
 import io.github.yol17.finalera.item.GliderItem;
@@ -79,6 +87,32 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> PEAT = ITEMS.registerSimpleBlockItem(ModBlocks.PEAT);
     public static final DeferredItem<BlockItem> AMMONITE_SHELL = ITEMS.registerSimpleBlockItem(ModBlocks.AMMONITE_SHELL);
     public static final DeferredItem<BlockItem> AMMONITE_RIB = ITEMS.registerSimpleBlockItem(ModBlocks.AMMONITE_RIB);
+    public static final DeferredItem<BlockItem> OLD_SHELL = ITEMS.registerSimpleBlockItem(ModBlocks.OLD_SHELL);
+    public static final DeferredItem<BlockItem> WEATHERED_SHELL = ITEMS.registerSimpleBlockItem(ModBlocks.WEATHERED_SHELL);
+    public static final DeferredItem<BlockItem> SHELL_SEAM = ITEMS.registerSimpleBlockItem(ModBlocks.SHELL_SEAM);
+    public static final DeferredItem<BlockItem> OLD_RIB = ITEMS.registerSimpleBlockItem(ModBlocks.OLD_RIB);
+    public static final DeferredItem<BlockItem> WORN_RIB = ITEMS.registerSimpleBlockItem(ModBlocks.WORN_RIB);
+    public static final DeferredItem<BlockItem> MOSSY_OLD_SHELL = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_OLD_SHELL);
+    public static final DeferredItem<BlockItem> MOSSY_OLD_RIB = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_OLD_RIB);
+    public static final DeferredItem<BlockItem> IRIDESCENT_SHELL = ITEMS.registerSimpleBlockItem(ModBlocks.IRIDESCENT_SHELL);
+    public static final DeferredItem<BlockItem> DULL_NACRE = ITEMS.registerSimpleBlockItem(ModBlocks.DULL_NACRE);
+    public static final DeferredItem<BlockItem> SHELL_HOLLOW = ITEMS.registerSimpleBlockItem(ModBlocks.SHELL_HOLLOW);
+    public static final DeferredItem<BlockItem> COPPER_HOOP = ITEMS.registerSimpleBlockItem(ModBlocks.COPPER_HOOP);
+    public static final DeferredItem<BlockItem> GLOWING_SEAM_AMBER = ITEMS.registerSimpleBlockItem(ModBlocks.GLOWING_SEAM_AMBER);
+    public static final DeferredItem<BlockItem> GLOWING_RIB_AMBER = ITEMS.registerSimpleBlockItem(ModBlocks.GLOWING_RIB_AMBER);
+    public static final DeferredItem<BlockItem> RIFT_GLOW_AMBER = ITEMS.registerSimpleBlockItem(ModBlocks.RIFT_GLOW_AMBER);
+    public static final DeferredItem<BlockItem> GLOWING_SEAM_EMBER = ITEMS.registerSimpleBlockItem(ModBlocks.GLOWING_SEAM_EMBER);
+    public static final DeferredItem<BlockItem> GLOWING_RIB_EMBER = ITEMS.registerSimpleBlockItem(ModBlocks.GLOWING_RIB_EMBER);
+    public static final DeferredItem<BlockItem> RIFT_GLOW_EMBER = ITEMS.registerSimpleBlockItem(ModBlocks.RIFT_GLOW_EMBER);
+    public static final DeferredItem<BlockItem> GLOWING_SEAM_STORM = ITEMS.registerSimpleBlockItem(ModBlocks.GLOWING_SEAM_STORM);
+    public static final DeferredItem<BlockItem> GLOWING_RIB_STORM = ITEMS.registerSimpleBlockItem(ModBlocks.GLOWING_RIB_STORM);
+    public static final DeferredItem<BlockItem> RIFT_GLOW_STORM = ITEMS.registerSimpleBlockItem(ModBlocks.RIFT_GLOW_STORM);
+    public static final DeferredItem<BlockItem> FOSSIL_SHELL = ITEMS.registerSimpleBlockItem(ModBlocks.FOSSIL_SHELL);
+    public static final DeferredItem<BlockItem> DARK_FOSSIL_SHELL = ITEMS.registerSimpleBlockItem(ModBlocks.DARK_FOSSIL_SHELL);
+    public static final DeferredItem<BlockItem> FOSSIL_SEAM = ITEMS.registerSimpleBlockItem(ModBlocks.FOSSIL_SEAM);
+    public static final DeferredItem<BlockItem> FOSSIL_RIB = ITEMS.registerSimpleBlockItem(ModBlocks.FOSSIL_RIB);
+    public static final DeferredItem<BlockItem> MOSSY_FOSSIL_SHELL = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_FOSSIL_SHELL);
+    public static final DeferredItem<BlockItem> MOSSY_FOSSIL_RIB = ITEMS.registerSimpleBlockItem(ModBlocks.MOSSY_FOSSIL_RIB);
     public static final DeferredItem<BlockItem> PEAT_FURNACE = ITEMS.registerSimpleBlockItem(ModBlocks.PEAT_FURNACE);
     public static final DeferredItem<BlockItem> VOLCANIC_FURNACE = ITEMS.registerSimpleBlockItem(ModBlocks.VOLCANIC_FURNACE);
     public static final DeferredItem<BlockItem> HOT_STONE_OVEN = ITEMS.registerSimpleBlockItem(ModBlocks.HOT_STONE_OVEN);
@@ -122,11 +156,38 @@ public final class ModItems {
             new Item.Properties().attributes(AxeItem.createAttributes(ModArmor.OBSIDIAN_TIER, 5.0F, -3.0F)).fireResistant());
     public static final DeferredItem<HookItem> HOOK = ITEMS.registerItem("hook", HookItem::new, new Item.Properties().durability(400));
     public static final DeferredItem<BolasItem> BOLAS = ITEMS.registerItem("bolas", BolasItem::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<SwordItem> BLACK_CHITIN_SPEAR = ITEMS.registerItem("black_chitin_spear", properties -> new SwordItem(ModArmor.BLACK_CHITIN_TIER, properties),
+            new Item.Properties().attributes(SwordItem.createAttributes(ModArmor.BLACK_CHITIN_TIER, 3, -2.5F).withModifierAdded(Attributes.ENTITY_INTERACTION_RANGE,
+                    new AttributeModifier(ResourceLocation.fromNamespaceAndPath(FinalEra.MOD_ID, "spear_reach"), 1.75, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)));
+    /** Los únicos que sacan la antracita. */
+    public static final DeferredItem<net.minecraft.world.item.PickaxeItem> CHITIN_PICKAXE = ITEMS.registerItem("chitin_pickaxe", properties -> new net.minecraft.world.item.PickaxeItem(ModArmor.CHITIN_TIER, properties),
+            new Item.Properties().attributes(net.minecraft.world.item.PickaxeItem.createAttributes(ModArmor.CHITIN_TIER, 1.0F, -2.8F)));
+    public static final DeferredItem<net.minecraft.world.item.PickaxeItem> BLACK_CHITIN_PICKAXE = ITEMS.registerItem("black_chitin_pickaxe", properties -> new net.minecraft.world.item.PickaxeItem(ModArmor.BLACK_CHITIN_TIER, properties),
+            new Item.Properties().attributes(net.minecraft.world.item.PickaxeItem.createAttributes(ModArmor.BLACK_CHITIN_TIER, 1.0F, -2.8F)));
+    public static final DeferredItem<Item> BLACK_CHITIN = ITEMS.registerSimpleItem("black_chitin");
+    public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerSimpleItem("steel_ingot");
+    public static final DeferredItem<io.github.yol17.finalera.item.RustedIronItem> RUSTED_IRON = ITEMS.registerItem("rusted_iron", io.github.yol17.finalera.item.RustedIronItem::new, new Item.Properties());
     public static final DeferredItem<Item> CHITIN = ITEMS.registerSimpleItem("chitin");
     /** El cuero del Pholiderpeton titán: grueso y resbaloso. El premio se hace con esto. */
     public static final DeferredItem<Item> PHOLIDERPETON_HIDE = ITEMS.registerSimpleItem("pholiderpeton_hide", new Item.Properties().rarity(Rarity.RARE).fireResistant());
     /** Una placa del Arthropleura titán: deja cuatro, una por pieza de la armadura de quitina negra. */
     public static final DeferredItem<Item> ARTHROPLEURA_PLATE = ITEMS.registerSimpleItem("arthropleura_plate", new Item.Properties().rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<SetArmorItem> BLACK_CHITIN_HELMET = ITEMS.registerItem("black_chitin_helmet", properties -> new SetArmorItem(ModArmor.BLACK_CHITIN, ArmorItem.Type.HELMET, properties, "black_chitin"),
+            new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(28)).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<SetArmorItem> BLACK_CHITIN_CHESTPLATE = ITEMS.registerItem("black_chitin_chestplate", properties -> new SetArmorItem(ModArmor.BLACK_CHITIN, ArmorItem.Type.CHESTPLATE, properties, "black_chitin"),
+            new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(28)).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<SetArmorItem> BLACK_CHITIN_LEGGINGS = ITEMS.registerItem("black_chitin_leggings", properties -> new SetArmorItem(ModArmor.BLACK_CHITIN, ArmorItem.Type.LEGGINGS, properties, "black_chitin"),
+            new Item.Properties().durability(ArmorItem.Type.LEGGINGS.getDurability(28)).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<SetArmorItem> BLACK_CHITIN_BOOTS = ITEMS.registerItem("black_chitin_boots", properties -> new SetArmorItem(ModArmor.BLACK_CHITIN, ArmorItem.Type.BOOTS, properties, "black_chitin"),
+            new Item.Properties().durability(ArmorItem.Type.BOOTS.getDurability(28)).rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<ScaleShieldItem> SCALE_SHIELD = ITEMS.registerItem("scale_shield", ScaleShieldItem::new, new Item.Properties().durability(480));
+    public static final DeferredItem<DnaDartItem> DNA_DART = ITEMS.registerItem("dna_dart", DnaDartItem::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<BloodDartItem> BLOOD_DART = ITEMS.registerItem("blood_dart", BloodDartItem::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<FernCapeItem> FERN_CAPE = ITEMS.registerItem("fern_cape", properties -> new FernCapeItem(ModArmor.FERN, properties), new Item.Properties().durability(160));
+    public static final DeferredItem<MossMaskItem> MOSS_MASK = ITEMS.registerItem("moss_mask", properties -> new MossMaskItem(ModArmor.MOSS, properties), new Item.Properties().durability(150));
+    public static final DeferredItem<BaitItem> BAIT = ITEMS.registerItem("bait", BaitItem::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<BoneWhistleItem> BONE_WHISTLE = ITEMS.registerItem("bone_whistle", BoneWhistleItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<TarBombItem> TAR_BOMB = ITEMS.registerItem("tar_bomb", TarBombItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> MILLIPEDE_SPINE = ITEMS.registerSimpleItem("millipede_spine");
     /** Escama en rombo del Megalichthys, dura como un hueso. */
     public static final DeferredItem<Item> HARD_SCALE = ITEMS.registerSimpleItem("hard_scale");

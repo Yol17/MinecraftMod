@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "F F",
+    "FRF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "finalera:tree_fern"
+    },
+    "R": {
+      "item": "finalera:resin"
+    }
+  },
+  "result": {
+    "id": "finalera:fern_cape",
+    "count": 1
+  }
+}

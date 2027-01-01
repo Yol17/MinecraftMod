@@ -53,6 +53,19 @@ public final class ModDataComponents {
             COMPONENTS.registerComponentType("animal", builder -> builder.persistent(net.minecraft.resources.ResourceLocation.CODEC)
                     .networkSynchronized(net.minecraft.resources.ResourceLocation.STREAM_CODEC));
 
+    /** Cuánto estaba gastado algo de hierro antes de oxidarse en la caída. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> RUST =
+            COMPONENTS.registerComponentType("rust", builder -> builder.persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Qué era un pedazo de hierro oxidado. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.resources.ResourceLocation>> METAL =
+            COMPONENTS.registerComponentType("metal", builder -> builder.persistent(net.minecraft.resources.ResourceLocation.CODEC)
+                    .networkSynchronized(net.minecraft.resources.ResourceLocation.STREAM_CODEC));
+
+    /** Templado en la forja: dura la mitad más. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> TEMPERED =
+            COMPONENTS.registerComponentType("tempered", builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     private ModDataComponents() {
     }
 }

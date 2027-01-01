@@ -1,0 +1,159 @@
+{
+  "multipart": [
+    {
+      "apply": [
+        {
+          "model": "finalera:block/tar_puddle"
+        },
+        {
+          "model": "finalera:block/tar_puddle",
+          "y": 90
+        },
+        {
+          "model": "finalera:block/tar_puddle",
+          "y": 180
+        },
+        {
+          "model": "finalera:block/tar_puddle",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "finalera:block/tar_puddle_side"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "finalera:block/tar_puddle_side",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "finalera:block/tar_puddle_side",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "finalera:block/tar_puddle_side",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lit": "true"
+      },
+      "apply": [
+        {
+          "model": "finalera:block/wildfire_floor0"
+        },
+        {
+          "model": "finalera:block/wildfire_floor1"
+        }
+      ]
+    },
+    {
+      "when": {
+        "lit": "true"
+      },
+      "apply": [
+        {
+          "model": "finalera:block/wildfire_side0"
+        },
+        {
+          "model": "finalera:block/wildfire_side1"
+        },
+        {
+          "model": "finalera:block/wildfire_side_alt0"
+        },
+        {
+          "model": "finalera:block/wildfire_side_alt1"
+        }
+      ]
+    },
+    {
+      "when": {
+        "lit": "true"
+      },
+      "apply": [
+        {
+          "model": "finalera:block/wildfire_side0",
+          "y": 90
+        },
+        {
+          "model": "finalera:block/wildfire_side1",
+          "y": 90
+        },
+        {
+          "model": "finalera:block/wildfire_side_alt0",
+          "y": 90
+        },
+        {
+          "model": "finalera:block/wildfire_side_alt1",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "lit": "true"
+      },
+      "apply": [
+        {
+          "model": "finalera:block/wildfire_side0",
+          "y": 180
+        },
+        {
+          "model": "finalera:block/wildfire_side1",
+          "y": 180
+        },
+        {
+          "model": "finalera:block/wildfire_side_alt0",
+          "y": 180
+        },
+        {
+          "model": "finalera:block/wildfire_side_alt1",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "lit": "true"
+      },
+      "apply": [
+        {
+          "model": "finalera:block/wildfire_side0",
+          "y": 270
+        },
+        {
+          "model": "finalera:block/wildfire_side1",
+          "y": 270
+        },
+        {
+          "model": "finalera:block/wildfire_side_alt0",
+          "y": 270
+        },
+        {
+          "model": "finalera:block/wildfire_side_alt1",
+          "y": 270
+        }
+      ]
+    }
+  ]
+}

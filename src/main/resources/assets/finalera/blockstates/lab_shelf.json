@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "finalera:block/lab_shelf_0"
+      },
+      {
+        "model": "finalera:block/lab_shelf_1"
+      },
+      {
+        "model": "finalera:block/lab_shelf_2"
+      },
+      {
+        "model": "finalera:block/lab_shelf_3"
+      }
+    ]
+  }
+}

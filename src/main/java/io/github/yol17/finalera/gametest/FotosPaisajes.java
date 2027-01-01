@@ -60,7 +60,7 @@ final class FotosPaisajes {
     private static List<Place> places(String scene) {
         return switch (scene.substring(8)) {
             case "presente" -> List.of(new Place("", 1200L, -3.0F, 4), new Place("", 11900L, -3.0F, 3));
-            case "cretacico" -> List.of(new Place("wet_forest", 2500L, -4.0F, 4), new Place("kawas_coast", 11900L, -3.0F, 3), new Place("kokorkom", 3000L, -3.0F, 2));
+            case "cretacico" -> List.of(new Place("araucaria_forest", 11900L, -4.0F, 5), new Place("kawas_forest", 11900L, -3.0F, 4), new Place("red_plain", 11900L, -3.0F, 4));
             case "jurasico" -> List.of(new Place("fern_savanna", 11900L, -3.0F, 4), new Place("polar_forest", 16500L, -9.0F, 4));
             case "triasico" -> List.of(new Place("ash_valley", 3000L, -3.0F, 4), new Place("gypsum_flats", 11900L, -3.0F, 3));
             case "erupcion" -> List.of(new Place("ash_valley", 3000L, -9.0F, 4));
@@ -133,7 +133,7 @@ final class FotosPaisajes {
             Era era = Era.with(key);
             level = server.getLevel(era.dimension);
             long time = 13000L;
-            while (EraWeather.rains(era, time) || EraWeather.rains(era, time + 1200)) {
+            while (EraWeather.of(era) != null && (EraWeather.rains(era, time) || EraWeather.rains(era, time + 1200))) {
                 time += 100L;
             }
             server.getWorldData().overworldData().setGameTime(time);

@@ -26,7 +26,7 @@ final class FallBeasts {
     enum Kind {
         CARNOTAURUS(6.2F, 0.16, 66.0F, 0.6F, -4.3F, 9.0F, 9.0F),
         PATAGOTITAN(17.0F, 0.055, 112.0F, -2.0F, -7.6F, 28.0F, 27.0F),
-        MEGANEURA(2.6F, 0.12, 40.0F, -1.4F, 0.2F, 6.5F, 5.2F),
+        MEGANEURA(2.6F, 0.12, 40.0F, -2.3F, -1.2F, 6.5F, 9.0F),
         ARTHROPLEURA(3.2F, 0.06, 70.0F, -1.5F, -3.9F, 9.0F, 6.5F);
 
         final float frame;

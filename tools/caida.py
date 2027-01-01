@@ -62,7 +62,8 @@ def paisajes(carpeta):
             im = im * (np.array(cerca) * k + np.array(lejos) * (1 - k))
             gris = im @ [.299, .587, .114]
             im = gris[..., None] + (im - gris[..., None]) * color
-            im = np.clip(im * luz, 0, 1.4)
+            # El cañaveral es casi todo bruma: suelto en un vidrio quedaría como un papel verde.
+            im = np.clip(im * luz * (.66 if nombre == "carbonifero_12" else 1), 0, 1.4)
             im = np.clip(.42 + (im - .42) * contraste, 0, 1)
             # Un resplandor suave en lo claro.
             brillo = np.stack([gaussian_filter(np.clip(im[..., c] - .68, 0, 1), 14) for c in range(3)], -1)

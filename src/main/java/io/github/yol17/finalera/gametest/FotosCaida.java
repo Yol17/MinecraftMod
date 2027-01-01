@@ -38,6 +38,7 @@ final class FotosCaida {
         }
         if (ticks == 40) {
             FallScreen.filmStep = 1.0 / FRAMES;
+            mc.options.showAutosaveIndicator().set(false);
             Fotografo.onServer(mc, player -> {
                 core = Ruin.get(player.server).raise(player.server.overworld());
                 BlockPos door = Shell.form(player.server, Shell.shapeOf(player.server), true).door();

@@ -200,7 +200,6 @@ final class Sky {
 
     /** Una rama suelta de la copa que tiene arriba. Falso si no hay de dónde. */
     boolean branch(ServerLevel level, BlockPos feet) {
-        System.out.println("EVENTO DEPURA rama en " + feet + " " + level.getBlockState(feet.offset(1, 5, 1)) + " " + level.getBlockState(feet.offset(1, 4, 1)) + " esperan " + coming.size());
         int x = feet.getX() + level.random.nextInt(3) - 1;
         int z = feet.getZ() + level.random.nextInt(3) - 1;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();

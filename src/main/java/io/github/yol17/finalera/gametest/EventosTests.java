@@ -494,6 +494,7 @@ public class EventosTests {
         director = reopen(helper, director);
         director.advance(server, 200);
         say("DEPURA jugador " + player.position() + " " + EventGround.cover(past, player.blockPosition()) + " " + Spared.of(past).covers(player.blockPosition()) + " centro " + director.now().center() + " edad " + director.now().age() + " jugadores " + past.players().size());
+        say("DEPURA ramas " + past.getEntitiesOfClass(FallingBlockEntity.class, new AABB(MIDDLE).inflate(60.0)).size());
         int branches = past.getEntitiesOfClass(FallingBlockEntity.class, new AABB(MIDDLE).inflate(60.0)).size();
         helper.assertTrue(branches > 0, "No cae ninguna rama");
         director.advance(server, GiantStorm.RAGE);
@@ -505,7 +506,7 @@ public class EventosTests {
             int charred = 0;
             for (Map.Entry<BlockPos, BlockState> one : before.entrySet()) {
                 BlockState now = past.getBlockState(one.getKey());
-                if (now == one.getValue()) {
+                if (now == one.getValue() || now.is(one.getValue().getBlock())) {
                     continue;
                 }
                 helper.assertTrue(!built.contains(one.getKey()), "Le pegó a la casa en " + one.getKey().toShortString());

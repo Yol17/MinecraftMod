@@ -162,6 +162,7 @@ public final class Quake extends WorldEvent {
         for (int up = 1; up <= 3; up++) {
             BlockState above = level.getBlockState(top.above(up));
             if (above.blocksMotion() && !above.is(net.minecraft.tags.BlockTags.LEAVES) || !above.getFluidState().isEmpty()) {
+                WHY.merge("arriba " + above.getBlock().getDescriptionId(), 1, Integer::sum);
                 return 0;
             }
         }
@@ -170,6 +171,7 @@ public final class Quake extends WorldEvent {
             BlockPos pos = top.below(y);
             BlockState state = level.getBlockState(pos);
             if (state.hasBlockEntity() || state.is(Blocks.BEDROCK) || !state.blocksMotion() || y < 2 && !EventGround.isNatural(level, pos)) {
+                WHY.merge("bloque" + Math.min(y, 2) + " " + state.getBlock().getDescriptionId(), 1, Integer::sum);
                 break;
             }
             boolean wet = false;
@@ -177,6 +179,7 @@ public final class Quake extends WorldEvent {
                 wet |= !level.getFluidState(pos.relative(side)).isEmpty();
             }
             if (wet) {
+                WHY.merge("agua" + y, 1, Integer::sum);
                 break;
             }
             if (level.getBlockState(pos.below()).blocksMotion()) {

@@ -14,7 +14,7 @@ SALIDA = RAIZ / "textures/fall"
 # Cada época: tres paisajes, el primero es el del vidrio grande. Luz, contraste, saturación y tinte (de cerca y de lejos).
 PAISAJES = {
     "presente": (["presente_12", "presente_00", "presente_03"], .95, 1.1, 1.1, (1.05, 1.0, .95), (1.06, 1.0, .96)),
-    "cretacico": (["cretacico_04", "cretacico_13", "cretacico_23"], .95, 1.15, 1.15, (1.1, 1.0, .84), (1.16, .98, .74)),
+    "cretacico": (["cretacico_04", "cretacico_13", "cretacico_23"], 1.2, 1.1, 1.15, (1.1, 1.0, .84), (1.16, .98, .74)),
     "jurasico": (["jurasico_01", "jurasico_03", "jurasico_02"], .93, 1.12, 1.1, (.92, 1.06, 1.0), (.84, 1.1, 1.06)),
     "triasico": (["triasico_11", "triasico_10", "triasico_12"], .92, 1.14, 1.15, (1.1, .97, .88), (1.14, .95, .86)),
     "erupcion": (["erupcion_00", "erupcion_03", "erupcion_01"], 1.05, 1.3, 1.1, (1.1, .72, .55), (1.25, .58, .38)),

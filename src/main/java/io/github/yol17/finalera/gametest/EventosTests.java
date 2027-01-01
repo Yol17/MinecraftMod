@@ -501,7 +501,6 @@ public class EventosTests {
         director.advance(server, 900);
         director = reopen(helper, director);
         director.advance(server, 200);
-        say("DEPURA jugador " + player.position() + " " + EventGround.cover(past, player.blockPosition()) + " " + Spared.of(past).covers(player.blockPosition()) + " centro " + director.now().center() + " edad " + director.now().age() + " jugadores " + past.players().size());
         int branches = past.getEntitiesOfClass(FallingBlockEntity.class, new AABB(MIDDLE).inflate(60.0)).size();
         helper.assertTrue(branches > 0, "No cae ninguna rama");
         director.advance(server, GiantStorm.RAGE);
@@ -578,7 +577,6 @@ public class EventosTests {
         // Un cazador quiere morder en plena huida: no puede.
         helper.runAfterDelay(DryStorm.GLOOM + 60, () -> {
             helper.assertTrue(storm.look() == Look.BLAZE && fire[0] != null, "No prendió");
-            say("DEPURA antes " + animals.get(1).getTarget() + " manada " + EventDirector.herd(animals.get(1)) + " ahora " + (director.now() == storm) + " mismo " + (director == EventDirector.get(past.getServer())) + " pos " + animals.get(1).position() + " " + animals.get(1).isAlive());
             animals.get(1).setTarget(animals.get(0));
             helper.assertTrue(animals.get(1).getTarget() == null, "Ataca mientras huye");
         });
@@ -633,7 +631,6 @@ public class EventosTests {
         helper.assertTrue(director.start(past, EventKind.AMPHIBIANS, MIDDLE.offset(-20, 1, 0)), "No encontró la laguna");
         AmphibianNight night = (AmphibianNight) director.now();
         int[] most = new int[1];
-        long[] clock = {server.overworld().getGameTime()};
         helper.onEachTick(() -> {
             if (director.now() == night && helper.getTick() % 20 == 0) {
                 most[0] = Math.max(most[0], past.getEntitiesOfClass(Mob.class, new AABB(MIDDLE).inflate(110.0), Guests::isGuest).size());
@@ -663,7 +660,6 @@ public class EventosTests {
             player.setNoGravity(true);
         });
         helper.runAfterDelay(3720, () -> {
-            say("DEPURA hora " + server.overworld().getGameTime() + " y antes " + clock[0] + ", jugador en " + player.position() + " " + past.players().size());
             int left = past.getEntitiesOfClass(Mob.class, new AABB(MIDDLE).inflate(110.0), Guests::isGuest).size();
             helper.assertTrue(left == 0, "Quedaron " + left);
             CarboniferoTests.leave(helper, player);
@@ -741,8 +737,6 @@ public class EventosTests {
                         director.stop(past.getServer());
                     }
                 }
-                say("DEPURA grieta " + Quake.WHY);
-                Quake.WHY.clear();
                 say("lugar " + era.millions + " " + feet.toShortString() + " " + line);
                 load(past, spot, 88, false);
             }

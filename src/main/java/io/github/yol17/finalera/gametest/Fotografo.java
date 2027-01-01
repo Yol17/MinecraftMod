@@ -124,6 +124,10 @@ public final class Fotografo {
             FotosSalas.tick(mc, ticks, SCENE);
             return;
         }
+        if (SCENE.startsWith("evento_")) {
+            FotosEventos.tick(mc, SCENE, ticks);
+            return;
+        }
         if (SCENE.equals("lobby")) {
             FotosLobby.tick(mc, ticks);
             return;

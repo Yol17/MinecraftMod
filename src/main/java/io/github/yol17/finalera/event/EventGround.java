@@ -17,6 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BrushableBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
@@ -113,7 +114,9 @@ public final class EventGround {
 
     /** Roca o tierra del lugar, que nadie puso. */
     public static boolean isNatural(ServerLevel level, BlockPos pos) {
-        return level.getBlockState(pos).is(ModTags.NATURAL_GROUND) && !PlayerBuilt.isBuilt(level, pos);
+        BlockState state = level.getBlockState(pos);
+        // El suelo seco de 305 es casi todo barro compactado.
+        return (state.is(ModTags.NATURAL_GROUND) || state.is(Blocks.PACKED_MUD)) && !PlayerBuilt.isBuilt(level, pos);
     }
 
     public static boolean isWater(Level level, BlockPos pos) {

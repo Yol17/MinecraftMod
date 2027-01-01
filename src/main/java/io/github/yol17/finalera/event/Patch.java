@@ -65,7 +65,8 @@ public final class Patch {
         BlockState before = change.before;
         BlockState now = level.getBlockState(pos);
         if (now.is(change.after.getBlock()) || now.canBeReplaced()) {
-            if (before.blocksMotion() && !level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).deflate(0.05), LivingEntity::isAlive).isEmpty()) {
+            // Una capa de barro no aplasta a nadie; un bloque entero, sí.
+            if (before.isCollisionShapeFullBlock(level, pos) && !level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).deflate(0.05), LivingEntity::isAlive).isEmpty()) {
                 return false;
             }
             // Una planta a la que le sacaron el suelo no vuelve al aire.

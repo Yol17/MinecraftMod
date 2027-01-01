@@ -102,7 +102,8 @@ public class EventDirector extends SavedData {
         return director.debts.stream().anyMatch(debt -> debt.dimension == level.dimension() && debt.patch.has(pos));
     }
 
-    static Herd herd(PathfinderMob mob) {
+    /** Lo que el evento le pide a ese animal, o nulo. */
+    public static Herd herd(PathfinderMob mob) {
         EventDirector director = live;
         return director == null || director.now == null || director.where != mob.level().dimension() || director.now.flat(mob.blockPosition()) > WorldEvent.REACH ? null : director.now.herd(mob);
     }

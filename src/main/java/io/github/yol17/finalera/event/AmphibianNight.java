@@ -54,7 +54,7 @@ public final class AmphibianNight extends WorldEvent {
 
     @Override
     protected boolean prepare(ServerLevel level, BlockPos origin) {
-        pool = EventGround.findWater(level, origin, 10, 72, 0.6);
+        pool = EventGround.findPool(level, origin, 10, 72, 0.6);
         if (pool == null) {
             return false;
         }

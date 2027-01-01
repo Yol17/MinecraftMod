@@ -568,6 +568,7 @@ public class EventosTests {
         // Un cazador quiere morder en plena huida: no puede.
         helper.runAfterDelay(DryStorm.GLOOM + 60, () -> {
             helper.assertTrue(storm.look() == Look.BLAZE && fire[0] != null, "No prendió");
+            say("DEPURA antes " + animals.get(1).getTarget() + " manada " + EventDirector.herd(animals.get(1)) + " ahora " + (director.now() == storm) + " mismo " + (director == EventDirector.get(past.getServer())) + " pos " + animals.get(1).position() + " " + animals.get(1).isAlive());
             animals.get(1).setTarget(animals.get(0));
             helper.assertTrue(animals.get(1).getTarget() == null, "Ataca mientras huye");
         });
@@ -622,6 +623,7 @@ public class EventosTests {
         helper.assertTrue(director.start(past, EventKind.AMPHIBIANS, MIDDLE.offset(-20, 1, 0)), "No encontró la laguna");
         AmphibianNight night = (AmphibianNight) director.now();
         int[] most = new int[1];
+        long[] clock = {server.overworld().getGameTime()};
         helper.onEachTick(() -> {
             if (director.now() == night && helper.getTick() % 20 == 0) {
                 most[0] = Math.max(most[0], past.getEntitiesOfClass(Mob.class, new AABB(MIDDLE).inflate(110.0), Guests::isGuest).size());
@@ -651,6 +653,7 @@ public class EventosTests {
             player.setNoGravity(true);
         });
         helper.runAfterDelay(3720, () -> {
+            say("DEPURA hora " + server.overworld().getGameTime() + " y antes " + clock[0] + ", jugador en " + player.position() + " " + past.players().size());
             int left = past.getEntitiesOfClass(Mob.class, new AABB(MIDDLE).inflate(110.0), Guests::isGuest).size();
             helper.assertTrue(left == 0, "Quedaron " + left);
             CarboniferoTests.leave(helper, player);

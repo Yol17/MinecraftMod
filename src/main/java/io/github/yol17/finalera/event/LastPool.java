@@ -45,7 +45,7 @@ public final class LastPool extends WorldEvent {
 
     @Override
     protected boolean prepare(ServerLevel level, BlockPos origin) {
-        pool = EventGround.findWater(level, origin, 16, 84, 0.45);
+        pool = EventGround.findPool(level, origin, 16, 84, 0.45);
         if (pool == null) {
             return false;
         }

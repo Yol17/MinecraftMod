@@ -6,6 +6,7 @@ import io.github.yol17.finalera.registry.ModAttachments;
 import io.github.yol17.finalera.registry.ModBlocks;
 import io.github.yol17.finalera.registry.ModTags;
 import io.github.yol17.finalera.ship.Landing;
+import io.github.yol17.finalera.world.ModBiomes;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -146,6 +147,16 @@ public final class EventGround {
             }
         }
         return wet / (double) all;
+    }
+
+    /** Lo mismo, pero una laguna o un río: el mar no sirve. */
+    public static BlockPos findPool(ServerLevel level, BlockPos from, int least, int most, double wet) {
+        BlockPos water = findWater(level, from, least, most, wet);
+        if (water == null) {
+            return null;
+        }
+        var biome = level.getBiome(water);
+        return biome.is(ModBiomes.CRINOID_SEA) || biome.is(ModBiomes.PANTHALASSA) || biome.is(ModBiomes.TIDAL_SHORE) || wetness(level, water, 16) > 0.85 ? null : water;
     }
 
     /** El agua a cielo abierto más cercana que esté entre esas dos distancias y que no sea un charquito, o nulo. */

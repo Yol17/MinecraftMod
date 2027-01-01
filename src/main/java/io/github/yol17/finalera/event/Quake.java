@@ -108,12 +108,14 @@ public final class Quake extends WorldEvent {
 
     /** La forma de la grieta en ese lugar, o nulo si no entra. Las puntas bajan en escalones: se puede entrar y salir caminando. */
     private Map<Long, int[]> trace(ServerLevel level, BlockPos middle, double angle) {
-        if (spared.covers(middle.getX(), middle.getZ(), HALF + 6.0) || EventGround.isBuiltNear(level, middle, HALF + FAR_FROM_HOME + 3, 48)) {
+        if (spared.covers(middle.getX(), middle.getZ(), HALF + 6.0) || EventGround.isBuiltNear(level, middle, HALF + FAR_FROM_HOME + 3, 24)) {
             return null;
         }
         Vec3 way = heading(angle);
         double shift = level.random.nextDouble() * 9.0;
         Map<Long, int[]> found = new LinkedHashMap<>();
+        int all = 0;
+        int most = 0;
         for (int dx = -HALF - 2; dx <= HALF + 2; dx++) {
             for (int dz = -HALF - 2; dz <= HALF + 2; dz++) {
                 double along = dx * way.x + dz * way.z;
@@ -131,36 +133,49 @@ public final class Quake extends WorldEvent {
                 int x = middle.getX() + dx;
                 int z = middle.getZ() + dz;
                 BlockPos top = EventGround.ground(level, x, z);
-                if (top == null || Math.abs(top.getY() - middle.getY()) > 5 || !isSolid(level, top, deep)) {
+                all++;
+                if (top == null || Math.abs(top.getY() - middle.getY()) > 7) {
                     return null;
                 }
+                // Donde hay un árbol, agua o una cueva abajo queda más playa, o no se abre: por eso los bordes salen quebrados.
+                deep = firm(level, top, deep);
+                if (deep < 2) {
+                    continue;
+                }
+                most = Math.max(most, deep);
                 found.put(key(x, z), new int[] {top.getY() - deep + 1, top.getY()});
             }
         }
-        return found.size() < 40 ? null : found;
+        return found.size() < all * 0.72 || most < 9 ? null : found;
     }
 
-    /** Roca firme, sin agua ni lava al lado, sin árboles arriba y con piso abajo. */
-    private static boolean isSolid(ServerLevel level, BlockPos top, int deep) {
+    /** Hasta dónde se puede cavar esa columna, de arriba para abajo, sin tocar árboles, agua ni lava, y dejando piso. */
+    private static int firm(ServerLevel level, BlockPos top, int deep) {
         for (int up = 1; up <= 3; up++) {
             BlockState above = level.getBlockState(top.above(up));
-            if (above.blocksMotion() || !above.getFluidState().isEmpty()) {
-                return false;
+            if (above.blocksMotion() && !above.is(net.minecraft.tags.BlockTags.LEAVES) || !above.getFluidState().isEmpty()) {
+                return 0;
             }
         }
-        for (int y = 0; y <= deep; y++) {
+        int safe = 0;
+        for (int y = 0; y < deep; y++) {
             BlockPos pos = top.below(y);
             BlockState state = level.getBlockState(pos);
-            if (state.hasBlockEntity() || state.is(Blocks.BEDROCK) || y < 2 && !EventGround.isNatural(level, pos) || y == deep && !state.blocksMotion()) {
-                return false;
+            if (state.hasBlockEntity() || state.is(Blocks.BEDROCK) || !state.blocksMotion() || y < 2 && !EventGround.isNatural(level, pos)) {
+                break;
             }
+            boolean wet = false;
             for (Direction side : Direction.values()) {
-                if (!level.getFluidState(pos.relative(side)).isEmpty()) {
-                    return false;
-                }
+                wet |= !level.getFluidState(pos.relative(side)).isEmpty();
+            }
+            if (wet) {
+                break;
+            }
+            if (level.getBlockState(pos.below()).blocksMotion()) {
+                safe = y + 1;
             }
         }
-        return true;
+        return safe;
     }
 
     private void plan() {

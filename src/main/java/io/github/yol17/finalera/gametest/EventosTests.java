@@ -639,7 +639,7 @@ public class EventosTests {
         int[] most = new int[1];
         helper.onEachTick(() -> {
             if (director.now() == night && helper.getTick() % 20 == 0) {
-                most[0] = Math.max(most[0], past.getEntitiesOfClass(Mob.class, new AABB(MIDDLE).inflate(110.0), Guests::isGuest).size());
+                most[0] = Math.max(most[0], past.getEntitiesOfClass(Mob.class, new AABB(MIDDLE).inflate(110.0), mob -> mob.isAlive() && Guests.isGuest(mob)).size());
                 helper.assertTrue(most[0] <= AmphibianNight.MOST, "Hay " + most[0]);
             }
         });

@@ -110,6 +110,11 @@ public final class AmphibianNight extends WorldEvent {
     private void arrive(ServerLevel level) {
         List<Mob> guests = guests(level);
         Spared spared = Spared.of(level);
+        // Siguen bajando toda la noche: cuando ya no entra ninguno más, el que lleva un rato abajo del agua, sin nadie cerca, deja su lugar.
+        if (guests.size() >= MOST && clumps > 3) {
+            guests.stream().filter(mob -> !isHunter(mob) && mob.isUnderWater() && !mob.hasCustomName() && level.getNearestPlayer(mob, 12.0) == null).findFirst().ifPresent(Mob::discard);
+            return;
+        }
         for (int i = 0; i < 2 && guests.size() + i < MOST; i++) {
             long hunters = guests.stream().filter(AmphibianNight::isHunter).count();
             // Los cazadores vienen atrás: recién cuando ya hay a quién seguir.

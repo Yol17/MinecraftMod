@@ -55,7 +55,7 @@ public final class Gnats {
             for (int j = pj - 1; j <= pj + 1; j++) {
                 BlockPos pos = cloud(level, relief, i, j);
                 if (pos != null && Math.abs(pos.getY() - player.getY()) < 20.0 && level.isLoaded(pos) && level.getBlockState(pos.below()).is(Blocks.WATER) && level.isEmptyBlock(pos.above())) {
-                    level.sendParticles(player, ModParticles.GNAT.get(), false, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 9, 0.75, 0.55, 0.75, 0.0);
+                    level.sendParticles(player, ModParticles.GNAT.get(), false, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 14, 0.8, 0.6, 0.8, 0.0);
                 }
             }
         }

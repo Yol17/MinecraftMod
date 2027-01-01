@@ -32,6 +32,8 @@ public class FallingTreeRenderer extends EntityRenderer<FallingTree> {
         if (lean < 0.0F) {
             return;
         }
+        // La luz se toma de arriba de la copa: el pie está adentro de un tronco y ahí es de noche.
+        int top = net.minecraft.client.renderer.LevelRenderer.getLightColor(tree.level(), tree.blockPosition().above(tree.tall() + 2));
         pose.pushPose();
         // Gira sobre el borde de arriba del tocón.
         pose.translate(0.0, 1.0, 0.0);
@@ -40,7 +42,7 @@ public class FallingTreeRenderer extends EntityRenderer<FallingTree> {
         for (FallingTree.Piece piece : tree.pieces()) {
             pose.pushPose();
             pose.translate(piece.at().getX(), piece.at().getY(), piece.at().getZ());
-            blocks.renderSingleBlock(piece.state(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
+            blocks.renderSingleBlock(piece.state(), pose, buffers, top, OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
         pose.popPose();

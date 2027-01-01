@@ -52,6 +52,10 @@ public class FallingTree extends Entity implements IEntityWithComplexSpawn {
         return pieces;
     }
 
+    public int tall() {
+        return pieces.stream().mapToInt(piece -> piece.at().getY()).max().orElse(0);
+    }
+
     public double way() {
         return way;
     }

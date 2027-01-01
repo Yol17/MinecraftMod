@@ -358,6 +358,9 @@ final class ReliefGround {
                 ground.settle(x, z);
             }
         }
+        if (!relief.isFirst()) {
+            ground.blunt(startX, startZ);
+        }
         java.util.List<Sights.Sight> sights = new java.util.ArrayList<>(Sights.touching(relief, startX, startZ, startX + 15, startZ + 15));
         sights.removeIf(sight -> !Sights.isAllowed(level.getLevel(), sight));
         for (int x = startX; x < startX + 16; x++) {
@@ -374,6 +377,37 @@ final class ReliefGround {
             drawing.scatter(random, sights, (x, z) -> isField(level, x, z));
             ground.tide(startX, startZ);
         }
+    }
+
+    /** Una cueva que sale a cielo abierto puede dejar en pie una lámina de piedra entre dos huecos. En la cordillera se la baja. */
+    private void blunt(int startX, int startZ) {
+        for (int x = startX; x < startX + 16; x++) {
+            for (int z = startZ; z < startZ + 16; z++) {
+                if (relief.at(x, z).base < 92.0) {
+                    continue;
+                }
+                int top = rock(x, z);
+                int keep = Math.min(Math.max(rock(x - 1, z), rock(x + 1, z)), Math.max(rock(x, z - 1), rock(x, z + 1))) + 4;
+                if (top > keep) {
+                    for (int y = top + 1; y >= keep; y--) {
+                        level.setBlock(pos.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
+            }
+        }
+    }
+
+    /** El primer hueco arriba de la piedra. */
+    private int rock(int x, int z) {
+        int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+        while (y > 64) {
+            BlockState state = level.getBlockState(pos.set(x, y - 1, z));
+            if (state.isSolid() && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES)) {
+                break;
+            }
+            y--;
+        }
+        return y;
     }
 
     private static boolean isField(WorldGenLevel level, int x, int z) {

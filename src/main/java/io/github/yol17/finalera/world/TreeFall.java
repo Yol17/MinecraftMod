@@ -64,10 +64,7 @@ public final class TreeFall {
 
     /** Empieza a caer el árbol de ese tronco, o nulo si no se puede. */
     public static FallingTree start(ServerLevel level, BlockPos log) {
-        BlockPos foot = log;
-        while (level.getBlockState(foot.below()).is(BlockTags.LOGS) && log.getY() - foot.getY() < 60) {
-            foot = foot.below();
-        }
+        BlockPos foot = foot(level, log);
         List<Piece> pieces = tree(level, foot);
         if (pieces == null) {
             return null;
@@ -86,9 +83,27 @@ public final class TreeFall {
         return null;
     }
 
+    /** Dónde se quiebra: un bloque por arriba de las raíces, que quedan en el suelo con el tocón. */
+    public static BlockPos foot(ServerLevel level, BlockPos log) {
+        BlockPos foot = log;
+        while (level.getBlockState(foot.below()).is(BlockTags.LOGS) && log.getY() - foot.getY() < 60) {
+            foot = foot.below();
+            int earth = 0;
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockState next = level.getBlockState(foot.relative(side));
+                earth += next.isSolid() && !next.is(BlockTags.LOGS) && !next.is(BlockTags.LEAVES) ? 1 : 0;
+            }
+            if (earth > 0) {
+                // Ya está adentro de la tierra.
+                return foot.above(2);
+            }
+        }
+        return foot.above();
+    }
+
     /** El árbol entero contado desde el pie, sin el primer bloque, que queda de tocón. Nulo si no es un árbol natural suelto. */
     public static List<Piece> tree(ServerLevel level, BlockPos foot) {
-        if (!GroundLayerBlock.isPastGround(level.getBlockState(foot.below())) && !level.getBlockState(foot.below()).is(BlockTags.DIRT) && !level.getBlockState(foot.below()).is(ModTags.NATURAL_GROUND)) {
+        if (!level.getBlockState(foot).is(BlockTags.LOGS)) {
             return null;
         }
         Set<BlockPos> logs = new HashSet<>();
@@ -107,7 +122,7 @@ public final class TreeFall {
                 if (!isWild(state) || PlayerBuilt.isBuilt(level, near)) {
                     return null;
                 }
-                if (state.is(BlockTags.LOGS) && near.getY() >= foot.getY()) {
+                if (state.is(BlockTags.LOGS) && near.getY() > foot.getY()) {
                     BlockPos found = near.immutable();
                     if (logs.size() >= MOST_LOGS || Math.abs(found.getX() - foot.getX()) > 11 || Math.abs(found.getZ() - foot.getZ()) > 11) {
                         return null;
@@ -163,7 +178,7 @@ public final class TreeFall {
         return state.isAir() || state.is(BlockTags.LOGS) && !state.is(BlockTags.PLANKS) || state.is(BlockTags.LEAVES) || state.getBlock() instanceof BushBlock || !state.getFluidState().isEmpty() && state.canBeReplaced()
                 || state.canBeReplaced() || state.is(Blocks.MOSS_CARPET) || state.is(Blocks.VINE) || GroundLayerBlock.isPastGround(state) || state.is(ModTags.NATURAL_GROUND) || state.is(BlockTags.DIRT) || state.is(BlockTags.SAND)
                 || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(Blocks.MOSS_BLOCK)
-                || state.getBlock().builtInRegistryHolder().key().location().getNamespace().equals("finalera") && !state.isSolid() && state.getBlock() instanceof net.minecraft.world.level.block.SimpleWaterloggedBlock;
+                || state.getBlock().builtInRegistryHolder().key().location().getNamespace().equals("finalera") && !state.isSolid() && !state.hasBlockEntity() && !(state.getBlock() instanceof net.minecraft.world.level.block.BaseTorchBlock);
     }
 
     private static int tall(List<Piece> pieces) {
@@ -239,7 +254,7 @@ public final class TreeFall {
         for (Piece piece : pieces) {
             BlockPos pos = foot.offset(piece.at());
             if (level.getBlockState(pos).is(piece.state().getBlock())) {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             }
         }
         return true;

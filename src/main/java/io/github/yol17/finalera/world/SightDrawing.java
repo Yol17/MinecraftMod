@@ -380,6 +380,11 @@ final class SightDrawing {
                     return;
                 }
                 clear(x, foot, z, 2);
+                if (sight.form() == 4 && up > -7.0 && Math.abs(side) < 2.6) {
+                    // Delante de la boca quedó despejado: desde abajo se ve el agujero.
+                    set(x, foot - 1, z, Blocks.GRAVEL);
+                    return;
+                }
                 int thick = (int) Math.round((2.6 + up * 0.08) * (1.0 - across * across) + rough * 0.8);
                 for (int y = -1; y < thick; y++) {
                     double roll = luck(sight, x, z, y + 60);
@@ -394,7 +399,7 @@ final class SightDrawing {
             int x = sight.pos().getX() + (int) Math.round(-cos * down - sin * side);
             int z = sight.pos().getZ() + (int) Math.round(-sin * down + cos * side);
             double size = 1.1 + random.nextDouble() * 0.9;
-            if (relief.at(x, z).water == 0) {
+            if (relief.at(x, z).water == 0 && (sight.form() != 4 || Math.abs(side) > 4.5)) {
                 Vec3 middle = new Vec3(x + 0.5, feet(x, z) + 0.6, z + 0.5);
                 beam(middle, middle.add(0.3, 0.3, 0.2), size, (bx, by, bz, along) -> (luck(sight, bx, bz, by) < 0.25 ? Blocks.TUFF : Blocks.ANDESITE).defaultBlockState());
             }
@@ -413,9 +418,11 @@ final class SightDrawing {
                 double up = (x - sight.pos().getX()) * cos + (z - sight.pos().getZ()) * sin;
                 double side = -(x - sight.pos().getX()) * sin + (z - sight.pos().getZ()) * cos + Math.sin(up * 0.35) * 1.2;
                 double far = Math.hypot(x + 0.5 - heart.x, z + 0.5 - heart.z);
-                if (up > 2.0 && up < 22.0 && Math.abs(side) < 2.9) {
-                    for (int y = floor - 1; y < floor + 5; y++) {
-                        boolean open = y >= floor && y < floor + 3 - (Math.abs(side) > 1.1 ? 1 : 0) && Math.abs(side) < 1.9;
+                // La boca es más ancha y más alta que el pasillo.
+                double wide = up < 13.0 ? 2.6 : 1.9;
+                if (up > 0.0 && up < 22.0 && Math.abs(side) < wide + 1.0) {
+                    for (int y = floor - 1; y < floor + 6; y++) {
+                        boolean open = y >= floor && y < floor + (up < 13.0 ? 4 : 3) - (Math.abs(side) > wide - 0.8 ? 1 : 0) && Math.abs(side) < wide;
                         if (open) {
                             set(x, y, z, Blocks.AIR);
                         } else if (y < feet(x, z) - 1 && !get(x, y, z).isSolid() && up > 8.0) {

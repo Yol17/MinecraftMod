@@ -262,15 +262,15 @@ public final class Sights {
                 if (spot.height > 206.0) {
                     return null;
                 }
-                if (roll > 93 && spot.height < 150.0) {
+                if (roll > 89 && spot.height < 156.0) {
                     return splitTree(relief, spot, x, z, turn, seed);
                 }
                 return roll < 66 ? spot.height > 126.0 ? tarn(relief, x, z, seed, second) : null : roll < 88 ? slide(relief, spot, x, z, up, second, seed) : null;
             }
-            return roll < 9 ? splitTree(relief, spot, x, z, turn, seed) : roll < 28 ? slide(relief, spot, x, z, up, second, seed) : null;
+            return roll < 12 && spot.height > 104.0 ? splitTree(relief, spot, x, z, turn, seed) : roll < 30 ? slide(relief, spot, x, z, up, second, seed) : null;
         }
         if (spot.base > 71.0) {
-            return roll < 5 ? splitTree(relief, spot, x, z, turn, seed) : roll < 30 ? pile(relief, spot, x, z, seed) : roll < 50 ? burn(relief, spot, x, z, seed) : null;
+            return roll < 30 ? pile(relief, spot, x, z, seed) : roll < 50 ? burn(relief, spot, x, z, seed) : null;
         }
         if (spot.reedy || spot.clear) {
             return null;

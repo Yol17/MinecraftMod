@@ -418,7 +418,7 @@ public class CosasTests {
         BlockPos foot = null;
         List<FallingTree.Piece> pieces = null;
         double way = 0.0;
-        for (int i = 0; i < 300 && foot == null; i++) {
+        for (int i = 0; i < 60 && (foot == null || trunks < 150); i++) {
             int x = (int) (Math.cos(i * 2.39996) * Math.sqrt(i) * 90.0);
             int z = (int) (Math.sin(i * 2.39996) * Math.sqrt(i) * 90.0);
             Spot spot = relief.at(x, z);
@@ -430,24 +430,24 @@ public class CosasTests {
                     past.getChunk((x >> 4) + dx, (z >> 4) + dz);
                 }
             }
-            for (int j = 0; j < 400 && foot == null; j++) {
+            for (int j = 0; j < 400; j++) {
                 BlockPos at = past.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x + j % 20, 0, z + j / 20)).below();
                 if (!past.getBlockState(at).is(BlockTags.LOGS)) {
                     continue;
                 }
-                while (past.getBlockState(at.below()).is(BlockTags.LOGS)) {
-                    at = at.below();
-                }
+                at = TreeFall.foot(past, at);
                 trunks++;
-                pieces = TreeFall.tree(past, at);
-                whole += pieces == null ? 0 : 1;
-                for (int k = 0; k < 8 && pieces != null && foot == null; k++) {
+                List<FallingTree.Piece> found = TreeFall.tree(past, at);
+                whole += found == null ? 0 : 1;
+                for (int k = 0; k < 8 && found != null && foot == null; k++) {
                     way = k * Math.PI / 4.0;
-                    foot = TreeFall.isFree(past, at, pieces, way) ? at : null;
+                    foot = TreeFall.isFree(past, at, found, way) ? at : null;
+                    pieces = found;
                 }
             }
         }
         System.out.println("COSA árbol: de " + trunks + " troncos, " + whole + " enteros; uno en " + foot);
+        helper.assertTrue(whole * 12 > trunks, "Casi ningún árbol sirve: " + whole + " de " + trunks);
         helper.assertTrue(foot != null, "No se puede caer ninguno: " + trunks + " troncos, " + whole + " enteros");
         // Una tabla al costado del camino alcanza para que no caiga.
         BlockPos built = BlockPos.containing(foot.getX() + 0.5 + Math.cos(way) * 6.0, 0.0, foot.getZ() + 0.5 + Math.sin(way) * 6.0);
